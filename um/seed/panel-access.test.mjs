@@ -95,7 +95,7 @@ const reach = await page.evaluate(() => {
   };
   return {
     display, noneHidden, folds: folds.map(d => d.id), collapsed, modeleOpen, gapW: gapBox.width,
-    orderedOut: hidden('mFourier') && hidden('mFree') && hidden('session') && hidden('km') && hidden('um-rg-door') && hidden('um-invite-first') && !document.getElementById('tgV'),
+    orderedOut: !hidden('mFourier') && !hidden('mFree') && !document.getElementById('session') && !!document.getElementById('km') && !hidden('um-rg-door') && !hidden('um-invite-first') && !document.getElementById('tgV'),
     agg: (function () {
       const box = document.getElementById('um-agg');
       const text = box ? box.innerText : '';

@@ -1,7 +1,7 @@
 {
   "schema": "um.bridget.engine-manifest.v2",
-  "hub_version": "v21.14",
-  "next_free": "v21.15",
+  "hub_version": "v21.15",
+  "next_free": "v21.16",
   "base_lineage": [
     "v20.99",
     "v21.00",
@@ -18,7 +18,8 @@
     "v21.11",
     "v21.12",
     "v21.13",
-    "v21.14"
+    "v21.14",
+    "v21.15"
   ],
   "engine_rev": "23.17+23.20",
   "family": "Miriamphobots",
@@ -56,7 +57,7 @@
   "files": [
     {
       "path": "um/engine/engine.js",
-      "sha256": "6206c696d5af8c7cb316dd920fe3d39315407ca74bec3b8f57d46759cbfda375"
+      "sha256": "ebdfe0c8259e7acf588f9714c4eb6a8e7013bdc0ea3b5dc3c8f964cabb44af16"
     },
     {
       "path": "um/engine/manifestation-engine.html",
@@ -64,19 +65,19 @@
     },
     {
       "path": "um/engine/bridget-demo.js",
-      "sha256": "dcf8c06e071bbcc0e5f6de664cb8fe7a8cea620e2f7501fc7136fe627ebc28f5"
+      "sha256": "b46d7a13d8455fe0cedd073aa0c49632e0a6f7c36d27428001ed54d54a60277b"
     },
     {
       "path": "um/engine/rules.json",
-      "sha256": "a749e74dd206a060403e465b635f08414c0078a30eadb73e48207c7d9207d6c7"
+      "sha256": "b6e8a0c234a5964b2568c338e877c1792a2ffd3deebe201ffdb5d2ce15a039a8"
     },
     {
       "path": "um/engine/README.md",
-      "sha256": "cce1eb1718f433c81ae7c1594d79f2698df0715dd66ab2ce0567549fae9e7fab"
+      "sha256": "2a2c225914c337fabcbf14d0b37132357e9859f85820d29b9601c78293f03ec1"
     },
     {
       "path": "um/bridget/index.html",
-      "sha256": "a173fcb58060d72c46ae60683d36445bbfd605973a4235f0dc3be4d6f04ee93c"
+      "sha256": "0d09a4d12af8bdacb19bba158faafc11bdb3b0c4e1b083e5ef8994c0e630ad5f"
     },
     {
       "path": "um/bridget/bridget-hub.js",
@@ -84,7 +85,7 @@
     },
     {
       "path": "um/bridget/index.json",
-      "sha256": "bda66a74c846aab9aacecba42d4c63adfaa5d4594ca61e2441bfbb2716e2f554"
+      "sha256": "b49110264968500479a54aed27121cb65fb8818563f5f7025ccc41097b837f6b"
     },
     {
       "path": "um/engine/sante-coupes.js",
