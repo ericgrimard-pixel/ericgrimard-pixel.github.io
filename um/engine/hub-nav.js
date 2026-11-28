@@ -558,17 +558,35 @@
     const h=r.querySelector('.um-u-h');
     if(b.parentNode!==r||b.previousSibling!==h) r.insertBefore(b, h?h.nextSibling:r.firstChild);
   }
+  function mineHere(sys){
+    let a=[]; try{ a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]'); }catch(e){ a=[]; }
+    if(!Array.isArray(a)) return [];
+    return a.filter(function(c){ return c&&c.id&&c.name&&(c.parts||[]).some(function(p){ return !p.sys||p.sys===sys; }); });
+  }
+  function addMines(r,sys){
+    mineHere(sys).forEach(function(c){
+      const b=document.createElement('button'); b.type='button'; b.dataset.mine=c.id; b.textContent='✦ '+c.name;
+      b.title='✦ '+c.name;
+      b.addEventListener('click',function(){
+        const part=(c.parts||[]).filter(function(p){ return p.sys===sys; })[0]||(c.parts||[])[0];
+        if(part&&window.__umSelect) window.__umSelect({kind:part.kind,idx:part.idx});
+      });
+      r.appendChild(b);
+    });
+  }
   function c2(){
     const r=$('um-u-c2'); if(!r||typeof window.__umProbe!=='function') return;
     let p; try{ p=__umProbe(); }catch(e){ return; }
     const list=(p.visible||[]).filter(v=>v.kind===2);
-    const s=p.sys+'|'+list.map(v=>v.idx).join(',');
+    const mines=mineHere(p.sys);
+    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
     if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); ensureAct(r); return; } sig=s;
     const h=r.firstChild; r.innerHTML=''; r.appendChild(h);
-    if(!list.length){ r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>'); ensureAct(r); return; }
+    if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     list.forEach(v=>{ const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
       b.setAttribute('aria-pressed',v.idx===(p.sel&&p.sel.kind===2?p.sel.idx:-1)?'true':'false'); b.title='Un clic : sélection · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act); r.appendChild(b); });
+    addMines(r,p.sys);
     ensureAct(r);
   }
   /* Un clic : sélection de l'objet par le crochet public du moteur (window.__umSelect = select() : carte, fiche, surbrillance).
@@ -759,6 +777,7 @@
     const k=keyOf(key);
     if(st.has(k)) return st.get(k);
     if(key.indexOf('2:')===0 && st.has(sys()+'|2')) return st.get(sys()+'|2');
+    if(key.indexOf('mine:')===0 && st.has(sys()+'|2')) return st.get(sys()+'|2');
     if(key.indexOf('1:')===0 && st.has(sys()+'|1')) return st.get(sys()+'|1');
     return 'on';
   }
@@ -865,8 +884,13 @@
     act.addEventListener('click', activateAllC2);
     box.appendChild(act);
     (data.c2||[]).forEach(function(c){ row(box,'2:'+c.idx,'Classe 2 · '+c.name,true); });
+    const here=sys();
+    loadMines().forEach(function(c){
+      if(!c||!c.id||!c.name) return;
+      if(!(c.parts||[]).some(function(p){ return !p.sys||p.sys===here; })) return;
+      row(box,'mine:'+c.id,'✦ '+c.name,true);
+    });
     row(box,'4','Classe 4 · '+(data.c4||'objet central'));
-    loadMines().forEach(function(c){ if(c&&c.id&&c.name) row(box,'mine:'+c.id,'Agrégat · '+c.name,true); });
     window.__umAggRenderMs=Math.round(performance.now()-t0);
   }
   function tick(){

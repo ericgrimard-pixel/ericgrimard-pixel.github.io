@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.12
+# MANIFESTATION ENGINE — Hub v21.13
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12`. Next free number: `v21.13`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13`. Next free number: `v21.14`.
+
+## Ce qui est nouveau en v21.13 (à démontrer)
+
+1. Une Classe 2 créée avec « ＋ Créer » garde le nom saisi. Elle apparaît dans « Classe 2 · objets » et dans la liste Agrégats de la Classe 2, avec ✦, la case à trois états et les deux volumes. Elle reste aussi sous Mes créations, et après rechargement.
 
 ## Ce qui est nouveau en v21.12 (à démontrer)
 
