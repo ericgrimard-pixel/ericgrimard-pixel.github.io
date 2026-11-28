@@ -9,7 +9,7 @@
    et l'index du panneau de gauche. La voix, le salut et la couche d'action de v21.05
    restent. escalate reste éteint. Aucun appel hors du site. */
 (function () {
-  if (window.BridgetDemo && window.BridgetDemo.version === 'v21.13') return;
+  if (window.BridgetDemo && window.BridgetDemo.version === 'v21.14') return;
 
   var pace = { move: 480, pulse: 180, step: 240 };
   var generation = 0;
@@ -152,6 +152,28 @@
     try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
   }
 
+  var VOICE_KEY = 'um.bridget.voice';
+  function chosenVoice() {
+    try {
+      if (!window.speechSynthesis) return null;
+      var want = localStorage.getItem(VOICE_KEY) || '';
+      var list = window.speechSynthesis.getVoices() || [];
+      var i;
+      for (i = 0; i < list.length; i++) if (want && list[i].name === want) return list[i];
+    } catch (e) {}
+    return null;
+  }
+  function femaleVoices() {
+    var list = [];
+    try { list = window.speechSynthesis ? window.speechSynthesis.getVoices() || [] : []; } catch (e) { list = []; }
+    var female = /female|femme|woman|alice|amelie|amélie|audrey|aurelie|aurélie|brigitte|celine|céline|claire|lea|léa|marie|sarah|victoria|samantha|karen|moira|tessa|fiona|catherine|amelie|google français|denise|virginie|julie|chloe|chloé/;
+    var male = /\b(thomas|paul|henri|henry|nicolas|jacques|daniel|rene|rené|claude|guy|pierre|jean|marc|michel|david|alex)\b/;
+    return list.filter(function (v) {
+      var n = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
+      if (male.test(n) && !female.test(n)) return false;
+      return female.test(n) || (v.lang || '').toLowerCase().indexOf('fr') === 0;
+    });
+  }
   function speak(text) {
     try {
       if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance) return;
@@ -159,6 +181,8 @@
       var u = new SpeechSynthesisUtterance(text);
       u.lang = 'fr-CA';
       u.rate = 1;
+      var voice = chosenVoice();
+      if (voice) u.voice = voice;
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(u);
     } catch (e) {}
@@ -549,7 +573,7 @@
   }
 
   var api = {
-    version: 'v21.13',
+    version: 'v21.14',
     family: 'Miriamphobots',
     moveCursor: moveCursor,
     clickButton: clickButton,
@@ -596,8 +620,8 @@
     passages: [],
     motto: api.motto,
     family: 'Miriamphobots',
-    hub_version: 'v21.13',
-    lineage: 'v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13'
+    hub_version: 'v21.14',
+    lineage: 'v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14'
   };
   var GREETING = 'Je suis Brigitte.';
   var CLEAR_Q = "Est-ce que c'est clair pour toi ?";
@@ -869,7 +893,8 @@
     if (!btn.getAttribute('aria-expanded')) btn.setAttribute('aria-expanded', 'false');
     btn.onclick = function (ev) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      listenNow();
+      if (panelEl && !panelEl.hidden) closePanel();
+      else openPanel();
     };
 
     panelEl = document.createElement('section');
@@ -914,21 +939,66 @@
     mic.type = 'button';
     mic.textContent = 'Micro';
     var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!Rec) {
-      mic.disabled = true;
-      mic.title = 'Le micro n’est pas disponible ici. Écris ta demande.';
-    }
-    mic.onclick = function (ev) {
+    var noVoice = document.createElement('p');
+    noVoice.id = 'bridget-novoice';
+    noVoice.textContent = 'entrée vocale indisponible';
+    noVoice.hidden = !!Rec;
+    if (!Rec) mic.disabled = true;
+    mic.onpointerdown = function (ev) {
       if (ev) { ev.preventDefault(); ev.stopPropagation(); }
       startMic(Rec);
     };
+    mic.onpointerup = mic.onpointercancel = mic.onpointerleave = function () { stopMic(); };
     var send = document.createElement('button');
     send.id = 'bridget-send';
     send.type = 'submit';
     send.textContent = 'Envoyer';
+    var voices = document.createElement('label');
+    voices.id = 'bridget-voices';
+    voices.textContent = 'Voix ';
+    var voiceSel = document.createElement('select');
+    voiceSel.id = 'bridget-voice';
+    voiceSel.setAttribute('aria-label', 'Voix de Brigitte');
+    var hear = document.createElement('button');
+    hear.id = 'bridget-hear';
+    hear.type = 'button';
+    hear.textContent = 'Écouter';
+    function fillVoices() {
+      var cur = '';
+      try { cur = localStorage.getItem(VOICE_KEY) || ''; } catch (e) {}
+      var list = femaleVoices();
+      voiceSel.textContent = '';
+      list.forEach(function (v) {
+        var o = document.createElement('option');
+        o.value = v.name;
+        o.textContent = v.name + ' · ' + (v.lang || '');
+        if (v.name === cur) o.selected = true;
+        voiceSel.appendChild(o);
+      });
+      if (!list.length) {
+        var empty = document.createElement('option');
+        empty.value = '';
+        empty.textContent = 'aucune voix féminine installée';
+        voiceSel.appendChild(empty);
+      }
+    }
+    fillVoices();
+    if (window.speechSynthesis) window.speechSynthesis.addEventListener('voiceschanged', fillVoices);
+    voiceSel.onchange = function () {
+      try { localStorage.setItem(VOICE_KEY, voiceSel.value || ''); } catch (e) {}
+    };
+    hear.onclick = function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      try { localStorage.setItem(VOICE_KEY, voiceSel.value || ''); } catch (e) {}
+      speak('Bonjour, je suis Brigitte.');
+    };
+    voices.appendChild(voiceSel);
+    voices.appendChild(hear);
     form.appendChild(inputEl);
     form.appendChild(mic);
     form.appendChild(send);
+    form.appendChild(noVoice);
+    form.appendChild(voices);
     form.onsubmit = function (ev) {
       if (ev) ev.preventDefault();
       var value = inputEl.value;
@@ -996,29 +1066,41 @@
     }, function () { say(nowhere); return 'unanswered'; });
   }
 
+  var liveRec = null;
+  function stopMic() {
+    if (!liveRec) return;
+    try { liveRec.stop(); } catch (e) {}
+    liveRec = null;
+  }
   function startMic(Rec) {
     if (!Rec) {
-      say('Le micro n’est pas disponible ici. Écris ta demande.');
+      var note = document.getElementById('bridget-novoice');
+      if (note) note.hidden = false;
       return;
     }
+    if (liveRec) return;
     var rec;
     try { rec = new Rec(); } catch (e) {
       say('Le micro ne démarre pas. Écris ta demande.');
       return;
     }
     rec.lang = 'fr-CA';
+    rec.continuous = false;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = function (ev) {
       var said = '';
       try { said = ev.results[0][0].transcript || ''; } catch (e2) { said = ''; }
+      liveRec = null;
       if (said) voiceModel(said);
     };
-    rec.onerror = function () { say('Je n’ai pas entendu. Tu peux écrire ta demande.'); };
+    rec.onend = function () { liveRec = null; };
+    rec.onerror = function () { liveRec = null; say('Je n’ai pas entendu. Tu peux écrire ta demande.'); };
     try {
+      liveRec = rec;
       rec.start();
-      say('Je t’écoute.');
     } catch (err) {
+      liveRec = null;
       say('Le micro ne démarre pas. Écris ta demande.');
     }
   }
