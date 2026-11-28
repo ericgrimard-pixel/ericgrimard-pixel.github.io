@@ -450,7 +450,7 @@ const ATTR=[
 ];
 const FOURIER_LINES=['fs0','fs1','fs2','fl0','fl1','fl2'];
 const S={
-  mode:TWO?'free':'fourier',km:true,
+  mode:TWO?'free':'fourier',km:false,
   assign:HK?['pts','gp','toi','g','a','pm','ppg','shots','age','km']:GC?DATA.assign.slice():TWO?['lprice','lvol','tv1','ytd','ytd','lvol','ytd','lprice','tv1','km']:['ytd','vol20','tv20','dd','mom20','lvol','ret1','ret5','lprice','km'],
   cut:ATTR.map(()=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1})),
   open:0,session:null,records:[],
@@ -467,7 +467,7 @@ const S={
 };
 const eff=k=>{
   if(S.mode==='fourier'&&k>=3&&k<=8)return FOURIER_LINES[k-3];
-  if(k===9&&(S.km||S.mode==='fourier'))return 'km';
+  if(k===9&&S.mode==='fourier')return 'km';
   return S.assign[k];
 };
 
@@ -1811,10 +1811,12 @@ function applyObj(o,d0,d1,t,dt){
   paint(o,za(5),zb(5),za(9),zb(9),t);
   const dim=focusDim(o);
   const pf=(p0&&p1?1:(p0?1-t:t))*bk;
+  let kmOp=1;
+  if(S.km){let s=0;for(let k=0;k<9;k++)s+=(v(k)+1)*.5;kmOp=s/9}
   /* rev. 23.17 (Éric via Grok, 27 Nov.): the object of consideration and the system's objects must be evident — edges raised */
-  if(o.kind===1){const fo=dim*pf;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
-  else{o.edgeMat.opacity=Math.min(1,dim*pf);o.faceMat.opacity=.45*dim*pf}
-  syncRings(o, .95*dim*pf);
+  if(o.kind===1){const fo=dim*pf*kmOp;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
+  else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=.45*dim*pf*kmOp}
+  syncRings(o, .95*dim*pf*kmOp);
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
@@ -1942,8 +1944,8 @@ function applyLinks(){
 /* ---------------- UI: attribute rack ---------------- */
 const rack=$('rack');rack.innerHTML='';
 function lineOptions(k){
-  let h=LINES.filter(l=>AVAIL.includes(l.id)).map(l=>`<option value="${l.id}">${esc(l.label)}</option>`).join('');
-  if(k===9)h=`<option value="km">Kobayashi Maru · collapse</option>`+h;
+  const seen={};
+  let h=LINES.filter(l=>AVAIL.includes(l.id)&&!seen[l.id]&&(seen[l.id]=1)).map(l=>`<option value="${l.id}">${esc(l.label)}</option>`).join('');
   return h;
 }
 /* Icon tiles (Éric, 9 and 10 Nov.): the strip stays on the extreme left; a click on an icon develops, to its right, the choice
@@ -1983,15 +1985,15 @@ ATTR.forEach((A,k)=>{
   d.addEventListener('click',()=>{if(APPEL.classList.contains('gOpen')&&S.open===k){setGOpen(false);return}
     S.open=k;refreshRack();setGOpen(true);drawGauss();placeFly();renderFiche()});
 });
-$('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;if(k===9)S.km=e.target.value==='km';S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche()});
+$('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche()});
 function refreshRack(){
   ATTR.forEach((A,k)=>rack.children[k].setAttribute('aria-pressed',S.open===k?'true':'false'));
   const k=S.open,id=eff(k),sel=$('asel');
   sel.innerHTML=lineOptions(k);
   if(!sel.querySelector(`option[value="${id}"]`)){const o=document.createElement('option');o.value=id;o.textContent=LINEINFO[id].label;sel.appendChild(o)}
   sel.value=id;
-  sel.disabled=!!S.session||(S.mode==='fourier'&&k>=3)||(k===9&&S.km);
-  sel.title=!sel.disabled?'':S.session?'Session ouverte : les analyses sont fixées':(S.mode==='fourier'&&k>=3)?'Mode Fourier : cet attribut reçoit sa ligne dérivée ; passer en mode Libre pour choisir':'Kobayashi Maru : la saturation porte le collapse ; décocher pour choisir';
+  sel.disabled=S.mode==='fourier'&&k>=3;
+  sel.title=sel.disabled?'Mode Fourier : cet attribut reçoit sa ligne dérivée ; passer en mode Libre pour choisir':'';
 }
 function zoneCounts(k,d){const c=[0,0,0,0,0];for(let i=0;i<N1;i++){const j=i*F+d;if(PRES[j])c[zoneOf(V[j*10+k])]++}return c}
 function refreshZbars(d){
@@ -2159,21 +2161,14 @@ const gm=$('gvolMinus'),gp=$('gvolPlus');if(gm)gm.addEventListener('click',()=>b
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
 paintScope();
 function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche()}
-const mF=$('mFourier'),mFr=$('mFree'),kmEl=$('km'),sess=$('session');
+const mF=$('mFourier'),mFr=$('mFree'),kmEl=$('km');
 if(mF)mF.addEventListener('click',()=>setMode('fourier'));
 if(mFr)mFr.addEventListener('click',()=>setMode('free'));
-if(kmEl)kmEl.addEventListener('change',e=>{if(S.session)return;S.km=e.target.checked;if(!S.km&&S.assign[9]==='km')S.assign[9]=HK?'pim':GC?(DATA.kmAlt||DATA.cols[0]):'ret1';if(S.km)S.assign[9]='km';S.cut[9].auto=true;rebuild();syncControls();drawGauss();renderFiche()});
-if(sess)sess.addEventListener('click',()=>{
-  if(S.session){S.session=null}
-  else{S.session={ouverte:new Date().toISOString(),mode:S.mode,kobayashi:S.km||S.mode==='fourier',attributs:ATTR.map((A,k)=>({k:k+1,nom:A.name,ligne:eff(k),bornes:S.cut[k].c.slice(),queues:[S.cut[k].lo,S.cut[k].hi]}))};S.records.push(S.session)}
-  syncControls();drawGauss();renderFiche();
-});
+if(kmEl)kmEl.addEventListener('change',e=>{S.km=e.target.checked;dirty=true;});
 function syncControls(){
-  if(mF){mF.setAttribute('aria-pressed',S.mode==='fourier');mF.disabled=!!S.session||TWO;mF.title=TWO?'Ce système n\'a que deux prises.':'';}
-  if(mFr){mFr.setAttribute('aria-pressed',S.mode==='free');mFr.disabled=!!S.session;}
-  if($('selT0'))$('selT0').disabled=!!S.session;if($('selT1'))$('selT1').disabled=!!S.session;
-  if(kmEl){kmEl.checked=S.km||S.mode==='fourier';kmEl.disabled=!!S.session||S.mode==='fourier';}
-  if(sess){sess.setAttribute('aria-pressed',!!S.session);sess.textContent=S.session?'Session ouverte':'Ouvrir la session';}
+  if(mF){mF.setAttribute('aria-pressed',S.mode==='fourier');mF.disabled=!!TWO;mF.title=TWO?'Ce système n\'a que deux prises.':'';}
+  if(mFr){mFr.setAttribute('aria-pressed',S.mode==='free');mFr.disabled=false;}
+  if(kmEl){kmEl.checked=!!S.km;kmEl.disabled=false;}
   refreshRack();
 }
 

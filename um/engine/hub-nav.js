@@ -422,7 +422,6 @@
    envoyé, aucune API, um/index.html ne change que par sa version. Inséré dans #um-rg-foot (pas un enfant direct de #right),
    donc l'ordre de v20.86–v20.88 et son observateur ne bougent pas. */
 (function(){
-  return; /* 27 nov 22:37 : « la porte » retirée de l'écran. */
   const L=[['/um/door/','La porte / The door'],
            ['/um/door/um-invite-demo-v2.html','Parcours de l\u2019invité v2 / Invitee journey (démo lundi)'],
            ['/um/door/15c/','Maquette 15c'],
@@ -541,7 +540,23 @@
     if(!dC||!nav||!lay){ if(++tries<60) setTimeout(unify,250); return; }
     const rC2=row('um-u-c2','Classe 2 · objets — un clic : sélection · deux clics : plonger',dC);
     const rSys=row('um-u-sys','Pôles · zones · systèmes',dC,rC2);
-    /* 27 nov 22:37 : invitations retirées. #sys et #hubHome restent dans la barre (v21.07/v21.09). */
+    if(!$('um-invite-first')){
+      const a=document.createElement('a'); a.id='um-invite-first'; a.className='um-u-a';
+      a.href='/um/door/invite-email-v2/'; a.target='_blank'; a.rel='noopener';
+      a.textContent='✉ Invitation';
+      a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
+      rSys.appendChild(a);
+    }
+    if(!$('um-invite-left')){
+      const left=$('left');
+      if(left){
+        const a=document.createElement('a'); a.id='um-invite-left';
+        a.href='/um/door/invite-email-v2/'; a.target='_blank'; a.rel='noopener';
+        a.textContent='✉ Invitation';
+        a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
+        left.insertBefore(a, left.firstChild);
+      }
+    }
     if(nav.parentNode!==rSys) rSys.appendChild(nav);
     const dS=$('um-rg-sante'); if(dS&&!dS.dataset.u91){ dS.open=false; dS.dataset.u91='1'; }
     c2();
@@ -564,7 +579,9 @@
     return a.filter(function(c){ return c&&c.id&&c.name&&(c.parts||[]).some(function(p){ return !p.sys||p.sys===sys; }); });
   }
   function addMines(r,sys){
+    const seenMine={};
     mineHere(sys).forEach(function(c){
+      if(seenMine[c.id]) return; seenMine[c.id]=1;
       const b=document.createElement('button'); b.type='button'; b.dataset.mine=c.id; b.textContent='✦ '+c.name;
       b.title='✦ '+c.name;
       b.addEventListener('click',function(){
@@ -581,13 +598,13 @@
     const mines=mineHere(p.sys);
     const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
-    if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); ensureAct(r); return; } sig=s;
+    if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); return; } sig=s;
     const h=r.firstChild; r.innerHTML=''; r.appendChild(h);
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
-    list.forEach(v=>{ const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
+    const seenC2={};
+    list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
       b.setAttribute('aria-pressed',v.idx===(p.sel&&p.sel.kind===2?p.sel.idx:-1)?'true':'false'); b.title='Un clic : sélection · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act); r.appendChild(b); });
     addMines(r,p.sys);
-    ensureAct(r);
   }
   /* Un clic : sélection de l'objet par le crochet public du moteur (window.__umSelect = select() : carte, fiche, surbrillance).
      Deux clics : plonger, même appel que le moteur pour une Classe 2 (ascendOrEnter → switchSys(class2Floor(idx))).
@@ -691,6 +708,8 @@
 (function(){
   const st=new Map();
   const vol=new Map();
+  const tyByIdx=new Map();
+  const TYN={sec:'secteurs',cty:'pays',ind:'industries',genre:'genres',key:'tonalités',mode:'modes',conf:'conférences',div:'divisions',club:'clubs',nat:'nationalités',pos:'positions',assoc:'associations',league:'ligues'};
   const NEXT={on:'ghost',ghost:'off',off:'on'};
   const WORD={on:'visible',ghost:'fantôme',off:'masqué'};
   let mines=[];
@@ -700,6 +719,7 @@
   function of(kind,idx){
     const s=sys();
     if((kind===1||kind===2)&&st.has(s+'|'+kind+':'+idx)) return st.get(s+'|'+kind+':'+idx);
+    if(kind===2){ const ty=tyByIdx.get(s+'|'+idx); if(ty&&st.has(s+'|2ty:'+ty)) return st.get(s+'|2ty:'+ty); }
     if(kind===1||kind===2){
       for(let i=0;i<mines.length;i++){
         const m=mines[i], v=st.get('mine:'+m.id);
@@ -740,7 +760,7 @@
   function activateAllC2(){
     const s=sys();
     for(const k of [...st.keys()]){
-      if(k===s+'|2'||k.indexOf(s+'|2:')===0||k.indexOf('mine:')===0) st.delete(k);
+      if(k===s+'|2'||k.indexOf(s+'|2:')===0||k.indexOf(s+'|2ty:')===0||k.indexOf('mine:')===0) st.delete(k);
     }
     loadMines();
     if(window.__umActivateC2) window.__umActivateC2();
@@ -752,7 +772,7 @@
     css.textContent='#um-c2-pin{flex:0 0 auto;display:flex;flex-direction:column;height:min(56vh,460px);min-height:220px;max-height:min(56vh,460px);overflow:hidden;border:1px solid #e8c872;border-radius:8px;background:#0a1019}'
     +'#um-agg{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 9px;overflow:auto;flex:1 1 auto;min-height:0;border-bottom:1px solid #2a3340}'
     +'#um-c2-pin #um-u-mine{flex:0 0 auto;background:#0a1019}'
-    +'#um-act-c2,#um-act-c2b{flex:1 1 100%;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
+    +'#um-act-c2b,#um-ghost-c2,#um-hide-c2{flex:1 1 100%;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
     +'#um-agg .um-u-h{flex:1 1 100%;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg label{font:600 12px/1.3 system-ui,sans-serif}'
     +'#um-agg .um-gset{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}'
@@ -776,7 +796,12 @@
   function stateOf(key){
     const k=keyOf(key);
     if(st.has(k)) return st.get(k);
-    if(key.indexOf('2:')===0 && st.has(sys()+'|2')) return st.get(sys()+'|2');
+    if(key.indexOf('2:')===0){
+      const ty=tyByIdx.get(sys()+'|'+key.slice(2));
+      if(ty&&st.has(sys()+'|2ty:'+ty)) return st.get(sys()+'|2ty:'+ty);
+      if(st.has(sys()+'|2')) return st.get(sys()+'|2');
+    }
+    if(key.indexOf('2ty:')===0 && st.has(sys()+'|2')) return st.get(sys()+'|2');
     if(key.indexOf('mine:')===0 && st.has(sys()+'|2')) return st.get(sys()+'|2');
     if(key.indexOf('1:')===0 && st.has(sys()+'|1')) return st.get(sys()+'|1');
     return 'on';
@@ -883,10 +908,30 @@
     const act=document.createElement('button'); act.type='button'; act.id='um-act-c2b'; act.textContent='Activer toute la Classe 2';
     act.addEventListener('click', activateAllC2);
     box.appendChild(act);
-    (data.c2||[]).forEach(function(c){ row(box,'2:'+c.idx,'Classe 2 · '+c.name,true); });
+    function setClass2(state){
+      const s=sys();
+      for(const k of [...st.keys()]){
+        if(k===s+'|2'||k.indexOf(s+'|2:')===0||k.indexOf(s+'|2ty:')===0||k.indexOf('mine:')===0) st.delete(k);
+      }
+      if(state!=='on') st.set(s+'|2', state);
+      loadMines();
+      if(window.__umAggRefresh) window.__umAggRefresh();
+      render();
+    }
+    const ghostAll=document.createElement('button'); ghostAll.type='button'; ghostAll.id='um-ghost-c2'; ghostAll.textContent='Fantôme toute la Classe 2';
+    ghostAll.addEventListener('click', function(){ setClass2('ghost'); });
+    const hideAll=document.createElement('button'); hideAll.type='button'; hideAll.id='um-hide-c2'; hideAll.textContent='Masquer toute la Classe 2';
+    hideAll.addEventListener('click', function(){ setClass2('off'); });
+    box.appendChild(ghostAll); box.appendChild(hideAll);
+    const seen={};
+    (data.c2||[]).forEach(function(c){ if(c.ty){ seen[c.ty]=1; tyByIdx.set(sys()+'|'+c.idx, c.ty); } });
+    Object.keys(seen).forEach(function(ty){ row(box,'2ty:'+ty,'Classe 2 · '+(TYN[ty]||ty)); });
+    const seenObj={};
+    (data.c2||[]).forEach(function(c){ if(seenObj[c.idx]) return; seenObj[c.idx]=1; row(box,'2:'+c.idx,'Classe 2 · '+c.name,true); });
     const here=sys();
+    const seenMineRow={};
     loadMines().forEach(function(c){
-      if(!c||!c.id||!c.name) return;
+      if(!c||!c.id||!c.name||seenMineRow[c.id]) return; seenMineRow[c.id]=1;
       if(!(c.parts||[]).some(function(p){ return !p.sys||p.sys===here; })) return;
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
