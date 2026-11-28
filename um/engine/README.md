@@ -1,6 +1,11 @@
-# MANIFESTATION ENGINE — Hub v21.13
+# MANIFESTATION ENGINE — Hub v21.14
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13`. Next free number: `v21.14`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14`. Next free number: `v21.15`.
+
+## Ce qui est nouveau en v21.14 (à démontrer)
+
+1. Un seul bouton Brigitte ouvre la conversation. Le micro est appuyé pour parler, puis relâché. Elle répond à voix haute. La voix féminine se choisit dans la liste et reste dans ce navigateur. Sans reconnaissance vocale, la page dit « entrée vocale indisponible » et le texte reste.
+2. Volume − / + a les portées Tous, Classe 1 et Classe 2. Fantôme − / + a les mêmes portées. Choix n'est plus là. ＋ Créer reste.
 
 ## Ce qui est nouveau en v21.13 (à démontrer)
 

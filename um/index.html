@@ -2,8 +2,8 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.13">
-<!-- um-deploy: v21.13 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -->
+<meta name="um-build" content="v21.14">
+<!-- um-deploy: v21.14 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -362,7 +362,7 @@ body.um-menu #hub-up{display:none!important}
       <label class="take" id="gtauBox" hidden>Mémoire <select id="gtau" aria-label="Mémoire des fantômes"><option value="0" selected>toute la période</option><option value="63">63 séances</option><option value="20">20 séances</option><option value="5">5 séances</option></select></label>
       <button id="gContact" type="button" hidden title="Règle le Volume pour qu'au plus serré du système deux fantômes d'une même traîne se touchent bord à bord (×1)">Volume au contact</button>
       <label class="take" id="thrBox" hidden>Lancer <select id="thr" aria-label="Horizon du lancer devant l'objet"><option value="0">non</option><option value="5">5 séances</option><option value="10" selected>10 séances</option><option value="20">20 séances</option></select><select id="thrW" aria-label="Poids porté par les objets de Classe 2"><option value="tv" selected>poids : valeur échangée</option><option value="eq">poids : égal</option></select></label>
-      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie."><b>Volume</b><span id="vol-scope" role="group" aria-label="Portée du volume"><button id="vol-scope-all" type="button" aria-pressed="true">Tous</button><button id="vol-scope-c2" type="button" aria-pressed="false">Classe 2</button><button id="vol-scope-pick" type="button" aria-pressed="false">Choix</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b><button id="gvolMinus" type="button" aria-label="Réduire les fantômes">Fantôme −</button><button id="gvolPlus" type="button" aria-label="Grossir les fantômes">Fantôme +</button><b id="gvolScopeFactor">×1</b></span>
+      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie."><b>Volume</b><span id="vol-scope" role="group" aria-label="Portée du volume"><button id="vol-scope-all" type="button" aria-pressed="true">Tous</button><button id="vol-scope-c1" type="button" aria-pressed="false">Classe 1</button><button id="vol-scope-c2" type="button" aria-pressed="false">Classe 2</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b><button id="gvolMinus" type="button" aria-label="Réduire les fantômes">Fantôme −</button><button id="gvolPlus" type="button" aria-label="Grossir les fantômes">Fantôme +</button><b id="gvolScopeFactor">×1</b></span>
     </div>
     <div class="readouts">
       <button id="tgL" type="button" aria-pressed="true" title="Masquer ou afficher le panneau des attributs (touche [)">◧ Attributs</button>
@@ -494,11 +494,11 @@ body.um-menu #hub-up{display:none!important}
 <script src="seed/seed-adapter.js?v=21.09"></script>
 <script src="seed/c4-ghost-motion.js?v=21.09"></script>
 <script src="seed/model-panel.js?v=21.09"></script>
-<script src="engine/engine.js?v=21.12"></script>
+<script src="engine/engine.js?v=21.14"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
 <script src="engine/hub-nav.js?v=21.13"></script>
 <script src="engine/more-text.js?v=21.10"></script>
 <script src="engine/universe-bar.js?v=21.12"></script>
 <script src="bridget/bridget-hub.js?v=21.07"></script>
-<script src="engine/bridget-demo.js?v=21.13"></script>
+<script src="engine/bridget-demo.js?v=21.14"></script>
 </body></html>

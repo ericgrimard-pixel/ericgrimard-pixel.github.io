@@ -463,7 +463,7 @@ const S={
   layers:{c1:true,sec:true,cty:true,ind:false,genre:true,key:false,mode:false,expl:false,tsig:false,conf:true,assoc:true,league:true,lvl:false,mv:false,div:true,club:true,nat:true,pos:true,drnd:false,dyr:false,age:false,hand:false,xfer:false,ptrail:false,c3:true,c4:true,bounds:true,trails:false,ghost:true,gpaths:false,tlabels:true,links:true,labels:true,spacing:true,z0:false,z0c2:true,z0c3:true,c4v:false,c3d:false,micro:true,c4gh:true}, /* rev. 23.12 (Éric, 11 Nov., 13 h 38): on opening, no line between the objects; each one is a layer to switch on. Rev. 23.13: the LNH transfer trail too. Rev. 23.19: the central object's trajectory ghost is a layer, silent when no drift applies. */
   thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
-  volScope:'all',volAll:1,volC2:1,gScope:'all',gAll:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0}
+  volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0}
 };
 const eff=k=>{
   if(S.mode==='fourier'&&k>=3&&k<=8)return FOURIER_LINES[k-3];
@@ -1406,6 +1406,7 @@ function repAllow(){if(N1<=150)return null;const s=S.sel;return new Set(s&&s.kin
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
 function ghostFactor(kind,idx){
   if(S.gScope==='c2')return S.gC2||1;
+  if(S.gScope==='c1')return S.gC1||1;
   if(S.gScope==='pick'){
     if(kind===2&&S.gOn[idx])return S.gPick[idx]||1;
     if(kind===1){for(let ci=0;ci<CARDS.length;ci++){if(S.gOn[ci]&&CARDS[ci].mset&&CARDS[ci].mset.has(idx))return S.gPick[ci]||1}}
@@ -2087,25 +2088,24 @@ function scheduleSpacing(lazy){ /* while the knob turns, the spacing is recomput
 }
 function applyMeshVol(){
   WORLD.scale.setScalar(1);
-  const a=S.volAll,c=S.volAll*S.volC2;
-  O1.forEach(o=>{o.root.scale.setScalar(a*objMul(1,o.idx,'ov'));if(o.hit)o.hit.scale.setScalar(1)});
+  const a=S.volAll,c1=a*(S.volC1||1),c=a*(S.volC2||1);
+  O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov'));if(o.hit)o.hit.scale.setScalar(1)});
   O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov'));if(o.hit)o.hit.scale.setScalar(1)});
   C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
   const gs=a*S.gAll;
   if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=gs;
   if(typeof SGREP!=='undefined'&&SGREP.U)SGREP.U.uSize.value=gs;
   if(typeof publishGhostMetrics==='function')publishGhostMetrics();
-  window.__umVol={all:+a.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope};
+  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
 window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o.root?+o.root.scale.x.toFixed(4):0};
 function setExp(E,fromSlider){
   E=Math.max(.05,Math.min(1000,+E||1));
-  const c2=S.volScope==='c2';
-  if(c2)S.volC2=E;else S.volAll=E;
+  if(S.volScope==='c2')S.volC2=E;else if(S.volScope==='c1')S.volC1=E;else S.volAll=E;
   S.exp=E;window.__umExp=S.volAll;
   applyMeshVol();
-  if(c2&&TWO&&S.sghost)buildShortGhost();
+  if((S.volScope==='c1'||S.volScope==='c2')&&TWO&&S.sghost)buildShortGhost();
   try{localStorage.setItem('um.volume',String(S.volAll))}catch(e){}
   if(!fromSlider)$('vol').value=Math.round(Math.max(-200,Math.min(400,Math.log2(E)*100)));
   $('volNum').value=E>=10?E.toFixed(1):E.toFixed(2);
@@ -2118,25 +2118,25 @@ $('volNum').addEventListener('change',e=>setExp(e.target.value));
 $('volMinus').addEventListener('click',()=>setExp(S.exp/1.25));
 $('volPlus').addEventListener('click',()=>setExp(S.exp*1.25));
 function paintScope(){
-  const active=S.gScope==='pick'?'pick':S.volScope;
-  [['vol-scope-all','all'],['vol-scope-c2','c2'],['vol-scope-pick','pick']].forEach(([id,k])=>{
+  const active=S.volScope==='c1'||S.volScope==='c2'?S.volScope:'all';
+  [['vol-scope-all','all'],['vol-scope-c1','c1'],['vol-scope-c2','c2']].forEach(([id,k])=>{
     const b=$(id);if(!b)return;b.setAttribute('aria-pressed',k===active?'true':'false');
   });
-  const g=S.gScope==='c2'?S.gC2:S.gScope==='pick'?null:S.gAll;
-  const ge=$('gvolScopeFactor');if(ge)ge.textContent=g==null?'mixte':'×'+(g>=10?g.toFixed(1):g.toFixed(2));
-  const n=Object.keys(S.gOn).filter(k=>S.gOn[k]).length;
-  const pk=$('vol-scope-pick');if(pk)pk.textContent=n?'Choix ('+n+')':'Choix';
+  const g=S.gScope==='c2'?S.gC2:S.gScope==='c1'?(S.gC1||1):S.gAll;
+  const ge=$('gvolScopeFactor');if(ge)ge.textContent='×'+(g>=10?g.toFixed(1):g.toFixed(2));
 }
 function setScope(k){
-  if(k==='pick'){S.gScope='pick';openChoix();}
-  else{S.volScope=k;S.gScope=k;S.exp=k==='c2'?S.volC2:S.volAll;setExp(S.exp);const p=$('vol-scope-panel');if(p)p.hidden=true}
+  if(k!=='all'&&k!=='c1'&&k!=='c2')return;
+  S.volScope=k;S.gScope=k;S.exp=k==='c2'?S.volC2:k==='c1'?(S.volC1||1):S.volAll;setExp(S.exp);
+  const p=$('vol-scope-panel');if(p)p.hidden=true;
   paintScope();
 }
 function bumpGhost(dir){
   const f=dir>0?1.25:1/1.25;
-  if(S.gScope==='c2')S.gC2=Math.max(.05,Math.min(1000,S.gC2*f));
-  else if(S.gScope==='pick'){Object.keys(S.gOn).forEach(ci=>{if(S.gOn[ci])S.gPick[ci]=Math.max(.05,Math.min(1000,(S.gPick[ci]||1)*f))})}
-  else S.gAll=Math.max(.05,Math.min(1000,S.gAll*f));
+  const clamp=v=>Math.max(.05,Math.min(1000,v));
+  if(S.gScope==='c2'){S.gC2=clamp((S.gC2||1)*f);if(window.__umGhostClass)__umGhostClass.setVol(2,clamp((S.gvolK[2]||1)*f));}
+  else if(S.gScope==='c1'){S.gC1=clamp((S.gC1||1)*f);if(window.__umGhostClass)__umGhostClass.setVol(1,clamp((S.gvolK[1]||1)*f));}
+  else S.gAll=clamp((S.gAll||1)*f);
   applyMeshVol();if(TWO&&S.sghost)buildShortGhost();else if(S.ghost)buildReplicas();paintScope();dirty=true;
 }
 function openChoix(){
@@ -2154,7 +2154,7 @@ function openChoix(){
   p.querySelector('#vol-scope-alloff').onclick=()=>{S.gOn={};openChoix();paintScope();if(S.ghost)buildReplicas()};
   p.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{S.gOn[inp.dataset.ci]=inp.checked;if(!inp.checked)delete S.gPick[inp.dataset.ci];paintScope();if(S.ghost)buildReplicas()});
 }
-['all','c2','pick'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
+['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
 const gm=$('gvolMinus'),gp=$('gvolPlus');if(gm)gm.addEventListener('click',()=>bumpGhost(-1));if(gp)gp.addEventListener('click',()=>bumpGhost(1));
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
 paintScope();
