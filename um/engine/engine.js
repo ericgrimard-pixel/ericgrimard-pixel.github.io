@@ -1272,9 +1272,9 @@ void main(){if(vA<0.003)discard;gl_FragColor=vec4(vCol,min(1.0,vA));}`,
    copies appear along the line. Ghosts carry no symbol and no information: those stay with the leading object.
    Thrown ghosts (the throw ahead) are drawn hollow: edges only. */
 function makeReps(){
-  const U={uCur:{value:0},uT0:{value:0},uTau:{value:0},uGain:{value:.5},uSel:{value:-1},uSize:{value:1},uAll:{value:0}};
-  const VS=`attribute vec3 iPos;attribute vec4 iQ;attribute float iS;attribute vec3 iCol;attribute float aDay;attribute float aTk;attribute float aOut;attribute float aOrg;attribute float aVol;attribute float aScale;
-uniform float uCur;uniform float uT0;uniform float uTau;uniform float uGain;uniform float uSel;uniform float uSize;uniform float uFace;uniform float uAll;
+  const U={uCur:{value:0},uT0:{value:0},uTau:{value:0},uGain:{value:.5},uSel:{value:-1},uSize:{value:1},uAll:{value:0},uMulti:{value:0}};
+  const VS=`attribute vec3 iPos;attribute vec4 iQ;attribute float iS;attribute vec3 iCol;attribute float aDay;attribute float aTk;attribute float aOut;attribute float aOrg;attribute float aVol;attribute float aScale;attribute float aPick;
+uniform float uCur;uniform float uT0;uniform float uTau;uniform float uGain;uniform float uSel;uniform float uSize;uniform float uFace;uniform float uAll;uniform float uMulti;
 varying vec3 vCol;varying float vA;
 vec3 qrot(vec4 q,vec3 v){return v+2.0*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){
@@ -1286,7 +1286,8 @@ void main(){
      If the trail fades correctly from head to origin, the Z0 transposition is coherent: the gradient is the built-in check. */
   float g=1.0;if(uAll<0.5){float span=max(0.001,uCur-aOrg);g=mix(0.1,1.0,clamp((aDay-aOrg)/span,0.0,1.0));}
   a*=g*aVol;
-  if(uSel>-0.5){a=abs(aTk-uSel)<0.5?min(1.0,max(a,0.12)*2.2):a*0.22;}
+  if(uMulti>0.5){a=aPick>0.5?min(1.0,max(a,0.12)*2.2):a*0.22;}
+  else if(uSel>-0.5){a=abs(aTk-uSel)<0.5?min(1.0,max(a,0.12)*2.2):a*0.22;}
   vA=a*(uFace>0.5?0.3:1.0);vCol=iCol*(0.35+0.65*g);
   vec3 p=position*uSize*aScale;p.y*=iS;p=qrot(iQ,p)+iPos;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
@@ -1299,13 +1300,13 @@ void main(){
     const mk=(base,isFace)=>{const ig=new THREE.InstancedBufferGeometry();if(base.index)ig.setIndex(base.index);ig.setAttribute('position',base.attributes.position);ig.instanceCount=0;
       const o=isFace?new THREE.Mesh(ig,mf):new THREE.LineSegments(ig,me);o.frustumCulled=false;o.renderOrder=isFace?1:2;set.group.add(o);Z.objs.push(o)};
     g.faces.forEach(f=>mk(f,true));g.edges.forEach(e=>mk(e,false));set.zones.push(Z)}
-  const AT={iPos:3,iQ:4,iS:1,iCol:3,aDay:1,aTk:1,aOut:1,aOrg:1,aVol:1,aScale:1};
+  const AT={iPos:3,iQ:4,iS:1,iCol:3,aDay:1,aTk:1,aOut:1,aOrg:1,aVol:1,aScale:1,aPick:1};
   set.fill=function(list){
     const per=[[],[],[],[],[]];for(let k=0;k<list.n;k++){const z=list.zone(k);if(z>=0)per[z].push(k)}set.n=0;
-    const o={pos:[0,0,0],q:[0,0,0,1],s:1,col:[1,1,1],day:0,tk:0,out:0,org:0,vol:1,sc:1};
+    const o={pos:[0,0,0],q:[0,0,0,1],s:1,col:[1,1,1],day:0,tk:0,out:0,org:0,vol:1,sc:1,pick:0};
     per.forEach((ix,z)=>{const n=ix.length,A={};set.n+=n;
       Object.keys(AT).forEach(key=>{A[key]=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*AT[key]),AT[key])});
-      ix.forEach((k,m)=>{o.sc=1;list.get(k,o);A.iPos.array.set(o.pos,m*3);A.iQ.array.set(o.q,m*4);A.iS.array[m]=o.s;A.iCol.array.set(o.col,m*3);A.aDay.array[m]=o.day;A.aTk.array[m]=o.tk;A.aOut.array[m]=o.out;A.aOrg.array[m]=o.org;A.aVol.array[m]=o.vol;A.aScale.array[m]=o.sc||1});
+      ix.forEach((k,m)=>{o.sc=1;o.pick=0;list.get(k,o);A.iPos.array.set(o.pos,m*3);A.iQ.array.set(o.q,m*4);A.iS.array[m]=o.s;A.iCol.array.set(o.col,m*3);A.aDay.array[m]=o.day;A.aTk.array[m]=o.tk;A.aOut.array[m]=o.out;A.aOrg.array[m]=o.org;A.aVol.array[m]=o.vol;A.aScale.array[m]=o.sc||1;A.aPick.array[m]=o.pick||0});
       set.zones[z].objs.forEach(ob=>{const g=ob.geometry;Object.keys(A).forEach(key=>g.setAttribute(key,A[key]));g.instanceCount=n});
     });
   };
@@ -1391,7 +1392,7 @@ function buildShortGhost(){
       const ca=satRGB(zoneOf(src[r.A+5]),LV.sat[zoneOf(src[r.A+9])]),cb=satRGB(zoneOf(src[r.B+5]),LV.sat[zoneOf(src[r.B+9])]);
       o.pos[0]=r.x;o.pos[1]=r.y;o.pos[2]=r.z;o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=Lz(LV.stretch,4);
       o.col[0]=CY(ca[0],cb[0],r.u);o.col[1]=CY(ca[1],cb[1],r.u);o.col[2]=CY(ca[2],cb[2],r.u);o.day=r.day;o.tk=r.idx;o.out=0;o.org=1-SG.len-SG.orgPad;
-      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);
+      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);o.pick=S.pickSet&&S.pickSet.has(r.kind+':'+r.idx)?1:0;
       if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc}});
   SGREP.c1A=c1A;SGREP.c2A=c2A;
   syncGhostGap(false);publishGhostMetrics();
@@ -1399,11 +1400,12 @@ function buildShortGhost(){
 function sgFrame(){
   if(TWO&&S.sghost&&Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.004)buildShortGhost(); /* v20.84: the trail follows the run and the slider */
   const on=TWO&&SGREP.n>0&&(!!S.sghost||!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost')))&&S.layers.c1!==false;SGREP.group.visible=on;if(!on)return;
-  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;
+  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
   publishGhostMetrics();
 }
 /* Large systems: the copies unfold for the chosen stock, or for the members of the chosen Class 2 object. */
-function repAllow(){if(N1<=150)return null;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2?CARDS[s.idx].members:[])}
+function pickObjects(){if(!S.pickSet)return false;for(const k of S.pickSet){const c=k.charAt(0);if(c==='1'||c==='2')return true}return false}
+function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
 /* Ghost size factor, same scopes as the objects. Classe 2 keeps the extra gC2 on every Class 1
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
 function ghostFactor(kind,idx){
@@ -1436,7 +1438,7 @@ function buildReplicas(){
       e.set(L(LV.pitch,6),Math.PI/2-az,-L(LV.roll,8),'YXZ');q.setFromEuler(e);
       const ca=satRGB(zoneOf(V[A+5]),LV.sat[zoneOf(V[A+9])]),cb=satRGB(zoneOf(V[B+5]),LV.sat[zoneOf(V[B+9])]);
       o.pos[0]=rp.gp[k*3];o.pos[1]=rp.gp[k*3+1];o.pos[2]=rp.gp[k*3+2];o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=L(LV.stretch,4);
-      o.col[0]=CY(ca[0],cb[0],u);o.col[1]=CY(ca[1],cb[1],u);o.col[2]=CY(ca[2],cb[2],u);o.day=rp.gd[k];o.tk=rp.gt[k];o.out=rp.go[k];o.org=ORG[rp.gt[k]];o.vol=Math.min(1.8,Math.sqrt(S.gvol*(S.gvolI[rp.gt[k]]||1)));o.sc=ghostMul(rp.gt[k])}});
+      o.col[0]=CY(ca[0],cb[0],u);o.col[1]=CY(ca[1],cb[1],u);o.col[2]=CY(ca[2],cb[2],u);o.day=rp.gd[k];o.tk=rp.gt[k];o.out=rp.go[k];o.org=ORG[rp.gt[k]];o.vol=Math.min(1.8,Math.sqrt(S.gvol*(S.gvolI[rp.gt[k]]||1)));o.sc=ghostMul(rp.gt[k]);o.pick=S.pickSet&&S.pickSet.has('1:'+rp.gt[k])?1:0}});
 }
 function buildGhost(){
   const g=GHOST.pts.geometry,t=GHOST.trl.geometry;
@@ -1505,7 +1507,7 @@ function ghostFrame(c){
   const on=S.ghost,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
   GHOST.pts.visible=false;GHOST.trl.visible=on&&S.layers.gpaths;REP.group.visible=on&&S.layers.ghost;
   if(!on)return;
-  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0}
+  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
   u.uCur.value=c;u.uT0.value=S.T0;u.uTau.value=S.gtau;u.uD.value=(GHOST.ruler?GHOST.ruler.dg:.01)*S.volAll*S.gAll;u.uPx.value=1.8*Math.min(2,window.devicePixelRatio||1); /* display floor: the ruler's diameter is below one pixel at the home view */
   u.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
   u.uGain.value=Math.min(.8,.6*Math.sqrt(101/N1));
@@ -2381,7 +2383,8 @@ renderer.domElement.addEventListener('pointerup',e=>{
   /* v20.81: one click only focuses. The second click is the same dispatcher as a panel double-click. */
   if(fresh0){
     if(ref&&ref.kind===1)ACTWAS={idx:ref.idx,was:ACT.has(ref.idx)};
-    window.__umAct({clicks:1,ref:FIRST.top?{kind:4,idx:0}:(ref||null),top:FIRST.top,toggle:!!(FIRST.top||ref)});
+    const hit=FIRST.top&&!(ref&&(ref.kind===1||ref.kind===2))?{kind:4,idx:0}:ref;
+    window.__umAct({clicks:1,ref:hit||null,top:FIRST.top,toggle:!!hit});
   }
   const now=e.timeStamp,prev=tapMark;tapMark={t:now,x:e.clientX,y:e.clientY,type:e.pointerType||'mouse'};
   if(!prev||prev.type!==tapMark.type||now-prev.t<40||now-prev.t>520)return;
@@ -2425,16 +2428,18 @@ function focusSel(ref){
   if(window.__umPickSync)window.__umPickSync();
 }
 function select(ref){if(ref&&ref.kind!=null&&!ref.side)pickAdd(ref);focusSel(ref)}
+function markAct(ref,on){if(!ref||ref.kind!==1)return;if(on)ACT.add(ref.idx);else ACT.delete(ref.idx)}
 function togglePick(ref){
   if(!ref||ref.kind==null)return;
   if(pickHas(ref)){
-    pickDel(ref);
+    pickDel(ref);markAct(ref,false);
     if(S.sel&&pk(S.sel)===pk(ref)){
       const rest=[...S.pickSet];
       if(!rest.length)focusSel(null);
       else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
     }else{dirty=true;if(window.__umPickSync)window.__umPickSync()}
-  }else{pickAdd(ref);focusSel(ref)}
+  }else{pickAdd(ref);markAct(ref,true);focusSel(ref)}
+  if(ref.kind===1)netUI();
 }
 function toggleMany(refs){
   if(!refs||!refs.length)return;
