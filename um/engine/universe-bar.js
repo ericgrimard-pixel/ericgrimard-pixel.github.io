@@ -67,10 +67,14 @@
     var b = ev.target.closest('[data-universe]');
     if (b) { openKey(b.getAttribute('data-universe')); return; }
     if (ev.target.closest('#um-menu-back')) {
-      location.hash = '/';
-      document.body.classList.add('um-menu');
-      paint();
+      var panel = document.getElementById('um-creer');
+      if (panel) panel.hidden = false;
     }
+  }, keep);
+  var closeCreer = document.getElementById('um-creer-x');
+  if (closeCreer) closeCreer.addEventListener('click', function () {
+    var panel = document.getElementById('um-creer');
+    if (panel) panel.hidden = true;
   }, keep);
   addEventListener('hashchange', function () { setTimeout(paint, 0); }, keep);
   paint();

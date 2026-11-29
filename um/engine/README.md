@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.15
+# MANIFESTATION ENGINE — Hub v21.16
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15`. Next free number: `v21.16`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16`. Next free number: `v21.17`.
+
+## Ce qui est nouveau en v21.16 (à démontrer)
+
+1. Le bouton à côté de Finance, Art, Santé et Sport s'appelle Créer. Il ouvre un panneau : « En construction — c'est ici que l'univers sera construit. » Fermer le referme. Rien n'est construit.
 
 ## Ce qui est nouveau en v21.15 (à démontrer)
 
