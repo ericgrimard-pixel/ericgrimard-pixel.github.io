@@ -1326,7 +1326,13 @@ const REP=makeReps(),THRREP=makeReps(),EMPTYL={n:0,zone:()=>-1,get:()=>{}};
    object that has not yet travelled that far shows only the copies it has earned. Zone cards on Finance sit still: no
    copies. One gain for every system, SGG × SGK = 0.504 (v20.83 used SGK × 0.22–0.55 by system size). Reduce Motion never
    autoplays and opens at T₁ (unchanged): the trail is now drawn there and at any slider position. */
-const SGREP=makeReps(),SGN=8,SGL=.35,SGK=1.12,SGS=24,SGMIN=.09,SGG=.45;
+/* v21.18 restores the short recipe from v20.75 (f533423) and v20.83 (0512164):
+   8 copies, 35 % of the T₀→T₁ move, straight behind T₁, no exponential fade (tau 0),
+   gain SGK × clamp(0.22, 0.55, 0.5·√(101/N)). v20.84 (d7bcd99) made the trail follow
+   the whole run (24 steps, 0.09 floor) and set gain to SGK×0.45 = 0.504. */
+const SGREP=makeReps();
+const SG={n:8,len:.35,bright:1.12,tau:0,orgPad:.02,vol:1};
+function sgGain(n1){return SG.bright*Math.max(.22,Math.min(.55,.5*Math.sqrt(101/Math.max(1,n1))))}
 {const f0=SGREP.fill;SGREP.fill=l=>{f0(l);SGREP.zones.forEach(Z=>Z.objs.forEach(o=>{o.geometry._maxInstanceCount=undefined}))}}
 /* v20.84: three.js caches an instanced geometry's maximum instance count the first time it is drawn. The copies are now
    rebuilt as the run advances (empty at T₀, then growing), so the cache is cleared after each fill; otherwise a system
@@ -1351,7 +1357,7 @@ function buildShortGhost(){
   const clear=()=>{SGREP.c1n=0;SGREP.c2n=0;SGREP.c1A=0;SGREP.c2A=0;SGREP.fill(EMPTYL)};
   const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
   if(!TWO||S.T0===S.T1||(!S.sghost&&!aggGhost)){clear();syncGhostGap(S.T0===S.T1);publishGhostMetrics();return}
-  const L=[],d0=S.T0,d1=S.T1,HUBW=SYS.id==='world',BL=HUBW?(window.UM_BLOOM|0):0,P=S.prog;
+  const L=[],d0=S.T0,d1=S.T1,HUBW=SYS.id==='world',BL=HUBW?(window.UM_BLOOM|0):0;
   function objMul(kind,idx,which){
     try{const v=window.__umAgg&&__umAgg.vol&&__umAgg.vol(kind,idx,which);if(v)return v}catch(e){}
     return 1;
@@ -1359,26 +1365,22 @@ function buildShortGhost(){
   function densOf(kind,idx){return (S.gvol||1)*((S.gvolK&&S.gvolK[kind])||1)*objMul(kind,idx,'gv')}
   const copyN={1:{},2:{}};
   window.__umCopyN=function(kind,idx){const m=copyN[kind];return m&&m[idx]?m[idx]:0};
-  function drop(kind,idx,at,jA,jB,objScale){
-    const d=densOf(kind,idx),nCopy=Math.max(1,Math.min(24,Math.round(SGN*d))),gv=Math.min(1.8,Math.sqrt(d));
-    const a=at(0),b=at(1),D=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2]);if(D<1e-4||P<=0)return 0;
-    const step=Math.max(SGL*D/nCopy,SGMIN/Math.max(objScale,1e-4));let prev=at(P),acc=0,k=1,tp=P,n=0;const dt=P/SGS;
-    for(let s2=1;s2<=SGS&&k<=nCopy;s2++){const t=Math.max(0,P-dt*s2),c=at(t),seg=Math.hypot(c[0]-prev[0],c[1]-prev[1],c[2]-prev[2]);
-      while(k<=nCopy&&acc+seg>=step*k){const w=seg>0?(step*k-acc)/seg:0,tk=tp+(t-tp)*w;
-        L.push({kind,idx,A:jA,B:jB,u:tk,x:prev[0]+(c[0]-prev[0])*w,y:prev[1]+(c[1]-prev[1])*w,z:prev[2]+(c[2]-prev[2])*w,day:P-SGL*k/nCopy,vol:gv});k++;n++}
-      acc+=seg;prev=c;tp=t}
-    return n;
+  function drop(kind,idx,a,b,jA,jB){
+    const d=densOf(kind,idx),nCopy=Math.max(1,Math.min(24,Math.round(SG.n*d)));
+    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];if(dx*dx+dy*dy+dz*dz<1e-8)return 0;
+    for(let k=1;k<=nCopy;k++){const f=SG.len*k/nCopy,u=1-f;
+      L.push({kind,idx,A:jA,B:jB,u,x:b[0]-dx*f,y:b[1]-dy*f,z:b[2]-dz*f,day:u,vol:SG.vol})}
+    return nCopy;
   }
-  if(P<=0){copyN[1]={};copyN[2]={};clear();syncGhostGap(false);publishGhostMetrics();return}
   let c1n=0,c2n=0;
   copyN[1]={};copyN[2]={};
   const aggOf=(k,i)=>{try{return (window.__umAgg&&__umAgg.of)?__umAgg.of(k,i):'on'}catch(e){return 'on'}};
   const hostOn=k=>!(S.gHostK)||S.gHostK[k]!==false;
   for(let i=0;i<N1;i++){const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(1))))continue;if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
     if(HUBW&&TK[i]&&TK[i].floor&&window.UM_CARDINAL&&UM_CARDINAL[TK[i].floor])continue;
-    const n=drop(1,i,t=>sgAt(i,t),j0*10,j1*10,(S.volAll||1)*objMul(1,i,'ov'));copyN[1][i]=n;c1n+=n}
+    const n=drop(1,i,sgAt(i,0),sgAt(i,1),j0*10,j1*10);copyN[1][i]=n;c1n+=n}
   for(let ci=0;ci<NC;ci++){const j0=ci*F+d0,j1=ci*F+d1;if(!CP[j0]||!CP[j1])continue;const st=aggOf(2,ci);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(2))))continue;
-    const n=drop(2,ci,t=>sgCardAt(ci,t),j0*10,j1*10,(S.volAll||1)*(S.volC2||1)*objMul(2,ci,'ov'));copyN[2][ci]=n;c2n+=n}
+    const n=drop(2,ci,sgCardAt(ci,0),sgCardAt(ci,1),j0*10,j1*10);copyN[2][ci]=n;c2n+=n}
   SGREP.c1n=c1n;SGREP.c2n=c2n;
   const q=new THREE.Quaternion(),e=new THREE.Euler();
   let c1A=0,c2A=0;
@@ -1388,8 +1390,8 @@ function buildShortGhost(){
       e.set(Lz(LV.pitch,6),Math.PI/2-AZ(CY(src[r.A],src[r.B],r.u)),-Lz(LV.roll,8),'YXZ');q.setFromEuler(e);
       const ca=satRGB(zoneOf(src[r.A+5]),LV.sat[zoneOf(src[r.A+9])]),cb=satRGB(zoneOf(src[r.B+5]),LV.sat[zoneOf(src[r.B+9])]);
       o.pos[0]=r.x;o.pos[1]=r.y;o.pos[2]=r.z;o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=Lz(LV.stretch,4);
-      o.col[0]=CY(ca[0],cb[0],r.u);o.col[1]=CY(ca[1],cb[1],r.u);o.col[2]=CY(ca[2],cb[2],r.u);o.day=r.day;o.tk=r.idx;o.out=0;o.org=P-SGL-.02;
-      o.vol=r.vol!=null?r.vol:clarity(r.kind);o.sc=ghostMeshAScale(r.kind,r.idx);
+      o.col[0]=CY(ca[0],cb[0],r.u);o.col[1]=CY(ca[1],cb[1],r.u);o.col[2]=CY(ca[2],cb[2],r.u);o.day=r.day;o.tk=r.idx;o.out=0;o.org=1-SG.len-SG.orgPad;
+      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);
       if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc}});
   SGREP.c1A=c1A;SGREP.c2A=c2A;
   syncGhostGap(false);publishGhostMetrics();
@@ -1397,7 +1399,7 @@ function buildShortGhost(){
 function sgFrame(){
   if(TWO&&S.sghost&&Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.004)buildShortGhost(); /* v20.84: the trail follows the run and the slider */
   const on=TWO&&SGREP.n>0&&(!!S.sghost||!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost')))&&S.layers.c1!==false;SGREP.group.visible=on;if(!on)return;
-  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=0;U.uSize.value=S.volAll*S.gAll;U.uGain.value=SGK*SGG;U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;
+  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;
   publishGhostMetrics();
 }
 /* Large systems: the copies unfold for the chosen stock, or for the members of the chosen Class 2 object. */
