@@ -2429,30 +2429,33 @@ function focusSel(ref){
 }
 function select(ref){if(ref&&ref.kind!=null&&!ref.side)pickAdd(ref);focusSel(ref)}
 function markAct(ref,on){if(!ref||ref.kind!==1)return;if(on)ACT.add(ref.idx);else ACT.delete(ref.idx)}
-function togglePick(ref){
+function restFocus(){
+  const rest=[...S.pickSet];
+  if(!rest.length)focusSel(null);
+  else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
+}
+function setPick(ref,on){
   if(!ref||ref.kind==null)return;
-  if(pickHas(ref)){
-    pickDel(ref);markAct(ref,false);
-    if(S.sel&&pk(S.sel)===pk(ref)){
-      const rest=[...S.pickSet];
-      if(!rest.length)focusSel(null);
-      else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
-    }else{dirty=true;if(window.__umPickSync)window.__umPickSync()}
-  }else{pickAdd(ref);markAct(ref,true);focusSel(ref)}
+  on=!!on;
+  if(pickHas(ref)===on)return;
+  if(on)pickAdd(ref);else pickDel(ref);
+  markAct(ref,on);
+  if(on)focusSel(ref);
+  else if(S.sel&&pk(S.sel)===pk(ref))restFocus();
+  else{dirty=true;if(window.__umPickSync)window.__umPickSync()}
   if(ref.kind===1)netUI();
 }
-function toggleMany(refs){
+function togglePick(ref){setPick(ref,!pickHas(ref))}
+function setMany(refs,on){
   if(!refs||!refs.length)return;
-  const all=refs.every(pickHas);
-  refs.forEach(r=>{if(all)pickDel(r);else pickAdd(r)});
-  if(all){
-    if(!S.sel||!pickHas(S.sel)){
-      const rest=[...S.pickSet];
-      if(!rest.length)focusSel(null);
-      else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
-    }else if(window.__umPickSync)window.__umPickSync();
-  }else focusSel(refs[refs.length-1]);
-  dirty=true;
+  on=!!on;
+  let changed=false;
+  refs.forEach(r=>{if(!r||r.kind==null||pickHas(r)===on)return;if(on)pickAdd(r);else pickDel(r);markAct(r,on);changed=true});
+  if(!changed)return;
+  if(on)focusSel(refs[refs.length-1]);
+  else if(!S.sel||!pickHas(S.sel))restFocus();
+  else{dirty=true;if(window.__umPickSync)window.__umPickSync()}
+  netUI();
 }
 function gCur(){return S.T0+S.prog*(S.T1-S.T0)}
 function curD(){return S.ghost?Math.round(gCur()):(S.prog<.5?S.T0:S.T1)}
@@ -2819,7 +2822,8 @@ BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();tr
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
 window.__umSelect=select; /* hook for the soul (CLAVIS) bridge and for tests */
 window.__umTogglePick=togglePick;
-window.__umToggleMany=toggleMany;
+window.__umSetPick=setPick;
+window.__umSetMany=setMany;
 window.__umPicked=pickHas;
 window.__umRefForSys=function(id){
   if(!id||id===SYS.id) return {kind:4,idx:0};
