@@ -61,7 +61,7 @@
   "files": [
     {
       "path": "um/engine/engine.js",
-      "sha256": "1323e49321ec76e22420ab536d25a2b2d5220c40a39ce0833daa660c3e04a961"
+      "sha256": "575fe3727b04c754a6fce06c2c9c89aa5ed4dafc74d5bba39e8557e849bec1ab"
     },
     {
       "path": "um/engine/manifestation-engine.html",

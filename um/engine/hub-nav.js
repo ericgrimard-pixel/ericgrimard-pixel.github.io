@@ -58,7 +58,12 @@
     b.dataset.k=String(ref.kind); b.dataset.i=String(ref.idx==null?0:ref.idx);
     b.textContent='○'; b.setAttribute('aria-pressed','false');
     b.setAttribute('aria-label','Sélectionner '+(label||''));
-    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(window.__umTogglePick) __umTogglePick({kind:ref.kind, idx:ref.idx==null?0:ref.idx}); });
+    b.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      const on=b.getAttribute('aria-pressed')!=='true';
+      const addr={kind:ref.kind, idx:ref.idx==null?0:ref.idx};
+      if(window.__umSetPick) __umSetPick(addr, on);
+    });
     return b;
   };
   window.__umSelGroup=function(key, label){
@@ -68,7 +73,8 @@
     b.addEventListener('click', function(e){
       e.preventDefault(); e.stopPropagation();
       const refs=groupRefs(key);
-      if(window.__umToggleMany) __umToggleMany(refs);
+      const on=b.getAttribute('aria-pressed')!=='true';
+      if(window.__umSetMany) __umSetMany(refs, on);
     });
     return b;
   };
