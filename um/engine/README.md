@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.17
+# MANIFESTATION ENGINE — Hub v21.18
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17`. Next free number: `v21.18`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18`. Next free number: `v21.19`.
+
+## Ce qui est nouveau en v21.18 (à démontrer)
+
+1. Le fantôme court de T₀ vers T₁ reprend la recette v20.83 : 8 copies, 35 % du déplacement, en ligne derrière T₁, sans fondu exponentiel. Le volume de la Classe 1 et de la Classe 2 garde cette même recette.
 
 ## Ce qui est nouveau en v21.17 (à démontrer)
 
