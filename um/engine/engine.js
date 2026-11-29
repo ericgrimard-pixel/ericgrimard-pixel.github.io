@@ -455,7 +455,7 @@ const S={
   cut:ATTR.map(()=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1})),
   open:0,session:null,records:[],
   prog:0,playing:false,dur:60,exp:(window.__umExp||(()=>{try{return Math.max(.05,Math.min(1000,+localStorage.getItem('um.volume')||1))}catch(e){return 1}})()),
-  sel:{kind:4},focus:null,plan:false,
+  sel:{kind:4},pickSet:new Set(['4:0']),focus:null,plan:false,
   T0:0,T1:F-1,
   ghost:!TWO&&(window.__umGhost!=null?window.__umGhost:(()=>{try{return localStorage.getItem('um.fantome')!=='0'}catch(e){return true}})()),
   sghost:TWO&&(()=>{try{return localStorage.getItem('um.fantomeCourt')!=='0'}catch(e){return true}})(), /* v20.75 short ghost */
@@ -1674,6 +1674,7 @@ function buildTrail(){
 /* Cycloidal half-arch (Éric, v20.2), for positions and colours alike: rise c(t) = (πt − sin πt)/π, descent 1 − c(1 − t);
    a channel or axis that does not change stays still. */
 const cyc=t=>(Math.PI*t-Math.sin(Math.PI*t))/Math.PI;
+const PICKGOLD=new THREE.Color(0xe8c872);
 function CY(a,b,t){const D=b-a;if(D>0)return a+D*cyc(t);if(D<0)return a+D*(1-cyc(1-t));return a}
 const ease=CY,EZ=CY;
 const clamp1=x=>x<-1?-1:x>1?1:x;
@@ -1816,6 +1817,7 @@ function applyObj(o,d0,d1,t,dt){
   /* rev. 23.17 (Éric via Grok, 27 Nov.): the object of consideration and the system's objects must be evident — edges raised */
   if(o.kind===1){const fo=dim*pf*kmOp;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
   else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=.45*dim*pf*kmOp}
+  if(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)){o.edgeMat.color.lerp(PICKGOLD,.55);o.edgeMat.opacity=1}
   syncRings(o, .95*dim*pf*kmOp);
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
@@ -2347,7 +2349,15 @@ function umAct(cmd){
     if(ref.kind===4)enterPlan();else if(ref.kind===1||ref.kind===2)observedFull(ref);
     return {action:'focus',kind:ref.kind,idx:ref.idx,sys:SYS.id};
   }
-  if(!ref||ref.kind===4){select({kind:4});return {action:'focus',kind:4,sys:SYS.id}}
+  if(cmd.toggle){
+    const target=ref&&ref.kind!=null?ref:{kind:4,idx:0};
+    togglePick(target);
+    const on=pickHas(target);
+    if(target.kind===1){if(on)ACT.add(target.idx);else ACT.delete(target.idx);netUI()}
+    if(on&&(target.kind===1||target.kind===2))observedFull(target);
+    return {action:'focus',kind:target.kind,idx:target.idx==null?0:target.idx,sys:SYS.id};
+  }
+  if(!ref||ref.kind===4){select({kind:4,idx:0});return {action:'focus',kind:4,sys:SYS.id}}
   select(ref);
   if(ref.kind===1||ref.kind===2)observedFull(ref);
   if(ref.kind===1){ACT.add(ref.idx);netUI()}
@@ -2369,7 +2379,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
   /* v20.81: one click only focuses. The second click is the same dispatcher as a panel double-click. */
   if(fresh0){
     if(ref&&ref.kind===1)ACTWAS={idx:ref.idx,was:ACT.has(ref.idx)};
-    window.__umAct({clicks:1,ref:FIRST.top?{kind:4}:(ref||null),top:FIRST.top});
+    window.__umAct({clicks:1,ref:FIRST.top?{kind:4,idx:0}:(ref||null),top:FIRST.top,toggle:!!(FIRST.top||ref)});
   }
   const now=e.timeStamp,prev=tapMark;tapMark={t:now,x:e.clientX,y:e.clientY,type:e.pointerType||'mouse'};
   if(!prev||prev.type!==tapMark.type||now-prev.t<40||now-prev.t>520)return;
@@ -2402,7 +2412,41 @@ function setCard(ref){
   const sp=infoCard(lines,col),wv=1.9*o.R;sp.scale.set(wv,wv/sp.userData.asp,1);o.root.add(sp);o.card=sp;CARD={o,sp};
   if(o.label)o.label.visible=false;
 }
-function select(ref){const prev=CARD&&CARD.o;S.sel=ref;setCard(ref);if(prev&&prev.label&&prev.kind===2)prev.label.visible=S.layers.labels;buildTrail();if(S.ghost&&N1>150){buildReplicas();THR.d=-1}updThrSel();renderFiche();drawGauss();dirty=true}
+function pk(ref){return ref.kind+':'+(ref.idx==null?0:ref.idx)}
+function pickHas(ref){return !!(ref&&ref.kind!=null&&S.pickSet&&S.pickSet.has(pk(ref)))}
+function pickAdd(ref){if(ref&&ref.kind!=null&&!ref.side)S.pickSet.add(pk(ref))}
+function pickDel(ref){if(ref&&ref.kind!=null)S.pickSet.delete(pk(ref))}
+function focusSel(ref){
+  const prev=CARD&&CARD.o;S.sel=ref;setCard(ref);
+  if(prev&&prev.label&&prev.kind===2)prev.label.visible=S.layers.labels;
+  buildTrail();if(S.ghost&&N1>150){buildReplicas();THR.d=-1}updThrSel();renderFiche();drawGauss();dirty=true;
+  if(window.__umPickSync)window.__umPickSync();
+}
+function select(ref){if(ref&&ref.kind!=null&&!ref.side)pickAdd(ref);focusSel(ref)}
+function togglePick(ref){
+  if(!ref||ref.kind==null)return;
+  if(pickHas(ref)){
+    pickDel(ref);
+    if(S.sel&&pk(S.sel)===pk(ref)){
+      const rest=[...S.pickSet];
+      if(!rest.length)focusSel(null);
+      else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
+    }else{dirty=true;if(window.__umPickSync)window.__umPickSync()}
+  }else{pickAdd(ref);focusSel(ref)}
+}
+function toggleMany(refs){
+  if(!refs||!refs.length)return;
+  const all=refs.every(pickHas);
+  refs.forEach(r=>{if(all)pickDel(r);else pickAdd(r)});
+  if(all){
+    if(!S.sel||!pickHas(S.sel)){
+      const rest=[...S.pickSet];
+      if(!rest.length)focusSel(null);
+      else{const p=rest[rest.length-1].split(':');focusSel({kind:+p[0],idx:+p[1]})}
+    }else if(window.__umPickSync)window.__umPickSync();
+  }else focusSel(refs[refs.length-1]);
+  dirty=true;
+}
 function gCur(){return S.T0+S.prog*(S.T1-S.T0)}
 function curD(){return S.ghost?Math.round(gCur()):(S.prog<.5?S.T0:S.T1)}
 function vals(ref,d){
@@ -2767,6 +2811,15 @@ addEventListener('resize',()=>{drawGauss();renderFiche()});
 BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
 window.__umSelect=select; /* hook for the soul (CLAVIS) bridge and for tests */
+window.__umTogglePick=togglePick;
+window.__umToggleMany=toggleMany;
+window.__umPicked=pickHas;
+window.__umRefForSys=function(id){
+  if(!id||id===SYS.id) return {kind:4,idx:0};
+  for(let i=0;i<CARDS.length;i++) if(class2Floor(i)===id) return {kind:2,idx:i};
+  for(let i=0;i<TK.length;i++) if(TK[i]&&TK[i].floor===id) return {kind:1,idx:i};
+  return null;
+};
 window.__umAggregates=function(){
   return {
     c1:N1,

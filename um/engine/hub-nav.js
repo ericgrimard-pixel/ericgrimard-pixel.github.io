@@ -12,6 +12,66 @@
     +'#hub-up button:disabled{opacity:.85}'
     +'#hub-up .hint{margin:0;font:11px/1.35 ui-monospace,monospace;color:#c5d4e4;text-shadow:0 1px 2px #000}';
   document.head.appendChild(css);
+  const selCss=document.createElement('style'); selCss.id='um-sel-css';
+  selCss.textContent='#right .um-sel,#um-u-c2 .um-sel,#um-u-mine .um-sel,#hub-nav .um-sel{flex:0 0 auto;min-width:36px;min-height:36px;padding:4px 8px;font:700 18px/1 system-ui,sans-serif;border-radius:8px;border:2px solid #8b98ad;background:transparent;color:#dbe3ee;cursor:pointer}'
+    +'#right .um-sel[aria-pressed=true],#um-u-c2 .um-sel[aria-pressed=true],#um-u-mine .um-sel[aria-pressed=true],#hub-nav .um-sel[aria-pressed=true]{background:#e8c872;color:#05080d;border-color:#fff}'
+    +'#um-u-c2 .um-pick,#um-u-mine .um-pick,#hub-nav .um-pick{display:inline-flex;align-items:center;gap:4px}'
+    +'#um-agg .um-sel{margin-left:4px}';
+  document.head.appendChild(selCss);
+  function groupRefs(key){
+    let data=null; try{ data=window.__umAggregates?__umAggregates():null; }catch(e){ data=null; }
+    if(!data) return [];
+    if(key==='1') return (data.c1Items||[]).map(function(t){ return {kind:1,idx:t.idx}; });
+    if(key==='2') return (data.c2||[]).map(function(c){ return {kind:2,idx:c.idx}; });
+    if(key.indexOf('2ty:')===0){ const ty=key.slice(4); return (data.c2||[]).filter(function(c){ return c.ty===ty; }).map(function(c){ return {kind:2,idx:c.idx}; }); }
+    return [];
+  }
+  function paintSel(){
+    document.querySelectorAll('.um-sel').forEach(function(b){
+      let on=false, mixed=false;
+      if(b.dataset.mode==='one' && window.__umPicked) on=!!__umPicked({kind:+b.dataset.k, idx:+b.dataset.i});
+      else if(b.dataset.mode==='many' && window.__umPicked){
+        const refs=groupRefs(b.dataset.grp);
+        const n=refs.filter(function(r){ return __umPicked(r); }).length;
+        on=refs.length>0&&n===refs.length; mixed=n>0&&!on;
+      }
+      b.setAttribute('aria-pressed', on?'true':'false');
+      b.textContent=mixed?'◐':on?'●':'○';
+    });
+  }
+  window.__umPickSync=paintSel;
+  window.__umDecorateLayers=function(){
+    const box=document.getElementById('layers'); if(!box||!window.__umSelBtn) return;
+    box.querySelectorAll('label').forEach(function(lab){
+      if(lab.nextElementSibling&&lab.nextElementSibling.classList&&lab.nextElementSibling.classList.contains('um-sel')) return;
+      const input=lab.querySelector('input'); if(!input) return;
+      const id=(input.id||'').replace(/^ly-/,'');
+      let btn=null;
+      if(id==='c1') btn=__umSelGroup('1','Classe 1');
+      else if(id==='c4') btn=__umSelBtn({kind:4,idx:0},'Classe 4');
+      else if(id==='sec'||id==='cty'||id==='ind') btn=__umSelGroup('2ty:'+id, lab.textContent.trim());
+      if(btn) lab.insertAdjacentElement('afterend', btn);
+    });
+  };
+  window.__umSelBtn=function(ref, label){
+    const b=document.createElement('button'); b.type='button'; b.className='um-sel'; b.dataset.mode='one';
+    b.dataset.k=String(ref.kind); b.dataset.i=String(ref.idx==null?0:ref.idx);
+    b.textContent='○'; b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label','Sélectionner '+(label||''));
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); if(window.__umTogglePick) __umTogglePick({kind:ref.kind, idx:ref.idx==null?0:ref.idx}); });
+    return b;
+  };
+  window.__umSelGroup=function(key, label){
+    const b=document.createElement('button'); b.type='button'; b.className='um-sel'; b.dataset.mode='many'; b.dataset.grp=key;
+    b.textContent='○'; b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label','Sélectionner '+(label||''));
+    b.addEventListener('click', function(e){
+      e.preventDefault(); e.stopPropagation();
+      const refs=groupRefs(key);
+      if(window.__umToggleMany) __umToggleMany(refs);
+    });
+    return b;
+  };
   const nav=document.createElement('nav');
   nav.id='hub-nav';
   nav.setAttribute('aria-label','Navigation du Hub');
@@ -94,6 +154,14 @@
       nav.querySelectorAll('[data-down]').forEach(btn=>{
         btn.addEventListener('click',()=>switchSys(btn.getAttribute('data-down')));
       });
+      nav.querySelectorAll('button').forEach(function(btn){
+        if(btn.nextElementSibling&&btn.nextElementSibling.classList&&btn.nextElementSibling.classList.contains('um-sel')) return;
+        const id=btn.getAttribute('data-down')||'';
+        const ref=window.__umRefForSys?__umRefForSys(btn.id==='hub-center'?'':id):null;
+        if(!ref) return;
+        btn.insertAdjacentElement('afterend', window.__umSelBtn(ref, btn.textContent.trim()));
+      });
+      paintSel();
     }
     const parentName=parent?(floor(parent)?floor(parent).name:parent):'';
     const upLabel=blooming?(bloomNow()<=1?'↑ Finance':'↑ '+layerName(bloomNow()-1)):(parent?('↑ '+shown(parent,parentName)):name);
@@ -588,7 +656,10 @@
         const part=(c.parts||[]).filter(function(p){ return p.sys===sys; })[0]||(c.parts||[])[0];
         if(part&&window.__umSelect) window.__umSelect({kind:part.kind,idx:part.idx});
       });
-      r.appendChild(b);
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b);
+      const part0=(c.parts||[]).filter(function(p){ return p.sys===sys; })[0]||(c.parts||[])[0];
+      if(part0&&window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:part0.kind,idx:part0.idx}, c.name));
+      r.appendChild(wrap);
     });
   }
   function c2(){
@@ -603,7 +674,9 @@
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
     list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
-      b.setAttribute('aria-pressed',v.idx===(p.sel&&p.sel.kind===2?p.sel.idx:-1)?'true':'false'); b.title='Un clic : sélection · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act); r.appendChild(b); });
+      b.setAttribute('aria-pressed',v.idx===(p.sel&&p.sel.kind===2?p.sel.idx:-1)?'true':'false'); b.title='Un clic : sélection · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); r.appendChild(wrap); });
+    if(window.__umPickSync) __umPickSync();
     addMines(r,p.sys);
   }
   /* Un clic : sélection de l'objet par le crochet public du moteur (window.__umSelect = select() : carte, fiche, surbrillance).
@@ -856,6 +929,15 @@
       });
     }
     (hold||parent).appendChild(lab);
+    const one=key==='4'?{kind:4,idx:0}:key.indexOf('1:')===0?{kind:1,idx:+key.slice(2)}:key.indexOf('2:')===0?{kind:2,idx:+key.slice(2)}:null;
+    let mineRef=null;
+    if(key.indexOf('mine:')===0){
+      const id=key.slice(5), m=mines.find(function(x){ return x.id===id; });
+      const p=m&&m.parts&&m.parts[0];
+      if(p) mineRef={kind:p.kind, idx:p.idx};
+    }
+    const sel=one||mineRef?window.__umSelBtn(one||mineRef, label):(key==='1'||key==='2'||key.indexOf('2ty:')===0)?window.__umSelGroup(key, label):null;
+    if(sel) (hold||parent).appendChild(sel);
     if(key==='1'){
       const tog=document.createElement('button'); tog.type='button'; tog.id='um-c1-open';
       tog.textContent=c1open?'▾':'▸';
@@ -936,6 +1018,7 @@
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
     row(box,'4','Classe 4 · '+(data.c4||'objet central'));
+    if(window.__umPickSync) window.__umPickSync();
     window.__umAggRenderMs=Math.round(performance.now()-t0);
   }
   function tick(){
@@ -944,6 +1027,7 @@
     let data; try{ data=__umAggregates(); }catch(e){ return; }
     const s=sys()+'|'+(data.c1Items||[]).length+'|'+(data.c2||[]).map(function(c){ return c.idx+':'+c.name; }).join('|')+'|'+(localStorage.getItem('um.myClass2.v1')||'');
     if(s!==sig){ sig=s; render(); }
+    if(window.__umDecorateLayers) window.__umDecorateLayers();
   }
   setInterval(tick,800);
   tick();

@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.16
+# MANIFESTATION ENGINE — Hub v21.17
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16`. Next free number: `v21.17`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17`. Next free number: `v21.18`.
+
+## Ce qui est nouveau en v21.17 (à démontrer)
+
+1. Chaque ligne du panneau de droite a un bouton de sélection. On peut en garder plusieurs. Un clic dans la scène ajoute ou retire le même objet.
 
 ## Ce qui est nouveau en v21.16 (à démontrer)
 
