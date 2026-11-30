@@ -56,11 +56,30 @@
   }
   function openKey(key) {
     var spec = ORDER.filter(function (x) { return x.key === key; })[0];
-    if (!spec || typeof switchSys !== 'function') return;
+    if (!spec) {
+      if (typeof switchSys === 'function') {
+        document.body.classList.remove('um-menu');
+        switchSys(key);
+        paint();
+      }
+      return;
+    }
+    if (typeof switchSys !== 'function') return;
     document.body.classList.remove('um-menu');
     switchSys(spec.sys);
     paint();
   }
+  window.UM_UNIVERSE_ADD = function (rec) {
+    if (!bar || !rec || !rec.id) return;
+    var id = 'um-uni-' + rec.id;
+    if (document.getElementById(id)) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = id;
+    b.setAttribute('data-universe', rec.id);
+    b.textContent = rec.short || rec.name || rec.id;
+    bar.appendChild(b);
+  };
   var bar = document.getElementById('um-universes');
   var keep = { signal: new AbortController().signal };
   if (bar) bar.addEventListener('click', function (ev) {
