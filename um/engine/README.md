@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.22
+# MANIFESTATION ENGINE — Hub v21.23
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22`. Next free number: `v21.23`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23`. Next free number: `v21.24`.
+
+## Ce qui est nouveau en v21.23 (à démontrer)
+
+1. The real Class 4 object orbits the singularity. Its place is micro(Z0(τ)) minus micro(Z0(T₀)). The smaller stand-in that crossed the centre is not drawn. The short ghost, 8 copies over 35 %, follows that same path.
 
 ## Ce qui est nouveau en v21.22 (à démontrer)
 
