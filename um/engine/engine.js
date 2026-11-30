@@ -463,7 +463,8 @@ const S={
   layers:{c1:true,sec:true,cty:true,ind:false,genre:true,key:false,mode:false,expl:false,tsig:false,conf:true,assoc:true,league:true,lvl:false,mv:false,div:true,club:true,nat:true,pos:true,drnd:false,dyr:false,age:false,hand:false,xfer:false,ptrail:false,c3:true,c4:true,bounds:true,trails:false,ghost:true,gpaths:false,tlabels:true,links:true,labels:true,spacing:true,z0:false,z0c2:true,z0c3:true,c4v:false,c3d:false,micro:true,c4gh:true}, /* rev. 23.12 (Éric, 11 Nov., 13 h 38): on opening, no line between the objects; each one is a layer to switch on. Rev. 23.13: the LNH transfer trail too. Rev. 23.19: the central object's trajectory ghost is a layer, silent when no drift applies. */
   thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
-  volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0}
+  volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
+  obsC2:null
 };
 const eff=k=>{
   if(S.mode==='fourier'&&k>=3&&k<=8)return FOURIER_LINES[k-3];
@@ -1781,10 +1782,16 @@ window.__umNetApi=id=>{
   netUI();dirty=true;
 };
 function focusDim(o){
-  const d=focusDim0(o);if(o.kind!==1)return d;
-  if(ACT.size)return ACT.has(o.idx)?1:Math.min(d,.12);
-  if(NET.size&&!S.focus)return NET.has(o.idx)?1:.16;
-  return d;
+  let d=focusDim0(o);
+  if(o.kind===1){
+    if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,.12);
+    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:.16;
+  }
+  if(S.obsC2==null||(o.kind!==1&&o.kind!==2))return d;
+  const card=CARDS[S.obsC2];
+  if(o.kind===2&&o.idx===S.obsC2)return d;
+  if(o.kind===1&&card&&card.mset&&card.mset.has(o.idx))return d;
+  return Math.min(d,.12);
 }
 function focusDim0(o){
   if(!S.focus)return 1;
@@ -1856,6 +1863,7 @@ function applyObj(o,d0,d1,t,dt){
   if(bk<1)o.root.position.multiplyScalar(bk);
   const za=k=>zoneOf(VV[A+k]),zb=k=>zoneOf(VV[B+k]),zd=k=>t<.5?za(k):zb(k);
   setShape(o,zd(3));
+  if(isC){const show=S.obsC2===o.idx;for(let ci=0;ci<o.body.children.length;ci++){const ch=o.body.children[ci];if(ch.isMesh)ch.visible=show}}
   const L=(arr,k)=>CY(arr[za(k)],arr[zb(k)],t);
   const st=L(LV.stretch,4),pit=L(LV.pitch,6),om=L(LV.spin,7),rol=L(LV.roll,8);
   o.orient.rotation.set(pit,Math.PI/2-heading,-rol,'YXZ');
@@ -2406,10 +2414,12 @@ function umAct(cmd){
     const on=pickHas(target);
     if(target.kind===1){if(on)ACT.add(target.idx);else ACT.delete(target.idx);netUI()}
     if(on&&(target.kind===1||target.kind===2))observedFull(target);
+    if(target.kind===2)observeC2(target.idx);
     return {action:'focus',kind:target.kind,idx:target.idx==null?0:target.idx,sys:SYS.id};
   }
   if(!ref||ref.kind===4){select({kind:4,idx:0});return {action:'focus',kind:4,sys:SYS.id}}
   select(ref);
+  if(ref.kind===2)observeC2(ref.idx);
   if(ref.kind===1||ref.kind===2)observedFull(ref);
   if(ref.kind===1){ACT.add(ref.idx);netUI()}
   return {action:'focus',kind:ref.kind,idx:ref.idx,sys:SYS.id};
@@ -2546,6 +2556,14 @@ function enterFocus(ref){
   banner('Mode Focus · '+(ref.kind===1?TK[ref.idx].s:CARDS[ref.idx].name)+' · la caméra suit l\'objet');dirty=true;
 }
 /* 28 nov 00:02 : l'objet observé occupe la vue pleine déjà définie par .noL et .noR. Pas de nouveau bouton. */
+function observeC2(idx){
+  const n=idx==null||idx<0?null:idx|0;
+  if(S.obsC2===n)return;
+  S.obsC2=n;dirty=true;
+  if(window.__umObsSync)window.__umObsSync();
+}
+window.__umObserveC2=observeC2;
+window.__umObservedC2=function(){return S.obsC2};
 function observedFull(ref){
   enterFocus(ref);
   const app=document.querySelector('.app'); if(!app)return;
@@ -2922,7 +2940,8 @@ window.__umProbe=function(){
   C3O.forEach((o,z)=>{ if(o) pack(o, C3SYM[z], ''); });
   pack(C4O, SYS.name, '');
   const sides=(window.__umSides||[]).filter(s=>s.group.visible&&s.rings.h.visible).map(s=>({name:s.name, id:s.id, kind:4, door:!!s.rings.v, n:s.rings.v?2:1, r:+s.R.toFixed(4), col:'#'+s.rings.h.material.color.getHexString()}));
-  return {sg:SGREP.n, sghost:!!S.sghost, two:TWO, sys:SYS.id, z0:+ZZ[S.T0].toFixed(8), z1:+ZZ[S.T1].toFixed(8), focus:S.focus?{kind:S.focus.kind,idx:S.focus.idx}:null, sel:S.sel?{kind:S.sel.kind,idx:S.sel.idx,side:S.sel.side||''}:null, bloom:bloomLevel, canon:{c1:+(.1*DENS).toFixed(4), c2:+(.2*DENS).toFixed(4), c4:+C4O.R.toFixed(4)}, visible:vis, sides:sides};
+  let c2vol=0;O2.forEach(o=>{if(!o.root.visible)return;for(let i=0;i<o.body.children.length;i++)if(o.body.children[i].isMesh&&o.body.children[i].visible){c2vol++;return}});
+  return {sg:SGREP.n, sghost:!!S.sghost, two:TWO, sys:SYS.id, z0:+ZZ[S.T0].toFixed(8), z1:+ZZ[S.T1].toFixed(8), focus:S.focus?{kind:S.focus.kind,idx:S.focus.idx}:null, sel:S.sel?{kind:S.sel.kind,idx:S.sel.idx,side:S.sel.side||''}:null, obsC2:S.obsC2, c2vol:c2vol, bloom:bloomLevel, canon:{c1:+(.1*DENS).toFixed(4), c2:+(.2*DENS).toFixed(4), c4:+C4O.R.toFixed(4)}, visible:vis, sides:sides};
 };
 window.__umRingAt=function(kind, idx){
   let obj=null, pos=null;
