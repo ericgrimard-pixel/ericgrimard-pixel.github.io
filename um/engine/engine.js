@@ -810,7 +810,7 @@ function mcMotionGain(er){
    Hidden when the layer is off or drift ≤ 1e-4. */
 let C4G_MODE='B';
 let c4GhostState=null;
-const C4GH=new THREE.Group();MICRO.add(C4GH);C4GH.visible=false;C4GH.renderOrder=9;
+const C4GH=new THREE.Group();G.c4.add(C4GH);C4GH.visible=false;C4GH.renderOrder=9;
 const C4G_N=48,C4G_F=16,C4GOLD=[1,224/255,138/255];
 function c4gLine(){
   const g=new THREE.BufferGeometry();
@@ -964,7 +964,6 @@ function c4Skin(p,stretch){
 function microFrame(t,dt){
   t=Math.max(0,Math.min(1,+t||0));dt=+dt||0;
   mBuild();
-  MCG=mcMotionGain(C4O.R*MS*LV.stretch[LV.stretch.length-1]);
   MICRO.visible=!!(S.layers.micro&&S.layers.c4);
   MBALL.forEach(m=>m.count=0);
   let n1=0,n2=0,n3=0,orbit=null;
@@ -975,24 +974,25 @@ function microFrame(t,dt){
       const a=c*2+(p0?0:1),b=c*2+(p1?1:0);mObj(CVR,a*10,b*10,MOFF2,a*3,b*3,t,.2*MS*DENS*cV,MSP2,c,dt,MB2);n2++}
     if(S.layers.c3)for(let z=0;z<5;z++){if(!C3ON[z])continue;const h0=C3NR[z*2],h1=C3NR[z*2+1];if(!h0&&!h1)continue;
       mObj(C3VR,(z*2+(h0?0:1))*10,(z*2+(h1?1:0))*10,null,0,0,t,.3*MS*aV,MSP3,z,dt,MB3,C3T[z]);n3++}
-    /* rev. 23.20: the central object inside the microcosm rides the transposed Z0 path; its body stays the collapse (C4V) */
-    orbit=c4Orbit();
-    if(C4N[0]||C4N[1])mObj(C4V,(C4N[0]?0:1)*10,(C4N[1]?1:0)*10,null,0,0,t,C4O.R*MS*aV,MSP4,0,dt,MB4,null,orbit.at(t));
+    /* v21.23: the small Class 4 stand-in is not drawn. The real body orbits in c4Frame. */
+    orbit=c4Path||c4Orbit();
   }
   MBALL.forEach(m=>{if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   const zr=document.getElementById('zzRel');
   if(zr)zr.textContent=REL.own?(REL.indep?'indépendant':'1 · propre'):f8r(CY(REL.ratio[0],REL.ratio[1],t))+' / '+REL.name;
-  if(window.__C4LIVE){const live=orbit?orbit.at(t):c4Hold(t,Z0A,Z0B,true,1),attr=c4AttrAt(t),skin=c4Skin(live,attr&&attr.stretch);
+  if(window.__C4LIVE){const path=c4Path||orbit,live=path?path.at(t):[core.position.x,core.position.y,core.position.z],attr=c4AttrAt(t),skin=c4Skin(live,attr&&attr.stretch);
     let mesh=null;if(attr&&MB4[attr.shape]&&MB4[attr.shape].count){const e=new THREE.Matrix4();MB4[attr.shape].getMatrixAt(MB4[attr.shape].count-1,e);mesh=[+e.elements[12].toFixed(5),+e.elements[13].toFixed(5),+e.elements[14].toFixed(5)];}
     window.__C4LIVE.anchor=[0,0,0];
     window.__C4LIVE.micro={n1,n2,n3,c4:(C4N[0]||C4N[1])?1:0,inst:MBALL.reduce((s,m)=>s+m.count,0)};
     window.__C4LIVE.contain={sens:+MCG.sens.toFixed(4),scale:+MCG.scale.toFixed(4),er:+MCG.er.toFixed(4),wall:+MCG.wall.toFixed(4),radial:skin.radial,skin:skin.skin,inside:skin.inside};
     window.__C4LIVE.attr=attr;
     window.__C4LIVE.z0pos=live.map(x=>+x.toFixed(5));
-    window.__C4LIVE.placeMicro='microcosme · progression Z0 transposée (rév. 23.20)';
+    window.__C4LIVE.pos=window.__C4LIVE.z0pos;
+    window.__C4LIVE.standIn=MB4?MB4.reduce((s,m)=>s+m.count,0):0;
+    window.__C4LIVE.placeMicro='orbite réelle · micro(Z0(τ)) − micro(Z0(T₀))';
     window.__C4LIVE.rel={entry:REL.entry,name:REL.name,own:REL.own,indep:REL.indep,miss:REL.miss.slice(),zz:REL.zz.map(x=>+(+x).toFixed(8)),ezz:REL.ezz.map(x=>+(+x).toFixed(8)),ratio:REL.ratio.map(x=>+(+x).toFixed(8)),
       c4clash:[Array.from(MC4.subarray(0,10)).map(x=>+x.toFixed(6)),Array.from(MC4.subarray(10,20)).map(x=>+x.toFixed(6))],c4micro:live.map(x=>+x.toFixed(5)),live:live.map(x=>+x.toFixed(5)),mesh};}
-  c4GhostFrame(t,orbit);
+  c4GhostFrame(t,c4Path||orbit);
 }
 function c4Hold(u,A,B,lin,inset){
   let ax;
@@ -1012,23 +1012,29 @@ function c4ClearOf(tau,dir,A,B,lin){
 }
 function c4Mean(pts){const c=[0,0,0];pts.forEach(p=>{c[0]+=p[0];c[1]+=p[1];c[2]+=p[2]});const n=Math.max(1,pts.length);return [c[0]/n,c[1]/n,c[2]/n]}
 function c4Sample(pts,u){const n=pts.length-1,x=Math.max(0,Math.min(1,u))*n,i=Math.min(n-1,Math.floor(x)),f=x-i,a=pts[i],b=pts[i+1]||a;return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
-/* Fold T₀→T₁ exactly as the object does, then subtract the centroid so the path orbits the singularité at [0,0,0]. */
+/* v21.23 — position = micro(Z0(τ)) − micro(Z0(T₀)), relative to the singularity.
+   The fold is the transposed Z0 path. One gain keeps the real body inside the wall.
+   The path is not recentred on its centroid, so it does not travel through the singularity. */
+function c4Fold(u){
+  const tt=Math.max(0,Math.min(1,+u||0));
+  const ax=[Z0A[0]+(Z0B[0]-Z0A[0])*tt,Z0A[1]+(Z0B[1]-Z0A[1])*tt,Z0A[2]+(Z0B[2]-Z0A[2])*tt];
+  mpos(ax[0],ax[1],ax[2],MCGQ);
+  return [MCGQ.x,MCGQ.y,MCGQ.z];
+}
+let c4Path=null;
 function c4Orbit(){
-  const raw=[];for(let i=0;i<=C4G_N;i++)raw.push(c4Hold(i/C4G_N,Z0A,Z0B,true,1));
-  const before=c4Mean(raw),beforeDist=Math.hypot(before[0],before[1],before[2]);
-  let pts=raw.map(p=>[p[0]-before[0],p[1]-before[1],p[2]-before[2]]);
+  const t0=c4Fold(0);
+  const raw=[];for(let i=0;i<=C4G_N;i++)raw.push(c4Fold(i/C4G_N));
+  let pts=raw.map(p=>[p[0]-t0[0],p[1]-t0[1],p[2]-t0[2]]);
   let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]);
   let maxR=0;pts.forEach(p=>{maxR=Math.max(maxR,Math.hypot(p[0],p[1],p[2]))});
-  const bodyR=C4O.R*MS*(MCG.scale||1);
-  const gFactor=(window.__umGhostScale>0)?window.__umGhostScale:1; /* hierarchical size already in bodyR; optional ghost factor, default 1 */
-  const want=3*gFactor;
-  const room=Math.max(1e-4,(MCG.wall||.74)*.92-bodyR);
-  const k=maxR>1e-9?Math.min(want,room/maxR):1;
+  const bodyR=C4O.R*(MCG.scale||1);
+  const room=Math.max(1e-4,(MCG.wall||.74)-bodyR-0.02);
+  const k=maxR>room?room/maxR:1;
   if(k!==1)pts=pts.map(p=>[p[0]*k,p[1]*k,p[2]*k]);
-  const after=c4Mean(pts);
-  const pub={beforeDist:+beforeDist.toFixed(5),afterDist:+Math.hypot(after[0],after[1],after[2]).toFixed(6),k:+k.toFixed(4),len:+len.toFixed(5),mode:C4G_MODE,singularity:[0,0,0],centroid:after.map(x=>+x.toFixed(6))};
+  const pub={ref:'t0',k:+k.toFixed(4),len:+len.toFixed(5),maxR:+maxR.toFixed(5),mode:'orbit',singularity:[0,0,0],t0:[0,0,0]};
   window.__UM_C4ORBIT=pub;
-  return {pts,raw,beforeDist,afterDist:pub.afterDist,k,at:u=>c4Sample(pts,u),pub};
+  return {pts,raw,t0,k,at:u=>c4Sample(pts,u),pub};
 }
 function c4Mode(orbit,tau){
   const obj=orbit.at(tau),pivot=C4G_MODE==='B'?orbit.pts[0]:obj;
@@ -1059,7 +1065,7 @@ function c4HeadX(u){
   return CY(C4V[A],C4V[B],tt);
 }
 function c4GhostFrame(tau,orbit){
-  const microOn=!!(MICRO.visible&&S.layers.c4gh);
+  const microOn=!!(S.layers.c4gh&&G.c4.visible);
   const zD=Math.hypot(Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]);
   const has=zD>1e-4;
   const thread=!!(S.layers.micro&&S.layers.c4&&S.layers.z0&&has);
@@ -1085,7 +1091,7 @@ function c4GhostFrame(tau,orbit){
       step={obj:obj,copies,markers:[t0,t1],sideLine:false,tau:0,n:8,len:.35};
     }
     c4GhostState=step;
-    const gain=sgGain(N1),R=C4O.R*MS*(S.volAll||1)*(MCG.scale||1);
+    const gain=sgGain(N1),R=C4O.R*(core.scale.x||1);
     step.copies.forEach((cp,i)=>{
       const c=C4SG[i];if(!c)return;
       const g=api&&api.shade?api.shade(cp.day,play):(play-cp.day<-1e-4?0:(()=>{const org=1-.35-.02,span=Math.max(.001,play-org),t=Math.max(0,Math.min(1,(cp.day-org)/span));return .1*(1-t)+t})());
@@ -1897,14 +1903,19 @@ function applyC3(t,dt){
     syncRings(o, .9);
   });
 }
-/* Rev. 23.10: the central object holds its reserved space, the hollow centre; its position in space is not established.
-   Only its body reacts (applyC4). Z0(τ) keeps the thread, the gold marker and the vectors.
-   Rev. 23.19: the motion stays inside the microcosm, kept there by one gain. The chamber anchor does not leave the hollow.
-   Rev. 23.20: inside the microcosm the same object rides the transposed Z0 path (see microFrame). The anchor stays at [0, 0, 0]. */
+/* v21.23 — Éric, 30 Nov 2026, 01:11 Toronto: the real central object orbits the singularity
+   along the transposed Z0 path. position = micro(Z0(τ)) − micro(Z0(T₀)). The smaller stand-in is not drawn. */
 function c4Frame(tau){
   const X=z0lin(0,tau),Y=z0lin(1,tau),Z=z0lin(2,tau);
-  core.position.set(0,0,0);C4O.a=0;
-  window.__C4LIVE={sys:SYS.id,tau:Math.round(tau*1e4)/1e4,z0:[X,Y,Z],anchor:[0,0,0],pos:[0,0,0],place:'espace réservé · ancre [0, 0, 0] · position dans l\'espace non établie',size:{c4:C4O.R,c1:.1*DENS,ratio:C4O.R/(.1*DENS)},parts:core.children.length,drift:[Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]],n:[C4N[0],C4N[1]]}; /* read-only state, as in YB1's hub */
+  const tt=Math.max(0,Math.min(1,+tau||0));
+  MCG=mcMotionGain(C4O.R*(LV.stretch[LV.stretch.length-1]||1));
+  c4Path=c4Orbit();
+  const p=c4Path.at(tt);
+  core.position.set(p[0],p[1],p[2]);
+  core.scale.setScalar(MCG.scale<1?MCG.scale:1);
+  C4O.a=Math.atan2(p[0],-p[2]);
+  const stand=MB4?MB4.reduce((s,m)=>s+m.count,0):0;
+  window.__C4LIVE={sys:SYS.id,tau:Math.round(tt*1e4)/1e4,z0:[X,Y,Z],anchor:[0,0,0],pos:[+p[0].toFixed(5),+p[1].toFixed(5),+p[2].toFixed(5)],z0pos:[+p[0].toFixed(5),+p[1].toFixed(5),+p[2].toFixed(5)],place:'orbite · micro(Z0(τ)) − micro(Z0(T₀))',standIn:stand,size:{c4:C4O.R,c1:.1*DENS,ratio:C4O.R/(.1*DENS)},parts:core.children.length,drift:[Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]],n:[C4N[0],C4N[1]]};
 }
 function applyC4(t,dt){
   const o=C4O,n0=C4N[0],n1=C4N[1];
