@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.19
+# MANIFESTATION ENGINE — Hub v21.20
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19`. Next free number: `v21.20`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20`. Next free number: `v21.21`.
+
+## Ce qui est nouveau en v21.20 (à démontrer)
+
+1. L'objet central a le même fantôme court que les objets de Classe 1 et de Classe 2 : 8 copies, 35 % du déplacement, en ligne droite derrière T₁, sans fondu exponentiel. Les marques T₀ et T₁ restent. La longue ligne, sa rampe de couleur et ses 5 points ne sont plus là.
 
 ## Ce qui est nouveau en v21.19 (à démontrer)
 

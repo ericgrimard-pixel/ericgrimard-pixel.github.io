@@ -318,7 +318,7 @@ canvas.vbars{width:100%;height:70px;display:block;margin-top:6px}
 <script src="data/lib-music.js"></script>
 <script src="data/sante-villes.js?v=21.07"></script>
 <script src="data/sante-provinces.js?v=21.07"></script>
-<script src="../seed/c4-ghost-motion.js?v=21.08"></script>
+<script src="../seed/c4-ghost-motion.js?v=21.20"></script>
 <script src="../seed/seed-adapter.js?v=21.08"></script>
 <script>
 'use strict';
@@ -1177,23 +1177,33 @@ function c4GhostFrame(tau){
   SING.visible=!!G.c4.visible;
   const ps=c4Px(8),ph=c4Px(16);SING.children[1].scale.set(ps,ps,1);SING.children[0].scale.set(ph,ph,1);
   c4gPast.visible=c4gFwd.visible=c4gDots.visible=c4gEnds.visible=false;
+  c4gFwd.geometry.setDrawRange(0,0);c4gDots.geometry.setDrawRange(0,0);
+  if(!window.__c4ShortCopies){window.__c4ShortCopies=[];
+    for(let i=0;i<8;i++){const faceMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,depthTest:false});
+      const edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthTest:false});
+      const root=new THREE.Group(),body=new THREE.Group();root.add(body);root.visible=false;C4GH.add(root);
+      window.__c4ShortCopies.push({root,body,faceMat,edgeMat,shape:-1});}}
   if(microOn&&has){
-    const orbit=c4Orbit(),obj=orbit.at(Math.max(0,Math.min(1,+tau||0)));
-    const step=(window.UM_C4_GHOST||{c4GhostStep:function(p,s){return {obj:s.obj,line:s.path,markers:[s.path[0],s.path[s.path.length-1]],moved:true,sideLine:false}}}).c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts});
+    const orbit=c4Orbit(),play=Math.max(0,Math.min(1,+tau||0)),obj=orbit.at(play);
+    const step=(window.UM_C4_GHOST||{c4GhostStep:function(p,s){const t0=s.path[0],t1=s.path[s.path.length-1],copies=[];for(let k=1;k<=8;k++){const f=.35*k/8;copies.push({u:1-f,day:1-f,pos:[t1[0]-(t1[0]-t0[0])*f,t1[1]-(t1[1]-t0[1])*f,t1[2]-(t1[2]-t0[2])*f]})}return {obj:s.obj,copies:copies,markers:[t0,t1],n:8,len:.35,tau:0,sideLine:false}}}).c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts});
     c4GhostState=step;
-    c4gPast.visible=false;
-    if(step.line.length>1){c4gFwd.material.opacity=.9;c4Write(c4gFwd,step.line,(i,m)=>.5+.4*i/Math.max(1,m));}
-    const D=c4gDots.geometry.attributes.position.array;
-    for(let k=0;k<5;k++){const p=c4Sample(step.line,k/4);D[k*3]=p[0];D[k*3+1]=p[1];D[k*3+2]=p[2];}
-    c4gDots.geometry.attributes.position.needsUpdate=true;c4gDots.visible=true;
+    const gain=1.12*Math.max(.22,Math.min(.55,.5*Math.sqrt(101/Math.max(1,N1)))),R=C4O.R*(MCG.scale||1);
+    (step.copies||[]).forEach((cp,i)=>{const c=window.__c4ShortCopies[i];if(!c)return;
+      const g=window.UM_C4_GHOST&&UM_C4_GHOST.shade?UM_C4_GHOST.shade(cp.day,play):0;
+      if(!(g>0)){c.root.visible=false;return}
+      const attr=c4AttrAt(cp.u);if(!attr){c.root.visible=false;return}
+      if(c.shape!==attr.shape){c.shape=attr.shape;while(c.body.children.length)c.body.remove(c.body.children[0]);const gg=geo(attr.shape,1);gg.faces.forEach(f=>c.body.add(new THREE.Mesh(f,c.faceMat)));gg.edges.forEach(e=>c.body.add(new THREE.LineSegments(e,c.edgeMat)))}
+      const tone=.35+.65*g,a=Math.min(1,gain*g);
+      c.faceMat.color.setRGB(attr.color[0]*tone,attr.color[1]*tone,attr.color[2]*tone);c.edgeMat.color.copy(c.faceMat.color);c.faceMat.opacity=a;c.edgeMat.opacity=a;
+      c.root.position.set(cp.pos[0],cp.pos[1],cp.pos[2]);c.root.scale.set(R,R*attr.stretch,R);c.root.visible=true});
     const E=c4gEnds.geometry.attributes.position.array,a=step.markers[0],b=step.markers[1];
     E[0]=a[0];E[1]=a[1];E[2]=a[2];E[3]=b[0];E[4]=b[1];E[5]=b[2];
     c4gEnds.geometry.attributes.position.needsUpdate=true;c4gEnds.visible=true;
     window.__UM_C4ORBIT.obj=step.obj.map(x=>+x.toFixed(5));
-    window.__UM_C4ORBIT.sideLine=0;window.__UM_C4ORBIT.mode='B';
-  }
-  C4GH.visible=!!(microOn&&has&&c4gFwd.visible);
-  if(window.__C4LIVE)window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+zD.toFixed(5),mode:'B',path:'Z0-centré',singularite:[0,0,0],sideLine:0};
+    window.__UM_C4ORBIT.sideLine=0;window.__UM_C4ORBIT.mode='short';window.__UM_C4ORBIT.copies=8;window.__UM_C4ORBIT.len=.35;window.__UM_C4ORBIT.tau=0;
+  }else if(window.__c4ShortCopies)window.__c4ShortCopies.forEach(c=>c.root.visible=false);
+  C4GH.visible=!!(microOn&&has&&c4gEnds.visible);
+  if(window.__C4LIVE)window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+zD.toFixed(5),mode:'short',path:'court',copies:8,n:8,len:.35,tau:0,fwd:0,dots:0,line:0,singularite:[0,0,0],sideLine:0};
 }
 const C3=[],C3O=[];
 let C3DIAG=null; /* rev. 23.12: the dashed diagonal Ω–Σ–α is a line between objects: its own layer, off on opening */

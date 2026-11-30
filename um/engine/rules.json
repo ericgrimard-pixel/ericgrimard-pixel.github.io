@@ -1,6 +1,6 @@
 {
   "schema": "um.bridget.rules.v2",
-  "hub_version": "v21.19",
+  "hub_version": "v21.20",
   "family": "Miriamphobots",
   "participant": "Brigitte",
   "motto": "One seed, infinite roots, perpetual harvest.",
@@ -10,8 +10,8 @@
     "method": "etag-and-sha256-manifest-check",
     "requires_apk_reinstall": false
   },
-  "base_lineage": ["v20.99", "v21.00", "v21.01", "v21.02", "v21.03", "v21.04", "v21.05", "v21.06", "v21.07", "v21.08", "v21.09", "v21.10", "v21.11", "v21.12", "v21.13", "v21.14", "v21.15", "v21.16", "v21.17", "v21.18", "v21.19"],
-  "next_free": "v21.20",
+  "base_lineage": ["v20.99", "v21.00", "v21.01", "v21.02", "v21.03", "v21.04", "v21.05", "v21.06", "v21.07", "v21.08", "v21.09", "v21.10", "v21.11", "v21.12", "v21.13", "v21.14", "v21.15", "v21.16", "v21.17", "v21.18", "v21.19", "v21.20"],
+  "next_free": "v21.21",
   "engine_rev": {
     "hub": "23.17",
     "relatif": "23.20",
@@ -131,12 +131,13 @@
       },
       "trajectory_ghost": {
         "where": "Dans le microcosme, autour de la singularité, au centre vrai du système ([0, 0, 0] dans la chambre).",
-        "path": "Le même chemin Z0 transposé (T₀ → T₁), recentré : on soustrait le décalage pour que le chemin tourne autour de la singularité au lieu de rester à côté. La forme du trajet est gardée. S'il dépasse la paroi, il est ramené dedans.",
+        "path": "L'objet central parcourt toujours le chemin Z0 transposé et recentré. Son fantôme n'est pas ce chemin entier : 8 copies en ligne droite derrière T₁, sur 35 % du déplacement.",
         "singularite": "Point sombre, liseré clair, au centre exact. On peut y plonger vers l'infini. Visible tant que l'objet central est montré.",
-        "modes": "A (défaut) : le chemin passe par l'objet. B : le chemin part de l'objet et va vers T₁. Le basculement est la constante C4G_MODE, sans bouton.",
-        "past": "Partie déjà parcourue, or, encore lisible.",
-        "forward": "Suite du chemin vers T₁, plus claire.",
-        "hidden": "Caché si la couche est éteinte ou si la dérive est nulle (zD ≤ 1e-4). Pas de fantôme inventé.",
+        "modes": "v21.20 : le fantôme court, la même recette que les copies de Classe 1 et de Classe 2. 8 copies, 35 % du déplacement T₀→T₁, en ligne droite derrière T₁, tau 0, sans fondu exponentiel. Le dégradé linéaire de la queue vers la tête est celui du nuanceur des copies.",
+        "past": "Les 8 copies couvrent les 35 % du déplacement qui précèdent T₁.",
+        "forward": "Retiré. La longue ligne vers T₁, sa rampe de couleur 0,5→0,9 et ses 5 points ne sont plus dessinés.",
+        "markers": "Les marques T₀ et T₁ restent.",
+        "hidden": "Caché si la couche est éteinte ou si la dérive est nulle (zD ≤ 1e-4). Pas de fantôme inventé. Ordre d'Éric, 29 nov. 2026, 20 h 59, Toronto : « On a absolument besoin du fantôme court. Aussi sur le central. » Cet ordre remplace la longue ligne de l'objet central par le fantôme court. La règle tient : sans dérive, aucun fantôme n'est inventé.",
         "layer": "c4gh — « Classe 4 · fantôme de trajectoire (microcosme) ». Le microcosme est ouvert par défaut."
       },
       "relative_reading": "Le microcosme porte la lecture relative (le point d'entrée du zoom). La chambre extérieure porte la lecture absolue. Côte à côte, elles montrent les tensions. La lecture relative 23.18 est conservée."
@@ -237,7 +238,7 @@
   },
   "invariants": [
     "La famille d'agents est Miriamphobots.",
-    "Lignée canonique : v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19. Prochain numéro libre : v21.20.",
+    "Lignée canonique : v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20. Prochain numéro libre : v21.21.",
     "Devise : One seed, infinite roots, perpetual harvest.",
     "Brigitte est l’entrée unique, en haut. #/world ouvre ce même panneau. Le portail est /um/bridget/. L'actualisation se fait par ETag et SHA-256, sans réinstallation d'APK.",
     "Règles 8 et 9 des tablettes du canon s'appliquent à chaque geste.",
