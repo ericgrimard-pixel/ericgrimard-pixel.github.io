@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.23
+# MANIFESTATION ENGINE — Hub v21.24
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23`. Next free number: `v21.24`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24`. Next free number: `v21.25`.
+
+## Ce qui est nouveau en v21.24 (à démontrer)
+
+1. In the right menu, the per-row Volume slider is on Class 1 rows and on the selected Class 2 only. Ghost volume for Classe 1, Classe 2 and Classe 4 sits together under « Volume des fantômes ».
 
 ## Ce qui est nouveau en v21.23 (à démontrer)
 

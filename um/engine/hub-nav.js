@@ -855,7 +855,8 @@
     +'#um-act-c2b,#um-ghost-c2,#um-hide-c2{flex:1 1 100%;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
     +'#um-agg .um-u-h{flex:1 1 100%;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg label{font:600 12px/1.3 system-ui,sans-serif}'
-    +'#um-agg .um-gset{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}'
+    +'#um-agg .um-gset{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;padding:4px 0 2px;border-bottom:1px solid #334}'
+    +'#um-agg .um-gset .um-grow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}'
     +'#um-agg input:indeterminate{accent-color:#b388ff}'
     +'#um-agg .um-row{flex:1 1 100%;display:flex;align-items:center;gap:4px;min-width:0}'
     +'#um-agg .um-row>.chk{flex:1 1 auto;min-width:0}'
@@ -901,8 +902,9 @@
   const openC2=new Set();
   let openLoose=false;
   let openedFor='';
-  function volControls(parent,key){
-    ['ov','gv'].forEach(function(which){
+  function observedC2(){ return window.__umObservedC2?__umObservedC2():null; }
+  function volControls(parent,key,whichList){
+    (whichList||['ov','gv']).forEach(function(which){
       const wrap=document.createElement('span'); wrap.className='um-v'; wrap.dataset.w=which;
       wrap.title=which==='ov'?'Volume':'Volume du fantôme';
       const range=document.createElement('input'); range.type='range'; range.min='-200'; range.max='200'; range.step='1';
@@ -968,7 +970,11 @@
     }
     const sel=one||mineRef?window.__umSelBtn(one||mineRef, label):(key==='1'||key==='2'||key.indexOf('2ty:')===0)?window.__umSelGroup(key, label):null;
     if(sel) (hold||parent).appendChild(sel);
-    if(withVol&&key!=='1') volControls(hold,key);
+    if(withVol&&key!=='1'){
+      const c2row=key.indexOf('2:')===0&&key.indexOf('2ty:')!==0;
+      const which=c2row?(observedC2()===+key.slice(2)?['ov','gv']:['gv']):['ov','gv'];
+      volControls(hold,key,which);
+    }
   }
   let sig='';
   function pinHost(){
@@ -988,9 +994,11 @@
     if(box.parentNode!==host) host.insertBefore(box, host.firstChild);
     box.textContent='';
     const h=document.createElement('span'); h.className='um-u-h'; h.textContent='Agrégats · visible / fantôme / masqué'; box.appendChild(h);
-    const gset=document.createElement('div'); gset.className='um-gset';
+    const gset=document.createElement('div'); gset.className='um-gset'; gset.setAttribute('aria-label','Volume des fantômes');
+    const gh=document.createElement('span'); gh.className='um-u-h'; gh.textContent='Volume des fantômes'; gset.appendChild(gh);
     const gc=window.__umGhostClass?__umGhostClass.get():{on:{1:true,2:true,4:true},vol:{1:1,2:1,4:1}};
     [1,2,4].forEach(function(k){
+      const rowEl=document.createElement('div'); rowEl.className='um-grow';
       const lab=document.createElement('label'); lab.className='chk';
       const input=document.createElement('input'); input.type='checkbox'; input.id='um-g'+k; input.checked=gc.on[k]!==false;
       input.setAttribute('aria-label','Fantôme Classe '+k);
@@ -998,11 +1006,11 @@
       lab.appendChild(input); lab.appendChild(document.createTextNode(' Fantôme Classe '+k));
       const range=document.createElement('input'); range.type='range'; range.id='um-gvol'+k; range.min='-200'; range.max='200'; range.step='1';
       range.value=String(Math.round(Math.log(gc.vol[k]||1)/Math.LN2*100));
-      range.setAttribute('aria-label','Volume du fantôme, Classe '+k+', maître dans la barre');
+      range.setAttribute('aria-label','Volume du fantôme, Classe '+k);
       const b=document.createElement('b'); b.id='um-gvol'+k+'n'; b.textContent='×'+(gc.vol[k]||1).toFixed(2);
       range.addEventListener('input',function(){ b.textContent='×'+Math.pow(2,+range.value/100).toFixed(2); });
       range.addEventListener('change',function(){ if(window.__umGhostClass) __umGhostClass.setVol(k,Math.pow(2,+range.value/100)); });
-      gset.appendChild(lab); gset.appendChild(range); gset.appendChild(b);
+      rowEl.appendChild(lab); rowEl.appendChild(range); rowEl.appendChild(b); gset.appendChild(rowEl);
     });
     box.appendChild(gset);
     const t0=performance.now();
@@ -1093,8 +1101,7 @@
   }
   window.__umObsSync=function(){
     const id=window.__umObservedC2?__umObservedC2():null;
-    if(id==null||openC2.has(id)) return;
-    openC2.add(id);
+    if(id!=null&&!openC2.has(id)) openC2.add(id);
     render();
   };
   setInterval(tick,800);
