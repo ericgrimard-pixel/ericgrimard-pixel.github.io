@@ -2884,7 +2884,7 @@ window.__umAggregates=function(){
     c1Items:TK.map((t,i)=>({idx:i,name:t.s})),
     c4:SYS&&SYS.name||'',
     c3:(typeof C3SYM!=='undefined'?C3SYM.slice():[]),
-    c2:CARDS.map((c,i)=>({idx:i,name:c.name,ty:c.ty}))
+    c2:CARDS.map((c,i)=>({idx:i,name:c.name,ty:c.ty,members:(c.members||[]).slice()}))
   };
 };
 window.__umAggRefresh=function(){dirty=true;if(TWO)buildShortGhost();};

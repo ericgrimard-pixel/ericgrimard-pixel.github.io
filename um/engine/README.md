@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.20
+# MANIFESTATION ENGINE — Hub v21.21
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20`. Next free number: `v21.21`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21`. Next free number: `v21.22`.
+
+## Ce qui est nouveau en v21.21 (à démontrer)
+
+1. Le panneau de droite est une seule colonne que l'on fait défiler. Les objets de Classe 2 sont en haut. Un clic ouvre les objets de Classe 1 de cet objet, en retrait dessous. La longue liste plate n'est plus là. Rien ne se recouvre.
 
 ## Ce qui est nouveau en v21.20 (à démontrer)
 
