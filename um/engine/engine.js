@@ -804,9 +804,9 @@ function mcMotionGain(er){
   if(yWorst>yRoom)need=Math.max(need,yWorst/yRoom);
   return {scale,sens:1/need,er,wall};
 }
-/* Trajectory ghost of the central object. Same T₀→T₁ fold as the object (c4Hold), then re-centred
-   on the system centre so the path orbits the singularité. Hidden when the layer is off or drift ≤ 1e-4.
-   C4G_MODE 'A': the path passes through the object. 'B': it starts on the object and runs toward T₁. */
+/* Short ghost of the central object (v21.20). Same recipe as Class 1 and Class 2:
+   8 copies, 35 % of the straight T₀→T₁ move, behind T₁, tau 0. T₀ and T₁ markers stay.
+   Hidden when the layer is off or drift ≤ 1e-4. */
 let C4G_MODE='B';
 let c4GhostState=null;
 const C4GH=new THREE.Group();MICRO.add(C4GH);C4GH.visible=false;C4GH.renderOrder=9;
@@ -1035,40 +1035,87 @@ function c4Mode(orbit,tau){
   return {obj,pts};
 }
 function c4Px(px){const h=Math.max(1,renderer.domElement.clientHeight||1),fov=camera.fov*Math.PI/360;return px*2*Math.tan(fov)/h}
+const C4SG=[];
+function c4EnsureCopies(){
+  if(C4SG.length)return;
+  for(let i=0;i<8;i++){
+    const faceMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,depthTest:false});
+    const edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthTest:false});
+    const root=new THREE.Group(),body=new THREE.Group();
+    root.add(body);root.visible=false;root.renderOrder=9;C4GH.add(root);
+    C4SG.push({root,body,faceMat,edgeMat,shape:-1});
+  }
+}
+function c4SetCopyShape(c,z){
+  if(c.shape===z)return;c.shape=z;
+  while(c.body.children.length)c.body.remove(c.body.children[0]);
+  const g=geo(z,1);
+  g.faces.forEach(f=>{const m=new THREE.Mesh(f,c.faceMat);m.renderOrder=9;c.body.add(m)});
+  g.edges.forEach(e=>{const m=new THREE.LineSegments(e,c.edgeMat);m.renderOrder=10;c.body.add(m)});
+}
+function c4HeadX(u){
+  const n0=C4N[0],n1=C4N[1],A=(n0?0:1)*10,B=(n1?1:0)*10,tt=Math.max(0,Math.min(1,+u||0));
+  return CY(C4V[A],C4V[B],tt);
+}
 function c4GhostFrame(tau,orbit){
   const microOn=!!(MICRO.visible&&S.layers.c4gh);
   const zD=Math.hypot(Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]);
   const has=zD>1e-4;
   const thread=!!(S.layers.micro&&S.layers.c4&&S.layers.z0&&has);
+  const play=Math.max(0,Math.min(1,+tau||0));
   SING.visible=!!G.c4.visible;
   const ps=c4Px(8),ph=c4Px(16);SINGc.scale.set(ps,ps,1);SINGh.scale.set(ph,ph,1);
   if(!orbit)orbit=c4Orbit();
   c4gPast.visible=c4gFwd.visible=c4gDots.visible=c4gEnds.visible=false;
+  c4gFwd.geometry.setDrawRange(0,0);c4gDots.geometry.setDrawRange(0,0);
   if(thread){const P=c4gZGeo.attributes.position.array,b=orbit.pts;
     for(let i=0;i<b.length;i++){P[i*3]=b[i][0];P[i*3+1]=b[i][1];P[i*3+2]=b[i][2];}
     c4gZGeo.setDrawRange(0,b.length);c4gZGeo.attributes.position.needsUpdate=true;c4gZ.computeLineDistances();c4gZ.visible=true;}
   else c4gZ.visible=false;
-  let drawn=null;
+  c4EnsureCopies();
+  let shown=0,step=null;
   if(microOn&&has){
-    const obj=orbit.at(Math.max(0,Math.min(1,+tau||0)));
-    const step=(window.UM_C4_GHOST||{c4GhostStep:function(p,s){return {obj:s.obj.slice(),line:[s.obj.slice()].concat(s.path.slice(1).map(function(x){return x.slice()})),markers:[s.path[0].slice(),s.path[s.path.length-1].slice()],moved:!p,sideLine:false,startsAtObject:true}}}).c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts});
-    c4GhostState=step;drawn={obj:step.obj,pts:step.line};
-    c4gPast.visible=false;
-    if(step.line.length>1){c4gFwd.material.opacity=.9;c4Write(c4gFwd,step.line,(i,m)=>.5+.4*i/Math.max(1,m));}
-    const D=c4gDots.geometry.attributes.position.array;
-    for(let k=0;k<5;k++){const p=c4Sample(step.line,k/4);D[k*3]=p[0];D[k*3+1]=p[1];D[k*3+2]=p[2];}
-    c4gDots.geometry.attributes.position.needsUpdate=true;c4gDots.visible=true;
+    const obj=orbit.at(play);
+    const api=window.UM_C4_GHOST;
+    step=api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts}):null;
+    if(!step){
+      const t0=orbit.pts[0],t1=orbit.pts[orbit.pts.length-1],copies=[];
+      for(let k=1;k<=8;k++){const f=.35*k/8;copies.push({k,f,u:1-f,day:1-f,pos:[t1[0]-(t1[0]-t0[0])*f,t1[1]-(t1[1]-t0[1])*f,t1[2]-(t1[2]-t0[2])*f]})}
+      step={obj:obj,copies,markers:[t0,t1],sideLine:false,tau:0,n:8,len:.35};
+    }
+    c4GhostState=step;
+    const gain=sgGain(N1),R=C4O.R*MS*(S.volAll||1)*(MCG.scale||1);
+    step.copies.forEach((cp,i)=>{
+      const c=C4SG[i];if(!c)return;
+      const g=api&&api.shade?api.shade(cp.day,play):(play-cp.day<-1e-4?0:(()=>{const org=1-.35-.02,span=Math.max(.001,play-org),t=Math.max(0,Math.min(1,(cp.day-org)/span));return .1*(1-t)+t})());
+      if(!(g>0)){c.root.visible=false;return}
+      const attr=c4AttrAt(cp.u);if(!attr){c.root.visible=false;return}
+      c4SetCopyShape(c,attr.shape);
+      const tone=0.35+0.65*g,a=Math.min(1,gain*g);
+      c.faceMat.color.setRGB(attr.color[0]*tone,attr.color[1]*tone,attr.color[2]*tone);
+      c.edgeMat.color.copy(c.faceMat.color);
+      c.faceMat.opacity=a;c.edgeMat.opacity=a;
+      c.root.position.set(cp.pos[0],cp.pos[1],cp.pos[2]);
+      c.root.rotation.order='YXZ';
+      c.root.rotation.set(attr.pitch,Math.PI/2-AZ(c4HeadX(cp.u)),-attr.roll);
+      c.root.scale.set(R,R*attr.stretch,R);
+      c.root.visible=true;shown++;
+    });
+    for(let i=step.copies.length;i<C4SG.length;i++)C4SG[i].root.visible=false;
     const E=c4gEnds.geometry.attributes.position.array,a=step.markers[0],b=step.markers[1];
     E[0]=a[0];E[1]=a[1];E[2]=a[2];E[3]=b[0];E[4]=b[1];E[5]=b[2];
-    c4gEnds.geometry.attributes.position.needsUpdate=true;c4gEnds.visible=true;
+    c4gEnds.geometry.setDrawRange(0,2);c4gEnds.geometry.attributes.position.needsUpdate=true;c4gEnds.visible=true;
     window.__UM_C4ORBIT.obj=step.obj.map(x=>+x.toFixed(5));
-    window.__UM_C4ORBIT.sideLine=step.sideLine?1:0;
+    window.__UM_C4ORBIT.sideLine=0;
     window.__UM_C4ORBIT.moved=step.moved?1:0;
-    window.__UM_C4ORBIT.mode='B';
-  }
-  C4GH.visible=!!(microOn&&has&&c4gFwd.visible);
-  if(window.__C4LIVE){const live=(drawn?drawn.obj:orbit.at(Math.max(0,Math.min(1,+tau||0))));
-    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:c4gFwd.visible?1:0,sens:+MCG.sens.toFixed(4),path:'Z0-centré',mode:'B',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
+    window.__UM_C4ORBIT.mode='short';
+    window.__UM_C4ORBIT.copies=step.n;
+    window.__UM_C4ORBIT.len=step.len;
+    window.__UM_C4ORBIT.tau=step.tau;
+  }else C4SG.forEach(c=>c.root.visible=false);
+  C4GH.visible=!!(microOn&&has&&(c4gEnds.visible||shown));
+  if(window.__C4LIVE){const live=orbit.at(play);
+    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:8,len:.35,tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:'court',mode:'short',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
     window.__C4LIVE.z0pos=live.map(x=>+x.toFixed(5));}
 }
 function relBlock(){
@@ -2194,7 +2241,7 @@ LAY.forEach(([k])=>$('ly-'+k).addEventListener('change',e=>{S.layers[k]=e.target
 function drawLegend(){
   let h=[4,3,2,1,0].map(z=>`<span><span class="sw" style="background:${ZCOL[z]}"></span>${ZN[z]} ${esc(ATTR[3].levels[z])}</span>`).join('')+`<span>· taille : Classe 1 = 0,1 · Classe 2 = 0,2 · Classe 3 = 0,3 · objet central (Classe 4) = quatre fois la Classe 1, sans enveloppe</span>`;
   if(S.layers.micro)h+=`<span class="brk"></span><span>objet central dans le microcosme : il parcourt la progression Z0 transposée (T₀ → T₁) ; forme, couleur, étirement et angles suivent le collapse</span>`;
-  if(S.layers.c4gh&&S.layers.micro)h+=`<span class="brk"></span><span>fantôme de trajectoire : le chemin Z0 transposé, recentré sur la singularité, tourne autour du centre du système ; mode ${C4G_MODE==='B'?'B, le chemin part de l\'objet vers T₁':'A, le chemin passe par l\'objet'} ; caché sans dérive</span>`;
+  if(S.layers.c4gh&&S.layers.micro)h+=`<span class="brk"></span><span>fantôme court de l'objet central : 8 copies, 35 % du déplacement, en ligne droite derrière T₁, sans fondu exponentiel ; les marques T₀ et T₁ restent ; caché sans dérive</span>`;
   if(S.layers.c4)h+=`<span class="brk"></span><span>singularité : point sombre, liseré clair, au centre exact du système, où l'on plonge vers l'infini</span>`;
   if(S.ghost)h+=`<span class="brk"></span><span>fantômes : copies de l'objet${N1>150?', déployées pour le titre ou le cardinal choisi':''} ; secteurs :</span>`+CARDS.filter(c=>c.ty==='sec').map(c=>`<span><span class="gl" style="background:${secCol(c.name)}"></span>${esc(c.name)}</span>`).join('')+`<span>· à la taille du canon, sans symbole ; lancés : creux · horloge : ${esc((GCLKL[S.gclk]||'').toLowerCase())}, un fantôme par médiane cumulée du titre ; elle règle seulement l'espacement${GHOST.ruler?` · règle du système : bord à bord (×1) au plus serré → ×${GHOST.ruler.max.toFixed(0)} au plus large · ${GHOST.ruler.n.toLocaleString('fr-CA')} fantômes, dont ${GHOST.ruler.out.toLocaleString('fr-CA')} creux : sur la paroi, hors bornes, hors règle`:''}</span>`;
   if(HK)h+=HKLEG;
@@ -2635,7 +2682,7 @@ function renderFiche(){
     <dt>ΔZ</dt><dd class="big">${(ZZ[S.T1]-ZZ[S.T0]>=0?'+':'')+f8(ZZ[S.T1]-ZZ[S.T0])}</dd></dl>
     ${relBlock()}
     <dl class="kv"><dt>Z0(T₀) · fil</dt><dd>${z0txt(Z0A)}</dd><dt>Z0(T₁) · fil</dt><dd>${z0txt(Z0B)}</dd></dl>
-    <p class="note">singularité : au centre exact du système, un point sombre à liseré clair, où l'on plonge vers l'infini. Le fantôme de trajectoire est le chemin Z0 recentré sur elle. L'objet central se tient dans son espace réservé, au centre creux de la chambre ; sa position dans l'espace n'est pas établie. Il porte Z-ZERO, sortie scalaire de la chaîne. Le fil Z0 (or pointillé, marqueur or à l'instant) est le repère des mouvements et l'ancre des vecteurs : trois choses distinctes. Pousser et tirer : dans Couches, « Z0 compte la Classe 2 », « Z0 compte la Classe 3 » et les niveaux de Classe 2 changent l'ensemble ; le corps de l'objet central, le fil, les positions, les fantômes et les lancers se recalculent aussitôt.</p>
+    <p class="note">singularité : au centre exact du système, un point sombre à liseré clair, où l'on plonge vers l'infini. Le fantôme de l'objet central est le fantôme court : 8 copies sur 35 % du déplacement, en ligne droite derrière T₁. Les marques T₀ et T₁ restent. L'objet central se tient dans son espace réservé, au centre creux de la chambre ; sa position dans l'espace n'est pas établie. Il porte Z-ZERO, sortie scalaire de la chaîne. Le fil Z0 (or pointillé, marqueur or à l'instant) est le repère des mouvements et l'ancre des vecteurs : trois choses distinctes. Pousser et tirer : dans Couches, « Z0 compte la Classe 2 », « Z0 compte la Classe 3 » et les niveaux de Classe 2 changent l'ensemble ; le corps de l'objet central, le fil, les positions, les fantômes et les lancers se recalculent aussitôt.</p>
     ${c4Block()}
     ${S.ghost&&S.thr?thrBlock4():''}${HK?hkBlock4():''}
     <h2 style="margin-top:12px">Bibliothèque de Classe 4 <span>${esc(SYS.silo)} · ${LIB.filter(x=>x.data&&x.silo===SYS.silo).length} / ${LIB.filter(x=>x.silo===SYS.silo).length}</span></h2>
