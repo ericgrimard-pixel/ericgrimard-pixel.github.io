@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.22
+# MANIFESTATION ENGINE — Hub v21.23
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22`. Next free number: `v21.23`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23`. Next free number: `v21.24`.
+
+## Ce qui est nouveau en v21.23 (à démontrer)
+
+1. Bridget connects to the shared knowledge bank before she takes an instruction. In Create mode, inside the scene, she asks in English for whatever a data file does not already say, then builds an environment the engine can open.
 
 ## Ce qui est nouveau en v21.22 (à démontrer)
 
@@ -92,7 +96,7 @@ Visible gaps: [INCOMPLET] 4 790 cities with no reading and 5 164 with one; 15 te
 
 Regenerate the derived files with `python3 um/tools/build-sante-coupes.py`. Regenerate the Bridget index with `node um/bridget/build-index.mjs ./um https://ericgrimard-pixel.github.io/um/ ./um/bridget/index.json`. GitHub Actions checks that `index.json` matches, and does not commit.
 
-Brigitte (Miriamphobots) is the single entry at the top of the Hub and of the standalone engine. Motto: `One seed, infinite roots, perpetual harvest.` On open she says « Je suis Brigitte, je suis là pour toutes tes questions. » `#/world`, `?host=bridget`, `?from=world` and a `.world` arrival open that same panel. She reads `rules.json`, acts through `bridget-demo.js` (`window.BridgetDemo`, alias `window.BrigitteDemo`), and is checked by `bridget-manifest.json` (ETag and SHA-256, no APK reinstall, shown inside her panel). The one-tap portal is `/um/bridget/`. The minimal seed on Éric's two phones (`eric.grimard@universalmetaphor.ca`, `grimeric13@gmail.com`) has no 4 GB sandbox and no agent crystals; those arrive only with extensions.
+Brigitte (Miriamphobots) is the single entry at the top of the Hub and of the standalone engine. Motto: `One seed, infinite roots, perpetual harvest.` On open she says « Je suis Brigitte, je suis là pour toutes tes questions. » `#/world`, `?bridget=1`, `?host=bridget`, `?from=world` and a `.world` arrival open her in the scene: she loads `knowledge/bank.json`, says the bank is connected, and listens in English (`en-US`) without a click. The typed line still works. She reads `rules.json`, acts through `bridget-demo.js` (`window.BridgetDemo`, alias `window.BrigitteDemo`), and is checked by `bridget-manifest.json` (ETag and SHA-256, no APK reinstall, shown inside her panel). The one-tap portal is `/um/bridget/`. The minimal seed on Éric's two phones (`eric.grimard@universalmetaphor.ca`, `grimeric13@gmail.com`) has no 4 GB sandbox and no agent crystals; those arrive only with extensions.
 
 ## v21.05 changelog
 

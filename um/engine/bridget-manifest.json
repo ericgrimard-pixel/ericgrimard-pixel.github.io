@@ -1,7 +1,7 @@
 {
   "schema": "um.bridget.engine-manifest.v2",
-  "hub_version": "v21.22",
-  "next_free": "v21.23",
+  "hub_version": "v21.23",
+  "next_free": "v21.24",
   "base_lineage": [
     "v20.99",
     "v21.00",
@@ -26,7 +26,8 @@
     "v21.19",
     "v21.20",
     "v21.21",
-    "v21.22"
+    "v21.22",
+    "v21.23"
   ],
   "engine_rev": "23.17+23.20",
   "family": "Miriamphobots",
@@ -72,15 +73,15 @@
     },
     {
       "path": "um/engine/bridget-demo.js",
-      "sha256": "bdba5d046d585be3aee7d2b7084cd9d0b65dbf1bd72260edb33d4e3cfbdad930"
+      "sha256": "68b606d0a238b9d45fe115e0b7b278800369dc2f7de7f0f252086460153dcead"
     },
     {
       "path": "um/engine/rules.json",
-      "sha256": "f3bde1ca9a5db73d257db44b31463d98237e2c5bd7a6d2446f9581a7356b08b7"
+      "sha256": "a4b15060ced9dabc6154124c29604a98ec781bf23823eb8b41972bec6826ef54"
     },
     {
       "path": "um/engine/README.md",
-      "sha256": "90024f96a712b47379af1655773e104d65f3bdd1b7031e7bda77be9c84c6688b"
+      "sha256": "740fba2b0836902976ece0a7f84cb4b11afdc6b2e6322f30aba6a8c43bc93c74"
     },
     {
       "path": "um/bridget/index.html",
@@ -92,7 +93,7 @@
     },
     {
       "path": "um/bridget/index.json",
-      "sha256": "29ea146f8cf84f01fdbad2f0da20e5d385a60af77ee31eb32a61779c16533517"
+      "sha256": "391cf3d8a849615fbe0e7c07469ae3519e788ad2b5739f11df300ee898a90b9e"
     },
     {
       "path": "um/engine/sante-coupes.js",

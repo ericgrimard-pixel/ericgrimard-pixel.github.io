@@ -668,6 +668,7 @@
     var q = hash.indexOf('?');
     var hashPath = q >= 0 ? hash.slice(0, q) : hash;
     var sp = blankParams(location.search);
+    if (sp.get('bridget') === '1') return true;
     if (hashPath === '#/world' || hashPath === '#world') return true;
     if (sp.get('host') === 'bridget' || sp.get('from') === 'world' || sp.get('demo') === 'ready') return true;
     if (/\/engine\//.test(location.pathname || '')) return false;
@@ -863,10 +864,62 @@
     placePanel();
   }
 
+  function sceneCaption(text) {
+    var stage = document.getElementById('stage');
+    if (!stage) return;
+    var el = document.getElementById('um-bridget-caption');
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'um-bridget-caption';
+      el.setAttribute('role', 'status');
+      el.style.cssText = 'position:absolute;left:12px;right:12px;bottom:12px;z-index:4;margin:0;padding:8px 10px;background:rgba(5,8,13,.9);color:#fff;border:1px solid #e8c872;border-radius:8px;font:600 14px/1.35 system-ui,sans-serif;pointer-events:none';
+      stage.appendChild(el);
+    }
+    el.hidden = !text;
+    el.textContent = text || '';
+  }
+  function sayEn(text) {
+    sceneCaption(text);
+    window.UM_BAZAAR_SAY = sayEn;
+    if (typeof pushLine === 'function' && text) pushLine('bridget', text);
+    try {
+      if (!text || !window.speechSynthesis || !window.SpeechSynthesisUtterance || navigator.webdriver) return;
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 1;
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  function bankUrl() {
+    var path = location.pathname || '';
+    if (/\/engine\//.test(path) || /\/bridget\//.test(path)) return '../knowledge/bank.json';
+    return 'knowledge/bank.json';
+  }
+  function connectBank() {
+    if (kb.bank && kb.bank.rules && kb.bank.rules.length && kb.bank.metaphor && kb.bank.syntax && kb.bank.happening) return Promise.resolve(kb.bank);
+    if (kb._bankP) return kb._bankP;
+    kb._bankP = fetch(bankUrl(), { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('bank');
+      return r.json();
+    }).then(function (data) {
+      if (!data || !data.metaphor || !data.syntax || !data.syntax.slots || !data.rules || !data.rules.length || !data.happening) throw new Error('bank');
+      kb.bank = data;
+      window.UM_KNOWLEDGE = { bank: data };
+      return data;
+    }).catch(function () { kb._bankP = null; kb.bank = null; return null; });
+    return kb._bankP;
+  }
   function listenNow() {
-    if (!greeted) { greeted = true; say('Je t’écoute.'); }
-    var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    startMic(Rec);
+    connectBank().then(function (bank) {
+      if (!bank) { sayEn('Knowledge bank is not connected. I will not take instructions until it loads.'); return; }
+      sayEn('Knowledge bank connected — ' + bank.version + ', ' + bank.rules.length + ' rules. I am listening.');
+      if (navigator.webdriver) return;
+      var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) { sayEn('This browser has no speech recognition. Type your instruction.'); return; }
+      hearOn = true;
+      startMic(Rec, true);
+    });
   }
 
   function closePanel() {
@@ -1073,7 +1126,8 @@
     try { liveRec.stop(); } catch (e) {}
     liveRec = null;
   }
-  function startMic(Rec) {
+  var hearOn = false;
+  function startMic(Rec, continuous) {
     if (!Rec) {
       var note = document.getElementById('bridget-novoice');
       if (note) note.hidden = false;
@@ -1082,21 +1136,42 @@
     if (liveRec) return;
     var rec;
     try { rec = new Rec(); } catch (e) {
-      say('Le micro ne démarre pas. Écris ta demande.');
+      sayEn('The microphone did not start. Type your instruction.');
       return;
     }
-    rec.lang = 'fr-CA';
-    rec.continuous = false;
+    rec.lang = 'en-US';
+    rec.continuous = !!continuous;
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     rec.onresult = function (ev) {
+      var res = ev.results && ev.results[ev.results.length - 1];
+      if (res && res.isFinal === false) return;
       var said = '';
-      try { said = ev.results[0][0].transcript || ''; } catch (e2) { said = ''; }
-      liveRec = null;
-      if (said) voiceModel(said);
+      try { said = res && res[0] ? res[0].transcript || '' : ''; } catch (e2) { said = ''; }
+      if (!continuous) liveRec = null;
+      if (said) ask(said, { scene: true });
     };
-    rec.onend = function () { liveRec = null; };
-    rec.onerror = function () { liveRec = null; say('Je n’ai pas entendu. Tu peux écrire ta demande.'); };
+    rec.onend = function () {
+      liveRec = null;
+      if (hearOn && continuous && !navigator.webdriver) startMic(Rec, true);
+    };
+    rec.onerror = function (ev) {
+      liveRec = null;
+      var err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        hearOn = false;
+        sayEn('The browser blocked the microphone. Press any key or tap once, and I will listen. You can also type.');
+        function once() {
+          document.removeEventListener('keydown', once, true);
+          document.removeEventListener('pointerdown', once, true);
+          hearOn = true;
+          startMic(Rec, true);
+        }
+        document.addEventListener('keydown', once, true);
+        document.addEventListener('pointerdown', once, true);
+        return;
+      }
+    };
     try {
       liveRec = rec;
       rec.start();
@@ -1818,25 +1893,43 @@
     return Promise.resolve({ ok: true, executed: false });
   }
 
-  function ask(text) {
+  function ask(text, opts) {
+    opts = opts || {};
     var raw = String(text || '').trim();
     if (!raw) return Promise.resolve({ ok: false, empty: true });
     if (running) api.stop();
-    ensurePanel();
-    openPanel();
-    pushLine('me', raw);
+    if (!opts.scene) { ensurePanel(); openPanel(); pushLine('me', raw); }
     hideChoice();
-    var q = fold(raw);
-    if (q === 'oui' || q === 'oui merci' || q === 'c est clair') return Promise.resolve(onYes());
-    if (q === 'reexplique' || q === 'reexplique moi' || q === 'redis' || q === 'plus simplement') {
-      return Promise.resolve(onReexplain()).then(function (res) {
+    return connectBank().then(function (bank) {
+      if (!bank) {
+        sayEn('Knowledge bank is not connected. I will not take instructions until it loads.');
+        return { ok: false, bank: false };
+      }
+      if (window.UM_BAZAAR && UM_BAZAAR.turn) {
+        var out = UM_BAZAAR.turn(raw);
+        var speakOut = function (said) {
+          if (said) sayEn(said);
+          return { ok: true, executed: true, said: said || '' };
+        };
+        if (out && typeof out.then === 'function') return out.then(speakOut);
+        if (typeof out === 'string') return speakOut(out);
+      }
+      if (window.UM_BAZAAR && UM_BAZAAR.engine) {
+        var eng = UM_BAZAAR.engine(raw, bank);
+        if (eng) { sayEn(eng); return { ok: true, executed: true, said: eng }; }
+      }
+      var q = fold(raw);
+      if (q === 'oui' || q === 'oui merci' || q === 'c est clair') return Promise.resolve(onYes());
+      if (q === 'reexplique' || q === 'reexplique moi' || q === 'redis' || q === 'plus simplement') {
+        return Promise.resolve(onReexplain()).then(function (res) {
+          if (res && res.executed && !res.stopped) finishClear();
+          return res;
+        });
+      }
+      return Promise.resolve(route(raw, q, snapshotState())).then(function (res) {
         if (res && res.executed && !res.stopped) finishClear();
-        return res;
+        return res || { ok: true };
       });
-    }
-    return Promise.resolve(route(raw, q, snapshotState())).then(function (res) {
-      if (res && res.executed && !res.stopped) finishClear();
-      return res || { ok: true };
     }, function (err) {
       say('Je n’ai pas pu finir. ' + (err && err.message ? err.message : 'Une erreur est survenue.'));
       return { ok: false };
