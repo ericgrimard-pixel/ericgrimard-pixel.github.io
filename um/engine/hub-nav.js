@@ -937,7 +937,13 @@
       exp.setAttribute('aria-label',label);
       exp.addEventListener('click',function(e){
         e.preventDefault(); e.stopPropagation();
-        if(openC2.has(c2id)) openC2.delete(c2id); else openC2.add(c2id);
+        if(openC2.has(c2id)){
+          openC2.delete(c2id);
+          if(window.__umObservedC2&&__umObservedC2()===c2id&&window.__umObserveC2) __umObserveC2(null);
+        }else{
+          openC2.add(c2id);
+          if(window.__umObserveC2) __umObserveC2(c2id);
+        }
         render();
       });
       (hold||parent).appendChild(exp);
@@ -1004,7 +1010,7 @@
     if(probe&&openedFor!==probe.sys){
       openedFor=probe.sys; openC2.clear(); openLoose=false;
       const view=probe.sel&&probe.sel.kind===2?probe.sel.idx:(probe.focus&&probe.focus.kind===2?probe.focus.idx:-1);
-      if(view>=0) openC2.add(view);
+      if(view>=0){ openC2.add(view); if(window.__umObserveC2) __umObserveC2(view); }
     }
     row(box,'1','Classe 1',true);
     row(box,'2','Classe 2');
@@ -1085,6 +1091,12 @@
     if(s!==sig){ sig=s; render(); }
     if(window.__umDecorateLayers) window.__umDecorateLayers();
   }
+  window.__umObsSync=function(){
+    const id=window.__umObservedC2?__umObservedC2():null;
+    if(id==null||openC2.has(id)) return;
+    openC2.add(id);
+    render();
+  };
   setInterval(tick,800);
   tick();
 })();
