@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.27
+# MANIFESTATION ENGINE — Hub v21.28
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27`. Next free number: `v21.28`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28`. Next free number: `v21.29`.
+
+## Ce qui est nouveau en v21.28
+
+Éric, voice, 1 Dec 2026: « We have to unplug Bridget from the interface … as long as she's not able to know her name, she's not going to be plugged. Unplug her right now. Keep her on the shelf. »
+
+- `um/index.html` and `um/engine/manifestation-engine.html`: the Brigitte button and the two scripts `bridget-hub.js` / `bridget-demo.js` are wrapped in a `SHELVED v21.28` comment. No button, no panel, no greeting, no listening.
+- Nothing is deleted: `um/bridget/`, `engine/bridget-demo.js`, `seed/bridget-hub.mjs` and their tests stay. To plug her back, remove the two comment wrappers in each page.
+- Tests: `panel-access` and `attr-parity` now check that she is absent; `bazaar-create` (Bridget in the scene) is out of the CI run, file kept.
 
 ## Ce qui est nouveau en v21.27 (à démontrer)
 
