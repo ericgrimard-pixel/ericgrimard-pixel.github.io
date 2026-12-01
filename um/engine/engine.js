@@ -464,7 +464,8 @@ const S={
   thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
   volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
-  obsC2:null
+  obsC2:null,
+  selVol:1,selGhost:1 /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
 const eff=k=>{
   if(S.mode==='fourier'&&k>=3&&k<=8)return FOURIER_LINES[k-3];
@@ -1446,7 +1447,7 @@ function buildShortGhost(){
       const ca=satRGB(zoneOf(src[r.A+5]),LV.sat[zoneOf(src[r.A+9])]),cb=satRGB(zoneOf(src[r.B+5]),LV.sat[zoneOf(src[r.B+9])]);
       o.pos[0]=r.x;o.pos[1]=r.y;o.pos[2]=r.z;o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=Lz(LV.stretch,4);
       o.col[0]=CY(ca[0],cb[0],r.u);o.col[1]=CY(ca[1],cb[1],r.u);o.col[2]=CY(ca[2],cb[2],r.u);o.day=r.day;o.tk=r.idx;o.out=0;o.org=1-SG.len-SG.orgPad;
-      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);o.pick=S.pickSet&&S.pickSet.has(r.kind+':'+r.idx)?1:0;
+      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);o.pick=(S.pickSet&&S.pickSet.has(r.kind+':'+r.idx))||inSelObs(r.kind,r.idx)?1:0;
       if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc}});
   SGREP.c1A=c1A;SGREP.c2A=c2A;
   syncGhostGap(false);publishGhostMetrics();
@@ -1459,6 +1460,19 @@ function sgFrame(){
 }
 /* Large systems: the copies unfold for the chosen stock, or for the members of the chosen Class 2 object. */
 function pickObjects(){if(!S.pickSet)return false;for(const k of S.pickSet){const c=k.charAt(0);if(c==='1'||c==='2')return true}return false}
+/* v21.27 — observation with a selection (Éric, 30 Nov 2026, voice): « once we are in observation mode with the selections, we can
+   tweak the volume and the ghost of our multiple selections in class 2 […] distinguish better what is selected from the rest. »
+   The selection is on when at least one Class 2 object is picked. It holds the picked objects and the Class 1 members of every
+   picked Class 2. Its volume and ghost multiply the top-bar values for those objects only. Positions never change. */
+function selC2On(){if(!S.pickSet)return false;for(const k of S.pickSet)if(k.charAt(0)==='2')return true;return false}
+function inSelObs(kind,idx){
+  if(!selC2On())return false;
+  if(S.pickSet.has(kind+':'+idx))return true;
+  if(kind===1)for(const k of S.pickSet){if(k.charAt(0)!=='2')continue;const c=CARDS[+k.slice(2)];if(c&&c.mset&&c.mset.has(idx))return true}
+  return false;
+}
+function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
+function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
 /* Ghost size factor, same scopes as the objects. Classe 2 keeps the extra gC2 on every Class 1
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
@@ -1478,9 +1492,9 @@ function objMul(kind,idx,which){
   return 1;
 }
 function ghostMeshAScale(kind,idx){
-  const base=S.gAll||1,g=ghostFactor(kind,idx),ov=objMul(kind,idx,'ov');
-  if(kind===2)return 2*(S.volC2||1)*ov*g/base;
-  return ov*g/base;
+  const base=S.gAll||1,g=ghostFactor(kind,idx),ov=objMul(kind,idx,'ov'),sg=selGhostOf(kind,idx);
+  if(kind===2)return 2*(S.volC2||1)*ov*g*sg/base;
+  return ov*g*sg/base;
 }
 function buildReplicas(){
   const rp=GHOST.rep;if(!rp||!S.ghost){REP.fill(EMPTYL);return}
@@ -1492,7 +1506,7 @@ function buildReplicas(){
       e.set(L(LV.pitch,6),Math.PI/2-az,-L(LV.roll,8),'YXZ');q.setFromEuler(e);
       const ca=satRGB(zoneOf(V[A+5]),LV.sat[zoneOf(V[A+9])]),cb=satRGB(zoneOf(V[B+5]),LV.sat[zoneOf(V[B+9])]);
       o.pos[0]=rp.gp[k*3];o.pos[1]=rp.gp[k*3+1];o.pos[2]=rp.gp[k*3+2];o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=L(LV.stretch,4);
-      o.col[0]=CY(ca[0],cb[0],u);o.col[1]=CY(ca[1],cb[1],u);o.col[2]=CY(ca[2],cb[2],u);o.day=rp.gd[k];o.tk=rp.gt[k];o.out=rp.go[k];o.org=ORG[rp.gt[k]];o.vol=Math.min(1.8,Math.sqrt(S.gvol*(S.gvolI[rp.gt[k]]||1)));o.sc=ghostMul(rp.gt[k]);o.pick=S.pickSet&&S.pickSet.has('1:'+rp.gt[k])?1:0}});
+      o.col[0]=CY(ca[0],cb[0],u);o.col[1]=CY(ca[1],cb[1],u);o.col[2]=CY(ca[2],cb[2],u);o.day=rp.gd[k];o.tk=rp.gt[k];o.out=rp.go[k];o.org=ORG[rp.gt[k]];o.vol=Math.min(1.8,Math.sqrt(S.gvol*(S.gvolI[rp.gt[k]]||1)));o.sc=ghostMul(rp.gt[k])*selGhostOf(1,rp.gt[k]);o.pick=(S.pickSet&&S.pickSet.has('1:'+rp.gt[k]))||inSelObs(1,rp.gt[k])?1:0}});
 }
 function buildGhost(){
   const g=GHOST.pts.geometry,t=GHOST.trl.geometry;
@@ -1793,7 +1807,9 @@ function focusDim(o){
     if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,.12);
     else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:.16;
   }
-  if(S.obsC2==null||(o.kind!==1&&o.kind!==2))return d;
+  if(o.kind!==1&&o.kind!==2)return d;
+  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,.12); /* v21.27: every selected object and its members stay lit */
+  if(S.obsC2==null)return d;
   const card=CARDS[S.obsC2];
   if(o.kind===2&&o.idx===S.obsC2)return d;
   if(o.kind===1&&card&&card.mset&&card.mset.has(o.idx))return d;
@@ -2163,14 +2179,14 @@ function scheduleSpacing(lazy){ /* while the knob turns, the spacing is recomput
 function applyMeshVol(){
   WORLD.scale.setScalar(1);
   const a=S.volAll,c1=a*(S.volC1||1),c=a*(S.volC2||1);
-  O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov'));if(o.hit)o.hit.scale.setScalar(1)});
-  O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov'));if(o.hit)o.hit.scale.setScalar(1)});
+  O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov')*selVolOf(1,o.idx));if(o.hit)o.hit.scale.setScalar(1)});
+  O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov')*selVolOf(2,o.idx));if(o.hit)o.hit.scale.setScalar(1)});
   C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
   const gs=a*S.gAll;
   if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=gs;
   if(typeof SGREP!=='undefined'&&SGREP.U)SGREP.U.uSize.value=gs;
   if(typeof publishGhostMetrics==='function')publishGhostMetrics();
-  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope};
+  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
 window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o.root?+o.root.scale.x.toFixed(4):0};
@@ -2198,6 +2214,7 @@ function paintScope(){
   });
   const g=S.gScope==='c2'?S.gC2:S.gScope==='c1'?(S.gC1||1):S.gAll;
   const ge=$('gvolScopeFactor');if(ge)ge.textContent='×'+(g>=10?g.toFixed(1):g.toFixed(2));
+  [['volC1F',S.volC1||1],['volC2F',S.volC2||1]].forEach(([id,v])=>{const e=$(id);if(e)e.textContent='×'+(v>=10?v.toFixed(1):v.toFixed(2))});
 }
 function setScope(k){
   if(k!=='all'&&k!=='c1'&&k!=='c2')return;
@@ -2231,6 +2248,43 @@ function openChoix(){
 ['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
 const gm=$('gvolMinus'),gp=$('gvolPlus');if(gm)gm.addEventListener('click',()=>bumpGhost(-1));if(gp)gp.addEventListener('click',()=>bumpGhost(1));
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
+/* v21.27 — top bar (Éric, 30 Nov 2026, voice): « we need the volumes, for ghost, class 1 and 2 objects, on the top bar ».
+   Class 1 and Class 2 each get their own − value + on the bar; the ghost keeps « Fantôme − value + » (S.gAll); the slider stays
+   the volume of everything (Tous). Same step as before (× 1.25), same limits (0.05 – 1000). Nothing else changes. */
+function stepClass(k,dir){
+  const f=dir>0?1.25:1/1.25,cl=v=>Math.max(.05,Math.min(1000,v));
+  if(k==='c1')S.volC1=cl((S.volC1||1)*f);else S.volC2=cl((S.volC2||1)*f);
+  applyMeshVol();if(TWO&&S.sghost)buildShortGhost();else if(S.ghost)buildReplicas();paintScope();dirty=true;
+}
+[['volC1Minus','c1',-1],['volC1Plus','c1',1],['volC2Minus','c2',-1],['volC2Plus','c2',1]].forEach(([id,k,d])=>{const b=$(id);if(b)b.addEventListener('click',()=>stepClass(k,d))});
+/* v21.27 — selection strip, under the top bar, while at least one Class 2 is selected: the selected Class 2 (× removes one),
+   Volume de la sélection, Fantôme de la sélection, Réinitialiser. Same step (× 1.25) and limits as the top bar. */
+const SELF=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
+function selRefresh(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildReplicas();dirty=true}
+function stepSel(which,dir){
+  const f=dir>0?1.25:1/1.25,cl=v=>Math.max(.05,Math.min(1000,v));
+  if(which==='vol')S.selVol=cl(S.selVol*f);else S.selGhost=cl(S.selGhost*f);
+  selRefresh();paintSel(true);
+}
+function paintSel(force){
+  const el=$('selStrip');if(!el)return;
+  const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});
+  const sig=SYS.id+'|'+ids.join(',');
+  if(force!==true&&el.dataset.sig===sig)return;
+  const was=el.dataset.sig;el.dataset.sig=sig;
+  if(!ids.length){el.hidden=true;if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();return}
+  el.hidden=false;
+  const t=$('selStripT');if(t)t.textContent='Sélection · '+ids.length+(ids.length>1?' objets':' objet')+' de Classe 2';
+  const box=$('selChips');
+  if(box){box.textContent='';ids.forEach(i=>{const c=CARDS[i];if(!c)return;const b=document.createElement('button');b.type='button';b.className='selchip';
+    b.textContent=c.name+' ×';b.title='Retirer de la sélection';b.addEventListener('click',()=>{setPick({kind:2,idx:i},false);paintSel()});box.appendChild(b)})}
+  const fv=$('selVolF'),fg=$('selGhF');if(fv)fv.textContent=SELF(S.selVol);if(fg)fg.textContent=SELF(S.selGhost);
+  if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
+}
+[['selVolMinus','vol',-1],['selVolPlus','vol',1],['selGhMinus','gh',-1],['selGhPlus','gh',1]].forEach(([id,w,d])=>{const b=$(id);if(b)b.addEventListener('click',()=>stepSel(w,d))});
+{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;selRefresh();paintSel(true)})}
+window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
+window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
 paintScope();
 function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche()}
 const mF=$('mFourier'),mFr=$('mFree'),kmEl=$('km');
@@ -2431,7 +2485,7 @@ function umAct(cmd){
   if(!ref||ref.kind===4){select({kind:4,idx:0});return {action:'focus',kind:4,sys:SYS.id}}
   select(ref);
   if(ref.kind===2)observeC2(ref.idx);
-  if(ref.kind===1||ref.kind===2)observedFull(ref);
+  if((ref.kind===1||ref.kind===2)&&!cmd.list)observedFull(ref); /* v21.27: a click in the panel list keeps the panels (Éric, 29 Nov 23 h 40) */
   if(ref.kind===1){ACT.add(ref.idx);netUI()}
   return {action:'focus',kind:ref.kind,idx:ref.idx,sys:SYS.id};
 }
@@ -2876,7 +2930,7 @@ function tick(now){
   if(S.ghost){const c=gCur(),dA=Math.floor(c),dB=Math.min(S.T1,dA+1);$('date').textContent=DATA.dates[Math.round(c)];$('zzNow').textContent=f8(ZZ[dA]+(ZZ[dB]-ZZ[dA])*(c-dA))}
   else{$('date').textContent=Math.round(t*100)+' %';$('zzNow').textContent=f8(ease(ZZ[d0],ZZ[d1],t))}
   const near=S.ghost?Math.round(gCur()):(t<.5?d0:d1);
-  if(near!==lastD||dirty){refreshZbars(near);drawGauss();renderFiche();lastD=near;dirty=false}
+  if(near!==lastD||dirty){refreshZbars(near);drawGauss();renderFiche();paintSel();lastD=near;dirty=false}
   controls.update();coreTop();
   requestAnimationFrame(tick);
 }

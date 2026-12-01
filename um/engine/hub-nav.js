@@ -570,6 +570,7 @@
     +'#um-u-chk label{font-size:11px}'
     +'#um-u-c2 .um-u-empty{font:11px/1.35 system-ui,sans-serif;color:#9aa3ad}'
     +'#um-u-c2 button[aria-pressed=true]{border-color:#5fd690;color:#c9f5da}'
+    +'#um-u-c2 .um-u-nest{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid #e8c872}'
     +'#um-u-sys .take{font-size:11px}#um-u-sys select{max-width:170px;font-size:11px}'
     +'#um-u-sys #hub-nav{flex:1 1 100%;margin:2px 0 0;padding:0;border:0;gap:4px}'
     +'#um-u-sys #hub-nav::before{content:none!important}'
@@ -612,7 +613,7 @@
   function unify(){
     const dC=$('um-rg-couches'), nav=$('hub-nav'), lay=$('layers');
     if(!dC||!nav||!lay){ if(++tries<60) setTimeout(unify,250); return; }
-    const rC2=row('um-u-c2','Classe 2 · objets — un clic : sélection · deux clics : plonger',dC);
+    const rC2=row('um-u-c2','Classe 2 · objets — un clic : sélection et ouvrir / fermer · deux clics : plonger',dC);
     const rSys=row('um-u-sys','Pôles · zones · systèmes',dC,rC2);
     if(!$('um-invite-first')){
       const a=document.createElement('a'); a.id='um-invite-first'; a.className='um-u-a';
@@ -668,34 +669,78 @@
       r.appendChild(wrap);
     });
   }
+  /* v21.27 — the v20.91 row, plus only Éric's rule of 29 Nov 2026 (23 h 30 and 23 h 40, voice): the row holds exactly the
+     Class 2 objects the scene shows, in the engine's order; a click in the list selects the object and opens / closes it; open,
+     its Class 1 members that the scene shows sit right under it, indented, in the engine's order; a double-click dives.
+     Opening observes the object (v21.22: its volume is drawn); closing stops that observation. A Class 2 observed from the
+     scene opens here too. Changing system closes everything. The selection button (v21.17) stays on every line. */
+  const open=new Set(); let openSys='';
+  function dragRef(b,ref,label){
+    b.draggable=true;
+    b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain',JSON.stringify({kind:ref.kind,idx:ref.idx,name:label})); e.dataTransfer.effectAllowed='copy'; });
+  }
   function c2(){
     const r=$('um-u-c2'); if(!r||typeof window.__umProbe!=='function') return;
     let p; try{ p=__umProbe(); }catch(e){ return; }
-    const list=(p.visible||[]).filter(v=>v.kind===2);
+    if(p.sys!==openSys){ openSys=p.sys; open.clear(); }
+    const vis=p.visible||[];
+    const list=vis.filter(v=>v.kind===2);
+    const shown1=new Map(vis.filter(v=>v.kind===1).map(v=>[v.idx,v]));
+    let agg=null; if(open.size){ try{ agg=window.__umAggregates?__umAggregates():null; }catch(e){ agg=null; } }
+    const memOf=idx=>{ const c=agg&&(agg.c2||[]).find(x=>x.idx===idx); return c?(c.members||[]).filter(i=>shown1.has(i)):[]; };
     const mines=mineHere(p.sys);
-    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
+    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
-    if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); return; } sig=s;
+    const f1=p.sel&&p.sel.kind===1?p.sel.idx:-1;
+    if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
     const h=r.firstChild; r.innerHTML=''; r.appendChild(h);
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
-    list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
-      b.setAttribute('aria-pressed',v.idx===(p.sel&&p.sel.kind===2?p.sel.idx:-1)?'true':'false'); b.title='Un clic : sélection · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
-      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); r.appendChild(wrap); });
+    list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const isOpen=open.has(v.idx);
+      const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=(isOpen?'▾ ':'▸ ')+v.name+(v.floor?' ↧':'');
+      b.setAttribute('aria-expanded',isOpen?'true':'false');
+      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : sélection et ouvrir / fermer · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
+      dragRef(b,{kind:2,idx:v.idx},v.name);
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); r.appendChild(wrap);
+      if(!isOpen) return;
+      const nest=document.createElement('div'); nest.className='um-u-nest'; nest.dataset.c2=String(v.idx);
+      memOf(v.idx).forEach(function(i){ const m=shown1.get(i);
+        const mb=document.createElement('button'); mb.type='button'; mb.dataset.c1=i; mb.textContent=m.name; mb.title='Un clic : sélection';
+        mb.setAttribute('aria-pressed',i===f1?'true':'false');
+        mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
+        dragRef(mb,{kind:1,idx:i},m.name);
+        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); nest.appendChild(w); });
+      r.appendChild(nest); });
     if(window.__umPickSync) __umPickSync();
     addMines(r,p.sys);
   }
-  /* Un clic : sélection de l'objet par le crochet public du moteur (window.__umSelect = select() : carte, fiche, surbrillance).
-     Deux clics : plonger, même appel que le moteur pour une Classe 2 (ascendOrEnter → switchSys(class2Floor(idx))).
-     Le geste n'est pas rejoué sur le canevas : au centre d'une Classe 2, le moteur donne la priorité à la Classe 1 qu'elle
-     contient (pickAt, v20.2), ce qui engagerait un autre objet. Le vol de caméra (enterFocus) n'est pas exposé : [INCOMPLET]. */
+  /* The observed Class 2 (scene click, Bridget, arrival) opens in the row. */
+  window.__umC2RowSync=function(){
+    const id=window.__umObservedC2?__umObservedC2():null;
+    if(id!=null&&!open.has(id)){ open.add(id); sig=''; c2(); }
+  };
+  /* Un clic : le même aiguilleur que la scène (window.__umAct, clicks 1 : sélection, carte, fiche, observation), sans la vue
+     pleine, et ouvrir / fermer dans la liste (v21.27 ; Éric, 29 nov 23 h 40 : la vue pleine reste au clic dans la scène).
+     Deux clics : plonger, même appel que le moteur pour une Classe 2 (ascendOrEnter → switchSys(class2Floor(idx))). */
+  let lastDive=0;
   function act(e){
     const b=e.currentTarget; const idx=+b.dataset.c2;
     const clicks=(e.type==='dblclick'||e.detail>=2)?2:1;
-    if(window.__umAct) window.__umAct({clicks:clicks,kind:2,idx:idx});
-    else if(clicks===2){ const floor=b.dataset.floor; if(floor) switchSys(floor); }
-    else if(typeof window.__umSelect==='function') window.__umSelect({kind:2,idx:idx});
-    setTimeout(c2,300);
+    if(clicks===2){
+      const now=performance.now(); if(now-lastDive<600) return; lastDive=now; /* click(detail 2) and dblclick: one dive */
+      if(window.__umAct) window.__umAct({clicks:2,kind:2,idx:idx});
+      else { const floor=b.dataset.floor; if(floor) switchSys(floor); }
+      return;
+    }
+    if(open.has(idx)){
+      open.delete(idx);
+      if(window.__umObservedC2&&__umObservedC2()===idx&&window.__umObserveC2) __umObserveC2(null);
+    }else{
+      open.add(idx);
+      if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:idx,list:true});
+      else if(typeof window.__umSelect==='function'){ window.__umSelect({kind:2,idx:idx}); if(window.__umObserveC2) __umObserveC2(idx); }
+    }
+    sig=''; c2();
   }
   unify();
   setInterval(()=>{ c2(); skel(); },1200);
@@ -899,8 +944,6 @@
     if(gv&&window.__umAgg.any('ghost')) gv.hidden=false;
     render();
   }
-  const openC2=new Set();
-  let openLoose=false;
   let openedFor='';
   function observedC2(){ return window.__umObservedC2?__umObservedC2():null; }
   function volControls(parent,key,whichList){
@@ -930,26 +973,7 @@
     paint(input,stateOf(key),label);
     input.addEventListener('click',function(e){ e.preventDefault(); cycle(key); });
     lab.appendChild(input);
-    const c2id=key.indexOf('2:')===0&&key.indexOf('2ty:')!==0?+key.slice(2):NaN;
-    if(Number.isFinite(c2id)){
-      const exp=document.createElement('button'); exp.type='button'; exp.className='um-c2-exp';
-      const on=openC2.has(c2id);
-      exp.textContent=(on?'▾ ':'▸ ')+label;
-      exp.setAttribute('aria-expanded',on?'true':'false');
-      exp.setAttribute('aria-label',label);
-      exp.addEventListener('click',function(e){
-        e.preventDefault(); e.stopPropagation();
-        if(openC2.has(c2id)){
-          openC2.delete(c2id);
-          if(window.__umObservedC2&&__umObservedC2()===c2id&&window.__umObserveC2) __umObserveC2(null);
-        }else{
-          openC2.add(c2id);
-          if(window.__umObserveC2) __umObserveC2(c2id);
-        }
-        render();
-      });
-      (hold||parent).appendChild(exp);
-    } else lab.appendChild(document.createTextNode(' '+label));
+    lab.appendChild(document.createTextNode(' '+label));
     const item=key.indexOf('2:')===0||key.indexOf('1:')===0;
     if(item||key==='1'||key==='4'){
       lab.draggable=true;
@@ -1016,9 +1040,9 @@
     const t0=performance.now();
     const probe=window.__umProbe?__umProbe():null;
     if(probe&&openedFor!==probe.sys){
-      openedFor=probe.sys; openC2.clear(); openLoose=false;
+      openedFor=probe.sys;
       const view=probe.sel&&probe.sel.kind===2?probe.sel.idx:(probe.focus&&probe.focus.kind===2?probe.focus.idx:-1);
-      if(view>=0){ openC2.add(view); if(window.__umObserveC2) __umObserveC2(view); }
+      if(view>=0&&window.__umObserveC2) __umObserveC2(view);
     }
     row(box,'1','Classe 1',true);
     row(box,'2','Classe 2');
@@ -1040,46 +1064,21 @@
     const hideAll=document.createElement('button'); hideAll.type='button'; hideAll.id='um-hide-c2'; hideAll.textContent='Masquer toute la Classe 2';
     hideAll.addEventListener('click', function(){ setClass2('off'); });
     box.appendChild(ghostAll); box.appendChild(hideAll);
-    const names={};
-    (data.c1Items||[]).forEach(function(t){ names[t.idx]=t.name; });
+    /* v21.27 (Éric, voice, 30 Nov 2026: the right panel holds only what is useful, reactive with the scene, no endless lists).
+       The per-object list of every Class 2 of the system (v21.12, nested in v21.21) and the « Sans Classe 2 » list of every
+       Class 1 (v21.21) are no longer drawn here. The Class 2 objects the scene shows are in « Classe 2 · objets » (#um-u-c2),
+       the v20.91 row, where a click opens a Class 2 and lists its visible members under it. Type rows and states stay. */
     const byTy={};
     const seenObj={};
-    const used={};
     (data.c2||[]).forEach(function(c){
       if(seenObj[c.idx]) return; seenObj[c.idx]=1;
       if(c.ty) tyByIdx.set(sys()+'|'+c.idx, c.ty);
       const ty=c.ty||'';
       (byTy[ty]=byTy[ty]||[]).push(c);
-      (c.members||[]).forEach(function(i){ used[i]=1; });
     });
     Object.keys(byTy).forEach(function(ty){
       if(ty) row(box,'2ty:'+ty,'Classe 2 · '+(TYN[ty]||ty));
-      byTy[ty].forEach(function(c){
-        row(box,'2:'+c.idx,'Classe 2 · '+c.name,true);
-        if(!openC2.has(c.idx)) return;
-        const nest=document.createElement('div'); nest.className='um-nest'; nest.dataset.c2=String(c.idx);
-        const mem=c.members||[];
-        if(!mem.length){
-          const empty=document.createElement('span'); empty.className='um-u-empty'; empty.textContent='Aucun objet de Classe 1 dans cet objet.';
-          nest.appendChild(empty);
-        }
-        mem.forEach(function(i){ row(nest,'1:'+i,'Classe 1 · '+(names[i]||String(i)),true); });
-        box.appendChild(nest);
-      });
     });
-    const loose=(data.c1Items||[]).filter(function(t){ return !used[t.idx]; });
-    if(loose.length){
-      const looseHead=document.createElement('button'); looseHead.type='button'; looseHead.className='um-c2-exp um-loose';
-      looseHead.textContent=(openLoose?'▾ ':'▸ ')+'Sans Classe 2';
-      looseHead.setAttribute('aria-expanded',openLoose?'true':'false');
-      looseHead.addEventListener('click',function(){ openLoose=!openLoose; render(); });
-      box.appendChild(looseHead);
-      if(openLoose){
-        const nest=document.createElement('div'); nest.className='um-nest'; nest.dataset.c2='loose';
-        loose.forEach(function(t){ row(nest,'1:'+t.idx,'Classe 1 · '+t.name,true); });
-        box.appendChild(nest);
-      }
-    }
     const here=sys();
     const seenMineRow={};
     loadMines().forEach(function(c){
@@ -1100,9 +1099,8 @@
     if(window.__umDecorateLayers) window.__umDecorateLayers();
   }
   window.__umObsSync=function(){
-    const id=window.__umObservedC2?__umObservedC2():null;
-    if(id!=null&&!openC2.has(id)) openC2.add(id);
     render();
+    if(window.__umC2RowSync) window.__umC2RowSync(); /* v21.27: the observed Class 2 opens in « Classe 2 · objets » */
   };
   setInterval(tick,800);
   tick();
