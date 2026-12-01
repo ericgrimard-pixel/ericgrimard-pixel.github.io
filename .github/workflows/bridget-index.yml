@@ -32,7 +32,8 @@ jobs:
           chrome-version: stable
       - name: Puppeteer core for the headless hub check
         run: npm install --prefix /tmp/ci-chrome puppeteer-core
+      # v21.28: um/seed/bazaar-create.test.mjs is on the shelf with Bridget (Éric, 1 Dec 2026); the file is kept.
       - name: Seed adapter, model hook, Class 4 ghost, and browser load
-        run: node um/seed/seed.test.js && node um/seed/test-bridget-hub.mjs && node um/seed/browser-model.test.mjs && node um/seed/universe-menu.test.mjs && node um/seed/ghost-volume.test.mjs && node um/seed/panel-access.test.mjs && node um/seed/attr-parity.test.mjs && node um/seed/c4-orbit.test.mjs && node um/seed/volume-menu.test.mjs && node um/seed/bazaar-create.test.mjs
+        run: node um/seed/seed.test.js && node um/seed/test-bridget-hub.mjs && node um/seed/browser-model.test.mjs && node um/seed/universe-menu.test.mjs && node um/seed/ghost-volume.test.mjs && node um/seed/panel-access.test.mjs && node um/seed/attr-parity.test.mjs && node um/seed/c4-orbit.test.mjs && node um/seed/volume-menu.test.mjs
         env:
           PUPPETEER_CORE: /tmp/ci-chrome/package.json

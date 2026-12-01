@@ -109,8 +109,17 @@ const parity = await page.evaluate(() => {
   window.__umAct = function (cmd) { seen.push(JSON.parse(JSON.stringify(cmd))); return orig(cmd); };
   const direct = orig({ clicks: 1, kind: parts[0], idx: parts[1] });
   const full = document.querySelector('.app').classList.contains('noL') && document.querySelector('.app').classList.contains('noR');
-  btn.click();
-  btn.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  /* v21.27: in « Classe 2 · objets » a click opens / closes (Éric, 29 Nov 23 h 40). The object observed just above is already
+     open there, so the first click closes it; the click that opens it goes through the same dispatcher (clicks 1). */
+  let row = btn;
+  if (btn.dataset.c2 != null) {
+    const q = () => document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || btn;
+    row = q();
+    if (row.getAttribute('aria-expanded') === 'true') { row.click(); row = q(); }
+  }
+  row.click();
+  row = btn.dataset.c2 != null ? (document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || row) : row;
+  row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   const idn = orig({ action: 'identify', kind: parts[0], idx: parts[1] });
   const more = orig({ action: 'more', id: 'fiche' });
   window.__umAct = orig;
@@ -124,10 +133,13 @@ const parity = await page.evaluate(() => {
   };
 });
 
+/* v21.28: Bridget unplugged (Éric, 1 Dec 2026). The volume is driven through __umAct directly; Bridget must be absent. */
 const brigitte = await page.evaluate(async () => {
-  if (!window.BridgetDemo || !window.BridgetDemo.ask) return { ok: false };
-  await window.BridgetDemo.ask('mets le volume à 1.5');
-  return { vol: document.getElementById('volNum').value, hook: typeof window.__umAct === 'function' };
+  const absent = !window.BridgetDemo && !document.getElementById('bridget-open');
+  if (typeof window.__umAct !== 'function') return { hook: false, absent };
+  const n = document.getElementById('volNum');
+  if (n) { n.value = '1.5'; n.dispatchEvent(new Event('input', { bubbles: true })); n.dispatchEvent(new Event('change', { bubbles: true })); }
+  return { vol: n ? n.value : '', hook: true, absent };
 });
 
 await browser.close();
@@ -140,7 +152,7 @@ const thrOk = bounds.thr === 5 && bounds.thrW === 'eq';
 const same = parity.panel && parity.panel.some(c => c.clicks === 1 && c.kind === parity.direct.kind && c.idx === parity.direct.idx)
   && parity.panel.some(c => c.clicks === 2 && c.kind === parity.direct.kind && c.idx === parity.direct.idx);
 const actOk = parity.identify === 'identify' && parity.more && parity.full;
-const volOk = brigitte.hook && String(brigitte.vol).indexOf('1.5') === 0;
+const volOk = brigitte.hook && brigitte.absent && String(brigitte.vol).indexOf('1.5') === 0;
 const toggleOk = reopen.btnW > 0;
 if (errors.length || !idsOk || !gaussOk || !thrOk || !same || !actOk || !volOk || !toggleOk) process.exit(1);
 console.log('attribute parity checks passed');

@@ -76,7 +76,7 @@ await page.waitForFunction(() => document.getElementById('layers') && document.g
 await page.waitForSelector('#um-agg input[data-agg="1"]', { timeout: 15000 });
 await page.waitForSelector('#um-mine-new', { timeout: 15000 });
 const reach = await page.evaluate(() => {
-  const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-rg-foot', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState', 'gwBox', 'bridget-open'];
+  const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-rg-foot', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState', 'gwBox']; /* v21.28: Bridget unplugged (Éric, 1 Dec 2026) — no button in the interface */
   const display = {};
   ids.forEach(id => {
     const el = document.getElementById(id);
@@ -112,7 +112,7 @@ const voice = await page.evaluate(async () => {
   const box = btn ? btn.getBoundingClientRect() : { width: 0 };
   const line = window.BridgetDemo && window.BridgetDemo.voiceModel ? await window.BridgetDemo.voiceModel('bonjour') : '';
   const panel = document.getElementById('bridget-panel');
-  return { w: box.width, line, said: (document.getElementById('bridget-caption') || {}).textContent || '', panelHidden: !panel || panel.hidden };
+  return { w: box.width, line, said: (document.getElementById('bridget-caption') || {}).textContent || '', panelHidden: !panel || panel.hidden, unplugged: !btn && !panel && !window.BridgetDemo && !window.BridgetHub && !document.querySelector('script[src*="bridget"]') };
 });
 const hook = await page.evaluate(() => {
   const text = window.__umMoreText('fiche');
@@ -138,7 +138,8 @@ const report = { menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors
 console.log(JSON.stringify(report, null, 2));
 const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport' && menu.tgW === 0;
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
-const voiceOk = voice.w > 20 && voice.panelHidden && voice.line === 'unanswered' && voice.said.indexOf('en file') >= 0 && voice.said.indexOf('transmis') < 0;
+/* v21.28: Bridget is on the shelf (Éric, 1 Dec 2026): the interface must not load her, show her button, or open her panel. */
+const voiceOk = voice.unplugged && voice.w === 0 && voice.panelHidden;
 const aggOk = reach.agg && reach.agg.has && reach.agg.c1 && reach.agg.c2 && reach.agg.c4 && !reach.agg.c3 && reach.agg.mine && reach.agg.layersC3;
 if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || reach.gapW < 1 || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk) process.exit(1);
 console.log('panel access checks passed');

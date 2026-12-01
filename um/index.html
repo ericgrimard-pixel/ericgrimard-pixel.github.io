@@ -2,8 +2,8 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.25">
-<!-- um-deploy: v21.25 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -->
+<meta name="um-build" content="v21.28">
+<!-- um-deploy: v21.28 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -280,6 +280,18 @@ canvas.vbars{width:100%;height:70px;display:block;margin-top:6px}
 #vol-scope button[aria-pressed="true"]{background:#e8c872;color:#05080d}
 #gvolMinus,#gvolPlus{margin-left:4px}
 #volScopeFactor,#gvolScopeFactor{min-width:2.4em;font:600 12px/1 ui-monospace,monospace;color:#e8c872}
+/* v21.27 — three explicit volumes on the top bar, and the selection strip (Éric, 30 Nov 2026, voice) */
+.vol{flex-wrap:wrap;max-width:100%;row-gap:4px}
+.vcl{display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding-left:6px;border-left:1px solid var(--line-2)}
+.vcl-l{font:700 11px/1.2 system-ui,sans-serif;color:var(--fg)}
+#volC1F,#volC2F,#selVolF,#selGhF{min-width:2.6em;font:600 12px/1 ui-monospace,monospace;color:#e8c872;text-align:center}
+#selStrip{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:5px 8px;border:1px solid #e8c872;border-radius:6px;background:#1a160b;color:#ffe9a8;font:12px/1.3 system-ui,sans-serif}
+#selStrip[hidden]{display:none!important}
+#selStrip .vcl{border-left-color:#e8c872}#selStrip .vcl-l{color:#ffe9a8}
+#selStrip button{padding:1px 7px;font:600 12px/1.3 system-ui,sans-serif}
+#selChips{display:inline-flex;flex-wrap:wrap;gap:4px}
+#selChips .selchip{border:1px solid #e8c872;border-radius:10px;background:#2a2210;color:#ffe9a8;padding:1px 8px;cursor:pointer}
+#selReset{border:1px solid #e8c872;border-radius:4px;background:transparent;color:#ffe9a8}
 #vol-scope-panel{position:fixed;z-index:70;width:min(280px,calc(100vw - 16px));max-height:46vh;overflow:auto;background:#05080d;color:#fff;border:2px solid #e8c872;border-radius:10px;padding:8px;font:600 13px/1.35 system-ui,sans-serif}
 #vol-scope-panel[hidden]{display:none!important}
 #vol-scope-panel header{display:flex;justify-content:space-between;gap:8px;align-items:center}
@@ -344,7 +356,9 @@ body.um-menu #hub-up{display:none!important}
       </div>
     </div>
     <p id="seed-badge" class="seed-badge"><span class="um-gap-badge">RÉEL</span> graine locale · crochet modèle (Claude) · fantôme option B <span class="um-gap-badge">BOUCHON</span> aucun fournisseur branché <span class="um-gap-badge">MANQUANT</span> nœud mère · clé de signature (clé APK d'origine perdue)</p>
-    <button id="bridget-open" type="button" aria-expanded="false" aria-controls="bridget-panel">Brigitte</button>
+    <!-- SHELVED v21.28 (Éric, voice, 1 Dec 2026): Bridget is unplugged from the interface until she knows her name. Her code stays on the shelf; remove this comment wrapper to plug her back.
+<button id="bridget-open" type="button" aria-expanded="false" aria-controls="bridget-panel">Brigitte</button>
+-->
     <div class="brand">
       <img class="brand-thumb" src="preview-mark.svg" width="40" height="40" alt="Universal Metaphor">
       <h1>Manifestation</h1>
@@ -371,7 +385,7 @@ body.um-menu #hub-up{display:none!important}
       <label class="take" id="gtauBox" hidden>Mémoire <select id="gtau" aria-label="Mémoire des fantômes"><option value="0" selected>toute la période</option><option value="63">63 séances</option><option value="20">20 séances</option><option value="5">5 séances</option></select></label>
       <button id="gContact" type="button" hidden title="Règle le Volume pour qu'au plus serré du système deux fantômes d'une même traîne se touchent bord à bord (×1)">Volume au contact</button>
       <label class="take" id="thrBox" hidden>Lancer <select id="thr" aria-label="Horizon du lancer devant l'objet"><option value="0">non</option><option value="5">5 séances</option><option value="10" selected>10 séances</option><option value="20">20 séances</option></select><select id="thrW" aria-label="Poids porté par les objets de Classe 2"><option value="tv" selected>poids : valeur échangée</option><option value="eq">poids : égal</option></select></label>
-      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie."><b>Volume</b><span id="vol-scope" role="group" aria-label="Portée du volume"><button id="vol-scope-all" type="button" aria-pressed="true">Tous</button><button id="vol-scope-c1" type="button" aria-pressed="false">Classe 1</button><button id="vol-scope-c2" type="button" aria-pressed="false">Classe 2</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b><button id="gvolMinus" type="button" aria-label="Réduire les fantômes">Fantôme −</button><button id="gvolPlus" type="button" aria-label="Grossir les fantômes">Fantôme +</button><b id="gvolScopeFactor">×1</b></span>
+      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie."><b>Volume</b><span class="vcl-l">Tous</span><button id="volMinus" type="button" aria-label="Contracter tout">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater tout">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b><span class="vcl" role="group" aria-label="Volume des objets de Classe 1"><span class="vcl-l">Classe 1</span><button id="volC1Minus" type="button" aria-label="Contracter la Classe 1">−</button><b id="volC1F">×1.00</b><button id="volC1Plus" type="button" aria-label="Dilater la Classe 1">+</button></span><span class="vcl" role="group" aria-label="Volume des objets de Classe 2"><span class="vcl-l">Classe 2</span><button id="volC2Minus" type="button" aria-label="Contracter la Classe 2">−</button><b id="volC2F">×1.00</b><button id="volC2Plus" type="button" aria-label="Dilater la Classe 2">+</button></span><span class="vcl" role="group" aria-label="Volume des fantômes"><span class="vcl-l">Fantôme</span><button id="gvolMinus" type="button" aria-label="Réduire les fantômes">−</button><b id="gvolScopeFactor">×1</b><button id="gvolPlus" type="button" aria-label="Grossir les fantômes">+</button></span></span>
     </div>
     <div class="readouts">
       <button id="tgL" type="button" aria-pressed="true" title="Masquer ou afficher le panneau des attributs (touche [)">◧ Attributs</button>
@@ -379,6 +393,7 @@ body.um-menu #hub-up{display:none!important}
       <span class="ro">Z-ZERO <b id="zzNow">—</b></span>
       <span class="gep" title="Contrainte non négociable : le résidu reste visible. Source : OPEN">Résidu GEP 99 % · visible</span>
     </div>
+    <div id="selStrip" role="group" aria-label="Sélection de Classe 2" hidden><b id="selStripT">Sélection</b><span id="selChips"></span><span class="vcl" role="group" aria-label="Volume de la sélection"><span class="vcl-l">Volume de la sélection</span><button id="selVolMinus" type="button" aria-label="Contracter la sélection">−</button><b id="selVolF">×1.00</b><button id="selVolPlus" type="button" aria-label="Dilater la sélection">+</button></span><span class="vcl" role="group" aria-label="Fantôme de la sélection"><span class="vcl-l">Fantôme de la sélection</span><button id="selGhMinus" type="button" aria-label="Réduire le fantôme de la sélection">−</button><b id="selGhF">×1.00</b><button id="selGhPlus" type="button" aria-label="Grossir le fantôme de la sélection">+</button></span><button id="selReset" type="button" title="Remet la sélection aux valeurs de la barre">Réinitialiser</button></div>
   </header>
 
   <aside id="left">
@@ -503,12 +518,14 @@ body.um-menu #hub-up{display:none!important}
 <script src="seed/seed-adapter.js?v=21.09"></script>
 <script src="seed/c4-ghost-motion.js?v=21.20"></script>
 <script src="seed/model-panel.js?v=21.09"></script>
-<script src="engine/engine.js?v=21.23"></script>
+<script src="engine/engine.js?v=21.27"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
-<script src="engine/hub-nav.js?v=21.24"></script>
+<script src="engine/hub-nav.js?v=21.27"></script>
 <script src="engine/more-text.js?v=21.10"></script>
 <script src="engine/universe-bar.js?v=21.25"></script>
 <script src="engine/bazaar-build.js?v=21.25"></script>
+<!-- SHELVED v21.28 (Éric, voice, 1 Dec 2026): Bridget is unplugged from the interface until she knows her name. Her code stays on the shelf; remove this comment wrapper to plug her back.
 <script src="bridget/bridget-hub.js?v=21.07"></script>
 <script src="engine/bridget-demo.js?v=21.25"></script>
+-->
 </body></html>
