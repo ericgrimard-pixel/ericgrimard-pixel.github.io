@@ -1,4 +1,5 @@
-/* Headless: Volume sits on the selected Class 2 and on Class 1. Ghost volumes are grouped. */
+/* Headless, v21.27: three volumes on the top bar (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
+   ghost, the Class 2 row that lists only what the scene shows and opens its visible members, ghost volumes still grouped. */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,33 +43,46 @@ page.on('pageerror', e => errors.push(String(e.message || e)));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.setViewport({ width: 1280, height: 800 });
 await page.goto(base + '/um/#/sante', { waitUntil: 'domcontentloaded', timeout: 120000 });
-await page.waitForSelector('#um-agg .um-c2-exp', { timeout: 20000 });
-await page.waitForSelector('#vol-scope-c2', { timeout: 10000 });
+await page.waitForSelector('#um-agg .um-gset', { timeout: 20000 });
+await page.waitForFunction(() => window.__umProbe && document.querySelector('#um-u-c2 [data-c2]'), { timeout: 20000 });
 
 function census() {
   const group = document.querySelector('#um-agg .um-gset');
   const title = group ? group.querySelector('.um-u-h').textContent : '';
-  const sliders = [1, 2, 4].map(k => {
-    const el = document.getElementById('um-gvol' + k);
-    return el ? el.value : null;
-  });
-  const rows = [...document.querySelectorAll('#um-agg .um-row')].map(row => {
-    const key = (row.querySelector('[data-agg]') || {}).dataset;
-    return { key: key && key.agg, ov: !!row.querySelector('[data-vol="ov"]'), gv: !!row.querySelector('[data-vol="gv"]') };
-  });
-  return { title, sliders, rows, obs: window.__umObservedC2 ? __umObservedC2() : null, scopes: !!document.getElementById('vol-scope-c1') && !!document.getElementById('vol-scope-c2') };
+  const sliders = [1, 2, 4].map(k => { const el = document.getElementById('um-gvol' + k); return el ? el.value : null; });
+  const p = __umProbe();
+  const vis2 = p.visible.filter(v => v.kind === 2).map(v => v.idx);
+  const vis1 = new Set(p.visible.filter(v => v.kind === 1).map(v => v.idx));
+  const row = [...document.querySelectorAll('#um-u-c2 [data-c2]')].map(b => +b.dataset.c2);
+  const nest = [...document.querySelectorAll('#um-u-c2 .um-u-nest [data-c1]')].map(b => +b.dataset.c1);
+  const bar = ['volC1Minus', 'volC1Plus', 'volC2Minus', 'volC2Plus', 'gvolMinus', 'gvolPlus', 'volNum'].every(id => !!document.getElementById(id));
+  return {
+    title, sliders, vis2, row, nest, nestVisible: nest.every(i => vis1.has(i)), bar,
+    aggC2Rows: document.querySelectorAll('#um-agg [data-agg^="2:"]').length,
+    loose: !!document.querySelector('#um-agg .um-loose'),
+    strip: !document.getElementById('selStrip').hidden,
+    chips: document.querySelectorAll('#selChips .selchip').length,
+    obs: window.__umObservedC2 ? __umObservedC2() : null,
+    sel: window.__umSelObs ? __umSelObs() : null
+  };
 }
 const before = await page.evaluate(census);
-await page.click('#um-agg .um-c2-exp');
-await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null, { timeout: 5000 });
+await page.click('#um-u-c2 [data-c2]');
+await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
 const one = await page.evaluate(census);
-await page.evaluate(() => {
-  const buttons = [...document.querySelectorAll('#um-agg .um-c2-exp')];
-  const other = buttons.find(b => b.getAttribute('aria-expanded') !== 'true') || buttons[1];
-  other.click();
-});
-await page.waitForFunction((prev) => window.__umObservedC2 && __umObservedC2() !== prev, { timeout: 5000 }, one.obs);
+await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
+await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2 && !document.getElementById('selStrip').hidden, { timeout: 5000 });
 const two = await page.evaluate(census);
+for (let k = 0; k < 2; k++) await page.click('#selVolPlus');
+const sized = await page.evaluate(() => {
+  const s = __umSelObs(), p = __umProbe();
+  const other = p.visible.filter(v => v.kind === 2).map(v => v.idx).find(i => s.c2.indexOf(i) < 0);
+  return { vol: s.vol, a: __umObjScale(2, s.c2[0]), b: __umObjScale(2, s.c2[1]), other: other == null ? null : __umObjScale(2, other) };
+});
+await page.click('#selReset');
+const reset = await page.evaluate(() => { const s = __umSelObs(); return { vol: s.vol, ghost: s.ghost, a: __umObjScale(2, s.c2[0]) }; });
+await page.click('#volC2Plus');
+const bar = await page.evaluate(() => ({ c2: window.__umVol.c2, f: document.getElementById('volC2F').textContent }));
 await page.$eval('#um-gvol1', el => { el.value = '100'; el.dispatchEvent(new Event('change', { bubbles: true })); });
 await page.$eval('#um-gvol2', el => { el.value = '-100'; el.dispatchEvent(new Event('change', { bubbles: true })); });
 const vols = await page.evaluate(() => {
@@ -79,24 +93,21 @@ fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
 await page.screenshot({ path: '/opt/cursor/artifacts/volume-menu-sante.png' });
 await browser.close();
 server.close();
-function c2ov(rep) {
-  return rep.rows.filter(r => r.key && r.key.indexOf('2:') === 0).map(r => r.ov);
-}
-function c1ov(rep) {
-  return rep.rows.filter(r => r.key && r.key.indexOf('1:') === 0);
-}
-const report = { before, one, two, vols, errors };
+const report = { before, one, two, sized, reset, bar, vols, errors };
 console.log(JSON.stringify(report, null, 2));
-const oneC2 = c2ov(one);
-const twoC2 = c2ov(two);
+const near = (a, b) => Math.abs(a - b) < 0.02;
 const ok = !errors.length
   && before.title === 'Volume des fantômes'
   && before.sliders.join(',') === '0,0,0'
-  && before.scopes
-  && oneC2.filter(Boolean).length === 1
-  && twoC2.filter(Boolean).length === 1
-  && c1ov(one).length > 0
-  && c1ov(one).every(r => r.ov && r.gv)
+  && before.bar
+  && before.aggC2Rows === 0 && !before.loose
+  && before.row.join(',') === before.vis2.join(',')
+  && !before.strip
+  && one.obs === one.row[0] && one.nest.length > 0 && one.nestVisible
+  && two.strip && two.chips === 2
+  && near(sized.vol, 1.5625) && near(sized.a, 1.5625) && near(sized.b, 1.5625) && (sized.other == null || near(sized.other, 1))
+  && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1)
+  && near(bar.c2, 1.25) && bar.f === '×1.25'
   && Math.abs(vols.v1 - 2) < 0.05
   && Math.abs(vols.v2 - 0.5) < 0.05
   && Math.abs(vols.v4 - 1) < 0.05
