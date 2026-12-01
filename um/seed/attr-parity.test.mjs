@@ -109,8 +109,17 @@ const parity = await page.evaluate(() => {
   window.__umAct = function (cmd) { seen.push(JSON.parse(JSON.stringify(cmd))); return orig(cmd); };
   const direct = orig({ clicks: 1, kind: parts[0], idx: parts[1] });
   const full = document.querySelector('.app').classList.contains('noL') && document.querySelector('.app').classList.contains('noR');
-  btn.click();
-  btn.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+  /* v21.27: in « Classe 2 · objets » a click opens / closes (Éric, 29 Nov 23 h 40). The object observed just above is already
+     open there, so the first click closes it; the click that opens it goes through the same dispatcher (clicks 1). */
+  let row = btn;
+  if (btn.dataset.c2 != null) {
+    const q = () => document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || btn;
+    row = q();
+    if (row.getAttribute('aria-expanded') === 'true') { row.click(); row = q(); }
+  }
+  row.click();
+  row = btn.dataset.c2 != null ? (document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || row) : row;
+  row.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
   const idn = orig({ action: 'identify', kind: parts[0], idx: parts[1] });
   const more = orig({ action: 'more', id: 'fiche' });
   window.__umAct = orig;

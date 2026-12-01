@@ -75,12 +75,11 @@ await page.setViewport({ width: 390, height: 844 });
 await shot('ghost-x2-390.png');
 await page.setViewport({ width: 1280, height: 800 });
 
-await page.click('#vol-scope-c2');
-await page.$eval('#volNum', el => { el.value = '2'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+/* v21.27: Class 2 has its own − value + on the top bar (× 1.25 per step): three steps = × 1.953. */
+for (let k = 0; k < 3; k++) await page.click('#volC2Plus');
 await page.waitForFunction(() => window.__umGhostMetrics && window.__umGhostMetrics.volC2 > 1.9, { timeout: 10000 });
 const c2 = await page.evaluate(() => window.__umGhostMetrics);
 
-await page.click('#vol-scope-all');
 await page.$eval('#volNum', el => { el.value = '1'; el.dispatchEvent(new Event('change', { bubbles: true })); });
 await page.click('#gvolPlus');
 await page.waitForFunction(() => window.__umGhostMetrics && window.__umGhostMetrics.gAll > 1.2, { timeout: 10000 });
@@ -95,7 +94,7 @@ server.close();
 const report = { before, vol2, c2, fantome, dense, errors };
 console.log(JSON.stringify(report, null, 2));
 const volOk = near(vol2.c1Scale, before.c1Scale * 2, 0.05) && near(vol2.c2Scale, before.c2Scale * 2, 0.05);
-const c2Ok = near(c2.c1Scale, vol2.c1Scale, 0.08) && near(c2.c2Scale, vol2.c2Scale * 2, 0.08);
+const c2Ok = near(c2.c1Scale, vol2.c1Scale, 0.08) && near(c2.c2Scale, vol2.c2Scale * c2.volC2, 0.08);
 const fanOk = near(fantome.c1Scale, before.c1Scale * fantome.gAll, 0.08) && near(fantome.c2Scale, before.c2Scale * fantome.gAll * fantome.volC2, 0.08);
 const denOk = dense.c1n >= nBefore && dense.gvol > 3;
 if (errors.length || !volOk || !c2Ok || !fanOk || !denOk) process.exit(1);
