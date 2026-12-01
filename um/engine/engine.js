@@ -583,7 +583,12 @@ function c4live(){
 }
 function rebuild(){
   const ax=[0,1,2].map(k=>LN[eff(k)]);
-  for(let j=0;j<NF;j++){PRES0[j]=(Number.isFinite(ax[0][j])&&Number.isFinite(ax[1][j])&&Number.isFinite(ax[2][j]))?1:0;PRES[j]=PRES0[j]&&(!SCOPE||SCOPE[j])?1:0}
+  for(let j=0;j<NF;j++){
+    const finite=Number.isFinite(ax[0][j])&&Number.isFinite(ax[1][j])&&Number.isFinite(ax[2][j]);
+    const row=TK[j/F|0];
+    const kept=!!(row&&row.analyses)&&(Number.isFinite(ax[0][j])||Number.isFinite(ax[1][j])||Number.isFinite(ax[2][j]));
+    PRES0[j]=(finite||kept)?1:0;PRES[j]=PRES0[j]&&(!SCOPE||SCOPE[j])?1:0;
+  }
   for(let k=0;k<3;k++)normalizeAttr(k);
   if(S.mode==='fourier')fourier();
   for(let k=3;k<9;k++)normalizeAttr(k);
@@ -2687,6 +2692,22 @@ function zoneListHTML(z){
     ${rows.length>20?'<input id="zone-q" type="search" placeholder="Filtrer" aria-label="Filtrer le contenu" style="width:100%;margin:4px 0">':''}
     <div class="members" id="zone-members">${rows.map(r=>`<button type="button" data-zmem="${r.i}">${esc(r.name)} <em>Classe 1</em> <em>${r.ax.map(x=>x.toFixed(2)).join(' ')}</em></button>`).join('')}</div>`;
 }
+function axisAssess(i){
+  const t=TK[i];
+  if(!t||!window.UMValidity)return null;
+  return UMValidity.assess(t.analyses||{x:[],y:[],z:[]});
+}
+function axisNote(i){
+  const a=axisAssess(i);if(!a)return '';
+  const doc=window.UMValidity.notes(SYS);
+  const bits=[0,1,2].map(k=>{const name=['x','y','z'][k],d=doc[name];return name.toUpperCase()+' = '+(d?d.means:'')+' · '+(d?d.backs:'');});
+  return `<p class="note">${a.valid?'Point valide':'Point non validé'} · ${esc(a.mark)}. ${esc(bits.join(' · '))}</p>`;
+}
+function axisRatio(ci){
+  const c=CARDS[ci];if(!c||!window.UMValidity)return '';
+  let v=0;c.members.forEach(i=>{const a=axisAssess(i);if(a&&a.valid)v++;});
+  return `<p class="note">Validés ${v}/${c.members.length}. Un membre est valide seulement si X, Y et Z ont chacun une analyse, et que les trois sont différentes.</p>`;
+}
 function renderFiche(){
   const s=S.sel||{kind:4},d=curD(),k=S.open,id=eff(k);
   if(s.side){
@@ -2787,8 +2808,10 @@ function renderFiche(){
     if(S.ghost&&S.thr&&THR.nowR){const r=THR.nowR.filter(x=>c.mset.has(x.i)),sm=summarize(r);
       h+=`<h2 style="margin-top:10px">Lancers de ses membres <span>${S.thr} séances depuis le ${DATA.dates[THR.d]}</span></h2><p class="note">${sm?`${sm.n} titres mesurés · habileté médiane <b>${pct(sm.med)}</b> · ${pc0(sm.beat)} battent l'immobile.`:'Pas encore mesurables : la séance d + h n\'existe pas dans les données.'}</p>`}
     if(v0||v1)h+=`<div class="rows">${attrRows(v0,v1,null,null)}</div>`;else h+=`<p class="note">Aucun membre dans le champ aux deux prises.</p>`;
-    h+=`<h2 style="margin-top:10px">Membres${HK&&c.tk?' (T₀ ∪ T₁)':''} <span>${c.members.length}</span></h2><div class="members">${mem.map(i=>`<button type="button" data-sel="1:${i}">${esc(TK[i].s)}</button>`).join('')}</div>`;
+    h+=`<h2 style="margin-top:10px">Membres${HK&&c.tk?' (T₀ ∪ T₁)':''} <span>${c.members.length}</span></h2><div class="members">${mem.map(i=>{const a=axisAssess(i);return `<button type="button" data-sel="1:${i}">${esc(TK[i].s)}${a?' <em>'+esc(a.mark)+'</em>':''}</button>`}).join('')}</div>`;
   }
+  if(s.kind===1)h+=axisNote(s.idx);
+  if(s.kind===2)h=axisRatio(s.idx)+h;
   fiche.innerHTML=h;
   {const gi=fiche.querySelector('#gvolI');if(gi&&S.sel&&S.sel.kind===1){const i=S.sel.idx;
     gi.addEventListener('input',e=>{fiche.querySelector('#gvolIN').textContent='×'+fmtGV(Math.pow(2,+e.target.value/100))});
@@ -2908,13 +2931,21 @@ window.__umRefForSys=function(id){
   return null;
 };
 window.__umAggregates=function(){
+  const item=i=>{const a=axisAssess(i);return {idx:i,name:TK[i].s,mark:a?a.mark:'',valid:!!(a&&a.valid)};};
   return {
     c1:N1,
-    c1Items:TK.map((t,i)=>({idx:i,name:t.s})),
+    c1Items:TK.map((t,i)=>item(i)),
     c4:SYS&&SYS.name||'',
     c3:(typeof C3SYM!=='undefined'?C3SYM.slice():[]),
-    c2:CARDS.map((c,i)=>({idx:i,name:c.name,ty:c.ty,members:(c.members||[]).slice()}))
+    c2:CARDS.map((c,i)=>{let v=0;c.members.forEach(mi=>{const a=axisAssess(mi);if(a&&a.valid)v++;});return {idx:i,name:c.name,ty:c.ty,members:(c.members||[]).slice(),valid:v,total:c.members.length,ratio:v+'/'+c.members.length};})
   };
+};
+window.__umValidity=function(){
+  if(!window.UMValidity)return null;
+  const items=TK.map(t=>t.analyses||{x:[],y:[],z:[]});
+  const cov=UMValidity.coverage(items);
+  const doc=UMValidity.notes(SYS);
+  return {sys:SYS.id,name:SYS.name,coverage:cov,doc:doc};
 };
 window.__umAggRefresh=function(){dirty=true;if(TWO)buildShortGhost();};
 window.__umAggSys=function(){return SYS.id;};

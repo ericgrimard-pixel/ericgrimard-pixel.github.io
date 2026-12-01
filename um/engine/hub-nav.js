@@ -284,6 +284,7 @@
   Object.keys(window.UM_WHY||{}).forEach(k=>{
     li.push('<li><span class="um-gap-badge">LACUNE / GAP</span>'+esc(k)+' : 0 série. '+esc(UM_WHY[k])+' <span class="um-gap-tag">[INCOMPLET]</span></li>');
   });
+  li.push('<li id="um-gap-axes"><span class="um-gap-badge">LACUNE / GAP</span><span id="um-gap-axes-txt">Trois analyses · en attente du système.</span></li>');
   box.innerHTML='<summary>Gaps / LACUNES : index ('+li.length+')</summary>'
     +'<div>Seuil : moins de '+TH+' % de couverture, ou moins de '+MIN_KIDS+' étages enfants (silo ou zone), ou moins de '+MIN_N+' objets (étage). Comptes réels du Hub, rien d’inventé.</div><ul>'+li.join('')+'</ul>';
   const header=document.querySelector('header');
@@ -1041,7 +1042,8 @@
     hideAll.addEventListener('click', function(){ setClass2('off'); });
     box.appendChild(ghostAll); box.appendChild(hideAll);
     const names={};
-    (data.c1Items||[]).forEach(function(t){ names[t.idx]=t.name; });
+    const byIdx={};
+    (data.c1Items||[]).forEach(function(t){ names[t.idx]=t.name; byIdx[t.idx]=t; });
     const byTy={};
     const seenObj={};
     const used={};
@@ -1055,7 +1057,7 @@
     Object.keys(byTy).forEach(function(ty){
       if(ty) row(box,'2ty:'+ty,'Classe 2 · '+(TYN[ty]||ty));
       byTy[ty].forEach(function(c){
-        row(box,'2:'+c.idx,'Classe 2 · '+c.name,true);
+        row(box,'2:'+c.idx,'Classe 2 · '+c.name+(c.ratio?' · '+c.ratio:''),true);
         if(!openC2.has(c.idx)) return;
         const nest=document.createElement('div'); nest.className='um-nest'; nest.dataset.c2=String(c.idx);
         const mem=c.members||[];
@@ -1063,7 +1065,10 @@
           const empty=document.createElement('span'); empty.className='um-u-empty'; empty.textContent='Aucun objet de Classe 1 dans cet objet.';
           nest.appendChild(empty);
         }
-        mem.forEach(function(i){ row(nest,'1:'+i,'Classe 1 · '+(names[i]||String(i)),true); });
+        mem.forEach(function(i){
+          const t=byIdx[i];
+          row(nest,'1:'+i,'Classe 1 · '+(t&&t.name||names[i]||String(i))+(t&&t.mark?' · '+t.mark:''),true);
+        });
         box.appendChild(nest);
       });
     });
@@ -1076,7 +1081,7 @@
       box.appendChild(looseHead);
       if(openLoose){
         const nest=document.createElement('div'); nest.className='um-nest'; nest.dataset.c2='loose';
-        loose.forEach(function(t){ row(nest,'1:'+t.idx,'Classe 1 · '+t.name,true); });
+        loose.forEach(function(t){ row(nest,'1:'+t.idx,'Classe 1 · '+t.name+(t.mark?' · '+t.mark:''),true); });
         box.appendChild(nest);
       }
     }
@@ -1098,6 +1103,14 @@
     const s=sys()+'|'+(data.c1Items||[]).length+'|'+(data.c2||[]).map(function(c){ return c.idx+':'+c.name; }).join('|')+'|'+(localStorage.getItem('um.myClass2.v1')||'');
     if(s!==sig){ sig=s; render(); }
     if(window.__umDecorateLayers) window.__umDecorateLayers();
+    const gap=document.getElementById('um-gap-axes-txt');
+    if(gap&&window.__umValidity){
+      const v=__umValidity();
+      if(v&&v.coverage){
+        const c=v.coverage;
+        gap.textContent=v.name+' · trois analyses '+c.valid+'/'+c.total+' ('+c.pct+' %) · '+c.flagged+' marqués. X = '+v.doc.x.means+'. Y = '+v.doc.y.means+'. Z = '+v.doc.z.means+'.';
+      }
+    }
   }
   window.__umObsSync=function(){
     const id=window.__umObservedC2?__umObservedC2():null;

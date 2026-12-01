@@ -72,7 +72,8 @@ const first = await page.evaluate((body) => {
 }, csv);
 const q2 = await say('group by region');
 const q3 = await say('T0 pop_a and T1 pop_b');
-const plan = await say('skip');
+const colour = await say('skip');
+const plan = await say('none');
 const built = await say('yes');
 const scene = await page.evaluate(() => {
   const id = document.getElementById('sys').value;

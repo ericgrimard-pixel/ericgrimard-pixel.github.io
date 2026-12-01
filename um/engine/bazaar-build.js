@@ -7,11 +7,12 @@
     phase: 'idle',
     table: null,
     source: '',
-    slots: { name: '', class1: '', class2: '', size: '', t0: '', t1: '', colour: '' },
+    slots: { name: '', class1: '', class2: '', size: '', t0: '', t1: '', colour: '', axes: { x: '', y: '', z: '' } },
     asked: [],
     transcript: [],
     builtId: '',
-    colourDone: false
+    colourDone: false,
+    axesDone: false
   };
 
   function note(role, text) {
@@ -83,6 +84,10 @@
       state.phase = 'colour';
       return 'Which column is the colour? ' + options(textHeaders()) + '. Say skip if there is none.';
     }
+    if (!state.axesDone) {
+      state.phase = 'axes';
+      return 'Which column backs X, which backs Y, and which backs Z? For example: X pop_a, Y pop_b, Z pop_a. Say none if no column is an analysis.';
+    }
     state.phase = 'confirm';
     return planText();
   }
@@ -96,7 +101,9 @@
   }
   function planText() {
     var s = state.slots;
-    return 'Plan. Name: ' + (s.name || 'Bazaar') + '. Class 1 is ' + s.class1 + '. Class 2 is grouped by ' + s.class2 + '. Size is ' + s.size + '. T0 is ' + s.t0 + ' and T1 is ' + s.t1 + '. ' + ruleLine(window.UM_KNOWLEDGE && UM_KNOWLEDGE.bank) + ' Say yes or build it.';
+    var ax = s.axes || {};
+    var axes = (ax.x || ax.y || ax.z) ? ('X is backed by ' + (ax.x || 'nothing') + ', Y by ' + (ax.y || 'nothing') + ', Z by ' + (ax.z || 'nothing') + '. ') : 'No column is an analysis, so every point stays visible at 0/3. ';
+    return 'Plan. Name: ' + (s.name || 'Bazaar') + '. Class 1 is ' + s.class1 + '. Class 2 is grouped by ' + s.class2 + '. Size is ' + s.size + '. T0 is ' + s.t0 + ' and T1 is ' + s.t1 + '. ' + axes + ruleLine(window.UM_KNOWLEDGE && UM_KNOWLEDGE.bank) + ' Say yes or build it.';
   }
   function parseCsv(text) {
     var rows = [], row = [], cur = '', q = false, i, c;
@@ -158,7 +165,14 @@
       var t0 = num(r[s.t0] != null && r[s.t0] !== '' ? r[s.t0] : r[s.size]);
       var t1 = num(r[s.t1] != null && r[s.t1] !== '' ? r[s.t1] : r[s.size]);
       var name = r[s.class1] || ('Item ' + (i + 1));
-      return { s: name, id: slug(name) + '-' + i, st: [[t0], [t1]], c2: [groups[r[s.class2] || 'All']] };
+      var ax = s.axes || {};
+      function backed(col) {
+        if (!col) return [];
+        var cell = r[col];
+        if (cell == null || String(cell).trim() === '') return [];
+        return ['col:' + col];
+      }
+      return { s: name, id: slug(name) + '-' + i, st: [[t0], [t1]], c2: [groups[r[s.class2] || 'All']], analyses: { x: backed(ax.x), y: backed(ax.y), z: backed(ax.z) } };
     });
     var assign = [];
     while (assign.length < 9) assign.push(lineId);
@@ -186,6 +200,11 @@
       short: state.slots.name || 'Bazaar',
       two: true,
       source: 'Bazaar · ' + (state.source || 'local file') + (state.slots.colour ? ' · colour ' + state.slots.colour : ''),
+      axisDoc: {
+        x: { means: state.slots.axes && state.slots.axes.x ? state.slots.axes.x : 'no column', backs: state.slots.axes && state.slots.axes.x ? ('column ' + state.slots.axes.x + ', when the cell is filled') : 'no analysis was named' },
+        y: { means: state.slots.axes && state.slots.axes.y ? state.slots.axes.y : 'no column', backs: state.slots.axes && state.slots.axes.y ? ('column ' + state.slots.axes.y + ', when the cell is filled') : 'no analysis was named' },
+        z: { means: state.slots.axes && state.slots.axes.z ? state.slots.axes.z : 'no column', backs: state.slots.axes && state.slots.axes.z ? ('column ' + state.slots.axes.z + ', when the cell is filled') : 'no analysis was named' }
+      },
       data: buildData()
     };
   }
@@ -256,9 +275,24 @@
   }
   function applyAnswer(text) {
     var q = norm(text);
+    if (/^none$/.test(q) && state.phase === 'axes') {
+      state.slots.axes = { x: '', y: '', z: '' };
+      state.axesDone = true;
+      return note('bridget', nextQuestion());
+    }
     if (/^skip$/.test(q)) {
-      if (state.phase === 'colour') { state.slots.colour = ''; state.colourDone = true; state.phase = 'confirm'; return note('bridget', planText()); }
+      if (state.phase === 'colour') { state.slots.colour = ''; state.colourDone = true; return note('bridget', nextQuestion()); }
+      if (state.phase === 'axes') { state.slots.axes = { x: '', y: '', z: '' }; state.axesDone = true; return note('bridget', nextQuestion()); }
       return note('bridget', 'That one is required. ' + nextQuestion());
+    }
+    if (state.phase === 'axes') {
+      var axm = text.match(/x\s+([a-z0-9 _-]+?)\s*,?\s*y\s+([a-z0-9 _-]+?)\s*,?\s*z\s+([a-z0-9 _-]+)/i);
+      if (!axm) return note('bridget', 'Say it as X column, Y column, Z column, or say none. ' + nextQuestion());
+      var xb = findHeader(axm[1]), yb = findHeader(axm[2]), zb = findHeader(axm[3]);
+      if (!xb || !yb || !zb) return note('bridget', 'I do not see all three columns. ' + nextQuestion());
+      state.slots.axes = { x: xb, y: yb, z: zb };
+      state.axesDone = true;
+      return note('bridget', nextQuestion());
     }
     var group = text.match(/group by\s+(.+)/i);
     if (group) {
@@ -291,8 +325,7 @@
         if (!col) return note('bridget', 'I do not see that column. Say skip, or name a column: ' + options(textHeaders()) + '.');
         state.slots.colour = col;
         state.colourDone = true;
-        state.phase = 'confirm';
-        return note('bridget', planText());
+        return note('bridget', nextQuestion());
       }
     }
     if (state.slots.class1 && state.slots.class2 && (state.slots.t0 || state.slots.size)) preview(false);
@@ -377,6 +410,11 @@
       return (bank && bank.rules || []).slice(0, 6).map(function (r) { return r.text; }).join(' ');
     }
     if (/^what version is live\??$/.test(q)) return 'The live version is ' + ((bank && bank.happening && bank.happening.version) || 'unknown') + '.';
+    if (/^is this point valid\??$/.test(q)) {
+      var rule = null;
+      (bank && bank.rules || []).forEach(function (r) { if (r && r.id === 'three-analyses') rule = r; });
+      return rule ? rule.text : 'A point is valid only when X, Y and Z each have a different analysis.';
+    }
     if (/^what is a class two\??$/.test(q)) {
       var role = bank && bank.metaphor && bank.metaphor.classes && bank.metaphor.classes[1];
       return (role ? role.role + ' ' : '') + ((bank && bank.metaphor && bank.metaphor.volume) || '');

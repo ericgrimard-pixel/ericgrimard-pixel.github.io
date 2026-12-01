@@ -42,6 +42,11 @@ const added = [
     text: 'Create mode happens inside the manifestation engine scene, not in a separate panel. Bridget asks in English for whatever is still needed, and the environment takes shape in the scene.'
   },
   {
+    id: 'three-analyses',
+    source: 'Éric, 30 Nov 2026, 01:01 and 01:02 Toronto',
+    text: 'A data point is valid only when X, Y and Z each have at least one analysis and the three analyses are different. The coverage mark shows which axes are backed, for example X✓ Y✓ Z✗ · 2/3. Points without three analyses stay visible and are counted in the gaps.'
+  },
+  {
     id: 'no-silent-removal',
     source: 'family practice',
     text: 'Do not remove an existing control or behaviour unless Éric asked for that removal. The family name is Miriamphobots.'
@@ -81,7 +86,8 @@ const bank = {
       { say: 'play', does: 'Play T0 to T1.' },
       { say: 'what are the rules?', does: 'Read the rules in this bank.' },
       { say: 'what version is live?', does: 'Read the version in this bank.' },
-      { say: 'what is a class two?', does: 'Read the metaphor in this bank.' }
+      { say: 'what is a class two?', does: 'Read the metaphor in this bank.' },
+      { say: 'is this point valid?', does: 'Read the three-analysis rule in this bank.' }
     ],
     slots: [
       { id: 'source', required: true, ask: 'What is the data file? Say a URL, or say local file.' },
@@ -91,7 +97,8 @@ const bank = {
       { id: 't0', required: true, ask: 'Which column is T0 and which is T1?' },
       { id: 't1', required: true, ask: 'Which column is T0 and which is T1?' },
       { id: 'name', required: false, ask: 'What should the environment be called? Say skip to keep the file name.' },
-      { id: 'colour', required: false, ask: 'Which column is the colour? Say skip if there is none.' }
+      { id: 'colour', required: false, ask: 'Which column is the colour? Say skip if there is none.' },
+      { id: 'axes', required: true, ask: 'Which column backs X, which backs Y, and which backs Z? Say none if no column is an analysis.' }
     ]
   },
   rules: fromRules.concat(added),
