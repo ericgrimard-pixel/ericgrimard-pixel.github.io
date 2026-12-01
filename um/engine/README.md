@@ -1,6 +1,16 @@
-# MANIFESTATION ENGINE — Hub v21.25
+# MANIFESTATION ENGINE — Hub v21.27
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25`. Next free number: `v21.26`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27`. Next free number: `v21.28`.
+
+## Ce qui est nouveau en v21.27 (à démontrer)
+
+Éric, voice, 30 Nov 2026: « We need the volumes. For ghost, class 1 and 2 objects, on the top bar. But once we are in observation mode with the selections, we can actually tweak the volume and the ghost of our multiple selections in class 2 […] We need to be able to distinguish better what is selected from the rest. » Same evening: the right panel holds only what is useful, reactive with the scene, no endless lists.
+
+1. Top bar: Classe 1, Classe 2 and Fantôme each have their own − value + (× 1.25 per step, 0.05 – 1000, the engine's existing step and limits). The slider stays the volume of everything (« Tous »). The scope switch Tous / Classe 1 / Classe 2 is replaced by these three controls; `manifestation-engine.html` keeps its own bar unchanged.
+2. Selection strip (`#selStrip`), the last line of the top bar, while at least one Class 2 object is selected: the selected Class 2 (× removes one), Volume de la sélection, Fantôme de la sélection, Réinitialiser. The selection is the picked objects plus the Class 1 members of every picked Class 2. Its factors multiply the top-bar values for those objects only; positions never move. An empty selection resets them to × 1.
+3. Emphasis: while a Class 2 is selected, the selection and its members stay at full emphasis and the rest steps back to the observed-Class 2 level (0.12, as v21.22). Their short-ghost copies are lifted by the existing multi-selection shader path; the others fade as before.
+4. Right panel: the Agrégats block no longer draws one row per Class 2 of the system nor « Sans Classe 2 ». Its states, ghost volumes, type rows, Mes créations and Classe 4 stay. « Classe 2 · objets » (`#um-u-c2`, the v20.91 row) lists only the Class 2 the scene shows, in engine order; a click selects and opens / closes; open, the Class 1 members the scene shows sit under it with their selection buttons; a double-click dives. Opening observes the object (v21.22 volume); a Class 2 observed from the scene opens there too. Rows stay draggable into ＋ Créer.
+5. Hooks: `window.__umSelObs()` → `{on, c2, vol, ghost}`; `window.__umInSel(kind, idx)`; `window.__umVol` adds `selVol`, `selGhost`.
 
 ## Ce qui est nouveau en v21.25 (à démontrer)
 
