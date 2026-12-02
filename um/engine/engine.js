@@ -2186,49 +2186,63 @@ function applyMeshVol(){
   if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=gs;
   if(typeof SGREP!=='undefined'&&SGREP.U)SGREP.U.uSize.value=gs;
   if(typeof publishGhostMetrics==='function')publishGhostMetrics();
-  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
+  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,targets:vtActive(),selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
 window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o.root?+o.root.scale.x.toFixed(4):0};
-function setExp(E,fromSlider){
-  E=Math.max(.05,Math.min(1000,+E||1));
-  if(S.volScope==='c2')S.volC2=E;else if(S.volScope==='c1')S.volC1=E;else S.volAll=E;
-  S.exp=E;window.__umExp=S.volAll;
+/* v21.30 (Éric, voice, 2 Dec 2026 01:01): ONE volume control. The selector beside it (Classe 1, Classe 2, Fantôme, Sélection, Tout)
+   says what the − / + (× 1.25 per step, 0.05 – 1000) and the slider tweak; any of them may be pressed together. Tout = the volume of
+   everything (volAll); Fantôme = the size of the ghosts (gAll); Sélection = the Class 2 selection (selVol, plus its ghost selGhost when
+   Fantôme is pressed with it). The separate per-class volumes, the « Volume du fantôme » control and the per-row volumes are gone. */
+const VOL_LIM=v=>Math.max(.05,Math.min(1000,v));
+const VT={c1:false,c2:false,ghost:false,sel:false,all:true};
+function selCount(){let n=0;if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')n++});return n}
+function vtActive(){const a=['c1','c2','ghost','sel','all'].filter(k=>VT[k]&&(k!=='sel'||selCount()>0));return a.length?a:['all']}
+function vtGet(k){return k==='c1'?(S.volC1||1):k==='c2'?(S.volC2||1):k==='ghost'?(S.gAll||1):k==='sel'?(S.selVol||1):S.volAll}
+function vtSet(k,v){if(k==='c1')S.volC1=v;else if(k==='c2')S.volC2=v;else if(k==='ghost')S.gAll=v;else if(k==='sel')S.selVol=v;else S.volAll=v}
+const VFMT=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
+function paintVol(fromSlider){
+  const act=vtActive(),v=vtGet(act[0]);
+  document.querySelectorAll('#volSel [data-vt]').forEach(b=>{const k=b.dataset.vt;b.setAttribute('aria-pressed',VT[k]?'true':'false');if(k==='sel')b.hidden=selCount()===0});
+  const sl=$('vol');if(sl&&!fromSlider)sl.value=Math.round(Math.max(-200,Math.min(400,Math.log2(v)*100)));
+  const nm=$('volNum');if(nm)nm.value=v>=10?v.toFixed(1):v.toFixed(2);
+  const vf=$('volScopeFactor');if(vf){vf.textContent=VFMT(v);vf.title='Règle : '+act.map(k=>({c1:'Classe 1',c2:'Classe 2',ghost:'Fantôme',sel:'Sélection',all:'Tout'}[k])).join(' + ')}
+}
+function finishVol(fromSlider,heavy){
+  S.exp=S.volAll;window.__umExp=S.volAll;
   applyMeshVol();
-  if((S.volScope==='c1'||S.volScope==='c2')&&TWO&&S.sghost)buildShortGhost();
+  if(heavy){if(TWO)buildShortGhost();else if(S.ghost)buildReplicas()}
   try{localStorage.setItem('um.volume',String(S.volAll))}catch(e){}
-  if(!fromSlider)$('vol').value=Math.round(Math.max(-200,Math.min(400,Math.log2(E)*100)));
-  $('volNum').value=E>=10?E.toFixed(1):E.toFixed(2);
-  const vf=$('volScopeFactor');if(vf)vf.textContent='×'+(E>=10?E.toFixed(1):E.toFixed(2));
-  dirty=true;
+  paintVol(fromSlider);dirty=true;
+}
+function scaleTargets(r,fromSlider){
+  const act=vtActive();
+  act.forEach(k=>vtSet(k,VOL_LIM(vtGet(k)*r)));
+  if(act.indexOf('sel')>=0&&act.indexOf('ghost')>=0)S.selGhost=VOL_LIM((S.selGhost||1)*r);
+  finishVol(fromSlider,act.some(k=>k!=='all'));
+}
+function stepVol(dir){scaleTargets(dir>0?1.25:1/1.25)}
+function setExp(E,fromSlider){
+  E=VOL_LIM(+E||1);
+  const cur=vtGet(vtActive()[0]);
+  scaleTargets(E/cur,fromSlider);
 }
 $('vol').addEventListener('input',e=>setExp(Math.pow(2,+e.target.value/100),true));
 $('vol').addEventListener('change',e=>setExp(Math.pow(2,+e.target.value/100)));
 $('volNum').addEventListener('change',e=>setExp(e.target.value));
-$('volMinus').addEventListener('click',()=>setExp(S.exp/1.25));
-$('volPlus').addEventListener('click',()=>setExp(S.exp*1.25));
-function paintScope(){
-  const active=S.volScope==='c1'||S.volScope==='c2'?S.volScope:'all';
-  [['vol-scope-all','all'],['vol-scope-c1','c1'],['vol-scope-c2','c2']].forEach(([id,k])=>{
-    const b=$(id);if(!b)return;b.setAttribute('aria-pressed',k===active?'true':'false');
-  });
-  const g=S.gScope==='c2'?S.gC2:S.gScope==='c1'?(S.gC1||1):S.gAll;
-  const ge=$('gvolScopeFactor');if(ge)ge.textContent='×'+(g>=10?g.toFixed(1):g.toFixed(2));
-  [['volC1F',S.volC1||1],['volC2F',S.volC2||1]].forEach(([id,v])=>{const e=$(id);if(e)e.textContent='×'+(v>=10?v.toFixed(1):v.toFixed(2))});
-}
+$('volMinus').addEventListener('click',()=>stepVol(-1));
+$('volPlus').addEventListener('click',()=>stepVol(1));
+document.querySelectorAll('#volSel [data-vt]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.vt;VT[k]=!VT[k];
+  if(!['c1','c2','ghost','sel','all'].some(x=>VT[x]))VT.all=true;
+  paintVol();
+}));
+function paintScope(){paintVol()}
 function setScope(k){
   if(k!=='all'&&k!=='c1'&&k!=='c2')return;
-  S.volScope=k;S.gScope=k;S.exp=k==='c2'?S.volC2:k==='c1'?(S.volC1||1):S.volAll;setExp(S.exp);
+  S.volScope=k;S.gScope=k;finishVol(false,true);
   const p=$('vol-scope-panel');if(p)p.hidden=true;
   paintScope();
-}
-function bumpGhost(dir){
-  const f=dir>0?1.25:1/1.25;
-  const clamp=v=>Math.max(.05,Math.min(1000,v));
-  if(S.gScope==='c2'){S.gC2=clamp((S.gC2||1)*f);if(window.__umGhostClass)__umGhostClass.setVol(2,clamp((S.gvolK[2]||1)*f));}
-  else if(S.gScope==='c1'){S.gC1=clamp((S.gC1||1)*f);if(window.__umGhostClass)__umGhostClass.setVol(1,clamp((S.gvolK[1]||1)*f));}
-  else S.gAll=clamp((S.gAll||1)*f);
-  applyMeshVol();if(TWO&&S.sghost)buildShortGhost();else if(S.ghost)buildReplicas();paintScope();dirty=true;
 }
 function openChoix(){
   let p=$('vol-scope-panel');
@@ -2246,46 +2260,30 @@ function openChoix(){
   p.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{S.gOn[inp.dataset.ci]=inp.checked;if(!inp.checked)delete S.gPick[inp.dataset.ci];paintScope();if(S.ghost)buildReplicas()});
 }
 ['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
-const gm=$('gvolMinus'),gp=$('gvolPlus');if(gm)gm.addEventListener('click',()=>bumpGhost(-1));if(gp)gp.addEventListener('click',()=>bumpGhost(1));
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
-/* v21.27 — top bar (Éric, 30 Nov 2026, voice): « we need the volumes, for ghost, class 1 and 2 objects, on the top bar ».
-   Class 1 and Class 2 each get their own − value + on the bar; the ghost keeps « Fantôme − value + » (S.gAll); the slider stays
-   the volume of everything (Tous). Same step as before (× 1.25), same limits (0.05 – 1000). Nothing else changes. */
-function stepClass(k,dir){
-  const f=dir>0?1.25:1/1.25,cl=v=>Math.max(.05,Math.min(1000,v));
-  if(k==='c1')S.volC1=cl((S.volC1||1)*f);else S.volC2=cl((S.volC2||1)*f);
-  applyMeshVol();if(TWO&&S.sghost)buildShortGhost();else if(S.ghost)buildReplicas();paintScope();dirty=true;
-}
-[['volC1Minus','c1',-1],['volC1Plus','c1',1],['volC2Minus','c2',-1],['volC2Plus','c2',1]].forEach(([id,k,d])=>{const b=$(id);if(b)b.addEventListener('click',()=>stepClass(k,d))});
 /* v21.27 — selection strip, under the top bar, while at least one Class 2 is selected: the selected Class 2 (× removes one),
    Volume de la sélection, Fantôme de la sélection, Réinitialiser. Same step (× 1.25) and limits as the top bar. */
 const SELF=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
 function selRefresh(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildReplicas();dirty=true}
-function stepSel(which,dir){
-  const f=dir>0?1.25:1/1.25,cl=v=>Math.max(.05,Math.min(1000,v));
-  if(which==='vol')S.selVol=cl(S.selVol*f);else S.selGhost=cl(S.selGhost*f);
-  selRefresh();paintSel(true);
-}
 function paintSel(force){
   const el=$('selStrip');if(!el)return;
   const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});
   const sig=SYS.id+'|'+ids.join(',');
   if(force!==true&&el.dataset.sig===sig)return;
   const was=el.dataset.sig;el.dataset.sig=sig;
-  if(!ids.length){el.hidden=true;if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();return}
+  if(!ids.length){el.hidden=true;if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
   el.hidden=false;
   const t=$('selStripT');if(t)t.textContent='Sélection · '+ids.length+(ids.length>1?' objets':' objet')+' de Classe 2';
   const box=$('selChips');
   if(box){box.textContent='';ids.forEach(i=>{const c=CARDS[i];if(!c)return;const b=document.createElement('button');b.type='button';b.className='selchip';
     b.textContent=c.name+' ×';b.title='Retirer de la sélection';b.addEventListener('click',()=>{setPick({kind:2,idx:i},false);paintSel()});box.appendChild(b)})}
-  const fv=$('selVolF'),fg=$('selGhF');if(fv)fv.textContent=SELF(S.selVol);if(fg)fg.textContent=SELF(S.selGhost);
+  paintVol();
   if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
 }
-[['selVolMinus','vol',-1],['selVolPlus','vol',1],['selGhMinus','gh',-1],['selGhPlus','gh',1]].forEach(([id,w,d])=>{const b=$(id);if(b)b.addEventListener('click',()=>stepSel(w,d))});
-{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;selRefresh();paintSel(true)})}
+{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;selRefresh();paintSel(true);paintVol()})}
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
-paintScope();
+paintVol();
 function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche()}
 const mF=$('mFourier'),mFr=$('mFree'),kmEl=$('km');
 if(mF)mF.addEventListener('click',()=>setMode('fourier'));
@@ -2328,7 +2326,7 @@ function syncGhostUI(){
   if(gBtn)gBtn.title=TWO&&!GCSNAP?'Fantôme court : environ 8 copies proches derrière chaque objet, direction générale de T₀ vers T₁, même règle de condensation pour tous ; ce système n\'a que T₀ et T₁ (touche F)':TWO?(HK?"Le fantôme demande la saison match par match ; ce système n'a que T₀ et T₁, deux saisons.":GC?"Le fantôme demande une suite de prises ; ce système n'a qu'un instantané (T₀ = T₁).":"Le fantôme demande toutes les séances ; ce système n'a que T₀ et T₁."):'Fantôme : chaque titre laisse ses fantômes de T₀ à T₁ ; la colonne d\'horloge en règle seulement l\'espacement (touche F)';
   const ghostOn=TWO?!!S.sghost:!!S.ghost;
   const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
-  ['gwBox','gtauBox','thrBox','gContact','gvBox'].forEach(id=>{const el=$(id);if(el)el.hidden=!(ghostOn||aggGhost)});
+  ['gwBox','gtauBox','thrBox','gContact'].forEach(id=>{const el=$(id);if(el)el.hidden=!(ghostOn||aggGhost)});
   if($('gvol'))$('gvol').value=String(Math.round(Math.log2(S.gvol)*100));
   if($('gvolN'))$('gvolN').textContent='×'+fmtGV(S.gvol);
   if($('gclk'))$('gclk').value=S.gclk;if($('gtau'))$('gtau').value=String(S.gtau);if($('thr'))$('thr').value=String(S.thr);if($('thrW'))$('thrW').value=S.thrW;
@@ -2641,7 +2639,7 @@ function enterPlan(){S.focus=null;S.plan=true;flyTo(new THREE.Vector3(0,10.5,.01
 function exitModes(){S.focus=null;S.plan=false;$('banner').style.display='none';flyTo(HOME.p.clone(),HOME.t.clone());dirty=true}
 function banner(t){$('bannerTxt').textContent=t;$('banner').style.display='flex'}
 $('bannerExit').addEventListener('click',exitModes);
-addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);if(!typing&&(e.key==='+'||e.key==='=')){e.preventDefault();setExp(S.exp*1.25)}if(!typing&&(e.key==='-'||e.key==='_')){e.preventDefault();setExp(S.exp/1.25)}if(!typing&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setGhost(!S.ghost)}if(e.key==='Escape'&&(S.focus||S.plan))exitModes();if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);if(!typing&&(e.key==='+'||e.key==='=')){e.preventDefault();stepVol(1)}if(!typing&&(e.key==='-'||e.key==='_')){e.preventDefault();stepVol(-1)}if(!typing&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setGhost(!S.ghost)}if(e.key==='Escape'&&(S.focus||S.plan))exitModes();if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
 
 /* ---------------- Fiche (reading card) ---------------- */
 const fiche=$('fiche');
@@ -2941,7 +2939,7 @@ firstFull=computeFirstFull();S.T0=firstFull;rebuild();
 fillTakes();syncControls();
 ensureTL();syncGhostUI();
 netArrive();netApply();netUI(); /* v20.76 net and dance */
-{const e0=S.exp;S.exp=1;setExp(e0);} /* the volume survives a change of system */
+{S.volAll=S.exp;finishVol(false,false);} /* the volume survives a change of system */
 setProg(REDUCED?1:0);
 renderFiche();drawGauss();refreshZbars(S.T0);
 requestAnimationFrame(tick);
