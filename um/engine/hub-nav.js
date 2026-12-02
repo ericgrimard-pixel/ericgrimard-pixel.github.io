@@ -895,16 +895,22 @@
   const css=document.createElement('style'); css.id='um-agg-css';
     css.textContent='#right{overflow:auto}'
     +'#um-c2-pin{position:static;flex:0 0 auto;display:flex;flex-direction:column;height:auto;min-height:0;max-height:none;overflow:visible;border:1px solid #e8c872;border-radius:8px;background:#0a1019}'
+    /* v21.29: right column locked left, Class 2 first, Agrégats compact (collapsed, one click opens) */
+    +'#um-c2-pin>#um-u-c2{border-top:0;border-bottom:1px solid #2a3340;padding:6px 9px;justify-content:flex-start;align-content:flex-start}'
+    +'#um-c2-pin .um-u-row,#um-agg,#um-agg .um-row,#um-agg .um-gset .um-grow,#hub-nav{justify-content:flex-start;text-align:left}'
+    +'#um-agg .um-agg-tg{flex:1 1 100%;display:block;width:100%;margin:0;padding:2px 0;text-align:left;background:transparent;border:0;border-radius:0;cursor:pointer;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
+    +'#um-agg.um-agg-closed{padding:4px 9px;border-bottom:0}'
+    +'#um-agg.um-agg-closed>:not(.um-agg-tg){display:none!important}'
     +'#um-agg{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 9px;overflow:visible;flex:0 0 auto;min-height:0;max-height:none;border-bottom:1px solid #2a3340}'
     +'#um-c2-pin #um-u-mine{flex:0 0 auto;background:#0a1019}'
-    +'#um-act-c2b,#um-ghost-c2,#um-hide-c2{flex:1 1 100%;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
+    +'#um-act-c2b,#um-ghost-c2,#um-hide-c2{flex:0 0 auto;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
     +'#um-agg .um-u-h{flex:1 1 100%;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg label{font:600 12px/1.3 system-ui,sans-serif}'
     +'#um-agg .um-gset{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;padding:4px 0 2px;border-bottom:1px solid #334}'
     +'#um-agg .um-gset .um-grow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}'
     +'#um-agg input:indeterminate{accent-color:#b388ff}'
     +'#um-agg .um-row{flex:1 1 100%;display:flex;align-items:center;gap:4px;min-width:0}'
-    +'#um-agg .um-row>.chk{flex:1 1 auto;min-width:0}'
+    +'#um-agg .um-row>.chk{flex:0 1 auto;min-width:0}'
     +'#um-agg .um-c1head{position:static;background:transparent}'
     +'#um-agg .um-c2-exp{flex:1 1 auto;min-width:0;text-align:left;font:700 13px/1.25 system-ui,sans-serif;color:#dbe3ee;background:transparent;border:1px solid #334;border-radius:6px;padding:4px 8px;cursor:pointer}'
     +'#um-agg .um-nest{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;margin:0 0 6px 14px;padding-left:8px;border-left:2px solid #e8c872}'
@@ -1001,12 +1007,17 @@
     }
   }
   let sig='';
+  let aggOpen=false; /* v21.29: Agrégats starts collapsed */
   function pinHost(){
     const right=document.getElementById('right');
     if(!right) return null;
     let host=document.getElementById('um-c2-pin');
     if(!host){ host=document.createElement('div'); host.id='um-c2-pin'; }
     if(right.firstChild!==host) right.insertBefore(host, right.firstChild);
+    /* v21.29 (Éric, voice, 30 Nov 2026: the primary Class 2 entry first, at the top of the column): « Classe 2 · objets »
+       (#um-u-c2, v20.91 row) sits first in the pinned column, before Agrégats. Same element, same handlers; only its place moves. */
+    const c2r=document.getElementById('um-u-c2');
+    if(c2r&&host.firstChild!==c2r) host.insertBefore(c2r, host.firstChild);
     return host;
   }
   function render(){
@@ -1017,7 +1028,20 @@
     if(!box){ box=document.createElement('div'); box.id='um-agg'; box.setAttribute('aria-label','Agrégats, trois états : visible, fantôme, masqué'); }
     if(box.parentNode!==host) host.insertBefore(box, host.firstChild);
     box.textContent='';
-    const h=document.createElement('span'); h.className='um-u-h'; h.textContent='Agrégats · visible / fantôme / masqué'; box.appendChild(h);
+    /* v21.29: Agrégats, compact. Collapsed by default under « Classe 2 · objets »; one click on this line opens everything it held
+       (volumes des fantômes, Classe 1, Classe 2, boutons toute la Classe 2, types, créations, Classe 4). Nothing removed. */
+    box.classList.toggle('um-agg-closed',!aggOpen);
+    const h=document.createElement('button'); h.type='button'; h.className='um-u-h um-agg-tg'; h.id='um-agg-tg';
+    h.setAttribute('aria-expanded',aggOpen?'true':'false'); h.setAttribute('aria-controls','um-agg');
+    h.textContent=(aggOpen?'▾ ':'▸ ')+'Agrégats · visible / fantôme / masqué';
+    h.title='Un clic : ouvrir / fermer les agrégats';
+    h.addEventListener('click',function(){
+      aggOpen=!aggOpen;
+      box.classList.toggle('um-agg-closed',!aggOpen);
+      h.setAttribute('aria-expanded',aggOpen?'true':'false');
+      h.textContent=(aggOpen?'▾ ':'▸ ')+'Agrégats · visible / fantôme / masqué';
+    });
+    box.appendChild(h);
     const gset=document.createElement('div'); gset.className='um-gset'; gset.setAttribute('aria-label','Volume des fantômes');
     const gh=document.createElement('span'); gh.className='um-u-h'; gh.textContent='Volume des fantômes'; gset.appendChild(gh);
     const gc=window.__umGhostClass?__umGhostClass.get():{on:{1:true,2:true,4:true},vol:{1:1,2:1,4:1}};

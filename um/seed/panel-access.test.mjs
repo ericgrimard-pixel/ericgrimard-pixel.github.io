@@ -75,6 +75,21 @@ await page.waitForSelector('#tgL', { timeout: 30000 });
 await page.waitForFunction(() => document.getElementById('layers') && document.getElementById('fiche'), { timeout: 20000 });
 await page.waitForSelector('#um-agg input[data-agg="1"]', { timeout: 15000 });
 await page.waitForSelector('#um-mine-new', { timeout: 15000 });
+/* v21.29 (Éric, 30 Nov 2026, voice; 2 Dec 2026 « Go ») : « Classe 2 · objets » is first in the right column, Agrégats is collapsed and one click opens it. */
+await page.waitForSelector('#um-u-c2 [data-c2], #um-u-c2 .um-u-empty', { timeout: 15000 });
+const order = await page.evaluate(() => {
+  const pin = document.getElementById('um-c2-pin');
+  const agg = document.getElementById('um-agg');
+  const tg = document.getElementById('um-agg-tg');
+  const body = agg ? agg.querySelector('.um-gset') : null;
+  const c2 = document.getElementById('um-u-c2');
+  const hiddenBefore = !!body && getComputedStyle(body).display === 'none';
+  const left = c2 ? c2.getBoundingClientRect().left : 0;
+  const btn = c2 ? c2.querySelector('button') : null;
+  return { c2First: !!pin && pin.firstElementChild === c2, aggAfter: !!c2 && !!agg && !!(c2.compareDocumentPosition(agg) & Node.DOCUMENT_POSITION_FOLLOWING), closed: !!tg && tg.getAttribute('aria-expanded') === 'false' && hiddenBefore, leftLocked: !!btn && btn.getBoundingClientRect().left - left < 24 };
+});
+await page.click('#um-agg-tg');
+const aggOpened = await page.evaluate(() => { const g = document.querySelector('#um-agg .um-gset'); return !!g && getComputedStyle(g).display !== 'none' && document.getElementById('um-agg-tg').getAttribute('aria-expanded') === 'true'; });
 const reach = await page.evaluate(() => {
   const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-rg-foot', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState', 'gwBox']; /* v21.28: Bridget unplugged (Éric, 1 Dec 2026) — no button in the interface */
   const display = {};
@@ -134,12 +149,13 @@ await shot('panel-390.png');
 
 await browser.close();
 server.close();
-const report = { menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
+const panelOk = order.c2First && order.aggAfter && order.closed && order.leftLocked && aggOpened;
+const report = { order, aggOpened, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
 console.log(JSON.stringify(report, null, 2));
 const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport' && menu.tgW === 0;
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
 /* v21.28: Bridget is on the shelf (Éric, 1 Dec 2026): the interface must not load her, show her button, or open her panel. */
 const voiceOk = voice.unplugged && voice.w === 0 && voice.panelHidden;
 const aggOk = reach.agg && reach.agg.has && reach.agg.c1 && reach.agg.c2 && reach.agg.c4 && !reach.agg.c3 && reach.agg.mine && reach.agg.layersC3;
-if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || reach.gapW < 1 || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk) process.exit(1);
+if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || reach.gapW < 1 || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk || !panelOk) process.exit(1);
 console.log('panel access checks passed');
