@@ -42,6 +42,7 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e.message || e)));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.setViewport({ width: 1280, height: 800 });
+await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('um.myClass2.v1')) localStorage.setItem('um.myClass2.v1', JSON.stringify([{ id: 't1', name: 'Ma création', parts: [{ kind: 2, idx: 0 }] }])); } catch (e) {} });
 await page.goto(base + '/um/#/sante', { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForSelector('#um-varbar', { timeout: 20000 });
 await page.waitForFunction(() => window.__umProbe && document.querySelector('#um-u-c2 [data-c2]'), { timeout: 20000 });
@@ -80,6 +81,32 @@ const one = await page.evaluate(census);
 await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
 await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2 && !document.getElementById('selStrip').hidden, { timeout: 5000 });
 const two = await page.evaluate(census);
+/* v21.31: ghost state on every pickable item and on the selection (same states as Agrégats). */
+const ghState = (kind, idx) => page.evaluate((k, i) => window.__umAgg.of(k, i), kind, idx);
+const firstKey = await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.dataset.gh);
+const firstIdx = +firstKey.slice(2);
+await page.click('#um-u-c2 > .um-pick > .um-gh');
+const gItem1 = { st: await ghState(2, firstIdx), pressed: await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.getAttribute('aria-pressed')) };
+await page.click('#um-u-c2 > .um-pick > .um-gh');
+const gItem2 = { st: await ghState(2, firstIdx), pressed: await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.getAttribute('aria-pressed')) };
+const member = await page.$('#um-u-c2 .um-u-nest .um-gh');
+let gMember = { present: !!member };
+if (member) {
+  const mk = await member.evaluate(b => b.dataset.gh), mi = +mk.slice(2);
+  await member.click();
+  gMember.on = await ghState(1, mi);
+  await page.click('#um-u-c2 .um-u-nest .um-gh[data-gh="' + mk + '"]');
+  gMember.off = await ghState(1, mi);
+}
+const mineState = async () => page.evaluate(() => ({ st: __umAggState.get('mine:t1'), pressed: document.querySelector('#um-u-mine .gh').getAttribute('aria-pressed') }));
+await page.click('#um-u-mine .gh');
+const gMine1 = await mineState();
+await page.click('#um-u-mine .gh');
+const gMine2 = await mineState();
+await page.click('#selGhostBtn');
+const gSel1 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
+await page.click('#selGhostBtn');
+const gSel2 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
 const selChipShown = await page.evaluate(() => !document.querySelector('#volSel [data-vt=sel]').hidden);
 await target(['sel']);
 for (let k = 0; k < 2; k++) await page.click('#volPlus');
@@ -98,7 +125,7 @@ fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
 await page.screenshot({ path: '/opt/cursor/artifacts/volume-menu-sante.png' });
 await browser.close();
 server.close();
-const report = { before, one, two, selChipShown, sized, reset, bar, errors };
+const report = { before, one, two, gItem1, gItem2, gMember, gMine1, gMine2, gSel1, gSel2, selChipShown, sized, reset, bar, errors };
 console.log(JSON.stringify(report, null, 2));
 const near = (a, b) => Math.abs(a - b) < 0.02;
 const ok = !errors.length
@@ -108,6 +135,11 @@ const ok = !errors.length
   && !before.strip
   && one.obs === one.row[0] && one.nest.length > 0 && one.nestVisible
   && two.strip && two.chips === 2 && selChipShown
+  && gItem1.st === 'ghost' && gItem1.pressed === 'true' && gItem2.st === 'on' && gItem2.pressed === 'false'
+  && gMine1.st === 'ghost' && gMine1.pressed === 'true' && gMine2.st === 'on' && gMine2.pressed === 'false'
+  && gMember.present && gMember.on === 'ghost' && gMember.off === 'on'
+  && gSel1.states.length === 2 && gSel1.states.every(x => x === 'ghost') && gSel1.pressed === 'true'
+  && gSel2.states.every(x => x === 'on') && gSel2.pressed === 'false'
   && near(sized.vol, 1.5625) && near(sized.a, 1.5625) && near(sized.b, 1.5625) && (sized.other == null || near(sized.other, 1))
   && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1)
   && near(bar.c2, 1.25) && bar.f === '×1.25' && near(bar.all, 1);

@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.30
+# MANIFESTATION ENGINE — Hub v21.31
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30`. Next free number: `v21.31`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31`. Next free number: `v21.32`.
+
+## Ce qui est nouveau en v21.31
+
+Éric, voice, 2 Dec 2026 (01 h 02, Toronto): extend the ghost (fantôme) to every place where a ghost can structurally exist.
+
+- **Added:** a ghost button (`.um-gh`, ◌, `aria-pressed`) beside the selection button of every Class 2 object in `#um-u-c2`, every Class 1 member unfolded under it, and every creation (`#um-u-mine`, `data-gh="mine:<id>"`); same visible / ghost states as Agrégats through `window.__umAggState` (`get`, `set`, `toggleGhost`), which `__umAgg.of(kind, idx)` already feeds to the scene. A ghosted object stays in the list (italic) so the same button brings it back. `#selGhostBtn` « Fantôme de la sélection » in the selection strip ghosts / restores every selected Class 2 object (`__umSelGhostSync`).
+- **Already ghost-capable, unchanged:** Variations row (Class 1 / 2 / 4, Activer / Fantôme / Masquer toute la Classe 2, Fantôme Classe 1 · 2 · 4), Agrégats rows, main Fantôme button, volume selector target « Fantôme ».
+- **Structurally impossible, no ghost added:** Class 3 containers / zones (fixed structure, no T0 → T1 motion echo), hub navigation buttons, non-object layers (labels, dial, vectors), Modèle, Lecture, Portes · légende.
+- **Removed:** nothing. v21.30 single volume kept. Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.30
 
