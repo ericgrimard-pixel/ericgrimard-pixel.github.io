@@ -365,13 +365,15 @@
     if(busy) return; busy=true;
     try{
       const rclose=R.querySelector('.rclose');
+      /* v21.30: what is not a pick-and-choose control for deeper levels lives in the tools drawer (top bar « Outils »), not in the panel. */
+      const PL=document.getElementById('um-pane-lecture')||R, PP=document.getElementById('um-pane-portes')||R;
       const sCou=sec('layers'), sFiche=document.getElementById('fiche'), sLeg=sec('legend'), sSrc=sec('srcText');
       /* 1. ses cases */
       const dC=wrap('um-rg-couches',couchesTitle(),true,R);
       if(sCou&&sCou.parentNode!==dC) dC.appendChild(sCou);
       dC.firstChild.textContent=couchesTitle();
       /* 2. Santé · lacunes : lien du treillis + index des lacunes (replié sur une ligne) */
-      const dS=wrap('um-rg-sante','Santé · lacunes',false,R);
+      const dS=wrap('um-rg-sante','Santé · lacunes',false,PL);
       let body=dS.querySelector('.um-rg-body');
       if(!body){ body=document.createElement('div'); body.className='um-rg-body'; dS.appendChild(body); }
       let a=document.getElementById('hub-health-link');
@@ -382,7 +384,7 @@
         const sm=g.querySelector('summary');
         if(sm&&!sm.querySelector('.um-gap-badge')) sm.insertAdjacentHTML('afterbegin','<span class="um-gap-badge">LACUNE / GAP</span>'); }
       /* 3. Fiche (lecture vivante) */
-      const dF=wrap('um-rg-fiche','Fiche · lecture',false,R);
+      const dF=wrap('um-rg-fiche','Fiche · lecture',false,PL);
       if(sFiche&&sFiche.parentNode!==dF) dF.appendChild(sFiche);
       /* 4. pied collant : ▸ Autres / More (replié), puis les boutons des sous-groupes, toujours visibles */
       let foot=document.getElementById('um-rg-foot');
@@ -406,9 +408,13 @@
       }
       if(bt.parentNode!==foot||bt.previousElementSibling!==dM) foot.appendChild(bt);
       /* ordre final : Guest (administrateurs seulement) tout en haut, puis l'ordre v20.86 */
-      const want=[rclose,document.getElementById('um-rg-guest'),dC,dS,dF,foot].filter(Boolean);
+      const want=[rclose,dC].filter(Boolean);
       const have=[...R.children].filter(n=>want.indexOf(n)>=0);
       if(want.some((n,k)=>have[k]!==n)) want.forEach(n=>R.appendChild(n)); /* ne réordonne que si l'ordre a changé (pas de boucle) */
+      const wantL=[dS,dF].filter(Boolean), haveL=[...PL.children].filter(n=>wantL.indexOf(n)>=0);
+      if(wantL.length!==haveL.length||wantL.some((n,k)=>haveL[k]!==n)) wantL.forEach(n=>PL.appendChild(n));
+      const wantP=[document.getElementById('um-invite-first'),document.getElementById('um-rg-guest'),foot].filter(Boolean), haveP=[...PP.children].filter(n=>wantP.indexOf(n)>=0);
+      if(wantP.length!==haveP.length||wantP.some((n,k)=>haveP[k]!==n)) wantP.forEach(n=>PP.appendChild(n));
     } finally { busy=false; }
   }
   apply();
@@ -483,7 +489,7 @@
         .then(x=>{ ep.textContent=x.r.status===202?('Contrôle serveur : '+x.j.status+' · émetteur '+x.j.issuer+' · réf. '+x.j.id+(x.j.card_token?' · carte : /um/door/card/#t='+x.j.card_token:'')):('Contrôle serveur : refusé ('+x.r.status+' · '+(x.j.error||'')+')'); })
         .catch(()=>{ ep.textContent='Contrôle serveur : injoignable [INCOMPLET]'; });
     });
-    R.insertBefore(d,R.firstChild);
+    { const PPg=document.getElementById('um-pane-portes')||R; PPg.insertBefore(d,PPg.firstChild); }
     if(window.UM_RIGHT_APPLY){ const b=document.getElementById('um-rg-btns'); if(b) b.remove(); UM_RIGHT_APPLY(); }
     if(/[?&]guest=1\b/.test(location.search)){ d.open=true; try{ d.scrollIntoView({block:'start'}); }catch(e){} }
   }).catch(()=>{});
@@ -561,8 +567,11 @@
     /* bloc des cases, compact */
     +'#um-rg-couches>section.panel{padding:6px 8px}'
     +'#um-rg-couches>section.panel>h2{display:none}' /* titre « Couches » en double avec le résumé */
-    +'#um-rg-couches .layers{grid-template-columns:1fr 1fr;gap:1px 8px;font-size:11px;line-height:1.25}'
-    +'#um-rg-couches .layers label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}'
+    /* v21.30: one column, left-locked, labels wrap instead of being cut; a selection button stays beside its label */
+    +'#um-rg-couches .layers{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:2px 8px;font-size:11px;line-height:1.25}'
+    +'#um-rg-couches .layers label{flex:1 1 100%;min-width:0;white-space:normal}'
+    +'#um-rg-couches .layers label:has(+.um-sel){flex:0 1 auto}'
+    +'#um-rg-couches .layers .um-sel{flex:0 0 auto;width:auto;min-width:28px;min-height:24px;padding:1px 6px}'
     +'#um-rg-couches .layers input{margin:1px 4px 1px 0;vertical-align:-2px}'
     +'.um-u-row{padding:5px 8px 6px;border-top:1px solid rgba(200,205,212,.18);display:flex;flex-wrap:wrap;gap:4px;align-items:center}'
     +'.um-u-row>.um-u-h{flex:1 1 100%;font:600 10px/1.2 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8b98ad}'
@@ -620,7 +629,7 @@
       a.href='/um/door/invite-email-v2/'; a.target='_blank'; a.rel='noopener';
       a.textContent='✉ Invitation';
       a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
-      rSys.appendChild(a);
+      (document.getElementById('um-pane-portes')||rSys).appendChild(a); /* v21.30: not a pick-and-choose control: it leaves the panel (Outils · Portes) */
     }
     if(!$('um-invite-left')){
       const left=$('left');
@@ -900,6 +909,7 @@
     +'#um-c2-pin .um-u-row,#um-agg,#um-agg .um-row,#um-agg .um-gset .um-grow,#hub-nav{justify-content:flex-start;text-align:left}'
     +'#um-agg .um-agg-tg{flex:1 1 100%;display:block;width:100%;margin:0;padding:2px 0;text-align:left;background:transparent;border:0;border-radius:0;cursor:pointer;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg.um-agg-closed{padding:4px 9px;border-bottom:0}'
+    +'#um-agg.um-agg-empty{display:none}'
     +'#um-agg.um-agg-closed>:not(.um-agg-tg){display:none!important}'
     +'#um-agg{display:flex;flex-wrap:wrap;gap:4px 8px;padding:6px 9px;overflow:visible;flex:0 0 auto;min-height:0;max-height:none;border-bottom:1px solid #2a3340}'
     +'#um-c2-pin #um-u-mine{flex:0 0 auto;background:#0a1019}'
@@ -1000,14 +1010,10 @@
     }
     const sel=one||mineRef?window.__umSelBtn(one||mineRef, label):(key==='1'||key==='2'||key.indexOf('2ty:')===0)?window.__umSelGroup(key, label):null;
     if(sel) (hold||parent).appendChild(sel);
-    if(withVol&&key!=='1'){
-      const c2row=key.indexOf('2:')===0&&key.indexOf('2ty:')!==0;
-      const which=c2row?(observedC2()===+key.slice(2)?['ov','gv']:['gv']):['ov','gv'];
-      volControls(hold,key,which);
-    }
+    /* v21.30 (Éric, voice, 2 Dec 2026 01:01): the per-row volumes (ov / gv ranges) are gone; one volume and its selector sit on the top bar. */
   }
   let sig='';
-  let aggOpen=false; /* v21.29: Agrégats starts collapsed */
+  let aggOpen=true; /* v21.30: Agrégats now holds only multi-choice lists (types, creations); open, one click closes it */
   function pinHost(){
     const right=document.getElementById('right');
     if(!right) return null;
@@ -1024,10 +1030,12 @@
     const host=pinHost();
     if(!host||typeof window.__umAggregates!=='function') return;
     let data; try{ data=__umAggregates(); }catch(e){ return; }
+    let bar=document.getElementById('um-varbar'); if(!bar) bar=null;
     let box=document.getElementById('um-agg');
     if(!box){ box=document.createElement('div'); box.id='um-agg'; box.setAttribute('aria-label','Agrégats, trois états : visible, fantôme, masqué'); }
     if(box.parentNode!==host) host.insertBefore(box, host.firstChild);
-    box.textContent='';
+    box.textContent=''; if(bar) bar.textContent='';
+    const B=bar||box; /* v21.30: Classe 1 / 2 / 4, « toute la Classe 2 » and the ghost toggles live on the top bar */
     /* v21.29: Agrégats, compact. Collapsed by default under « Classe 2 · objets »; one click on this line opens everything it held
        (volumes des fantômes, Classe 1, Classe 2, boutons toute la Classe 2, types, créations, Classe 4). Nothing removed. */
     box.classList.toggle('um-agg-closed',!aggOpen);
@@ -1042,25 +1050,18 @@
       h.textContent=(aggOpen?'▾ ':'▸ ')+'Agrégats · visible / fantôme / masqué';
     });
     box.appendChild(h);
-    const gset=document.createElement('div'); gset.className='um-gset'; gset.setAttribute('aria-label','Volume des fantômes');
-    const gh=document.createElement('span'); gh.className='um-u-h'; gh.textContent='Volume des fantômes'; gset.appendChild(gh);
-    const gc=window.__umGhostClass?__umGhostClass.get():{on:{1:true,2:true,4:true},vol:{1:1,2:1,4:1}};
+    /* v21.30: the per-class ghost volumes (« Volume des fantômes ») are gone — one volume, one selector (top bar). The ghost
+       on / off of Classes 1, 2 and 4 stays: three toggles on the variation bar. */
+    const gc=window.__umGhostClass?__umGhostClass.get():{on:{1:true,2:true,4:true}};
+    const gset=document.createElement('span'); gset.className='um-gset'; gset.setAttribute('aria-label','Fantôme par classe');
     [1,2,4].forEach(function(k){
-      const rowEl=document.createElement('div'); rowEl.className='um-grow';
       const lab=document.createElement('label'); lab.className='chk';
       const input=document.createElement('input'); input.type='checkbox'; input.id='um-g'+k; input.checked=gc.on[k]!==false;
       input.setAttribute('aria-label','Fantôme Classe '+k);
       input.addEventListener('change',function(){ if(window.__umGhostClass) __umGhostClass.setOn(k,input.checked); });
       lab.appendChild(input); lab.appendChild(document.createTextNode(' Fantôme Classe '+k));
-      const range=document.createElement('input'); range.type='range'; range.id='um-gvol'+k; range.min='-200'; range.max='200'; range.step='1';
-      range.value=String(Math.round(Math.log(gc.vol[k]||1)/Math.LN2*100));
-      range.setAttribute('aria-label','Volume du fantôme, Classe '+k);
-      const b=document.createElement('b'); b.id='um-gvol'+k+'n'; b.textContent='×'+(gc.vol[k]||1).toFixed(2);
-      range.addEventListener('input',function(){ b.textContent='×'+Math.pow(2,+range.value/100).toFixed(2); });
-      range.addEventListener('change',function(){ if(window.__umGhostClass) __umGhostClass.setVol(k,Math.pow(2,+range.value/100)); });
-      rowEl.appendChild(lab); rowEl.appendChild(range); rowEl.appendChild(b); gset.appendChild(rowEl);
+      gset.appendChild(lab);
     });
-    box.appendChild(gset);
     const t0=performance.now();
     const probe=window.__umProbe?__umProbe():null;
     if(probe&&openedFor!==probe.sys){
@@ -1068,11 +1069,12 @@
       const view=probe.sel&&probe.sel.kind===2?probe.sel.idx:(probe.focus&&probe.focus.kind===2?probe.focus.idx:-1);
       if(view>=0&&window.__umObserveC2) __umObserveC2(view);
     }
-    row(box,'1','Classe 1',true);
-    row(box,'2','Classe 2');
+    if(bar){ const vh=document.createElement('span'); vh.className='um-u-h'; vh.textContent='Variations'; bar.appendChild(vh); }
+    row(B,'1','Classe 1',true);
+    row(B,'2','Classe 2');
     const act=document.createElement('button'); act.type='button'; act.id='um-act-c2b'; act.textContent='Activer toute la Classe 2';
     act.addEventListener('click', activateAllC2);
-    box.appendChild(act);
+    act.classList.add('um-vb'); B.appendChild(act);
     function setClass2(state){
       const s=sys();
       for(const k of [...st.keys()]){
@@ -1087,7 +1089,8 @@
     ghostAll.addEventListener('click', function(){ setClass2('ghost'); });
     const hideAll=document.createElement('button'); hideAll.type='button'; hideAll.id='um-hide-c2'; hideAll.textContent='Masquer toute la Classe 2';
     hideAll.addEventListener('click', function(){ setClass2('off'); });
-    box.appendChild(ghostAll); box.appendChild(hideAll);
+    ghostAll.classList.add('um-vb'); hideAll.classList.add('um-vb');
+    B.appendChild(ghostAll); B.appendChild(hideAll); B.appendChild(gset);
     /* v21.27 (Éric, voice, 30 Nov 2026: the right panel holds only what is useful, reactive with the scene, no endless lists).
        The per-object list of every Class 2 of the system (v21.12, nested in v21.21) and the « Sans Classe 2 » list of every
        Class 1 (v21.21) are no longer drawn here. The Class 2 objects the scene shows are in « Classe 2 · objets » (#um-u-c2),
@@ -1110,7 +1113,9 @@
       if(!(c.parts||[]).some(function(p){ return !p.sys||p.sys===here; })) return;
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
-    row(box,'4','Classe 4 · '+(data.c4||'objet central'));
+    row(B,'4','Classe 4 · '+(data.c4||'objet central'));
+    /* v21.30: the panel keeps only what is chosen among several (types, creations); empty, the block is not drawn. */
+    box.classList.toggle('um-agg-empty',box.children.length<=1);
     if(window.__umPickSync) window.__umPickSync();
     window.__umAggRenderMs=Math.round(performance.now()-t0);
   }
@@ -1409,4 +1414,27 @@
     if(!(document.getElementById('um-door-derniere')&&document.getElementById('um-derniere'))&&++tries<120) setTimeout(put,250);
   }
   put();
+})();
+
+
+/* v21.30 — tools drawer (Éric, voice, 2 Dec 2026 01:01): the right panel is only a pick-and-choose tool for deeper levels.
+   Model, reading (Fiche · lecture, Santé · lacunes, Plus de texte) and doors / legend / source / invitation leave the panel:
+   top bar « Outils » opens them in #um-drawer. Same elements, same ids, same scripts; nothing is removed. */
+(function(){
+  const dr=document.getElementById('um-drawer'), tools=document.getElementById('um-tools');
+  if(!dr||!tools) return;
+  const NAMES={modele:'Modèle',lecture:'Lecture · fiche · Santé · plus de texte',portes:'Portes · légende · source'};
+  let cur='';
+  function show(id){
+    cur=id||'';
+    ['modele','lecture','portes'].forEach(function(k){ const p=document.getElementById('um-pane-'+k); if(p) p.hidden=k!==cur; });
+    tools.querySelectorAll('[data-pane]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.pane===cur?'true':'false'); });
+    dr.hidden=!cur;
+    const t=document.getElementById('um-drawer-t'); if(t) t.textContent=cur?NAMES[cur]:'Outils';
+    if(cur){ const h=document.querySelector('header'); if(h){ dr.style.top=Math.max(8,Math.round(h.getBoundingClientRect().bottom+6))+'px'; } }
+  }
+  tools.addEventListener('click',function(e){ const b=e.target.closest('[data-pane]'); if(!b) return; show(cur===b.dataset.pane?'':b.dataset.pane); });
+  const x=document.getElementById('um-drawer-x'); if(x) x.addEventListener('click',function(){ show(''); });
+  window.__umDrawer={ open:show, close:function(){ show(''); }, current:function(){ return cur; },
+    paneOf:function(el){ const p=el&&el.closest?el.closest('.um-pane'):null; return p?p.id.replace('um-pane-',''):''; } };
 })();

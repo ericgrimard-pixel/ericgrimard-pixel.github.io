@@ -73,23 +73,33 @@ const menu = await page.evaluate(() => {
 await page.goto(base + '/um/#/sante', { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForSelector('#tgL', { timeout: 30000 });
 await page.waitForFunction(() => document.getElementById('layers') && document.getElementById('fiche'), { timeout: 20000 });
-await page.waitForSelector('#um-agg input[data-agg="1"]', { timeout: 15000 });
+await page.waitForSelector('#um-varbar input[data-agg="1"]', { timeout: 15000 });
 await page.waitForSelector('#um-mine-new', { timeout: 15000 });
-/* v21.29 (Éric, 30 Nov 2026, voice; 2 Dec 2026 « Go ») : « Classe 2 · objets » is first in the right column, Agrégats is collapsed and one click opens it. */
+/* v21.30 (Éric, voice, 2 Dec 2026 01:01): the right panel is only a pick-and-choose tool for deeper levels. « Classe 2 · objets » is first;
+   everything else (model, reading, doors, legend, source, invitation, « Plus de texte ») sits in the tools drawer opened from the top bar;
+   Class 1 / 2 / 4, « toute la Classe 2 » and the ghost toggles are on the top bar; there is no per-class or per-row volume anywhere. */
 await page.waitForSelector('#um-u-c2 [data-c2], #um-u-c2 .um-u-empty', { timeout: 15000 });
 const order = await page.evaluate(() => {
   const pin = document.getElementById('um-c2-pin');
-  const agg = document.getElementById('um-agg');
-  const tg = document.getElementById('um-agg-tg');
-  const body = agg ? agg.querySelector('.um-gset') : null;
   const c2 = document.getElementById('um-u-c2');
-  const hiddenBefore = !!body && getComputedStyle(body).display === 'none';
-  const left = c2 ? c2.getBoundingClientRect().left : 0;
+  const agg = document.getElementById('um-agg');
+  const bar = document.getElementById('um-varbar');
+  const drawer = document.getElementById('um-drawer');
+  const inDrawer = ['modele', 'um-rg-fiche', 'um-rg-sante', 'um-more-all', 'um-rg-foot', 'um-invite-first'].every(id => { const e = document.getElementById(id); return !!e && drawer.contains(e); });
   const btn = c2 ? c2.querySelector('button') : null;
-  return { c2First: !!pin && pin.firstElementChild === c2, aggAfter: !!c2 && !!agg && !!(c2.compareDocumentPosition(agg) & Node.DOCUMENT_POSITION_FOLLOWING), closed: !!tg && tg.getAttribute('aria-expanded') === 'false' && hiddenBefore, leftLocked: !!btn && btn.getBoundingClientRect().left - left < 24 };
+  return {
+    c2First: !!pin && pin.firstElementChild === c2,
+    barHasVariations: !!bar && ['1', '2', '4'].every(k => !!bar.querySelector('input[data-agg="' + k + '"]')) && !!bar.querySelector('#um-act-c2b') && !!bar.querySelector('#um-ghost-c2') && !!bar.querySelector('#um-hide-c2') && [1, 2, 4].every(k => !!bar.querySelector('#um-g' + k)),
+    panelNoVariations: !document.querySelector('#right input[data-agg="1"], #right input[data-agg="2"], #right input[data-agg="4"], #right #um-act-c2b, #right #um-ghost-c2, #right #um-hide-c2'),
+    noRanges: !document.querySelector('#right input[type=range], #um-varbar input[type=range], #um-agg input[type=range], #gvol, #volC1Minus, #volC2Minus, #gvolMinus, #selVolMinus'),
+    singleVolume: !!document.getElementById('vol') && !!document.getElementById('volMinus') && !!document.getElementById('volPlus') && document.querySelectorAll('#volSel [data-vt]').length === 5,
+    inDrawer,
+    drawerClosed: drawer.hidden && getComputedStyle(drawer).display === 'none',
+    leftLocked: !!btn && btn.getBoundingClientRect().left - c2.getBoundingClientRect().left < 24
+  };
 });
-await page.click('#um-agg-tg');
-const aggOpened = await page.evaluate(() => { const g = document.querySelector('#um-agg .um-gset'); return !!g && getComputedStyle(g).display !== 'none' && document.getElementById('um-agg-tg').getAttribute('aria-expanded') === 'true'; });
+await page.click('#um-tools [data-pane=lecture]');
+const drawerOpens = await page.evaluate(() => { const d = document.getElementById('um-drawer'); return !d.hidden && getComputedStyle(d).display !== 'none' && !document.getElementById('um-pane-lecture').hidden; });
 const reach = await page.evaluate(() => {
   const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-rg-foot', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState', 'gwBox']; /* v21.28: Bridget unplugged (Éric, 1 Dec 2026) — no button in the interface */
   const display = {};
@@ -112,7 +122,7 @@ const reach = await page.evaluate(() => {
     display, noneHidden, folds: folds.map(d => d.id), collapsed, modeleOpen, gapW: gapBox.width,
     orderedOut: !hidden('mFourier') && !hidden('mFree') && !document.getElementById('session') && !!document.getElementById('km') && !hidden('um-rg-door') && !hidden('um-invite-first') && !document.getElementById('tgV'),
     agg: (function () {
-      const box = document.getElementById('um-agg');
+      const box = document.getElementById('um-varbar');
       const text = box ? box.innerText : '';
       const mine = document.getElementById('um-mine-new');
       const mineShown = !!(mine && getComputedStyle(mine).display !== 'none');
@@ -149,8 +159,8 @@ await shot('panel-390.png');
 
 await browser.close();
 server.close();
-const panelOk = order.c2First && order.aggAfter && order.closed && order.leftLocked && aggOpened;
-const report = { order, aggOpened, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
+const panelOk = order.c2First && order.barHasVariations && order.panelNoVariations && order.noRanges && order.singleVolume && order.inDrawer && order.drawerClosed && order.leftLocked && drawerOpens;
+const report = { order, drawerOpens, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
 console.log(JSON.stringify(report, null, 2));
 const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport' && menu.tgW === 0;
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);

@@ -1,4 +1,4 @@
-/* Headless, v21.27: three volumes on the top bar (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
+/* Headless, v21.30: ONE volume + selector (Classe 1, Classe 2, Fantôme, Sélection, Tout) on the top bar; was v21.27: three volumes (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
    ghost, the Class 2 row that lists only what the scene shows and opens its visible members, ghost volumes still grouped. */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -43,21 +43,21 @@ page.on('pageerror', e => errors.push(String(e.message || e)));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.setViewport({ width: 1280, height: 800 });
 await page.goto(base + '/um/#/sante', { waitUntil: 'domcontentloaded', timeout: 120000 });
-await page.waitForSelector('#um-agg .um-gset', { timeout: 20000 });
+await page.waitForSelector('#um-varbar', { timeout: 20000 });
 await page.waitForFunction(() => window.__umProbe && document.querySelector('#um-u-c2 [data-c2]'), { timeout: 20000 });
 
 function census() {
-  const group = document.querySelector('#um-agg .um-gset');
-  const title = group ? group.querySelector('.um-u-h').textContent : '';
-  const sliders = [1, 2, 4].map(k => { const el = document.getElementById('um-gvol' + k); return el ? el.value : null; });
   const p = __umProbe();
   const vis2 = p.visible.filter(v => v.kind === 2).map(v => v.idx);
   const vis1 = new Set(p.visible.filter(v => v.kind === 1).map(v => v.idx));
   const row = [...document.querySelectorAll('#um-u-c2 [data-c2]')].map(b => +b.dataset.c2);
   const nest = [...document.querySelectorAll('#um-u-c2 .um-u-nest [data-c1]')].map(b => +b.dataset.c1);
-  const bar = ['volC1Minus', 'volC1Plus', 'volC2Minus', 'volC2Plus', 'gvolMinus', 'gvolPlus', 'volNum'].every(id => !!document.getElementById(id));
+  const bar = ['volMinus', 'volPlus', 'vol', 'volNum'].every(id => !!document.getElementById(id)) && [...document.querySelectorAll('#volSel [data-vt]')].map(b => b.dataset.vt).join(',') === 'c1,c2,ghost,sel,all';
+  const gone = ['volC1Minus', 'volC2Minus', 'gvolMinus', 'gvol', 'selVolMinus', 'selGhMinus'].every(id => !document.getElementById(id)) && !document.querySelector('#um-agg .um-gset, #um-agg input[type=range], #um-varbar input[type=range]');
+  const selBtn = document.querySelector('#volSel [data-vt=sel]');
   return {
-    title, sliders, vis2, row, nest, nestVisible: nest.every(i => vis1.has(i)), bar,
+    vis2, row, nest, nestVisible: nest.every(i => vis1.has(i)), bar, gone,
+    selChipHidden: !!selBtn && selBtn.hidden,
     aggC2Rows: document.querySelectorAll('#um-agg [data-agg^="2:"]').length,
     loose: !!document.querySelector('#um-agg .um-loose'),
     strip: !document.getElementById('selStrip').hidden,
@@ -66,6 +66,13 @@ function census() {
     sel: window.__umSelObs ? __umSelObs() : null
   };
 }
+async function target(list) {
+  await page.evaluate(want => {
+    const btns = [...document.querySelectorAll('#volSel [data-vt]')];
+    want.forEach(k => { const b = btns.find(x => x.dataset.vt === k); if (b.getAttribute('aria-pressed') !== 'true') b.click(); });
+    btns.forEach(b => { if (want.indexOf(b.dataset.vt) < 0 && b.getAttribute('aria-pressed') === 'true') b.click(); });
+  }, list);
+}
 const before = await page.evaluate(census);
 await page.click('#um-u-c2 [data-c2]');
 await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
@@ -73,7 +80,9 @@ const one = await page.evaluate(census);
 await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
 await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2 && !document.getElementById('selStrip').hidden, { timeout: 5000 });
 const two = await page.evaluate(census);
-for (let k = 0; k < 2; k++) await page.click('#selVolPlus');
+const selChipShown = await page.evaluate(() => !document.querySelector('#volSel [data-vt=sel]').hidden);
+await target(['sel']);
+for (let k = 0; k < 2; k++) await page.click('#volPlus');
 const sized = await page.evaluate(() => {
   const s = __umSelObs(), p = __umProbe();
   const other = p.visible.filter(v => v.kind === 2).map(v => v.idx).find(i => s.c2.indexOf(i) < 0);
@@ -81,36 +90,26 @@ const sized = await page.evaluate(() => {
 });
 await page.click('#selReset');
 const reset = await page.evaluate(() => { const s = __umSelObs(); return { vol: s.vol, ghost: s.ghost, a: __umObjScale(2, s.c2[0]) }; });
-await page.click('#volC2Plus');
-const bar = await page.evaluate(() => ({ c2: window.__umVol.c2, f: document.getElementById('volC2F').textContent }));
-await page.$eval('#um-gvol1', el => { el.value = '100'; el.dispatchEvent(new Event('change', { bubbles: true })); });
-await page.$eval('#um-gvol2', el => { el.value = '-100'; el.dispatchEvent(new Event('change', { bubbles: true })); });
-const vols = await page.evaluate(() => {
-  const g = window.__umGhostClass.get();
-  return { v1: g.vol[1], v2: g.vol[2], v4: g.vol[4], all: window.__umVol && window.__umVol.all };
-});
+await target(['c2']);
+await page.click('#volPlus');
+const bar = await page.evaluate(() => ({ c2: window.__umVol.c2, f: document.getElementById('volScopeFactor').textContent, all: window.__umVol.all }));
+await target(['all']);
 fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
 await page.screenshot({ path: '/opt/cursor/artifacts/volume-menu-sante.png' });
 await browser.close();
 server.close();
-const report = { before, one, two, sized, reset, bar, vols, errors };
+const report = { before, one, two, selChipShown, sized, reset, bar, errors };
 console.log(JSON.stringify(report, null, 2));
 const near = (a, b) => Math.abs(a - b) < 0.02;
 const ok = !errors.length
-  && before.title === 'Volume des fantômes'
-  && before.sliders.join(',') === '0,0,0'
-  && before.bar
+  && before.bar && before.gone && before.selChipHidden
   && before.aggC2Rows === 0 && !before.loose
   && before.row.join(',') === before.vis2.join(',')
   && !before.strip
   && one.obs === one.row[0] && one.nest.length > 0 && one.nestVisible
-  && two.strip && two.chips === 2
+  && two.strip && two.chips === 2 && selChipShown
   && near(sized.vol, 1.5625) && near(sized.a, 1.5625) && near(sized.b, 1.5625) && (sized.other == null || near(sized.other, 1))
   && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1)
-  && near(bar.c2, 1.25) && bar.f === '×1.25'
-  && Math.abs(vols.v1 - 2) < 0.05
-  && Math.abs(vols.v2 - 0.5) < 0.05
-  && Math.abs(vols.v4 - 1) < 0.05
-  && Math.abs(vols.all - 1) < 0.05;
+  && near(bar.c2, 1.25) && bar.f === '×1.25' && near(bar.all, 1);
 if (!ok) process.exit(1);
 console.log('volume menu checks passed');

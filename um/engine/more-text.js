@@ -62,7 +62,9 @@
       b.textContent = 'Plus de texte';
       b.addEventListener('click', function () { window.__umMoreText('all'); });
     }
-    if (R.firstChild !== b) R.insertBefore(b, R.firstChild);
+    /* v21.30: « Plus de texte » is reading, not a pick-and-choose control: it sits in the tools drawer (Outils · Lecture). */
+    var PL = document.getElementById('um-pane-lecture') || R;
+    if (b.parentNode !== PL || PL.firstChild !== b) PL.insertBefore(b, PL.firstChild);
     return b;
   }
   function collapse() {
@@ -100,6 +102,7 @@
     var el = document.getElementById(sectionId);
     if (!el) return '';
     openChain(el.tagName === 'DETAILS' ? el : (el.closest('details') || ensureDetails(el) || el));
+    if (window.__umDrawer && el.closest && el.closest('#um-drawer')) window.__umDrawer.open(window.__umDrawer.paneOf(el));
     if (sectionId === 'fiche' || sectionId === 'um-rg-fiche') {
       var tg = document.getElementById('tgR');
       if (tg) tg.setAttribute('aria-pressed', 'true');
