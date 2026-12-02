@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.31
+# MANIFESTATION ENGINE — Hub v21.32
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31`. Next free number: `v21.32`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32`. Next free number: `v21.33`.
+
+## Ce qui est nouveau en v21.32
+
+Éric, voice, 1 Dec 2026 (23 h 54, Toronto): list and scene must react both ways; a second click releases. Éric, voice, 2 Dec 2026 (~0 h 30, Toronto): « Those buttons in the right panel are ugly, ugly, ugly. We need 3D, we need volume. » Éric, voice, 1 Dec 2026 (~23 h 45): big flat buttons and a panel that hides the environment.
+
+- **Added:** `um/engine/hub-v2129.js` + `hub-v2129.css`, and `um/engine/hub-v2130.css`, loaded from `um/index.html`. One click on a Class 2 / Class 1 name in the right panel puts the object in evidence in the scene; a second click releases it; several names stay in evidence together. A click in the scene lights the matching name in the list (half-light if its Class 2 is closed). Selection buttons are small; scene cards (Santé / skeleton) stay compact in the top-left corner; on a narrow screen the scene stays pinned at the top. Right-panel and selection-strip buttons have a bevelled 3D relief; a picked item glows gold.
+- **Also restyled (not moved, not removed):** the top-bar compact outline of Activer / Fantôme / Masquer toute la Classe 2 and Plus de texte; `#selStrip` buttons; `#layers` selection buttons.
+- **Not included:** the Voyage button (Claude asked for it; it is not in the v21.32 patches). Bridget index (`um/bridget/index.json`) is not bumped; Brigitte stays on the shelf.
+- **Removed:** nothing. `engine.js` and `hub-nav.js` are untouched.
 
 ## Ce qui est nouveau en v21.31
 
