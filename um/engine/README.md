@@ -1,6 +1,16 @@
-# MANIFESTATION ENGINE — Hub v21.29
+# MANIFESTATION ENGINE — Hub v21.30
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29`. Next free number: `v21.30`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30`. Next free number: `v21.31`.
+
+## Ce qui est nouveau en v21.30
+
+Éric, voice, 2 Dec 2026 (00 h 59 and 01 h 01, Toronto): the right panel is only a pick-and-choose tool for deeper levels; one volume only.
+
+- **Removed (ordered by Éric):** Volumes par classe remplacés par un seul volume + sélecteur (Éric, vocal, 2 déc 2026 01:01): the separate Classe 1 / Classe 2 / Fantôme volumes of the top bar, the « Volume des fantômes » group of Agrégats, the « Volume du fantôme » control (`#gvol`) and the per-row volumes are gone.
+- **One volume** (`#volMinus`, `#vol`, `#volPlus`, `#volNum`) and its selector `#volSel` (Classe 1, Classe 2, Fantôme, Sélection when a selection exists, Tout; several at once). Same × 1.25 step and 0.05 – 1000 limits. Code: `engine.js` (`vtActive`, `scaleTargets`, `setExp`).
+- **Top bar, moved:** `#um-varbar` « Variations » (Classe 1 / 2 / 4 rows with their selection buttons, Activer / Fantôme / Masquer toute la Classe 2, Fantôme Classe 1 · 2 · 4); the selection strip keeps the chips and Réinitialiser. `#um-tools` « Outils » opens `#um-drawer`: Modèle, Lecture (Plus de texte, Santé · lacunes, Fiche · lecture), Portes · légende (doors, Autres / More, invitation, Guest).
+- **Right panel, only multi-choice:** Classe 2 · objets (`#um-u-c2`, sub-classes unfold in place), Agrégats (types, creations), Mes créations, Couches, Pôles · zones · systèmes.
+- Nothing else removed. Bridget stays on the shelf.
 
 ## Ce qui est nouveau en v21.29
 
