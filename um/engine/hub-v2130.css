@@ -1,0 +1,47 @@
+/* um/engine/hub-v2130.css — Hub v21.30 — Claude, 2 Dec 2026.
+   Éric, voice, 2 Dec 2026 ~0 h 30: « Those buttons in the right panel are ugly, ugly, ugly. We need 3D, we need volume. »
+   Style only, loaded after hub-v2129.css. No button is added, removed or moved; every click of v21.29 stays as it is.
+   One family for the right panel and the selection strip: light top, dark bottom, bevelled edge, drop shadow; pressed,
+   the button goes down and its shadow tightens; in evidence (selected), it glows gold like an object of the scene. */
+
+:root{
+  --b3-top:#43546e;--b3-bot:#111926;--b3-edge:#56677f;--b3-hi:rgba(255,255,255,.28);--b3-sh:rgba(0,0,0,.55);
+  --b3-gold-top:#f3d98f;--b3-gold-bot:#b8913e;--b3-gold-edge:#fff3c4;
+}
+
+#right :where(button:not(.x):not(.um-agg-tg)),#selStrip :where(button){
+  background:linear-gradient(180deg,var(--b3-top) 0%,var(--b3-bot) 100%)!important;
+  border:1px solid var(--b3-edge)!important;border-bottom-color:#0a0f17!important;
+  color:#e6ecf5!important;border-radius:7px!important;
+  box-shadow:inset 0 1px 0 var(--b3-hi),inset 0 -2px 0 rgba(0,0,0,.35),0 3px 0 #05080d,0 6px 10px var(--b3-sh)!important;
+  text-shadow:0 1px 0 rgba(0,0,0,.6);
+  transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease,filter .12s ease!important;
+}
+#right :where(button:not(.x):not(.um-agg-tg)):hover,#selStrip :where(button):hover{filter:brightness(1.18)}
+#right :where(button:not(.x):not(.um-agg-tg)):active,#selStrip :where(button):active{
+  transform:translateY(3px)!important;
+  box-shadow:inset 0 2px 3px rgba(0,0,0,.55),inset 0 -1px 0 var(--b3-hi),0 0 0 #070b11,0 1px 2px var(--b3-sh)!important;
+}
+
+/* Round selection buttons ○ / ● : small domes */
+#right .um-sel,#layers .um-sel{
+  width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#4a5a72 0%,#1b2433 60%,#0d131c 100%)!important;color:#c9d3e0!important;
+}
+
+/* In evidence: gold, lit from inside, like an object of the scene */
+html body #right button[data-c1][data-picked="1"],html body #right button[data-c2][data-picked="1"],#right .um-sel[aria-pressed=true],#right button[aria-pressed=true]:not(.um-sel),
+#layers .um-sel[aria-pressed=true]{
+  background:linear-gradient(180deg,var(--b3-gold-top) 0%,var(--b3-gold-bot) 100%)!important;
+  border-color:var(--b3-gold-edge)!important;border-bottom-color:#6b5320!important;color:#1a1204!important;text-shadow:0 1px 0 rgba(255,255,255,.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -2px 0 rgba(0,0,0,.25),0 2px 0 #4a3910,0 0 12px rgba(232,200,114,.65),0 4px 10px var(--b3-sh)!important;
+}
+#right .um-sel[aria-pressed=true],#layers .um-sel[aria-pressed=true]{
+  background:radial-gradient(circle at 35% 30%,#fff3c4 0%,#e8c872 45%,#8a6a24 100%)!important;
+}
+html body #right button[data-c2][data-picked="half"]{
+  border-color:#b8913e!important;box-shadow:inset 0 1px 0 var(--b3-hi),0 2px 0 #070b11,0 0 8px rgba(232,200,114,.35),0 4px 8px var(--b3-sh)!important;
+}
+
+/* Modèle block on the shelf (v21.30): the hidden attribute wins over .panel{display}. */
+#modele[hidden]{display:none!important}
