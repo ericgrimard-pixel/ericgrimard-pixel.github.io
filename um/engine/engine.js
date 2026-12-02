@@ -2277,9 +2277,13 @@ function paintSel(force){
   const box=$('selChips');
   if(box){box.textContent='';ids.forEach(i=>{const c=CARDS[i];if(!c)return;const b=document.createElement('button');b.type='button';b.className='selchip';
     b.textContent=c.name+' ×';b.title='Retirer de la sélection';b.addEventListener('click',()=>{setPick({kind:2,idx:i},false);paintSel()});box.appendChild(b)})}
-  paintVol();
+  paintVol();if(window.__umSelGhostSync)window.__umSelGhostSync();
   if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
 }
+/* v21.31 (Éric, voice, 2 Dec 2026): ghost for the selection — the chosen Class 2 objects go to the ghost state together (same states as Agrégats), a second click brings them back. */
+function selGhostIds(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return ids}
+window.__umSelGhostSync=function(){const b=$('selGhostBtn');if(!b||!window.__umAggState)return;const ids=selGhostIds();b.setAttribute('aria-pressed',ids.length>0&&ids.every(i=>window.__umAggState.get('2:'+i)==='ghost')?'true':'false')};
+{const b=$('selGhostBtn');if(b)b.addEventListener('click',()=>{if(!window.__umAggState)return;const ids=selGhostIds();if(!ids.length)return;const all=ids.every(i=>window.__umAggState.get('2:'+i)==='ghost');ids.forEach(i=>window.__umAggState.set('2:'+i,all?'on':'ghost'))})}
 {const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;selRefresh();paintSel(true);paintVol()})}
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};

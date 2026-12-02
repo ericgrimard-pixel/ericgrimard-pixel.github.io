@@ -16,7 +16,10 @@
   selCss.textContent='#right .um-sel,#um-u-c2 .um-sel,#um-u-mine .um-sel,#hub-nav .um-sel{flex:0 0 auto;min-width:36px;min-height:36px;padding:4px 8px;font:700 18px/1 system-ui,sans-serif;border-radius:8px;border:2px solid #8b98ad;background:transparent;color:#dbe3ee;cursor:pointer}'
     +'#right .um-sel[aria-pressed=true],#um-u-c2 .um-sel[aria-pressed=true],#um-u-mine .um-sel[aria-pressed=true],#hub-nav .um-sel[aria-pressed=true]{background:#e8c872;color:#05080d;border-color:#fff}'
     +'#um-u-c2 .um-pick,#um-u-mine .um-pick,#hub-nav .um-pick{display:inline-flex;align-items:center;gap:4px}'
-    +'#um-agg .um-sel{margin-left:4px}';
+    +'#um-agg .um-sel{margin-left:4px}'
+    +'.um-gh{flex:0 0 auto;min-width:28px;min-height:28px;padding:2px 6px;font:700 15px/1 system-ui,sans-serif;border:1px solid #b388ff;border-radius:6px;background:#17112a;color:#e4d6ff;cursor:pointer}'
+    +'.um-gh[aria-pressed=true]{background:#b388ff;color:#0a0615}'
+    +'.um-pick:has(>.um-gh[aria-pressed=true])>[data-c2],.um-pick:has(>.um-gh[aria-pressed=true])>[data-c1]{opacity:.62;font-style:italic}';
   document.head.appendChild(selCss);
   function groupRefs(key){
     let data=null; try{ data=window.__umAggregates?__umAggregates():null; }catch(e){ data=null; }
@@ -675,6 +678,7 @@
       const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b);
       const part0=(c.parts||[]).filter(function(p){ return p.sys===sys; })[0]||(c.parts||[])[0];
       if(part0&&window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:part0.kind,idx:part0.idx}, c.name));
+      wrap.appendChild(ghBtn('mine:'+c.id,c.name));
       r.appendChild(wrap);
     });
   }
@@ -688,20 +692,44 @@
     b.draggable=true;
     b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain',JSON.stringify({kind:ref.kind,idx:ref.idx,name:label})); e.dataTransfer.effectAllowed='copy'; });
   }
+  /* v21.31: ghost toggle beside the selection button of every pickable item (Class 2, Class 1 member, my creation). Same
+     visible / ghost states as Agrégats (window.__umAggState); a second click brings the object back. */
+  function ghState(key){ try{ return window.__umAggState?__umAggState.get(key):'on'; }catch(e){ return 'on'; } }
+  function ghBtn(key,label){
+    const b=document.createElement('button'); b.type='button'; b.className='um-gh'; b.dataset.gh=key; b.textContent='◌';
+    b.title='Fantôme : '+label+' (un clic : en fantôme · un autre clic : visible)';
+    b.setAttribute('aria-label','Fantôme, '+label);
+    b.setAttribute('aria-pressed',ghState(key)==='ghost'?'true':'false');
+    b.addEventListener('click',function(e){ e.stopPropagation(); if(window.__umAggState) __umAggState.toggleGhost(key); });
+    return b;
+  }
+  window.__umGhostBtn=ghBtn;
+  window.__umGhostSync=function(){
+    document.querySelectorAll('.um-gh[data-gh]').forEach(function(b){ b.setAttribute('aria-pressed',ghState(b.dataset.gh)==='ghost'?'true':'false'); });
+    if(window.__umSelGhostSync) window.__umSelGhostSync();
+  };
+  const c2seen=new Map(), c1seen=new Map();
   function c2(){
     const r=$('um-u-c2'); if(!r||typeof window.__umProbe!=='function') return;
     let p; try{ p=__umProbe(); }catch(e){ return; }
-    if(p.sys!==openSys){ openSys=p.sys; open.clear(); }
+    if(p.sys!==openSys){ openSys=p.sys; open.clear(); c2seen.clear(); c1seen.clear(); }
     const vis=p.visible||[];
     const list=vis.filter(v=>v.kind===2);
+    /* v21.31: an object put in ghost leaves the "visible" list of the scene; keep it here (marked ghost) so the same button brings it back. */
+    const inList=new Set(list.map(v=>v.idx));
+    list.forEach(v=>c2seen.set(v.idx,{name:v.name,floor:v.floor||''}));
+    [...c2seen.keys()].forEach(i=>{ if(inList.has(i)) return; if(ghState('2:'+i)==='ghost'){ const m=c2seen.get(i); list.push({kind:2,idx:i,name:m.name,floor:m.floor,ghostOnly:true}); } else c2seen.delete(i); });
+    list.sort((a,b)=>a.idx-b.idx);
     const shown1=new Map(vis.filter(v=>v.kind===1).map(v=>[v.idx,v]));
+    shown1.forEach((v,i)=>c1seen.set(i,v));
+    c1seen.forEach((v,i)=>{ if(!shown1.has(i)){ if(ghState('1:'+i)==='ghost') shown1.set(i,v); else c1seen.delete(i); } });
     let agg=null; if(open.size){ try{ agg=window.__umAggregates?__umAggregates():null; }catch(e){ agg=null; } }
     const memOf=idx=>{ const c=agg&&(agg.c2||[]).find(x=>x.idx===idx); return c?(c.members||[]).filter(i=>shown1.has(i)):[]; };
     const mines=mineHere(p.sys);
     const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
     const f1=p.sel&&p.sel.kind===1?p.sel.idx:-1;
-    if(s===sig){ r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
+    if(s===sig){ if(window.__umGhostSync) window.__umGhostSync(); r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
     const h=r.firstChild; r.innerHTML=''; r.appendChild(h);
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
@@ -710,7 +738,7 @@
       b.setAttribute('aria-expanded',isOpen?'true':'false');
       b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : sélection et ouvrir / fermer · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
       dragRef(b,{kind:2,idx:v.idx},v.name);
-      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); r.appendChild(wrap);
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); wrap.appendChild(ghBtn('2:'+v.idx,v.name)); r.appendChild(wrap);
       if(!isOpen) return;
       const nest=document.createElement('div'); nest.className='um-u-nest'; nest.dataset.c2=String(v.idx);
       memOf(v.idx).forEach(function(i){ const m=shown1.get(i);
@@ -718,7 +746,7 @@
         mb.setAttribute('aria-pressed',i===f1?'true':'false');
         mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
         dragRef(mb,{kind:1,idx:i},m.name);
-        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); nest.appendChild(w); });
+        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); w.appendChild(ghBtn('1:'+i,m.name)); nest.appendChild(w); });
       r.appendChild(nest); });
     if(window.__umPickSync) __umPickSync();
     addMines(r,p.sys);
@@ -889,6 +917,20 @@
       for(const [k,v] of st){ if(v===s&&(k.indexOf('mine:')===0||k.indexOf(pre)===0)) return true; }
       return false;
     }
+  };
+  /* v21.31 (Éric, voice, 2 Dec 2026 01:01): the ghost state reaches every place where a ghost can exist: an API on the same
+     visible / ghost / masqué states, used by the Class 2 and Class 1 lists, the creations and the selection strip. */
+  window.__umAggState={
+    get:function(key){ return stateOf(key); },
+    set:function(key,state){
+      const k=keyOf(key);
+      if(state==='on') st.delete(k); else st.set(k,state);
+      loadMines();
+      if(window.__umAggRefresh) window.__umAggRefresh();
+      render();
+      if(window.__umGhostSync) window.__umGhostSync();
+    },
+    toggleGhost:function(key){ window.__umAggState.set(key, stateOf(key)==='ghost'?'on':'ghost'); }
   };
   function activateAllC2(){
     const s=sys();
@@ -1157,6 +1199,7 @@
   css.textContent='#um-u-mine{padding-top:3px}'
     +'#um-u-mine .um-mine-item{display:inline-flex;align-items:stretch;border:1px solid #c9a7ff;border-radius:4px;background:#17112a;overflow:hidden}'
     +'#um-u-mine .um-mine-item>button{border:0;border-radius:0;background:none;color:#e4d6ff;font:500 11px/1.25 system-ui,sans-serif;padding:3px 7px}'
+    +'#um-u-mine .um-mine-item>button.gh{border:0;border-left:1px solid #4a3a6e;border-radius:0;min-width:0;min-height:0;padding:3px 6px;font:700 12px/1.25 system-ui,sans-serif}'
     +'#um-u-mine .um-mine-item>button.rm{border-left:1px solid #4a3a6e;color:#ffb4a6;padding:3px 6px}'
     +'#um-u-mine .um-mine-item[aria-pressed=true]{border-color:#5fd690}'
     +'#um-mine-new{border:1px dashed #c9a7ff!important;color:#e4d6ff!important;background:#120d20!important;font-weight:700!important}'
@@ -1187,6 +1230,7 @@
       r.addEventListener('click',e=>{
         const nb=e.target.closest('#um-mine-new'); if(nb){ open=!open; render(); if(open){ const s=$('um-mine-q'); if(s) s.focus(); } return; }
         const it=e.target.closest('.um-mine-item'); if(!it) return; const id=it.dataset.id;
+        if(e.target.closest('.gh')){ if(window.__umAggState) __umAggState.toggleGhost('mine:'+id); return; }
         if(e.target.closest('.rm')){ const c=load().find(x=>x.id===id); if(!c) return; if(!confirm('Retirer « '+c.name+' » de mes créations ? (Les objets du moteur ne sont pas touchés.)')) return; save(load().filter(x=>x.id!==id)); if(pressed===id) pressed=null; const f=$('um-mine-fiche'); if(f&&f.dataset.id===id) f.remove(); render(); return; }
         if(e.target.closest('.nm')){ if(e.detail>=2) fiche(id); else pick(id); }
       },KEEP);
@@ -1209,7 +1253,7 @@
     const r=place(); if(!r) return;
     const mine=load();
     let h='<span class="um-u-h">Mes créations · Classe 2 <span style="text-transform:none;letter-spacing:0">/ My creations ('+mine.length+')</span></span>';
-    mine.forEach(c=>{ h+='<span class="um-mine-item" data-id="'+esc(c.id)+'" aria-pressed="'+(pressed===c.id?'true':'false')+'"><button type="button" class="nm" title="'+esc('✦ '+c.name+' — ma Classe 2\n'+compsText(c)+'\nUn clic : sélection · deux clics : fiche')+'">✦ '+esc(c.name)+'</button><button type="button" class="rm" title="Retirer ma création / Remove my creation" aria-label="Retirer '+esc(c.name)+'">×</button></span>'; });
+    mine.forEach(c=>{ h+='<span class="um-mine-item" data-id="'+esc(c.id)+'" aria-pressed="'+(pressed===c.id?'true':'false')+'"><button type="button" class="nm" title="'+esc('✦ '+c.name+' — ma Classe 2\n'+compsText(c)+'\nUn clic : sélection · deux clics : fiche')+'">✦ '+esc(c.name)+'</button><button type="button" class="gh um-gh" data-gh="mine:'+esc(c.id)+'" aria-pressed="'+((window.__umAggState?__umAggState.get('mine:'+c.id):'on')==='ghost'?'true':'false')+'" title="Fantôme : '+esc(c.name)+' (un clic : en fantôme · un autre clic : visible)" aria-label="Fantôme, '+esc(c.name)+'">◌</button><button type="button" class="rm" title="Retirer ma création / Remove my creation" aria-label="Retirer '+esc(c.name)+'">×</button></span>'; });
     h+='<button type="button" id="um-mine-new" aria-expanded="'+open+'">＋ Créer <span style="font-weight:400;opacity:.8">/ Create</span></button>';
     r.innerHTML=h;
     if(open) r.appendChild(composer());
