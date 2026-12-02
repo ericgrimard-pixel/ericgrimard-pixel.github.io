@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.28
+# MANIFESTATION ENGINE — Hub v21.29
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28`. Next free number: `v21.29`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29`. Next free number: `v21.30`.
+
+## Ce qui est nouveau en v21.29
+
+Éric, voice, 30 Nov 2026 (19 h 41 and 19 h 49) and « Go pour finir le panneau de droite », 2 Dec 2026, 00 h 03 (Toronto): finish the right panel. Only `um/engine/hub-nav.js` changes (plus the version strings and the tests).
+
+- « Classe 2 · objets » (`#um-u-c2`) is now the first entry of the right column, above Agrégats. Same element, same click rules (one click selects and opens / closes, two clicks dive, subclasses unfold in place under their object). Only its place moves (`pinHost()`).
+- Agrégats (`#um-agg`) is compact: collapsed by default, one click on its title line (`#um-agg-tg`) opens everything it held (ghost volumes, Class 1, Class 2, the three « toute la Classe 2 » buttons, types, creations, Class 4). Nothing removed.
+- The column is locked left: rows start at the left edge, the selection buttons sit right next to their label, the « toute la Classe 2 » buttons keep their own width.
+- Rien retiré. Bridget stays on the shelf (`SHELVED v21.28` untouched).
 
 ## Ce qui est nouveau en v21.28
 
