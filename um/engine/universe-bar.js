@@ -1,10 +1,11 @@
-/* v21.09 — the four universes are a bar. The blank menu shows only that bar. */
+/* v21.33 — the five universes are a bar. The blank menu shows only that bar. Travel added. */
 (function () {
   var ORDER = [
     { key: 'finance', sys: 'world' },
     { key: 'art', sys: 'art' },
     { key: 'sante', sys: 'health' },
-    { key: 'sport', sys: 'sports' }
+    { key: 'sport', sys: 'sports' },
+    { key: 'travel', sys: 'travel-us' }
   ];
   function raw() {
     return (location.hash || '').replace(/^#/, '').replace(/^\//, '').split('?')[0].toLowerCase();
@@ -21,6 +22,7 @@
       if (id === 'art' || id === 'music') return 'art';
       if (id === 'health' || String(id).indexOf('sante') === 0) return 'sante';
       if (id === 'sports' || id === 'nhl' || id === 'football' || String(id).indexOf('fb-') === 0) return 'sport';
+      if (id === 'travel-us' || String(id).indexOf('travel') === 0) return 'travel';
       var f = by && by[id];
       if (!f || !f.parent) break;
       id = f.parent;
@@ -96,5 +98,9 @@
     if (panel) panel.hidden = true;
   }, keep);
   addEventListener('hashchange', function () { setTimeout(paint, 0); }, keep);
+  // Ensure Travel button is present
+  if (bar && !document.querySelector('#um-universes [data-universe="travel"]')) {
+    UM_UNIVERSE_ADD({id: 'travel', short: 'Voyage', name: 'Travel'});
+  }
   paint();
 })();
