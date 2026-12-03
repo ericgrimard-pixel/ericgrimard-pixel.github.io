@@ -2802,6 +2802,7 @@ function renderFiche(){
     <div class="chain">${t.c2.map(ci=>`<button class="chip" type="button" data-sel="2:${ci}"><span>${esc(CARDS[ci].name)}</span><em>Classe 2 · ${esc(CTYPE[CARDS[ci].ty].label.toLowerCase())}</em></button>`).join('')}
       <button class="chip" type="button" data-sel="3:${z0}"><span style="color:${ZCOL[z0]}">${C3ON[z0]?esc(ZNL[z0]):'champ '+ZN[z0]+' ouvert · '+C3SYM[z0]+' non activé'}</span><em>${C3ON[z0]?'Classe 3 · conteneur':'Classe 3 · aucun'}</em></button>
       <button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>`;
+    if(SYS.id==='travel-us'&&window.UM_TRAVEL_DAYS)h+=window.UM_TRAVEL_DAYS.card(t.s); /* v21.34 (Éric, 3 Dec 2026): flight days on the airport's fiche */
     if(!v0&&!v1)h+=`<p class="note">Hors du champ.</p>`;
     else{const r0=PRES[j0]?k2=>fmt(eff(k2),LN[eff(k2)][j0]):null,r1=PRES[j1]?k2=>fmt(eff(k2),LN[eff(k2)][j1]):null;
       h+=`<dl class="kv"><dt>D₄ vertical (÷ 9)</dt><dd>${PRES[j1]?f8(VI[j1]):'—'}</dd><dt>Contre Z-ZERO</dt><dd class="big">${PRES[j1]?((VI[j1]-ZZ[S.T1]>=0?'+':'')+(VI[j1]-ZZ[S.T1]).toFixed(8)):'—'}</dd></dl>

@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.33
+# MANIFESTATION ENGINE — Hub v21.34
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33`. Next free number: `v21.34`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34`. Next free number: `v21.34`.
+
+## Ce qui est nouveau en v21.34
+
+Éric, chat, 3 Dec 2026, 11 h 42: « Mets les jours dans une fiche sur l'aéroport ». Push ordered by Éric, 3 Dec 2026, 10 h 27 (Toronto).
+
+- **Added:** `um/engine/data/travel-us-nyc-days.js` (generated from Claude's `travel-us-nyc-routes-days-2013-2023.csv`, 1 031 rows, SHA-256 8a7507b8…584e; BTS on-time data via nycflights13 / nycflights23, CC0) and `um/engine/travel-days.js`: on the Voyage floor, the Class 1 fiche of an airport gets « Jours de vol · lun.–dim. » (engine.js: one line in the column-system Class 1 fiche calls `UM_TRAVEL_DAYS.card(iata)`). EWR, JFK, LGA: every route that leaves, 2013 and 2023, days Monday to Sunday (flights per day in the tooltip) and first · median · last scheduled departure. Destinations served from NYC (116 of the 501): the routes that arrive from EWR / JFK / LGA. Selecting an airport opens Outils · Lecture · Fiche once for that airport.
+- **Gaps shown on the card:** the 498 other airports carry `[INCOMPLET : jours de vol]` (days and times exist only for EWR, JFK, LGA departures); `[À VÉRIFIER]` PBI and MVY are served from New York but missing from the 501 (SJU, STT, BQN, PSE: territories outside the US in OurAirports, expected).
+- **Test:** `um/seed/travel-days.test.mjs` (node, no browser).
+- **Removed:** nothing. Bridget index (`um/bridget/index.json`) not touched; Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.33
 
