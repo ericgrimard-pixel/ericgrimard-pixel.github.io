@@ -261,6 +261,8 @@
   if(by.world&&!by.world.children.includes('art')) by.world.children.push('art');
   if(by.world&&!by.world.children.includes('sports')) by.world.children.push('sports');
   if(by.world&&!by.world.children.includes('health')) by.world.children.push('health');
+  const trav=sys('travel-us'); /* v21.33 (Éric, voice, 2 Dec 2026): Travel, a Class 4 beside Finance, Art, Sports, Santé */
+  if(trav&&trav.data){ addFloor({id:'travel-us', name:'Voyage', level:'silo', parent:'world', children:[], n:trav.data.t.length, source:'travel-us'}); if(!by.world.children.includes('travel-us')) by.world.children.push('travel-us'); }
   const ZONE_NAME={
     'Amérique du Nord':'sp500y','Europe':'sx5e','Asie-Pacifique':'n225',
     'Moyen-Orient et Afrique':'tasi','Moyen-Orient':'tasi','Amérique latine':'ibov'
@@ -284,7 +286,7 @@
   };
   window.UM_RESOLVE=function(raw){
     if(!raw) return '';
-    const alias={finance:'world',world:'world',art:'art',sante:'health','santé':'health',health:'health',sport:'sports',sports:'sports',menu:'',accueil:''};
+    const alias={finance:'world',world:'world',art:'art',sante:'health','santé':'health',health:'health',sport:'sports',sports:'sports',travel:'travel-us',voyage:'travel-us',menu:'',accueil:''};
     const head=String(raw).replace(/^#/,'').replace(/^\//,'').split('?')[0].toLowerCase();
     if(Object.prototype.hasOwnProperty.call(alias, head)) return alias[head];
     const key=String(raw).replace(/\/(year|t0t1)$/,'');
