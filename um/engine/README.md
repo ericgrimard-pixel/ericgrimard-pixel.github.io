@@ -1,6 +1,16 @@
-# MANIFESTATION ENGINE — Hub v21.32
+# MANIFESTATION ENGINE — Hub v21.33
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32`. Next free number: `v21.33`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33`. Next free number: `v21.34`.
+
+## Ce qui est nouveau en v21.33
+
+Éric, voice, 2 Dec 2026: « Make sure Grok prepares the button in the entry page for travel. On top, like with the other fields, with the other universals. » Push ordered by Éric, 2 Dec 2026, 22 h 49 (Toronto). Airline client-targeting checklist ordered by Éric, chat, 2 Dec 2026.
+
+- **Added:** `um/engine/data/lib-travel-us-501.js` (Claude, 501 US airports, id `travel-us`, SHA-256 aba8cbe6…a241), loaded in `um/index.html` before `world.js`. Voyage button (`data-universe="travel"`) in `#um-universes` after Sport; `#/travel` opens the travel-us floor (floors.js, aliases travel / voyage; engine.js hubHash `/travel`, regions layer on; bloom.js and hub-nav.js keep travel-us out of the Finance aggregate). Claude's patch 2/2 applied; universe-bar.js keeps main 007374d.
+- **Added:** `um/engine/travel-targeting.js`: mandatory « Données de ciblage » checklist (8 categories) on the Voyage floor, `window.UM_TRAVEL_TARGETING`; 0/8 covered, 3 partial (behavior, competitor, operational), 5 [INCOMPLET]; privacy (GDPR/CCPA), OTA scraping ToS, scraped-data accuracy, profiling ethics, price-sensitive segments.
+- **Not loaded:** the starter `um/engine/data/lib-travel-us.js` (same id, not engine format). Not deleted.
+- **Créer:** not removed, not moved. The Créer button and its « En construction » panel stay as they were.
+- **Removed:** nothing. Bridget index (`um/bridget/index.json`) not bumped; Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.32
 

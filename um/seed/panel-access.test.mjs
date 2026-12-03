@@ -162,7 +162,7 @@ server.close();
 const panelOk = order.c2First && order.barHasVariations && order.panelNoVariations && order.noRanges && order.singleVolume && order.inDrawer && order.drawerClosed && order.leftLocked && drawerOpens;
 const report = { order, drawerOpens, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
 console.log(JSON.stringify(report, null, 2));
-const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport' && menu.tgW === 0;
+const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage' && menu.tgW === 0;
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
 /* v21.28: Bridget is on the shelf (Éric, 1 Dec 2026): the interface must not load her, show her button, or open her panel. */
 const voiceOk = voice.unplugged && voice.w === 0 && voice.panelHidden;

@@ -64,7 +64,7 @@ async function settle() {
 await page.setViewport({ width: 1280, height: 800 });
 const resp = await page.goto(base + '/um/#/', { waitUntil: 'domcontentloaded', timeout: 120000 });
 if (!resp || resp.status() >= 400) { console.error('page status', resp && resp.status()); process.exit(1); }
-await page.waitForFunction(() => document.body.classList.contains('um-menu') && document.querySelectorAll('#um-universes [data-universe]').length === 4, { timeout: 30000 });
+await page.waitForFunction(() => document.body.classList.contains('um-menu') && document.querySelectorAll('#um-universes [data-universe]').length === 5, { timeout: 30000 });
 const menu = await page.evaluate(() => {
   const labels = [...document.querySelectorAll('#um-universes [data-universe]')].map(b => b.textContent.trim());
   const outside = [...document.body.querySelectorAll('*')].filter(el => {
@@ -83,7 +83,7 @@ await shot('menu-390.png');
 await page.setViewport({ width: 1280, height: 800 });
 
 const opened = [];
-for (const key of ['finance', 'art', 'sante', 'sport']) {
+for (const key of ['finance', 'art', 'sante', 'sport', 'travel']) {
   await page.click('#um-universes [data-universe="' + key + '"]');
   await page.waitForFunction(k => {
     const b = document.querySelector('#um-universes [data-universe="' + k + '"]');
@@ -125,10 +125,10 @@ await browser.close();
 server.close();
 const report = { menu, opened, fields, errors };
 console.log(JSON.stringify(report, null, 2));
-const orderOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport';
+const orderOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage';
 const clean = menu.outside.length === 0 && !menu.canvas;
-const each = opened.length === 4 && opened.every(o => o.sides === 0 && o.objects === 0 && o.canvas);
-const hashes = { finance: '#/finance', art: '#/art', sante: '#/sante', sport: '#/sport' };
+const each = opened.length === 5 && opened.every(o => o.sides === 0 && o.objects === 0 && o.canvas);
+const hashes = { finance: '#/finance', art: '#/art', sante: '#/sante', sport: '#/sport', travel: '#/travel' };
 const hashOk = opened.every(o => o.hash === hashes[o.key]);
 const five = ['Amérique du Nord', 'Europe', 'Asie-Pacifique', 'Moyen-Orient et Afrique', 'Amérique latine'];
 const fieldsOk = five.every(n => fields.indexOf(n) >= 0);
