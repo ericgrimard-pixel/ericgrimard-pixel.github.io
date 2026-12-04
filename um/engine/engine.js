@@ -2595,7 +2595,10 @@ function aggBlock(c){
   const a0=c.agg.t0||{},a1=c.agg.t1||{},ks=Object.keys(Object.assign({},a0,a1)).filter(k=>LINEINFO[k]);
   if(!ks.length)return '';
   const f=(k,v)=>Number.isFinite(v)?fmt(k,v):'—';
-  const dl=(k)=>{const x=a0[k],y=a1[k];if(!Number.isFinite(x)||!Number.isFinite(y)||!x)return '';const r=100*(y-x)/x;return ' <span style="color:'+(r>0?'#f08a7a':r<0?'#7fd19a':'#9aa3b8')+'">('+(r>0?'+':'')+r.toFixed(1).replace('.',',')+' %)</span>'};
+  const FCM=window.UM_FARE_CHANGE&&window.UM_FARE_CHANGE.mode?window.UM_FARE_CHANGE.mode():'pct'; /* v21.39 (Éric, voice, 4 Dec 2026): the fare change in % (default) or in $, chosen on the Voyage floor */
+  const dl=(k)=>{const x=a0[k],y=a1[k];if(!Number.isFinite(x)||!Number.isFinite(y)||!x)return '';const r=100*(y-x)/x,col='color:'+(r>0?'#f08a7a':r<0?'#7fd19a':'#9aa3b8');
+    if(FCM==='usd'&&(k==='fare_pax'||k==='fare_mile'))return ' <span style="'+col+'">('+(y-x>0?'+':'')+fmt(k,y-x)+' $)</span>';
+    return ' <span style="'+col+'">('+(r>0?'+':'')+r.toFixed(1).replace('.',',')+' %)</span>'};
   const placed=[0,1,2].map(k=>eff(k)).filter(k=>ks.includes(k)),tl=(n,x)=>String(x).indexOf(n)===0?String(x):n+' · '+x,tk0=tl('T₀',DATA.dates[0]),tk1=tl('T₁',DATA.dates[1]);
   return `<h2 style="margin-top:10px">Ratio pondéré de la Classe 2 <span>la valeur de l'ensemble, pas la moyenne des membres</span></h2>
     <table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr><th style="text-align:left"></th><th style="text-align:right">${esc(tk0)}</th><th style="text-align:right">${esc(tk1)}</th></tr>${ks.map(k=>`<tr><td>${esc(LINEINFO[k].label)}</td><td style="text-align:right">${f(k,a0[k])}</td><td style="text-align:right">${f(k,a1[k])}${dl(k)}</td></tr>`).join('')}</table>
@@ -2973,6 +2976,12 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawGauss
 addEventListener('resize',()=>{drawGauss();renderFiche()});
 BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
+window.__umRefreshColumns=function(ids){ /* v21.39: the data of some columns changed in place (fare change % <-> $): reload them, keep the scene */
+  if(!GC)return false;gcFill();
+  for(let k=0;k<ATTR.length;k++)if((ids||[]).includes(eff(k)))S.cut[k].auto=true;
+  rebuild();syncControls();drawGauss();renderFiche();
+  if(window.__umBoardPaint)try{window.__umBoardPaint()}catch(e){}
+  return true};
 window.__umSelect=select; /* hook for the soul (CLAVIS) bridge and for tests */
 window.__umTogglePick=togglePick;
 window.__umSetPick=setPick;

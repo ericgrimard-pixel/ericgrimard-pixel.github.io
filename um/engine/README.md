@@ -1,6 +1,16 @@
-# MANIFESTATION ENGINE — Hub v21.38
+# MANIFESTATION ENGINE — Hub v21.39
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38`. Next free number: `v21.39`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39`. Next free number: `v21.40`.
+
+## Ce qui est nouveau en v21.39
+
+Éric, voice, 4 Dec 2026, 14 h 35 (Toronto): the open question on the T₀ → T₁ fare change is decided — both formats, chosen by the user, % by default.
+
+- **Added (ordered):** `window.UM_FARE_CHANGE` (`mode()`, `set('pct'|'usd')`) and a toggle « Variation T₀ → T₁ · % / $ » (bottom left) on the three Voyage floors (`travel-us`, `travel-us-fares`, `travel-us-fares-cities`), in `travel-fares.js`.
+- **What it changes:** the values of the attributes `d_fare_pax` and `d_fare_mile` (% as delivered, or $ = T₁ fare − T₀ fare read from `fare_pax` / `fare_mile` of the same rows; the delivered % are kept and restored), through the new engine hook `window.__umRefreshColumns` (reloads the columns, resets the automatic cuts of the attributes concerned, keeps the scene); the route card (`travel-route.js`: fare per passenger and per mile show −4,9 % or −26,23 $ for JFK → LAX); the two fare rows of the airport fiche; the weighted Class 2 change (`aggBlock`, fare per passenger and fare per mile only). Other values keep their %.
+- **Label:** `[PROPOSITION : % plutôt que $]` lifted from the two attribute labels (decided by Éric); the labels now say % or USD.
+- **Tests:** `travel-route.browser.test.cjs` (default %, then $), new `travel-fare-change.browser.test.cjs`, `travel-fares.test.mjs` (mode API, % ↔ $ consistency on the three floors).
+- **Removed:** nothing. Bridget index not touched.
 
 ## Ce qui est nouveau en v21.38
 

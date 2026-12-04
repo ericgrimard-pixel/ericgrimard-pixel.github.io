@@ -56,4 +56,40 @@ ok('airport card: every denominator, flows, gaps named', () => {
   assert.ok(h.includes('Flux le moins cher') && h.includes('Flux le plus riche') && h.includes('marché(s) de l’aéroport'));
   assert.ok(C.card('ACK').includes('INCOMPLET : tarif'));
 });
+// v21.39 (Éric, voice, 4 Dec 2026, 14 h 35): the T0 -> T1 fare change, in % (default) or in $, same data
+const FC = win.UM_FARE_CHANGE;
+const snap = () => JSON.stringify([AF, CF, V].map(D => D.t.map(t => t.st)));
+const dcols = D => ({ dp: D.cols.indexOf('d_fare_pax'), dm: D.cols.indexOf('d_fare_mile'), fp: D.cols.indexOf('fare_pax'), fm: D.cols.indexOf('fare_mile') });
+ok('fare change: default is %, labels say %', () => {
+  assert.ok(FC && FC.mode() === 'pct');
+  for (const id of ['travel-us', 'travel-us-fares', 'travel-us-fares-cities']) {
+    const L = win.LIB.find(x => x.id === id).data.lines;
+    assert.ok(L.find(l => l.id === 'd_fare_pax').label.includes('(%,') && L.find(l => l.id === 'd_fare_mile').label.includes('(%,'));
+    assert.ok(!L.some(l => l.label.includes('PROPOSITION')));
+  }
+});
+ok('fare change: $ = T1 fare - T0 fare on the three floors, % restored exactly', () => {
+  const before = snap();
+  FC.set('usd'); assert.strictEqual(FC.mode(), 'usd');
+  let checked = 0;
+  for (const D of [AF, CF, V]) {
+    const c = dcols(D);
+    for (const t of D.t) { const a = t.st[0], b = t.st[1]; if (!a || !b) continue;
+      if (a[c.fp] != null && b[c.fp] != null) { assert.ok(Math.abs(a[c.dp] - (b[c.fp] - a[c.fp])) < 0.0051 && a[c.dp] === b[c.dp]); checked++; }
+      if (a[c.fm] != null && b[c.fm] != null) assert.ok(Math.abs(a[c.dm] - (b[c.fm] - a[c.fm])) < 0.00051);
+    }
+  }
+  assert.ok(checked > 300);
+  const j = AF.t.find(t => t.s === 'JFK'), c = dcols(AF);
+  assert.strictEqual(j.st[0][c.dp], Math.round(100 * (j.st[1][c.fp] - j.st[0][c.fp])) / 100);
+  assert.ok(win.LIB.find(x => x.id === 'travel-us-fares').data.lines.find(l => l.id === 'd_fare_pax').label.includes('USD'));
+  FC.set('pct'); assert.strictEqual(FC.mode(), 'pct');
+  assert.strictEqual(snap(), before);
+});
+ok('fare change: airport card follows the mode (fare rows and change attributes)', () => {
+  const p = C.card('JFK');
+  assert.ok(/class="uf-d up">\+5,2 %<\/span>/.test(p) && !p.includes('+15,43 $'));
+  FC.set('usd'); const u = C.card('JFK'); FC.set('pct');
+  assert.ok(u.includes('<span class="uf-d up">+15,43 $</span>') && u.includes('<td class="n">15,43 $</td>'));
+});
 console.log(n + ' tests ok');
