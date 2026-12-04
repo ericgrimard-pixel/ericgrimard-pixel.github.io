@@ -18,6 +18,13 @@ const { chromium } = require('playwright'); const fs = require('fs');
     let txt = await p.evaluate(() => document.getElementById('tr-card').innerText);
     t(/Tarif par passager/.test(txt) && /Tarif au mille/.test(txt) && /2026 Q1/.test(txt), 'v21.38: DOT fares loaded (travel-fares.js)');
     t(/milles/.test(txt) && /sans escale, DOT/.test(txt) && /JFK ↔ LAX|LAX ↔ JFK/.test(txt), 'v21.38: DOT airport-pair market JFK–LAX (Table 1a)');
+    t(/[-−]4,9 %/.test(txt) && !/26,23/.test(txt), 'v21.39: fare change in % by default (JFK -> LAX -4,9 %)');
+    await p.evaluate(() => window.UM_FARE_CHANGE.set('usd'));
+    txt = await p.evaluate(() => document.getElementById('tr-card').innerText);
+    t(/[-−]26,23 \$/.test(txt) && !/-4,9 %|−4,9 %/.test(txt), 'v21.39: fare change in $ on demand (JFK -> LAX -26,23 $), card re-drawn');
+    await p.evaluate(() => window.UM_FARE_CHANGE.set('pct'));
+    txt = await p.evaluate(() => document.getElementById('tr-card').innerText);
+    t(/-4,9 %|−4,9 %/.test(txt), 'v21.39: back to %');
     t(/2013/.test(txt) && /2023/.test(txt), 'NYC days rows shown');
     // other origin from the new file
     await p.evaluate(() => window.UM_TRAVEL_ROUTE.apply('SEA', 'LAX'));
@@ -34,7 +41,12 @@ const { chromium } = require('playwright'); const fs = require('fs');
     t(/Tarif par passager/.test(txt) && /Tarif au mille/.test(txt), 'both measures shown');
     t(/2025 Q4/.test(txt) && /2026 Q1/.test(txt), 'T0 and T1 labels');
     t(/2[\s ]475 milles/.test(txt) && /sans escale, DOT/.test(txt), 'DOT distance used when present');
-    t(/-30,00/.test(txt) || /−30,00/.test(txt), 'change T0→T1 shown (350→320)');
+    t(/-8,6 %|−8,6 %/.test(txt) && !/30,00/.test(txt), 'change T0→T1 shown in % by default (350→320)');
+    await p.evaluate(() => window.UM_FARE_CHANGE.set('usd'));
+    txt = await p.evaluate(() => document.getElementById('tr-card').innerText);
+    t(/-30,00 \$|−30,00 \$/.test(txt), 'change T0→T1 shown in $ on demand (350→320)');
+    await p.screenshot({ path: `${shots}/route-usd-${vp.n}.png` });
+    await p.evaluate(() => window.UM_FARE_CHANGE.set('pct'));
     await p.screenshot({ path: `${shots}/route-${vp.n}.png` });
     // 3. ✕ releases
     await p.click('#tr-x');
