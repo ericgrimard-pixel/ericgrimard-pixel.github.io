@@ -77,7 +77,7 @@
     } else if (!fr) {
       h += '<p>' + gap('INCOMPLET : marché') + ' ce couple n’est pas dans la table DOT ' + esc(F.meta.t0) + ' / ' + esc(F.meta.t1) + ' (marchés sous le seuil de la table).</p>';
     } else {
-      var nm = function (k) { return k ? esc(k) + (F.meta.names && F.meta.names[k] ? ' · ' + esc(F.meta.names[k]) : '') : '—'; };
+      var nm = function (k) { if (k && window.UM_AIRLINE_LABEL && window.UM_AIRLINE_NAMES[k]) return esc(window.UM_AIRLINE_LABEL(k)); /* v21.37: « Name (CODE) » */ return k ? esc(k) + (F.meta.names && F.meta.names[k] ? ' · ' + esc(F.meta.names[k]) : '') : '—'; };
       h += '<table class="tr-t"><tr><th></th><th>T₀ · ' + esc(F.meta.t0) + '</th><th>T₁ · ' + esc(F.meta.t1) + '</th></tr>' +
         '<tr><td>Tarif par passager</td><td>' + fmt(fr.fare_t0, 2) + ' $</td><td>' + fmt(fr.fare_t1, 2) + ' $' + delta(fr.fare_t0, fr.fare_t1, 2) + '</td></tr>' +
         '<tr><td>Tarif au mille</td><td>' + fmt(fr.fare_mile_t0, 3) + ' $</td><td>' + fmt(fr.fare_mile_t1, 3) + ' $' + delta(fr.fare_mile_t0, fr.fare_mile_t1, 3) + '</td></tr>' +
@@ -92,7 +92,7 @@
       dr.sort(function (x, y) { return x.r[0] - y.r[0] || (x.r[4] < y.r[4] ? -1 : 1); }).forEach(function (o) {
         var r = o.r, cells = '';
         for (var i = 0; i < 7; i++) cells += '<td class="' + (r[7 + i] ? 'on' : 'off') + '" title="' + DAYN[i] + ' : ' + r[7 + i] + '">' + (r[7 + i] ? LET[i] : '·') + '</td>';
-        h += '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[4]) + '</td>' + cells + '<td>' + esc(r[5]) + '</td><td title="premier · médian · dernier départ ' + esc(o.kind) + '">' + esc(r[18]) + ' · ' + esc(r[19]) + ' · ' + esc(r[20]) + (o.kind !== 'programmé' ? ' <i>(' + esc(o.kind) + ')</i>' : '') + '</td></tr>';
+        h += '<tr><td>' + esc(r[0]) + '</td><td>' + esc(window.UM_AIRLINE_LABEL ? window.UM_AIRLINE_LABEL(r[4]) : r[4]) + '</td>' + cells + '<td>' + esc(r[5]) + '</td><td title="premier · médian · dernier départ ' + esc(o.kind) + '">' + esc(r[18]) + ' · ' + esc(r[19]) + ' · ' + esc(r[20]) + (o.kind !== 'programmé' ? ' <i>(' + esc(o.kind) + ')</i>' : '') + '</td></tr>';
       });
       h += '</table>';
     } else {
