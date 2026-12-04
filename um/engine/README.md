@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.35
+# MANIFESTATION ENGINE — Hub v21.36
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35`. Next free number: `v21.36`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36`. Next free number: `v21.37`.
+
+## Ce qui est nouveau en v21.36
+
+Éric, voix, 3 Dec 2026, 20 h 08: « fare per unit and fare per mile are the two independent analyses that really have to be usable as our attributes »; 4 Dec 2026, 2 h 33: « You have to make sure that the common denominator for the travel environment is implemented ». Push ordered by Éric, voice, 4 Dec 2026, 12 h 22 (Toronto). Code by Claude (patch `hub-v21.36-fares-cities.patch`, SHA-256 d9337114…45e5, `git am` on d33078f, tree 8dde305f…).
+
+- **Added:** `um/engine/data/lib-travel-us-fares-cities.js` (new; DOT Consumer Airfare Report Table 1, 127 US city markets, T₀ 2025 Q4, T₁ 2026 Q1), five lines in `um/engine/floors.js` (fares floors under Voyage: `travel-us-fares-cities` now, `travel-us-fares` when the airport lib exists), one script tag in `um/index.html`, and `um/seed/travel-fares-cities.browser.test.cjs`. X = fare per passenger, Y = fare per mile, Z = passengers per day; Class 2 = regions, states, airlines, cheapest and richest flows.
+- **Gaps shown:** `[INCOMPLET : niveau aéroport]` (Table 1a, v21.37), `[INCOMPLET : marchés hors top 1 000]`, `[INCOMPLET : jour de la semaine]`. The Class 2 weighted value (`agg`) is in the data but not yet displayed by the engine. The route card still shows `[INCOMPLET : tarifs]` until `travel-us-fares-routes.js` exists.
+- **Test:** `um/seed/travel-fares-cities.browser.test.cjs` (browser).
+- **Removed:** nothing. Bridget index (`um/bridget/index.json`) not touched; Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.35
 
