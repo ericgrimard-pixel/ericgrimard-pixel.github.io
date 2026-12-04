@@ -1,4 +1,4 @@
-/* um/engine/travel-route.js — Hub v21.35 — Claude, 3 Dec 2026. v21.38 (4 Dec 2026): fares from travel-us-fares-routes.js (DOT Table 1a), gaps per take.
+/* um/engine/travel-route.js — Hub v21.35 — Claude, 3 Dec 2026. v21.38 (4 Dec 2026): fares from travel-us-fares-routes.js (DOT Table 1a), gaps per take. v21.39 (4 Dec 2026): the fare change in % (default) or in $.
    Éric, voice, 3 Dec 2026, 20 h 06: « kind of an option where you leave and where you land, just like something like an
    option, so we can observe how the system responds to that. » And, same call: the common denominator is the fare per
    passenger and the fare per mile (« we need those two options to be observable »), T₀ = the quarter before the latest
@@ -38,6 +38,14 @@
     return 3958.8 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
   }
   function fmt(v, d) { return v == null || v === '' || isNaN(v) ? '—' : (+v).toLocaleString('fr-CA', { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  /* v21.39 (Éric, voice, 4 Dec 2026, 14 h 35): the fare change T₀ → T₁ in % (default) or in $, per the toggle (window.UM_FARE_CHANGE) */
+  function fareMode() { try { return window.UM_FARE_CHANGE && window.UM_FARE_CHANGE.mode() === 'usd' ? 'usd' : 'pct'; } catch (e) { return 'pct'; } }
+  function fdelta(a, b, d) {
+    if (a == null || b == null || isNaN(a) || isNaN(b)) return '';
+    var x = b - a, p = a ? (100 * x / a) : null, cls = x > 0 ? 'up' : x < 0 ? 'dn' : '';
+    if (fareMode() === 'usd') return ' <span class="tr-d ' + cls + '">' + (x > 0 ? '+' : '') + fmt(x, d) + ' $</span>';
+    return p == null ? '' : ' <span class="tr-d ' + cls + '">' + (x > 0 ? '+' : '') + fmt(p, 1) + ' %</span>';
+  }
   function delta(a, b, d) {
     if (a == null || b == null || isNaN(a) || isNaN(b)) return '';
     var x = b - a, p = a ? (100 * x / a) : null;
@@ -79,8 +87,8 @@
     } else {
       var nm = function (k) { if (k && window.UM_AIRLINE_LABEL && window.UM_AIRLINE_NAMES[k]) return esc(window.UM_AIRLINE_LABEL(k)); /* v21.37: « Name (CODE) » */ return k ? esc(k) + (F.meta.names && F.meta.names[k] ? ' · ' + esc(F.meta.names[k]) : '') : '—'; };
       h += '<table class="tr-t"><tr><th></th><th>T₀ · ' + esc(F.meta.t0) + '</th><th>T₁ · ' + esc(F.meta.t1) + '</th></tr>' +
-        '<tr><td>Tarif par passager</td><td>' + fmt(fr.fare_t0, 2) + ' $</td><td>' + fmt(fr.fare_t1, 2) + ' $' + delta(fr.fare_t0, fr.fare_t1, 2) + '</td></tr>' +
-        '<tr><td>Tarif au mille</td><td>' + fmt(fr.fare_mile_t0, 3) + ' $</td><td>' + fmt(fr.fare_mile_t1, 3) + ' $' + delta(fr.fare_mile_t0, fr.fare_mile_t1, 3) + '</td></tr>' +
+        '<tr><td>Tarif par passager</td><td>' + fmt(fr.fare_t0, 2) + ' $</td><td>' + fmt(fr.fare_t1, 2) + ' $' + fdelta(fr.fare_t0, fr.fare_t1, 2) + '</td></tr>' +
+        '<tr><td>Tarif au mille</td><td>' + fmt(fr.fare_mile_t0, 3) + ' $</td><td>' + fmt(fr.fare_mile_t1, 3) + ' $' + fdelta(fr.fare_mile_t0, fr.fare_mile_t1, 3) + '</td></tr>' +
         '<tr><td>Passagers par jour</td><td>' + fmt(fr.pax_t0, 0) + '</td><td>' + fmt(fr.pax_t1, 0) + delta(fr.pax_t0, fr.pax_t1, 0) + '</td></tr>' +
         '<tr><td>Plus gros transporteur</td><td>' + nm(fr.carrier_lg_t0) + '</td><td>' + nm(fr.carrier_lg_t1) + '</td></tr>' +
         '<tr><td>Tarif le plus bas</td><td>' + nm(fr.carrier_low_t0) + (fr.fare_low_t0 != null ? ' · ' + fmt(fr.fare_low_t0, 2) + ' $' : '') + '</td><td>' + nm(fr.carrier_low_t1) + (fr.fare_low_t1 != null ? ' · ' + fmt(fr.fare_low_t1, 2) + ' $' : '') + '</td></tr></table>' +
@@ -149,6 +157,7 @@
     }
     bar.hidden = !on;
   }
+  window.addEventListener('um-fare-change', function () { if (bar && !card.hidden && window.__umTravelRoute) apply(); }); /* v21.39 */
   setInterval(tick, 700);
   if (document.readyState !== 'loading') tick(); else document.addEventListener('DOMContentLoaded', tick);
   window.UM_TRAVEL_ROUTE = { apply: function (a, b) { if (!bar) build(); bar.querySelector('#tr-from').value = a; bar.querySelector('#tr-to').value = b; apply(); return window.__umTravelRoute; }, render: render };
