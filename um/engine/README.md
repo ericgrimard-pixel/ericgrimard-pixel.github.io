@@ -1,6 +1,19 @@
-# MANIFESTATION ENGINE — Hub v21.37
+# MANIFESTATION ENGINE — Hub v21.38
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37`. Next free number: `v21.38`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38`. Next free number: `v21.39`.
+
+## Ce qui est nouveau en v21.38
+
+Éric, voice, 4 Dec 2026, 12 h 16, 12 h 18 and 12 h 22 (Toronto): « the common denominator … the only value we can observe on all of the airports, the transporters and the flights themselves »; « make sure next push makes all of those common denominators available. There were more than one. » The four (YB1, 12 h 22): fare per passenger, fare per mile, the ratio applied to the Class 2, the cheapest flow against the richest flow per airport; all at T₀ and T₁. Green light: Éric, voice, 4 Dec 2026. Plan: YB1's note « POUR CLAUDE — v21.37 Voyage · tarifs » (a to d). Code and data by Claude.
+
+- **(b) engine.js — the gap named in v21.36:** a column-system Class 2 carrying `c2[].agg` (Σ paid ÷ Σ passengers, Σ paid ÷ Σ passenger-miles) stands at that weighted value on each attribute that has one, through the same cuts as the Class 1, instead of the simple mean of its members; its fiche shows « Ratio pondéré de la Classe 2 » T₀ → T₁. All three fares floors.
+- **(a) airports floor (new `data/lib-travel-us-fares.js`, floor `travel-us-fares` already known by floors.js):** DOT Table 1a (airport pairs), YB1's filtered file 5d8d6d90…3130, built with `build_fares.py` v3 (94de38cd…f035): 142 airports (129 at both takes), Class 2 regions, states, sizes, airlines, cheapest / richest flows, each with its weighted ratio. Ten airports recomputed by hand from the raw lines: identical (ATL ORD DFW DEN LAX JFK SEA MIA BOS PVD). Routes: `data/travel-us-fares-routes.js` (window.UM_TRAVEL_FARES, 2,213 airport-pair markets), read by the route card.
+- **All denominators in the analysis list:** fare_pax, fare_mile, pax, rev, markets, miles, fare_low, fare_cheap, rich_share, + rich_paid (money per day of the richest flow), + (c) d_fare_pax and d_fare_mile (change T₀ → T₁ in %, same value at both takes) `[PROPOSITION : % plutôt que $, À TRANCHER PAR ÉRIC]`, on the airports floor, the cities floor and the 501 (main Voyage floor, airport level, same numbers as the airports floor; X Y Z = fare per passenger, fare per mile, departing routes).
+- **(d) sizes:** large / medium airport are Class 2 on the airports floor (and keep their weighted ratio on the 501).
+- **Cards:** `travel-fares.js` (new): the airport fiche opens on « Dénominateurs communs » (every value T₀ → T₁, cheapest and richest flow, busiest markets). `travel-route.js`: gap per take, market named by its airports.
+- **Gaps shown:** `[INCOMPLET : tarif]` airports without a Table 1a market (359 of the 501, not placed while a fare is on an axis); `[INCOMPLET : jour de la semaine]`.
+- **Tests:** `um/seed/travel-fares.test.mjs` (node, 7 ok, with the ten hand-recomputed airports); `travel-route.browser.test.cjs` (32 ok); `travel-fares-cities.browser.test.cjs` (10 ok).
+- **Removed:** nothing. Bridget index not touched.
 
 ## Ce qui est nouveau en v21.37
 

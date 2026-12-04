@@ -106,7 +106,7 @@ function hkFill(){
 function gcFill(){TK.forEach((t,i)=>{for(let d=0;d<F;d++){const s=t.st[Math.min(d,t.st.length-1)];if(!s)continue;const j=i*F+d;
   DATA.cols.forEach((c,k)=>{if(LN[c]&&s[k]!=null)LN[c][j]=s[k]})}})}
 function gcCards(){const mem=DATA.c2.map(()=>[]);TK.forEach((t,i)=>t.c2.forEach(ci=>mem[ci].push(i)));
-  DATA.c2.forEach((c,ci)=>CARDS.push({ty:c.ty,name:c.name,short:c.short,cid:c.id,members:mem[ci],mset:new Set(mem[ci])}))}
+  DATA.c2.forEach((c,ci)=>CARDS.push({ty:c.ty,name:c.name,short:c.short,cid:c.id,members:mem[ci],mset:new Set(mem[ci]),agg:c.agg||null}))}
 function hkCards(){
   const IX={};DATA.c2.forEach((c,ci)=>IX[c.id]=ci);
   const ids=t=>{const a=['nat:'+t.nat,'pos:'+t.pos,'draft_round:'+(t.dr==null?'undrafted':t.dr),'age:'+t.ab,'shoots:'+t.sh];if(t.dy!=null)a.push('draft_year:'+t.dy);return a};
@@ -551,11 +551,17 @@ const CI=(HK||GC)?{}:{sec:TK.map((t,i)=>cardOf(i,'sec')),cty:TK.map((t,i)=>cardO
 const CIX={};CARDS.forEach((c,ci)=>{if(c.cid)CIX[c.cid]=ci});
 function cardinals(){
   const acc=new Float64Array(10);
+  /* v21.38 (Éric, voice, 4 Dec 2026: the ratio applied to the Class 2): when a column system gives a Class 2 its own weighted
+     value for a take (c.agg, e.g. Σ paid ÷ Σ passengers), the Class 2 stands at that value, read through the same cuts as the
+     Class 1; attributes without such a value keep the collapse of the members. */
+  const NFN=GC?[...Array(10)].map((_,k)=>normFn(S.cut[k])):null;
   CARDS.forEach((c,ci)=>{for(let d=0;d<F;d++){
     acc.fill(0);let W=0,n=0;
     for(const i of c.members){const j=i*F+d;if(!PRES0[j]||(c.tk&&!c.tk[j])||(TK[i]&&TK[i].nz0))continue;const w=wOf(j);W+=w;n++;for(let k=0;k<10;k++)acc[k]+=w*V[j*10+k]}
     const q=ci*F+d;CP[q]=n?1:0;CW[q]=W;CN[q]=n;
     for(let k=0;k<10;k++)CV[q*10+k]=n?acc[k]/W:0;
+    const ag=GC&&c.agg&&F===2?c.agg[d===0?'t0':'t1']:null;
+    if(ag&&n)for(let k=0;k<9;k++){const v=ag[eff(k)];if(Number.isFinite(v))CV[q*10+k]=NFN[k](v)}
   }});
 }
 /* Class 3: each active container manifests the collapse of what it contains (same weighting as the cardinals) */
@@ -2335,7 +2341,7 @@ function syncGhostUI(){
   if($('gvol'))$('gvol').value=String(Math.round(Math.log2(S.gvol)*100));
   if($('gvolN'))$('gvolN').textContent='×'+fmtGV(S.gvol);
   if($('gclk'))$('gclk').value=S.gclk;if($('gtau'))$('gtau').value=String(S.gtau);if($('thr'))$('thr').value=String(S.thr);if($('thrW'))$('thrW').value=S.thrW;
-  if($('sub'))$('sub').textContent='le corps · Universal Metaphor · moteur v2 · rév. 23.17 + relatif 23.20 · '+(S.ghost?'fantôme · horloge : '+(GCLKL[S.gclk]||'').toLowerCase()+(S.thr?' · lancer '+S.thr+' séances':''):(HK||(GC&&!GCSNAP)?'deux prises · deux saisons':GC?'un instantané · T₀ = T₁':'deux prises'));
+  if($('sub'))$('sub').textContent='le corps · Universal Metaphor · moteur v2 · rév. 23.17 + relatif 23.20 · '+(S.ghost?'fantôme · horloge : '+(GCLKL[S.gclk]||'').toLowerCase()+(S.thr?' · lancer '+S.thr+' séances':''):(String(SYS.id).indexOf('travel')===0&&!GCSNAP?'deux prises · deux trimestres':HK||(GC&&!GCSNAP)?'deux prises · deux saisons':GC?'un instantané · T₀ = T₁':'deux prises'));
   drawLegend();
 }
 function setGhost(on){
@@ -2584,6 +2590,17 @@ function setMany(refs,on){
 }
 function gCur(){return S.T0+S.prog*(S.T1-S.T0)}
 function curD(){return S.ghost?Math.round(gCur()):(S.prog<.5?S.T0:S.T1)}
+/* v21.38: Class 2 weighted values table (column systems whose c2 carry agg {t0:{…}, t1:{…}}) */
+function aggBlock(c){
+  const a0=c.agg.t0||{},a1=c.agg.t1||{},ks=Object.keys(Object.assign({},a0,a1)).filter(k=>LINEINFO[k]);
+  if(!ks.length)return '';
+  const f=(k,v)=>Number.isFinite(v)?fmt(k,v):'—';
+  const dl=(k)=>{const x=a0[k],y=a1[k];if(!Number.isFinite(x)||!Number.isFinite(y)||!x)return '';const r=100*(y-x)/x;return ' <span style="color:'+(r>0?'#f08a7a':r<0?'#7fd19a':'#9aa3b8')+'">('+(r>0?'+':'')+r.toFixed(1).replace('.',',')+' %)</span>'};
+  const placed=[0,1,2].map(k=>eff(k)).filter(k=>ks.includes(k)),tl=(n,x)=>String(x).indexOf(n)===0?String(x):n+' · '+x,tk0=tl('T₀',DATA.dates[0]),tk1=tl('T₁',DATA.dates[1]);
+  return `<h2 style="margin-top:10px">Ratio pondéré de la Classe 2 <span>la valeur de l'ensemble, pas la moyenne des membres</span></h2>
+    <table style="width:100%;border-collapse:collapse;font-size:12.5px"><tr><th style="text-align:left"></th><th style="text-align:right">${esc(tk0)}</th><th style="text-align:right">${esc(tk1)}</th></tr>${ks.map(k=>`<tr><td>${esc(LINEINFO[k].label)}</td><td style="text-align:right">${f(k,a0[k])}</td><td style="text-align:right">${f(k,a1[k])}${dl(k)}</td></tr>`).join('')}</table>
+    <p class="note">${placed.length?'Placée dans l\'espace par ce ratio sur '+placed.map(k=>esc(LINEINFO[k].label.split(' (')[0])).join(', ')+' ; les autres attributs restent le collapse de ses membres.':'Les axes actuels ne portent pas ces valeurs : la Classe 2 reste le collapse de ses membres.'}</p>`;
+}
 function vals(ref,d){
   if(ref.kind===1){const j=ref.idx*F+d;return PRES[j]?Array.from(V.subarray(j*10,j*10+10)):null}
   if(ref.kind===2){const q=ref.idx*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+10)):null}
@@ -2802,11 +2819,12 @@ function renderFiche(){
     <div class="chain">${t.c2.map(ci=>`<button class="chip" type="button" data-sel="2:${ci}"><span>${esc(CARDS[ci].name)}</span><em>Classe 2 · ${esc(CTYPE[CARDS[ci].ty].label.toLowerCase())}</em></button>`).join('')}
       <button class="chip" type="button" data-sel="3:${z0}"><span style="color:${ZCOL[z0]}">${C3ON[z0]?esc(ZNL[z0]):'champ '+ZN[z0]+' ouvert · '+C3SYM[z0]+' non activé'}</span><em>${C3ON[z0]?'Classe 3 · conteneur':'Classe 3 · aucun'}</em></button>
       <button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>`;
+    if((SYS.id==='travel-us'||SYS.id==='travel-us-fares')&&window.UM_TRAVEL_FARECARD){const fc=window.UM_TRAVEL_FARECARD.card(t.s),k=h.indexOf('<div class="chain">');h=k>=0?h.slice(0,k)+fc+h.slice(k):h+fc} /* v21.38 (Éric, voice, 4 Dec 2026): the common denominators first */
     if(SYS.id==='travel-us'&&window.UM_TRAVEL_DAYS)h+=window.UM_TRAVEL_DAYS.card(t.s); /* v21.34 (Éric, 3 Dec 2026): flight days on the airport's fiche */
     if(!v0&&!v1)h+=`<p class="note">Hors du champ.</p>`;
     else{const r0=PRES[j0]?k2=>fmt(eff(k2),LN[eff(k2)][j0]):null,r1=PRES[j1]?k2=>fmt(eff(k2),LN[eff(k2)][j1]):null;
       h+=`<dl class="kv"><dt>D₄ vertical (÷ 9)</dt><dd>${PRES[j1]?f8(VI[j1]):'—'}</dd><dt>Contre Z-ZERO</dt><dd class="big">${PRES[j1]?((VI[j1]-ZZ[S.T1]>=0?'+':'')+(VI[j1]-ZZ[S.T1]).toFixed(8)):'—'}</dd></dl>
-      <p class="note">Un seul instantané : T₀ = T₁, aucun mouvement. Identifiant Spotify ${esc(t.id)}.</p><div class="rows">${attrRows(v0,v1,r0,r1)}</div>`}
+      <p class="note">${GCSNAP?'Un seul instantané : T₀ = T₁, aucun mouvement.':'Deux prises : '+esc(String(DATA.dates[S.T0]).indexOf('T₀')===0?DATA.dates[S.T0]:'T₀ '+DATA.dates[S.T0])+' → '+esc(String(DATA.dates[S.T1]).indexOf('T₁')===0?DATA.dates[S.T1]:'T₁ '+DATA.dates[S.T1])+'.'} ${SYS.id==='travel-us'?'IATA':String(SYS.id).indexOf('travel')===0?'Marché':'Identifiant Spotify'} ${esc(t.id)}.</p><div class="rows">${attrRows(v0,v1,r0,r1)}</div>`}
   } else if(s.kind===1){
     const t=TK[s.idx],j0=s.idx*F+S.T0,j1=s.idx*F+S.T1,v0=vals(s,S.T0),v1=vals(s,S.T1);
     const cs=['sec','cty','ind'].map(ty=>cardOf(s.idx,ty));
@@ -2842,6 +2860,7 @@ function renderFiche(){
     <div class="meta">Membres dans le champ : ${CN[q0]} à T₀ → ${CN[q1]} à T₁ · poids ${HK?Math.round(CW[q0]).toLocaleString('fr-CA')+' → '+Math.round(CW[q1]).toLocaleString('fr-CA')+' matchs joués':GC?'égal (un '+UN.replace(/s$/,'')+' = un)':usd(CW[q0])+' → '+usd(CW[q1])+' échangés '+(TWO?'le jour même':'par séance (moyenne 20)')}</div>
     <p class="note">Super-instanciateur : collapse pondéré de tous les résultats spatiaux, physiques et angulaires de ses membres, à chaque prise. Il mène la danse. ${curveTxt(v0,v1)}</p>
     <div class="chain"><button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>${HK?hkFiche2(s.idx):''}`;
+    if(GC&&c.agg)h+=aggBlock(c); /* v21.38: the Class 2's own weighted values (the ratio, not the mean of its members) */
     if(S.ghost&&S.thr&&THR.nowR){const r=THR.nowR.filter(x=>c.mset.has(x.i)),sm=summarize(r);
       h+=`<h2 style="margin-top:10px">Lancers de ses membres <span>${S.thr} séances depuis le ${DATA.dates[THR.d]}</span></h2><p class="note">${sm?`${sm.n} titres mesurés · habileté médiane <b>${pct(sm.med)}</b> · ${pc0(sm.beat)} battent l'immobile.`:'Pas encore mesurables : la séance d + h n\'existe pas dans les données.'}</p>`}
     if(v0||v1)h+=`<div class="rows">${attrRows(v0,v1,null,null)}</div>`;else h+=`<p class="note">Aucun membre dans le champ aux deux prises.</p>`;

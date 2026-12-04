@@ -1,4 +1,4 @@
-/* um/engine/travel-route.js — Hub v21.35 — Claude, 3 Dec 2026.
+/* um/engine/travel-route.js — Hub v21.35 — Claude, 3 Dec 2026. v21.38 (4 Dec 2026): fares from travel-us-fares-routes.js (DOT Table 1a), gaps per take.
    Éric, voice, 3 Dec 2026, 20 h 06: « kind of an option where you leave and where you land, just like something like an
    option, so we can observe how the system responds to that. » And, same call: the common denominator is the fare per
    passenger and the fare per mile (« we need those two options to be observable »), T₀ = the quarter before the latest
@@ -84,7 +84,9 @@
         '<tr><td>Passagers par jour</td><td>' + fmt(fr.pax_t0, 0) + '</td><td>' + fmt(fr.pax_t1, 0) + delta(fr.pax_t0, fr.pax_t1, 0) + '</td></tr>' +
         '<tr><td>Plus gros transporteur</td><td>' + nm(fr.carrier_lg_t0) + '</td><td>' + nm(fr.carrier_lg_t1) + '</td></tr>' +
         '<tr><td>Tarif le plus bas</td><td>' + nm(fr.carrier_low_t0) + (fr.fare_low_t0 != null ? ' · ' + fmt(fr.fare_low_t0, 2) + ' $' : '') + '</td><td>' + nm(fr.carrier_low_t1) + (fr.fare_low_t1 != null ? ' · ' + fmt(fr.fare_low_t1, 2) + ' $' : '') + '</td></tr></table>' +
-        '<p class="tr-note">Marché DOT non orienté (aller ou retour, tarif aller simple moyen). Moyenne trimestrielle : le tarif par jour de la semaine n’existe pas dans la source ' + gap('INCOMPLET : jour de la semaine') + '</p>';
+        (fr.fare_t0 == null ? '<p class="tr-note">' + gap('INCOMPLET : T₀ du marché') + ' hors des 1 000 premiers marchés de ' + esc(F.meta.t0) + '.</p>' : '') +
+        (fr.fare_t1 == null ? '<p class="tr-note">' + gap('INCOMPLET : T₁ du marché') + ' hors des 1 000 premiers marchés de ' + esc(F.meta.t1) + '.</p>' : '') +
+        '<p class="tr-note">Marché DOT ' + esc(fr.a1 || '') + ' ↔ ' + esc(fr.a2 || '') + ', non orienté (aller ou retour, tarif aller simple moyen). Moyenne trimestrielle : le tarif par jour de la semaine n’existe pas dans la source ' + gap('INCOMPLET : jour de la semaine') + '</p>';
     }
     var dr = dayRows(a, b);
     if (dr.length) {

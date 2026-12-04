@@ -1,4 +1,4 @@
-// Browser test for travel-route.js (Claude, 3 Dec 2026). Usage: node route.test.cjs URL FARES_FIXTURE_JS SHOTDIR
+// Browser test for travel-route.js (Claude, 3 Dec 2026; v21.38: real DOT fares loaded before the fixture step). Usage: node route.test.cjs URL FARES_FIXTURE_JS SHOTDIR
 const { chromium } = require('playwright'); const fs = require('fs');
 (async () => {
   const [url, fx, shots] = process.argv.slice(2);
@@ -16,8 +16,8 @@ const { chromium } = require('playwright'); const fs = require('fs');
     t(r && r.refs.length === 2, 'two airports found');
     t(await p.evaluate(() => window.__umTravelRoute.refs.every(x => window.__umPicked(x))), 'both in evidence in the scene');
     let txt = await p.evaluate(() => document.getElementById('tr-card').innerText);
-    t(/INCOMPLET : tarifs/.test(txt), 'fares gap shown when no DOT table');
-    t(/à vol d’oiseau/.test(txt), 'great-circle distance labelled');
+    t(/Tarif par passager/.test(txt) && /Tarif au mille/.test(txt) && /2026 Q1/.test(txt), 'v21.38: DOT fares loaded (travel-fares.js)');
+    t(/milles/.test(txt) && /sans escale, DOT/.test(txt) && /JFK ↔ LAX|LAX ↔ JFK/.test(txt), 'v21.38: DOT airport-pair market JFK–LAX (Table 1a)');
     t(/2013/.test(txt) && /2023/.test(txt), 'NYC days rows shown');
     // other origin from the new file
     await p.evaluate(() => window.UM_TRAVEL_ROUTE.apply('SEA', 'LAX'));
