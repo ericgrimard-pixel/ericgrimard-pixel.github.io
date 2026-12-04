@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.34
+# MANIFESTATION ENGINE — Hub v21.35
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34`. Next free number: `v21.34`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35`. Next free number: `v21.36`.
+
+## Ce qui est nouveau en v21.35
+
+Éric, voix, 3 Dec 2026, 20 h 06: « kind of an option where you leave and where you land, just like something like an option, so we can observe how the system responds to that ». Push ordered by Éric, chat, 3 Dec 2026, 20 h 20 (Toronto). Code by Claude (patch `hub-v21.35-travel-route.patch`, SHA-256 719fbe6d…8976, `git am` on 95aa885, tree 1343599f…).
+
+- **Added:** `um/engine/travel-route.js` (new) and `um/engine/data/travel-us-days-more.js` (new; flight days for SEA and PDX 2014, IAH and HOU 2011, 444 rows; ACTUAL departure times, never labelled « programmé »), two script tags in `um/index.html`, and `um/seed/travel-route.browser.test.cjs`. On the Voyage floor only: a small « ✈ Départ → Arrivée » option; choosing both airports highlights them in the scene and shows a route card (distance, fare per passenger and per mile T₀/T₁, passengers/day, largest carrier, flight days where a days file has the pair).
+- **Gaps shown:** the fares are not wired yet; the card shows `[INCOMPLET : tarifs]` until the fares lib exists (v21.36). Airline names are not wired either.
+- **Test:** `um/seed/travel-route.browser.test.cjs` (browser).
+- **Removed:** nothing. No engine file touched. Bridget index (`um/bridget/index.json`) not touched; Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.34
 
