@@ -1,7 +1,7 @@
 {
   "schema": "um.bridget.engine-manifest.v2",
-  "hub_version": "v21.36",
-  "next_free": "v21.37",
+  "hub_version": "v21.37",
+  "next_free": "v21.38",
   "base_lineage": [
     "v20.99",
     "v21.00",
@@ -40,7 +40,8 @@
     "v21.33",
     "v21.34",
     "v21.35",
-    "v21.36"
+    "v21.36",
+    "v21.37"
   ],
   "engine_rev": "23.17+23.20",
   "family": "Miriamphobots",
@@ -90,11 +91,11 @@
     },
     {
       "path": "um/engine/rules.json",
-      "sha256": "629655be0fed57588c11a3bfbbabc308bd4dbb5de62a3db0f9467ae4f0870cf1"
+      "sha256": "571975d2c7ac0b582407d9def33ac4bb205c466062b1069811b1ae2afb651f2b"
     },
     {
       "path": "um/engine/README.md",
-      "sha256": "db9871a9eff895448322d9773a22cc66dd66c79441a3366605d604cd3b8f8009"
+      "sha256": "95728d1fa001bc9fce06dec8b3f87b30db5e3676cb01608599896cda254f8478"
     },
     {
       "path": "um/bridget/index.html",

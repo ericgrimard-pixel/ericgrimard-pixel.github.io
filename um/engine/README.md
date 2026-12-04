@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.36
+# MANIFESTATION ENGINE — Hub v21.37
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36`. Next free number: `v21.37`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37`. Next free number: `v21.38`.
+
+## Ce qui est nouveau en v21.37
+
+Éric, voice, 4 Dec 2026, 12 h 22 (Toronto): the four-step plan, step 4 (airline names), and the push order. Data by Claude: `travel-us-airline-names.csv` (Drive 1UGA0uvv…, SHA-256 985f114e…6912) and `travel-us-airline-names-supplement.csv` (Drive 1tOO5vSa…, SHA-256 341b2f0b…0f69).
+
+- **Added:** `um/engine/data/travel-us-airline-names.js` (new; 26 codes → names, `window.UM_AIRLINE_LABEL(code)` gives « Name (CODE) »), one script tag in `um/index.html`. Wherever a carrier code was shown, it now reads « Name (CODE) » and the code is kept: the airport days card (`travel-days.js`, airline column), the route card (`travel-route.js`, days table and carriers), and the airlines Class 2 of the fares floor (SY named Sun Country Airlines in `lib-travel-us-fares-cities.js`).
+- **Gaps shown:** CO `[À VÉRIFIER]`; MX, XP `[INCOMPLET : nom]`. A code absent from the table stays a bare code.
+- **Removed:** nothing. Bridget index (`um/bridget/index.json`) not touched; Brigitte stays on the shelf.
 
 ## Ce qui est nouveau en v21.36
 

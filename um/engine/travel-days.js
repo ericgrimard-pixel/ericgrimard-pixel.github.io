@@ -11,6 +11,7 @@
   var LET = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
   var DAYN = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var AL = function (c) { return window.UM_AIRLINE_LABEL ? window.UM_AIRLINE_LABEL(c) : c; }; /* v21.37: « Name (CODE) », engine/data/travel-us-airline-names.js */
   var GAP = function (t) { return '<span class="um-gap-badge">' + esc(t) + '</span>'; };
   var C = { year: 0, origin: 1, dest: 2, in501: 3, airline: 4, sched: 5, oper: 6, mon: 7, motif: 14, days: 15, first: 16, last: 17, dep_first: 18, dep_med: 19, dep_last: 20, mi: 21 };
   function rows(pred) { return D && D.rows ? D.rows.filter(pred) : []; }
@@ -26,7 +27,7 @@
         cells += '<td class="' + (n ? 'on' : 'off') + '" title="' + DAYN[i] + ' : ' + n + ' vol' + (n > 1 ? 's' : '') + '">' + (n ? LET[i] : '·') + '</td>';
       }
       var out = who === 'dest' && !r[C.in501] ? ' <span class="um-out" title="absent des 501 aéroports">hors 501</span>' : '';
-      h += '<tr data-days="' + esc(r[C.motif]) + '"><td>' + esc(r[who === 'dest' ? C.dest : C.origin]) + out + '</td><td>' + esc(r[C.airline]) + '</td>' + cells +
+      h += '<tr data-days="' + esc(r[C.motif]) + '"><td>' + esc(r[who === 'dest' ? C.dest : C.origin]) + out + '</td><td>' + esc(AL(r[C.airline])) + '</td>' + cells +
         '<td class="dep" title="premier · médian · dernier départ programmé ; ' + r[C.sched] + ' vols programmés, ' + r[C.oper] + ' effectués, ' + r[C.days] + ' jours de service">' +
         esc(r[C.dep_first]) + ' · ' + esc(r[C.dep_med]) + ' · ' + esc(r[C.dep_last]) + '</td></tr>';
     });
