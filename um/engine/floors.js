@@ -263,6 +263,11 @@
   if(by.world&&!by.world.children.includes('health')) by.world.children.push('health');
   const trav=sys('travel-us'); /* v21.33 (Éric, voice, 2 Dec 2026): Travel, a Class 4 beside Finance, Art, Sports, Santé */
   if(trav&&trav.data){ addFloor({id:'travel-us', name:'Voyage', level:'silo', parent:'world', children:[], n:trav.data.t.length, source:'travel-us'}); if(!by.world.children.includes('travel-us')) by.world.children.push('travel-us'); }
+  /* v21.36 (Éric, voice, 3–4 Dec 2026: « the common denominator for the travel environment … it's the only thing »): fares floors under Voyage,
+     placed by fare per passenger (X), fare per mile (Y), passengers per day (Z). Cities now (DOT Table 1); airports when lib-travel-us-fares.js is loaded (DOT Table 1a). */
+  ['travel-us-fares-cities','travel-us-fares'].forEach(function(fid){ const tf=sys(fid); if(!tf||!tf.data||!by['travel-us']) return;
+    addFloor({id:fid, name:tf.name, level:'index', parent:'travel-us', children:[], n:tf.data.t.length, source:fid});
+    if(!by['travel-us'].children.includes(fid)) by['travel-us'].children.push(fid); });
   const ZONE_NAME={
     'Amérique du Nord':'sp500y','Europe':'sx5e','Asie-Pacifique':'n225',
     'Moyen-Orient et Afrique':'tasi','Moyen-Orient':'tasi','Amérique latine':'ibov'
