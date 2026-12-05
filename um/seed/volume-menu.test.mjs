@@ -1,4 +1,4 @@
-/* Headless, v21.30: ONE volume + selector (Classe 1, Classe 2, Fantôme, Sélection, Tout) on the top bar; was v21.27: three volumes (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
+/* Headless, v21.41: as v21.30, but the selection's volume (−/+) is on the Variations bar, not the top selector. Was v21.30: ONE volume + selector (Classe 1, Classe 2, Fantôme, Sélection, Tout) on the top bar; was v21.27: three volumes (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
    ghost, the Class 2 row that lists only what the scene shows and opens its visible members, ghost volumes still grouped. */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -54,7 +54,7 @@ function census() {
   const row = [...document.querySelectorAll('#um-u-c2 [data-c2]')].map(b => +b.dataset.c2);
   const nest = [...document.querySelectorAll('#um-u-c2 .um-u-nest [data-c1]')].map(b => +b.dataset.c1);
   const bar = ['volMinus', 'volPlus', 'vol', 'volNum'].every(id => !!document.getElementById(id)) && [...document.querySelectorAll('#volSel [data-vt]')].map(b => b.dataset.vt).join(',') === 'c1,c2,ghost,sel,all';
-  const gone = ['volC1Minus', 'volC2Minus', 'gvolMinus', 'gvol', 'selVolMinus', 'selGhMinus'].every(id => !document.getElementById(id)) && !document.querySelector('#um-agg .um-gset, #um-agg input[type=range], #um-varbar input[type=range]');
+  const gone = ['volC1Minus', 'volC2Minus', 'gvolMinus', 'gvol', 'selGhMinus'].every(id => !document.getElementById(id)) && !document.querySelector('#um-agg .um-gset, #um-agg input[type=range], #um-varbar input[type=range]');
   const selBtn = document.querySelector('#volSel [data-vt=sel]');
   return {
     vis2, row, nest, nestVisible: nest.every(i => vis1.has(i)), bar, gone,
@@ -107,9 +107,9 @@ await page.click('#selGhostBtn');
 const gSel1 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
 await page.click('#selGhostBtn');
 const gSel2 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
-const selChipShown = await page.evaluate(() => !document.querySelector('#volSel [data-vt=sel]').hidden);
-await target(['sel']);
-for (let k = 0; k < 2; k++) await page.click('#volPlus');
+/* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32): the top bar holds the system only; the selection's volume sits on the Variations bar, in the selection strip. */
+const selChipShown = await page.evaluate(() => { const s = document.getElementById('selStrip'); return !!s && s.parentNode.id === 'um-varbar' && !s.hidden && !!document.getElementById('selVolPlus') && getComputedStyle(document.querySelector('#volSel [data-vt=sel]')).display === 'none'; });
+for (let k = 0; k < 2; k++) await page.click('#selVolPlus');
 const sized = await page.evaluate(() => {
   const s = __umSelObs(), p = __umProbe();
   const other = p.visible.filter(v => v.kind === 2).map(v => v.idx).find(i => s.c2.indexOf(i) < 0);
