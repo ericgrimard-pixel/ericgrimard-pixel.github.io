@@ -877,6 +877,29 @@
   function loadMines(){ try{ const a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]'); mines=Array.isArray(a)?a:[]; }catch(e){ mines=[]; } return mines; }
   function sys(){ try{ return window.__umAggSys?window.__umAggSys():''; }catch(e){ return ''; } }
   function keyOf(key){ return key.indexOf('mine:')===0?key:sys()+'|'+key; }
+  /* v21.40 (Éric, chat, 4 Dec 2026, 22 h 06: « erase all doublons in panels »). Classe 1, each Classe 2 type and Classe 4 had
+     two switches: the row here (Variations / Agrégats: visible · fantôme · masqué) and the engine layer of « Couches ». Both
+     had to be on to draw, and they could disagree (a type checked here, unchecked there, drawn nowhere). One switch is kept,
+     the row here; it now drives the layer too (masqué = layer off, visible or fantôme = layer on) and shows the true state.
+     The « Couches » copy of that switch is hidden (code kept, id kept, class um-dup); every other layer stays in « Couches ». */
+  function layerOf(key){ return key==='1'?'c1':key==='4'?'c4':key.indexOf('2ty:')===0?key.slice(4):null; }
+  function layerEl(key){ const k=layerOf(key); return k?document.getElementById('ly-'+k):null; }
+  function setLayer(key,on){
+    const el=layerEl(key); if(!el||el.checked===on) return;
+    el.checked=on; el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function effState(key){ const el=layerEl(key); return el&&!el.checked?'off':stateOf(key); }
+  function hideDupLayers(){
+    const lay=document.getElementById('layers'); if(!lay) return;
+    const have={}; document.querySelectorAll('input[data-agg]').forEach(function(i){ const k=layerOf(i.dataset.agg); if(k) have[k]=1; });
+    lay.querySelectorAll('label').forEach(function(lab){
+      const input=lab.querySelector('input'); if(!input) return;
+      const dup=!!have[(input.id||'').replace(/^ly-/,'')];
+      lab.classList.toggle('um-dup',dup);
+      const nx=lab.nextElementSibling; if(nx&&nx.classList&&nx.classList.contains('um-sel')) nx.classList.toggle('um-dup',dup);
+    });
+  }
+  window.__umHideDupLayers=hideDupLayers;
   function of(kind,idx){
     const s=sys();
     if((kind===1||kind===2)&&st.has(s+'|'+kind+':'+idx)) return st.get(s+'|'+kind+':'+idx);
@@ -971,6 +994,7 @@
     +'#um-agg .um-v input[type=range]{width:52px;margin:0;accent-color:#e8c872}'
     +'#um-agg .um-v[data-w=gv] input{accent-color:#b388ff}'
     +'#um-agg .um-v b{font:600 10px/1 ui-monospace,monospace;min-width:38px}'
+    +'#layers .um-dup{display:none!important}' /* v21.40: the Couches copy of a switch kept on Variations / Agrégats */
     +'@media (max-width:980px){#um-c2-pin{position:static;left:auto;right:auto;bottom:auto;width:auto;height:auto;max-height:none;box-shadow:none}#bridget-panel{position:static;left:auto;right:auto;width:auto;max-height:none;z-index:auto}}';
   document.head.appendChild(css);
   function paint(input,state,label){
@@ -1028,8 +1052,15 @@
     if(hold){ hold.className='um-row'; if(key==='1') hold.classList.add('um-c1head'); parent.appendChild(hold); }
     const lab=document.createElement('label'); lab.className='chk';
     const input=document.createElement('input'); input.type='checkbox'; input.dataset.agg=key;
-    paint(input,stateOf(key),label);
-    input.addEventListener('click',function(e){ e.preventDefault(); cycle(key); });
+    paint(input,effState(key),label);
+    input.addEventListener('click',function(e){
+      e.preventDefault();
+      if(!layerOf(key)){ cycle(key); return; }
+      /* v21.40: one switch — a masked layer comes back visible; otherwise the usual cycle, then the layer follows */
+      const el=layerEl(key);
+      if(el&&!el.checked){ st.delete(keyOf(key)); setLayer(key,true); if(window.__umAggRefresh) window.__umAggRefresh(); render(); return; }
+      cycle(key); setLayer(key,stateOf(key)!=='off');
+    });
     lab.appendChild(input);
     lab.appendChild(document.createTextNode(' '+label));
     const item=key.indexOf('2:')===0||key.indexOf('1:')===0;
@@ -1159,15 +1190,18 @@
     /* v21.30: the panel keeps only what is chosen among several (types, creations); empty, the block is not drawn. */
     box.classList.toggle('um-agg-empty',box.children.length<=1);
     if(window.__umPickSync) window.__umPickSync();
+    hideDupLayers();
     window.__umAggRenderMs=Math.round(performance.now()-t0);
   }
   function tick(){
     if(typeof window.__umAggregates!=='function') return;
     pinHost();
     let data; try{ data=__umAggregates(); }catch(e){ return; }
-    const s=sys()+'|'+(data.c1Items||[]).length+'|'+(data.c2||[]).map(function(c){ return c.idx+':'+c.name; }).join('|')+'|'+(localStorage.getItem('um.myClass2.v1')||'');
+    const s=sys()+'|'+(data.c1Items||[]).length+'|'+(data.c2||[]).map(function(c){ return c.idx+':'+c.name; }).join('|')+'|'+(localStorage.getItem('um.myClass2.v1')||'')
+      +'|'+[...document.querySelectorAll('#layers input[id^="ly-"]')].map(function(i){ return i.checked?1:0; }).join(''); /* v21.40: a layer changed elsewhere repaints its row */
     if(s!==sig){ sig=s; render(); }
     if(window.__umDecorateLayers) window.__umDecorateLayers();
+    hideDupLayers();
   }
   window.__umObsSync=function(){
     render();
