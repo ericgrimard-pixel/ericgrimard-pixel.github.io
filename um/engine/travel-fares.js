@@ -22,7 +22,7 @@
   function apt(F, s) { var t = F.data.t; for (var i = 0; i < t.length; i++) if (t[i].s === s) return t[i]; return null; }
   function lab(F, k) { var L = F.data.lines; for (var i = 0; i < L.length; i++) if (L[i].id === k) return L[i].label.split(' (')[0]; return k; }
   function name(c) { return c ? (window.UM_AIRLINE_LABEL ? window.UM_AIRLINE_LABEL(c) : c) : ''; }
-  var DEC = { fare_pax: 2, fare_mile: 3, pax: 0, rev: 0, markets: 0, miles: 0, fare_low: 2, fare_cheap: 2, rich_share: 1, rich_paid: 0, d_fare_pax: 1, d_fare_mile: 1 };
+  var DEC = { fare_pax: 2, fare_mile: 3, pax: 0, rev: 0, markets: 0, miles: 0, fare_low: 2, fare_cheap: 2, rich_share: 1, rich_paid: 0, d_fare_pax: 1, d_fare_mile: 1, pmiles: 0 };
   var UNIT = { fare_pax: ' $', fare_mile: ' $', rev: ' $', fare_low: ' $', fare_cheap: ' $', rich_share: ' %', rich_paid: ' $', d_fare_pax: ' %', d_fare_mile: ' %' };
   var SKIP = { lat: 1, lon: 1 };
   var CSS = false;
