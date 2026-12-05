@@ -89,9 +89,9 @@ const order = await page.evaluate(() => {
   const btn = c2 ? c2.querySelector('button') : null;
   return {
     c2First: !!pin && pin.firstElementChild === c2,
-    barHasVariations: !!bar && ['1', '2', '4'].every(k => !!bar.querySelector('input[data-agg="' + k + '"]')) && !!bar.querySelector('#um-act-c2b') && !!bar.querySelector('#um-ghost-c2') && !!bar.querySelector('#um-hide-c2') && [1, 2, 4].every(k => !!bar.querySelector('#um-g' + k)),
+    barHasVariations: !!bar && ['1', '2', '4'].every(k => !!bar.querySelector('input[data-agg="' + k + '"]')) && !!bar.querySelector('#um-act-c2b') && !bar.querySelector('#um-ghost-c2') && !bar.querySelector('#um-hide-c2') && /* v21.41: doubles of the Classe 2 switch, gone */ [1, 2, 4].every(k => !!bar.querySelector('#um-g' + k)),
     panelNoVariations: !document.querySelector('#right input[data-agg="1"], #right input[data-agg="2"], #right input[data-agg="4"], #right #um-act-c2b, #right #um-ghost-c2, #right #um-hide-c2'),
-    noRanges: !document.querySelector('#right input[type=range], #um-varbar input[type=range], #um-agg input[type=range], #gvol, #volC1Minus, #volC2Minus, #gvolMinus, #selVolMinus'),
+    noRanges: !document.querySelector('#right input[type=range], #um-varbar input[type=range], #um-agg input[type=range], #gvol, #volC1Minus, #volC2Minus, #gvolMinus, #right #selVolMinus'),
     singleVolume: !!document.getElementById('vol') && !!document.getElementById('volMinus') && !!document.getElementById('volPlus') && document.querySelectorAll('#volSel [data-vt]').length === 5,
     inDrawer,
     drawerClosed: drawer.hidden && getComputedStyle(drawer).display === 'none',
@@ -141,7 +141,8 @@ const voice = await page.evaluate(async () => {
 });
 const hook = await page.evaluate(() => {
   const text = window.__umMoreText('fiche');
-  const open = document.getElementById('um-rg-fiche').classList.contains('um-open');
+  const w = document.getElementById('um-fiche-win'); /* v21.41: the unified fiche window */
+  const open = !!w && !w.hidden && !w.classList.contains('um-closed') && w.contains(document.getElementById('fiche'));
   return { open, len: (text || '').length };
 });
 await page.click('#tgL');
