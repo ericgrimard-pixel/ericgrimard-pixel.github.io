@@ -13,7 +13,7 @@ const g=()=>p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);ret
  ficheIn:document.getElementById('fiche').parentNode.className, invInLeft:!!document.querySelector('#left #um-invite-left'), invBar:(document.getElementById('um-invite-left')||{}).parentNode&&document.getElementById('um-invite-left').parentNode.id, invFirst:!!document.getElementById('um-invite-first'),ghostAll:!!document.getElementById('um-ghost-c2')&&v('um-ghost-c2'),hideAll:v('um-hide-c2'),
  reopen:v('um-reopen'),nX:document.querySelectorAll('.um-wx').length,oldF:v('um-rg-fiche')}});
 let s=await g();
-ok(!s.fw,fl+' fiche window closed before any selection');ok(!s.selTop,fl+' top volume has no « Sélection » target');ok(s.ficheIn==='fw-b',fl+' engine fiche lives in the unified window');
+const trv=/^travel/.test(fl);ok(trv?s.fw:!s.fw,fl+(trv?' fiche window open on arrival (v21.43: Départ/Arrivée live at its top)':' fiche window closed before any selection'));ok(!s.selTop,fl+' top volume has no « Sélection » target');ok(s.ficheIn==='fw-b',fl+' engine fiche lives in the unified window');
 ok(!s.invInLeft&&s.invBar==='um-universes'&&s.invFirst&&!s.ghostAll&&!s.hideAll&&!s.oldF,fl+' Invitation on the top bar (not in the icons column), still in Outils · Portes; Fantôme/Masquer toute the Classe 2 and Fiche · lecture gone');
 // select first class-2 object
 await p.locator('#um-u-c2 button').filter({hasText:/^▸/}).first().click();await p.waitForTimeout(1500);
