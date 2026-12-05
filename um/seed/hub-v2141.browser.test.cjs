@@ -10,11 +10,11 @@ await p.goto(URL+'#'+fl,{waitUntil:'load'});await p.waitForTimeout(6500);
 const g=()=>p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length>0&&!e.classList.contains('um-closed')&&getComputedStyle(e).display!=='none')};
  return {fw:v('um-fiche-win'),ss:v('selStrip'),ssIn:(document.getElementById('selStrip')||{}).parentNode&&document.getElementById('selStrip').parentNode.id,
  selTop:!!document.querySelector('#volSel [data-vt="sel"]')&&getComputedStyle(document.querySelector('#volSel [data-vt="sel"]')).display!=='none',
- ficheIn:document.getElementById('fiche').parentNode.className, inv:v('um-invite-left'),ghostAll:!!document.getElementById('um-ghost-c2')&&v('um-ghost-c2'),hideAll:v('um-hide-c2'),
+ ficheIn:document.getElementById('fiche').parentNode.className, invInLeft:!!document.querySelector('#left #um-invite-left'), invBar:(document.getElementById('um-invite-left')||{}).parentNode&&document.getElementById('um-invite-left').parentNode.id, invFirst:!!document.getElementById('um-invite-first'),ghostAll:!!document.getElementById('um-ghost-c2')&&v('um-ghost-c2'),hideAll:v('um-hide-c2'),
  reopen:v('um-reopen'),nX:document.querySelectorAll('.um-wx').length,oldF:v('um-rg-fiche')}});
 let s=await g();
 ok(!s.fw,fl+' fiche window closed before any selection');ok(!s.selTop,fl+' top volume has no « Sélection » target');ok(s.ficheIn==='fw-b',fl+' engine fiche lives in the unified window');
-ok(!s.inv&&!s.ghostAll&&!s.hideAll&&!s.oldF,fl+' doublons gone (invitation copy, Fantôme/Masquer toute la Classe 2, Fiche · lecture)');
+ok(!s.invInLeft&&s.invBar==='um-universes'&&s.invFirst&&!s.ghostAll&&!s.hideAll&&!s.oldF,fl+' Invitation on the top bar (not in the icons column), still in Outils · Portes; Fantôme/Masquer toute the Classe 2 and Fiche · lecture gone');
 // select first class-2 object
 await p.locator('#um-u-c2 button').filter({hasText:/^▸/}).first().click();await p.waitForTimeout(1500);
 s=await g();ok(s.fw,fl+' selection opens the fiche');ok(s.ss&&s.ssIn==='um-varbar',fl+' selection visibility on the Variations bar');

@@ -597,7 +597,7 @@
     +'#um-rg-foot>details[open]{flex-basis:100%}'
     +'#um-rg-btns{flex:1 1 100%;gap:3px!important}#um-rg-btns button{font-size:10px!important;padding:2px 6px!important}'
     /* lien d'invitation en tête de la colonne de gauche */
-    +'#um-invite-left{display:block;margin:0 0 6px;padding:5px 2px;border:1px solid #e8c872;border-radius:5px;background:#1a160b;color:#ffe9a8;text-decoration:none;font:700 10px/1.2 system-ui,sans-serif;text-align:center}'
+    +'#um-universes #um-invite-left{margin-left:auto;margin-right:0;flex:0 0 auto;display:inline-flex;align-items:center;padding:8px 14px;border:1px solid #e8c872;border-radius:8px;background:#1a160b;color:#ffe9a8;text-decoration:none;font:700 16px/1.2 system-ui,sans-serif;text-align:center;white-space:nowrap}'
     /* squelettes */
     +'.um-skel{position:absolute;left:10px;top:10px;z-index:7;width:min(600px,calc(100% - 20px));max-height:calc(100% - 130px);overflow:auto;background:rgba(9,13,18,.96);border:2px dashed #e8c872;border-radius:8px;color:#e6e9ee;font:12px/1.45 system-ui,sans-serif;padding:10px 12px;box-shadow:0 12px 40px rgba(0,0,0,.6)}'
     +'.um-skel h3{margin:0 0 4px;font:600 14px/1.3 system-ui,sans-serif;color:#ffe9a8}'
@@ -636,13 +636,16 @@
       (document.getElementById('um-pane-portes')||rSys).appendChild(a); /* v21.30: not a pick-and-choose control: it leaves the panel (Outils · Portes) */
     }
     if(!$('um-invite-left')){
-      const left=$('left');
-      if(left){
+      /* v21.41 correction (Éric, voice, 5 Dec 2026, 0 h 07 and 0 h 08): ✉ Invitation sits
+         on the right side of the top bar, right-aligned, not above the icons column.
+         The copy in Outils · Portes (#um-invite-first) stays. Moved, not removed. */
+      const bar=$('um-universes');
+      if(bar){
         const a=document.createElement('a'); a.id='um-invite-left';
         a.href='/um/door/invite-email-v2/'; a.target='_blank'; a.rel='noopener';
         a.textContent='✉ Invitation';
         a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
-        left.insertBefore(a, left.firstChild);
+        bar.appendChild(a);
       }
     }
     if(nav.parentNode!==rSys) rSys.appendChild(nav);

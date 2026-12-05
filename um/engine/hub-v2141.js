@@ -11,7 +11,7 @@
       the Variations bar (hub-nav.js). The top bar keeps only the system: « Sélection » leaves the top volume selector.
    3. EVERY WINDOW CAN BE CLOSED. Each window that appears gets one × (class um-closed hides it, whatever its own code says);
       « ↺ Fenêtres » (top, shown only when one is closed) brings them all back. Nothing is permanent.
-   4. NO DOUBLE. « ✉ Invitation » stays once (Outils · Portes); the left copy is hidden. The route's ✕ becomes « Relâcher »
+   4. NO DOUBLE. « ✉ Invitation » stays in Outils · Portes. The other copy is not above the icons column: v21.41 correction (Éric, voice, 5 Dec 2026, 0 h 07) places it on the right of the top bar, right-aligned. The route's ✕ becomes « Relâcher »
       (it releases the trip; the window's × closes the window).
    Nothing is deleted: ids, code and handlers stay; what is hidden carries class um-closed or um-dup. */
 (function () {
@@ -25,7 +25,6 @@
   var css = document.createElement('style'); css.id = 'um-v2141-css';
   css.textContent = '.um-closed{display:none!important}.um-dup{display:none!important}'
     + '#volSel [data-vt="sel"]{display:none!important}' /* the selection's volume lives on the Variations bar */
-    + '#um-invite-left{display:none!important}'
     + '.um-wx{position:absolute;top:2px;right:2px;z-index:3;width:20px;height:20px;line-height:16px;padding:0;border-radius:5px;border:1px solid #3a4560;background:#1b2131;color:#e9edf5;font:700 13px system-ui,sans-serif;cursor:pointer}'
     + '.um-wx:hover{background:#e0533f;border-color:#e0533f}.um-hasx{position:relative;padding-right:26px!important}'
     + '#seed-badge.um-hasx{display:inline-block}'
