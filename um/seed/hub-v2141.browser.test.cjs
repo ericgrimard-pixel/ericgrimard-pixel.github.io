@@ -1,0 +1,39 @@
+// Browser test, v21.41 — one unified fiche, selection visibility on the Variations bar, every window closable, no doubles.
+// Claude, 4 Dec 2026. Usage: node hub-v2141.browser.test.cjs URL   (URL = the /um/ page)
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
+const URL=process.argv[2];if(!URL){console.error('usage: URL');process.exit(2)}
+for(const fl of ['travel-us-fares','sp500']){
+const p=await b.newPage({viewport:{width:1500,height:950}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto(URL+'#'+fl,{waitUntil:'load'});await p.waitForTimeout(6500);
+const g=()=>p.evaluate(()=>{const v=id=>{const e=document.getElementById(id);return !!(e&&e.getClientRects().length>0&&!e.classList.contains('um-closed')&&getComputedStyle(e).display!=='none')};
+ return {fw:v('um-fiche-win'),ss:v('selStrip'),ssIn:(document.getElementById('selStrip')||{}).parentNode&&document.getElementById('selStrip').parentNode.id,
+ selTop:!!document.querySelector('#volSel [data-vt="sel"]')&&getComputedStyle(document.querySelector('#volSel [data-vt="sel"]')).display!=='none',
+ ficheIn:document.getElementById('fiche').parentNode.className, inv:v('um-invite-left'),ghostAll:!!document.getElementById('um-ghost-c2')&&v('um-ghost-c2'),hideAll:v('um-hide-c2'),
+ reopen:v('um-reopen'),nX:document.querySelectorAll('.um-wx').length,oldF:v('um-rg-fiche')}});
+let s=await g();
+ok(!s.fw,fl+' fiche window closed before any selection');ok(!s.selTop,fl+' top volume has no « Sélection » target');ok(s.ficheIn==='fw-b',fl+' engine fiche lives in the unified window');
+ok(!s.inv&&!s.ghostAll&&!s.hideAll&&!s.oldF,fl+' doublons gone (invitation copy, Fantôme/Masquer toute la Classe 2, Fiche · lecture)');
+// select first class-2 object
+await p.locator('#um-u-c2 button').filter({hasText:/^▸/}).first().click();await p.waitForTimeout(1500);
+s=await g();ok(s.fw,fl+' selection opens the fiche');ok(s.ss&&s.ssIn==='um-varbar',fl+' selection visibility on the Variations bar');
+const v0=await p.evaluate(()=>window.__umSelVol());await p.click('#selVolPlus');await p.waitForTimeout(300);const v1=await p.evaluate(()=>window.__umSelVol());
+ok(Math.abs(v1/v0-1.25)<1e-6,fl+' selection volume + steps ×1.25');
+await p.click('#selHideBtn');await p.waitForTimeout(500);let h=await p.evaluate(()=>document.getElementById('selHideBtn').getAttribute('aria-pressed'));ok(h==='true',fl+' Masquer la sélection');
+await p.click('#selHideBtn');await p.waitForTimeout(500);
+// close every window with ×, then reopen all
+const n=await p.evaluate(()=>{const xs=[...document.querySelectorAll('.um-wx')].filter(x=>x.getClientRects().length>0);xs.forEach(x=>x.click());return xs.length});
+await p.waitForTimeout(800);s=await g();ok(n>=2&&s.reopen&&!s.fw,fl+' '+n+' windows closed by ×, ↺ Fenêtres shown');
+await p.click('#um-reopen');await p.waitForTimeout(800);s=await g();ok(!s.reopen&&s.fw,fl+' ↺ Fenêtres brings them back');
+// classe 2 switch cycles whole class 2
+const st=async()=>p.evaluate(()=>document.querySelector('input[data-agg="2"]').getAttribute('aria-checked'));
+await p.evaluate(()=>document.querySelector('input[data-agg="2"]').click());await p.waitForTimeout(700);const a1=await st();
+await p.evaluate(()=>document.querySelector('input[data-agg="2"]').click());await p.waitForTimeout(700);const a2=await st();
+await p.evaluate(()=>document.querySelector('input[data-agg="2"]').click());await p.waitForTimeout(700);const a3=await st();
+ok(a1==='mixed'&&a2==='false'&&a3==='true',fl+' Classe 2 switch: fantôme → masqué → visible ('+[a1,a2,a3]+')');
+ok(errs.length===0,fl+' no page error '+errs.join(';'));
+if(fl==='travel-us-fares'){await p.fill('#tr-from','JFK');await p.fill('#tr-to','LAX');await p.dispatchEvent('#tr-to','change');await p.waitForTimeout(1200);
+ const t=await p.evaluate(()=>{const c=document.getElementById('tr-card');return [c.parentNode.className,!c.hidden,c.textContent.indexOf('JFK')>=0]});ok(t[0]==='fw-b'&&t[1]&&t[2],'trip card JFK → LAX inside the unified fiche');}
+await p.close()}
+await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

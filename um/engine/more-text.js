@@ -99,6 +99,11 @@
       if (modele) parts.push(textOf(modele));
       return parts.join('\n');
     }
+    /* v21.41: one unified fiche in its own window (hub-v2141.js) */
+    if ((sectionId === 'fiche' || sectionId === 'um-rg-fiche') && window.__umFicheWin && window.__umWin) {
+      window.__umFicheWin.hidden = false; window.__umWin.open('um-fiche-win');
+      var f0 = document.getElementById('fiche'); return f0 ? textOf(f0) : '';
+    }
     var el = document.getElementById(sectionId);
     if (!el) return '';
     openChain(el.tagName === 'DETAILS' ? el : (el.closest('details') || ensureDetails(el) || el));
@@ -117,6 +122,7 @@
     }).filter(Boolean);
   };
   function onFicheToggle() {
+    if (window.__umFicheWin) return; /* v21.41: « Objets ◨ » toggles the objects panel; the fiche has its own window */
     setTimeout(function () {
       var app = document.querySelector('.app');
       var hidden = !!(app && app.classList.contains('noR'));
