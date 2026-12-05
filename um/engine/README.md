@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.39
+# MANIFESTATION ENGINE — Hub v21.40
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39`. Next free number: `v21.40`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40`. Next free number: `v21.40`.
+
+## Ce qui est nouveau en v21.40
+
+Éric, chat, 4 déc. 2026, 22 h 06 : « Please add miles per Day as an observable variable that collapses on all levels and erase all doublons in panels. »
+
+- **Passagers-milles par jour** (`pmiles`, Σ passagers par jour × milles sans escale) sur les trois étages Voyage (`lib-travel-us-501.js`, `lib-travel-us-fares.js`, `lib-travel-us-fares-cities.js`) : dans la liste d'analyse et assignable à un axe. Classe 1 : chaque marché qui touche l'aéroport ou la ville. Classe 2 : valeur de l'ensemble (`agg.pmiles`, marché compté une fois ; compagnie = sa part du marché), comme passagers et total payé. Classes 3 et 4 : collapse du moteur. Identité gardée : total payé ÷ passagers-milles = tarif au mille. Sources : DOT Table 1a filtrée (SHA-256 5d8d6d90…3130) et Table 1 (7fa16d67…8e99) ; script `add_pmiles.py` qui recalcule d'abord passagers, total payé et marchés publiés et s'arrête au moindre écart (0 écart).
+- **Doublons des panneaux** : Classe 1, chaque type de Classe 2 et Classe 4 avaient deux interrupteurs (Variations / Agrégats et « Couches »), qui pouvaient se contredire. Un seul reste (Variations / Agrégats, visible · fantôme · masqué) ; il pilote aussi la couche (masqué = couche éteinte) et montre l'état réel. La copie dans « Couches » est cachée (classe `um-dup`, code et identifiants gardés). Les autres couches restent dans « Couches ».
+- Rien d'autre n'est retiré. Index Bridget non touché ; Brigitte reste sur l'étagère.
 
 ## Ce qui est nouveau en v21.39
 
