@@ -135,7 +135,8 @@
     });
     h += '</table>';
     var fl = t.flow || {};
-    var fx = function (x) { return x ? '<td>' + esc(x.cheap) + ' · ' + fmt(x.cheap_fare, 2) + ' $</td><td>' + esc(x.rich) + ' · ' + fmt(x.rich_paid_day, 0) + ' $/jour</td>' : '<td>—</td><td>—</td>'; };
+    var ap = function (c) { return '<span data-ap="' + esc(c) + '" role="button" tabindex="0" title="Montrer cet aéroport dans la scène">' + esc(c) + '</span>'; }; /* v21.43: the codes point at their objects in the scene */
+    var fx = function (x) { return x ? '<td>' + ap(x.cheap) + ' · ' + fmt(x.cheap_fare, 2) + ' $</td><td>' + ap(x.rich) + ' · ' + fmt(x.rich_paid_day, 0) + ' $/jour</td>' : '<td>—</td><td>—</td>'; };
     h += '<table style="margin-top:6px"><tr><th></th><th>Flux le moins cher</th><th>Flux le plus riche</th></tr><tr><td>T₀</td>' + fx(fl.t0) + '</tr><tr><td>T₁</td>' + fx(fl.t1) + '</tr></table>';
     var R = window.UM_TRAVEL_FARES;
     if (R && R.rows) {
@@ -145,7 +146,7 @@
       if (mk.length) {
         h += '<p class="note" style="margin-top:8px"><b>' + mk.length + '</b> marché(s) de l’aéroport ; les plus fréquentés :</p><table><tr><th>Vers</th><th>Milles</th><th>Pass./jour T₁</th><th>Tarif T₀ → T₁</th><th>$/mille T₀ → T₁</th><th>Plus gros T₁</th></tr>';
         mk.slice(0, 8).forEach(function (r) {
-          h += '<tr><td>' + esc(r[I.a1] === iata ? r[I.a2] : r[I.a1]) + '</td><td class="n">' + fmt(r[I.miles], 0) + '</td><td class="n">' + fmt(r[I.pax_t1], 0) + '</td><td class="n">' + fmt(r[I.fare_t0], 0) + ' → ' + fmt(r[I.fare_t1], 0) + ' $</td><td class="n">' + fmt(r[I.fare_mile_t0], 3) + ' → ' + fmt(r[I.fare_mile_t1], 3) + '</td><td>' + esc(name(r[I.carrier_lg_t1] || r[I.carrier_lg_t0])) + '</td></tr>';
+          h += '<tr data-jr="' + esc(iata) + '|' + esc(r[I.a1] === iata ? r[I.a2] : r[I.a1]) + '" title="Ouvrir ce trajet : ' + esc(iata) + ' → ' + esc(r[I.a1] === iata ? r[I.a2] : r[I.a1]) + '"><td>' + ap(r[I.a1] === iata ? r[I.a2] : r[I.a1]) + '</td><td class="n">' + fmt(r[I.miles], 0) + '</td><td class="n">' + fmt(r[I.pax_t1], 0) + '</td><td class="n">' + fmt(r[I.fare_t0], 0) + ' → ' + fmt(r[I.fare_t1], 0) + ' $</td><td class="n">' + fmt(r[I.fare_mile_t0], 3) + ' → ' + fmt(r[I.fare_mile_t1], 3) + '</td><td>' + esc(name(r[I.carrier_lg_t1] || r[I.carrier_lg_t0])) + '</td></tr>';
         });
         h += '</table><p class="note">« — » : le marché n’est dans le tableau qu’à une prise. « ✈ Départ → Arrivée » ouvre la fiche d’un trajet.</p>';
       }

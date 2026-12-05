@@ -18,7 +18,7 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var CLOSED = {};                      // id -> true while closed by the person
-  var WINS = ['seed-badge', 'um-travel-cible', 'hub-up', 'um-fare-change', 'um-travel-route', 'um-fiche-win'];
+  var WINS = ['seed-badge', 'um-travel-cible', 'hub-up', 'um-fiche-win']; /* v21.43: « Départ → Arrivée » and « Variation T₀ → T₁ » now live at the top of the Fiche window; the window's × closes them */
   var LABEL = { 'seed-badge': 'État de la graine', 'um-travel-cible': 'Données de ciblage', 'hub-up': 'Aide de navigation',
     'um-fare-change': 'Variation T₀ → T₁', 'um-travel-route': 'Départ → Arrivée', 'um-fiche-win': 'Fiche' };
 

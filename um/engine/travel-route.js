@@ -74,7 +74,7 @@
   /* --- card --- */
   function render(a, b) {
     var A = airport(a), B = airport(b);
-    var h = '<div class="tr-h"><b>' + esc(a) + '</b> → <b>' + esc(b) + '</b>' +
+    var h = '<div class="tr-h"><b data-ap="' + esc(a) + '" role="button" tabindex="0" title="Montrer cet aéroport dans la scène">' + esc(a) + '</b> → <b data-ap="' + esc(b) + '" role="button" tabindex="0" title="Montrer cet aéroport dans la scène">' + esc(b) + '</b>' + /* v21.43: the codes point at their objects in the scene */
       '<span class="tr-sub">' + esc(A ? A.al : '') + ' → ' + esc(B ? B.al : '') + '</span></div>';
     var F = window.UM_TRAVEL_FARES, fr = fareRow(a, b);
     var miles = fr && fr.miles != null ? fr.miles : null;
