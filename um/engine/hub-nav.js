@@ -387,8 +387,9 @@
         const sm=g.querySelector('summary');
         if(sm&&!sm.querySelector('.um-gap-badge')) sm.insertAdjacentHTML('afterbegin','<span class="um-gap-badge">LACUNE / GAP</span>'); }
       /* 3. Fiche (lecture vivante) */
-      const dF=wrap('um-rg-fiche','Fiche · lecture',false,PL);
-      if(sFiche&&sFiche.parentNode!==dF) dF.appendChild(sFiche);
+      /* v21.41: one unified fiche, in its own window (hub-v2141.js); « Fiche · lecture » is no longer a second home for it */
+      const dF=window.__umFicheWin?null:wrap('um-rg-fiche','Fiche · lecture',false,PL);
+      if(dF&&sFiche&&sFiche.parentNode!==dF) dF.appendChild(sFiche);
       /* 4. pied collant : ▸ Autres / More (replié), puis les boutons des sous-groupes, toujours visibles */
       let foot=document.getElementById('um-rg-foot');
       if(!foot){ foot=document.createElement('div'); foot.id='um-rg-foot'; }
@@ -1055,6 +1056,7 @@
     paint(input,effState(key),label);
     input.addEventListener('click',function(e){
       e.preventDefault();
+      if(key==='2'&&window.__umSetClass2){ window.__umSetClass2(NEXT[stateOf('2')]); return; } /* v21.41: the whole Classe 2, sub-states cleared */
       if(!layerOf(key)){ cycle(key); return; }
       /* v21.40: one switch — a masked layer comes back visible; otherwise the usual cycle, then the layer follows */
       const el=layerEl(key);
@@ -1107,6 +1109,7 @@
     let box=document.getElementById('um-agg');
     if(!box){ box=document.createElement('div'); box.id='um-agg'; box.setAttribute('aria-label','Agrégats, trois états : visible, fantôme, masqué'); }
     if(box.parentNode!==host) host.insertBefore(box, host.firstChild);
+    const keepSS=document.getElementById('selStrip'); /* v21.41: kept across the bar's redraw */
     box.textContent=''; if(bar) bar.textContent='';
     const B=bar||box; /* v21.30: Classe 1 / 2 / 4, « toute la Classe 2 » and the ghost toggles live on the top bar */
     /* v21.29: Agrégats, compact. Collapsed by default under « Classe 2 · objets »; one click on this line opens everything it held
@@ -1163,7 +1166,11 @@
     const hideAll=document.createElement('button'); hideAll.type='button'; hideAll.id='um-hide-c2'; hideAll.textContent='Masquer toute la Classe 2';
     hideAll.addEventListener('click', function(){ setClass2('off'); });
     ghostAll.classList.add('um-vb'); hideAll.classList.add('um-vb');
-    B.appendChild(ghostAll); B.appendChild(hideAll); B.appendChild(gset);
+    /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32: « il ne doit plus y avoir aucun doublon »): « Fantôme toute la Classe 2 » and
+       « Masquer toute la Classe 2 » repeated the Classe 2 switch beside them (visible · fantôme · masqué). That switch now sets the
+       whole Classe 2 the same way (sub-states cleared); the two buttons are built but no longer placed. */
+    window.__umSetClass2=setClass2;
+    B.appendChild(gset);
     /* v21.27 (Éric, voice, 30 Nov 2026: the right panel holds only what is useful, reactive with the scene, no endless lists).
        The per-object list of every Class 2 of the system (v21.12, nested in v21.21) and the « Sans Classe 2 » list of every
        Class 1 (v21.21) are no longer drawn here. The Class 2 objects the scene shows are in « Classe 2 · objets » (#um-u-c2),
@@ -1187,6 +1194,8 @@
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
     row(B,'4','Classe 4 · '+(data.c4||'objet central'));
+    /* v21.41: in selection mode the selection's visibility (chips, fantôme, masquer, volume, réinitialiser) sits on this bar */
+    if(bar&&keepSS) bar.appendChild(keepSS);
     /* v21.30: the panel keeps only what is chosen among several (types, creations); empty, the block is not drawn. */
     box.classList.toggle('um-agg-empty',box.children.length<=1);
     if(window.__umPickSync) window.__umPickSync();
