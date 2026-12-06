@@ -17,7 +17,14 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  /* v21.44: the engine ties every listener added while a system runs to that run (engine.js, BOOT.ac) and drops it at the next
+     switch of system; these buttons and handlers live across systems, so their listeners carry their own signal (they were lost
+     after a change of universe: Fiche ▣, ↺ Fenêtres, ×, the fiche's drag, and every document handler of this file stopped answering). */
+  var KEEP = { signal: new AbortController().signal };
   var CLOSED = {};                      // id -> true while closed by the person
+  /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 39): a window closed by × stays closed until ↺ Fenêtres or its own button (for the visit;
+     a new page opens as before, so the Fiche's first opening on a Voyage floor, v21.43, is kept). */
+  function vue() { return !!(window.__umVue && window.__umVue.on()); }
   var WINS = ['seed-badge', 'um-travel-cible', 'hub-up', 'um-fiche-win']; /* v21.43: « Départ → Arrivée » and « Variation T₀ → T₁ » now live at the top of the Fiche window; the window's × closes them */
   var LABEL = { 'seed-badge': 'État de la graine', 'um-travel-cible': 'Données de ciblage', 'hub-up': 'Aide de navigation',
     'um-fare-change': 'Variation T₀ → T₁', 'um-travel-route': 'Départ → Arrivée', 'um-fiche-win': 'Fiche' };
@@ -51,13 +58,15 @@
     el.classList.add('um-hasx');
     var b = document.createElement('button'); b.type = 'button'; b.className = 'um-wx'; b.textContent = '×';
     b.title = 'Fermer · ↺ Fenêtres la rappelle'; b.setAttribute('aria-label', 'Fermer ' + (LABEL[id] || id));
-    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeWin(id); });
+    b.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeWin(id); }, KEEP);
     el.appendChild(b);
   }
   function closeWin(id) { CLOSED[id] = true; var el = $(id); if (el) el.classList.add('um-closed'); paintReopen(); }
   function openWin(id) { delete CLOSED[id]; var el = $(id); if (el) el.classList.remove('um-closed'); paintReopen(); }
   function reopenAll() { Object.keys(CLOSED).forEach(openWin); var fw = $('um-fiche-win'); if (fw) fw.hidden = false; paintReopen(); }
-  window.__umWin = { close: closeWin, open: openWin, reopenAll: reopenAll, closed: function () { return Object.keys(CLOSED); } };
+  /* v21.44: a window added by a later version (or found floating over the scene without a close of its own) is registered here. */
+  function addWin(id, label) { if (!id || WINS.indexOf(id) >= 0) return; WINS.push(id); if (label) LABEL[id] = label; var el = $(id); if (el) addX(el, id); }
+  window.__umWin = { close: closeWin, open: openWin, reopenAll: reopenAll, add: addWin, wins: function () { return WINS.slice(); }, closed: function () { return Object.keys(CLOSED); } };
 
   var reopen = null, ftg = null;
   function readouts() { var r = document.querySelector('header .readouts'); return r; }
@@ -68,12 +77,12 @@
     if (!ftg) {
       ftg = document.createElement('button'); ftg.type = 'button'; ftg.id = 'um-fiche-tg'; ftg.textContent = 'Fiche ▣';
       ftg.title = 'La fiche unifiée : ouvrir / fermer'; ftg.setAttribute('aria-pressed', 'false');
-      ftg.addEventListener('click', function () { var w = $('um-fiche-win'); if (!w) return; if (w.hidden || CLOSED['um-fiche-win']) { w.hidden = false; openWin('um-fiche-win'); } else closeWin('um-fiche-win'); syncFtg(); });
+      ftg.addEventListener('click', function () { var w = $('um-fiche-win'); if (!w) return; if (w.hidden || CLOSED['um-fiche-win']) { w.hidden = false; openWin('um-fiche-win'); } else closeWin('um-fiche-win'); syncFtg(); }, KEEP);
       (tgR && tgR.parentNode === r ? tgR : r.lastChild).insertAdjacentElement('afterend', ftg);
     }
     if (!reopen) {
       reopen = document.createElement('button'); reopen.type = 'button'; reopen.id = 'um-reopen'; reopen.hidden = true;
-      reopen.addEventListener('click', reopenAll);
+      reopen.addEventListener('click', reopenAll, KEEP);
       ftg.insertAdjacentElement('afterend', reopen);
     }
   }
@@ -111,13 +120,13 @@
       var r = el.getBoundingClientRect(); on = true; sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
       el.dataset.moved = '1';      el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = ox + 'px'; el.style.top = oy + 'px';
       handle.setPointerCapture(e.pointerId);
-    });
+    }, KEEP);
     handle.addEventListener('pointermove', function (e) {
       if (!on) return;
       var x = Math.max(0, Math.min(innerWidth - 60, ox + e.clientX - sx)), y = Math.max(0, Math.min(innerHeight - 30, oy + e.clientY - sy));
       el.style.left = x + 'px'; el.style.top = y + 'px';
-    });
-    handle.addEventListener('pointerup', function () { on = false; });
+    }, KEEP);
+    handle.addEventListener('pointerup', function () { on = false; }, KEEP);
   }
   /* below the bars, left of the objects panel, never over the controls; once moved by hand it stays where it was put */
   function place() {
@@ -137,7 +146,9 @@
     if (!win) return;
     var s = selSig(), tc = $('tr-card'), trip = tc && !tc.hidden ? tc.textContent.slice(0, 80) : '';
     if (lastSel === null || (s.split('@')[1] || '') !== (lastSel.split('@')[1] || '')) { lastSel = s; lastTrip = trip; return; } /* a new system: its default is not a choice */
-    if ((s && s !== lastSel) || (trip && trip !== lastTrip)) { place(); win.hidden = false; openWin('um-fiche-win'); }
+    /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 39): closed by × = stays closed (only Fiche ▣ or ↺ Fenêtres bring it back);
+       in the Vue pleine nothing opens by itself, so the system stays visible while buttons are pushed. */
+    if (((s && s !== lastSel) || (trip && trip !== lastTrip)) && !CLOSED['um-fiche-win'] && !vue()) { place(); win.hidden = false; }
     lastSel = s; lastTrip = trip;
     var w = $('um-fiche-what'); if (w) w.textContent = trip ? '· trajet + objet' : '';
     syncFtg();
@@ -154,14 +165,14 @@
       var A = window.__umAggState, ids = selIds(); if (!A || !ids.length) return;
       var all = ids.every(function (i) { return A.get('2:' + i) === 'off'; });
       ids.forEach(function (i) { A.set('2:' + i, all ? 'on' : 'off'); }); paintSelV();
-    });
+    }, KEEP);
     var v = document.createElement('span'); v.className = 'um-selv'; v.title = 'Volume de la sélection (× 1,25 par pas)';
     v.innerHTML = '<span>Volume</span><button type="button" id="selVolMinus" aria-label="Contracter la sélection">−</button><b id="selVolNum">×1.00</b><button type="button" id="selVolPlus" aria-label="Dilater la sélection">+</button>';
-    v.querySelector('#selVolMinus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1 / 1.25); paintSelV(); });
-    v.querySelector('#selVolPlus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1.25); paintSelV(); });
+    v.querySelector('#selVolMinus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1 / 1.25); paintSelV(); }, KEEP);
+    v.querySelector('#selVolPlus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1.25); paintSelV(); }, KEEP);
     (g || r).insertAdjacentElement('afterend', hide);
     hide.insertAdjacentElement('afterend', v);
-    if (r) r.addEventListener('click', function () { setTimeout(paintSelV, 0); });
+    if (r) r.addEventListener('click', function () { setTimeout(paintSelV, 0); }, KEEP);
   }
   function paintSelV() {
     var n = $('selVolNum'); if (n && window.__umSelVol) { var x = window.__umSelVol(); n.textContent = '×' + (x >= 10 ? x.toFixed(1) : x.toFixed(2)); }
@@ -177,6 +188,6 @@
     WINS.forEach(function (id) { var el = $(id); if (!el) return; if (id !== 'um-fiche-win') addX(el, id); if (CLOSED[id]) el.classList.add('um-closed'); });
     autoOpen(); paintSelV(); paintReopen();
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick, KEEP); else tick();
   setInterval(tick, 600);
 })();

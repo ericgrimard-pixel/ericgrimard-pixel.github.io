@@ -468,6 +468,8 @@ const S={
   obsC2:null,
   selVol:1,selGhost:1 /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
+/* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
+if(GC&&Array.isArray(DATA.layersOn))DATA.layersOn.forEach(k=>{S.layers[k]=true});
 const eff=k=>{
   if(S.mode==='fourier'&&k>=3&&k<=8)return FOURIER_LINES[k-3];
   if(k===9&&S.mode==='fourier')return 'km';
@@ -912,14 +914,14 @@ function microSpacing(){
   MOFF1.fill(0);MOFF2.fill(0);MOFF4.fill(0);const q=new THREE.Vector3();
   [S.T0,S.T1].forEach((d,ti)=>{
     const P=[],R=[],M=[],ref=[];
-    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;const b=(i*2+ti)*10;mpos(VR[b],VR[b+1],VR[b+2],q);P.push({x:q.x,y:q.y,z:q.z});R.push(.1*MS*DENS/S.exp);M.push(1);ref.push([MOFF1,i,q.clone()])}
+    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;if(LAZY1&&!lazyOn(i))continue;const b=(i*2+ti)*10;mpos(VR[b],VR[b+1],VR[b+2],q);P.push({x:q.x,y:q.y,z:q.z});R.push(.1*MS*DENS/S.exp);M.push(1);ref.push([MOFF1,i,q.clone()])}
     for(let c=0;c<NC;c++){if(!CP[c*F+d])continue;const b=(c*2+ti)*10;mpos(CVR[b],CVR[b+1],CVR[b+2],q);P.push({x:q.x,y:q.y,z:q.z});R.push(.2*MS*DENS/S.exp);M.push(8);ref.push([MOFF2,c,q.clone()])}
     if(REL.n4[ti]){const b=ti*10;mpos(MC4[b],MC4[b+1],MC4[b+2],q);P.push({x:q.x,y:q.y,z:q.z});R.push(C4O.R*MS/S.exp);M.push(64);ref.push([MOFF4,0,q.clone()])}
     const nd=P.length;
     for(let z=0;z<5;z++){if(!C3ON[z])continue;const t=C3T[z];mpos(t,t,t,q);P.push({x:q.x,y:q.y,z:q.z});R.push(.3*MS/S.exp);M.push(0)}
     P.push({x:0,y:0,z:0});R.push(C4O.R/S.exp);M.push(0);
     const lim=mR(3)+.1;
-    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;const p=posOf(V,j),b=(i*2+ti)*3,x=p[0]+OFF1[b],z=p[2]+OFF1[b+2],rr=.1*DENS/S.exp;if(Math.hypot(x,z)-rr<lim){P.push({x,y:p[1]+OFF1[b+1],z});R.push(rr);M.push(0)}}
+    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;if(LAZY1&&!lazyOn(i))continue;const p=posOf(V,j),b=(i*2+ti)*3,x=p[0]+OFF1[b],z=p[2]+OFF1[b+2],rr=.1*DENS/S.exp;if(Math.hypot(x,z)-rr<lim){P.push({x,y:p[1]+OFF1[b+1],z});R.push(rr);M.push(0)}}
     for(let c=0;c<NC;c++){const qd=c*F+d;if(!CP[qd])continue;const p=posOf(CV,qd),b=(c*2+ti)*3,x=p[0]+OFF2[b],z=p[2]+OFF2[b+2],rr=.2*DENS/S.exp;if(Math.hypot(x,z)-rr<lim){P.push({x,y:p[1]+OFF2[b+1],z});R.push(rr);M.push(0)}}
     relaxPts(P,R,M,nd,S.exp>=1?30:6,{inner:true,r1:mR(3),y1:Math.abs(mY(1))}); /* rev. 23.19: stay inside the microcosm; do not push out to the chamber wall */
     for(let k=0;k<nd;k++){const [OF,idx,p]=ref[k],b=(idx*2+ti)*3;OF[b]=P[k].x-p.x;OF[b+1]=P[k].y-p.y;OF[b+2]=P[k].z-p.z}
@@ -1439,7 +1441,7 @@ function buildShortGhost(){
   copyN[1]={};copyN[2]={};
   const aggOf=(k,i)=>{try{return (window.__umAgg&&__umAgg.of)?__umAgg.of(k,i):'on'}catch(e){return 'on'}};
   const hostOn=k=>!(S.gHostK)||S.gHostK[k]!==false;
-  for(let i=0;i<N1;i++){const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(1))))continue;if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
+  for(let i=0;i<N1;i++){const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(1))))continue;if(LAZY1&&!lazyOn(i))continue;if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
     if(HUBW&&TK[i]&&TK[i].floor&&window.UM_CARDINAL&&UM_CARDINAL[TK[i].floor])continue;
     const n=drop(1,i,sgAt(i,0),sgAt(i,1),j0*10,j1*10);copyN[1][i]=n;c1n+=n}
   for(let ci=0;ci<NC;ci++){const j0=ci*F+d0,j1=ci*F+d1;if(!CP[j0]||!CP[j1])continue;const st=aggOf(2,ci);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(2))))continue;
@@ -1460,6 +1462,7 @@ function buildShortGhost(){
   syncGhostGap(false);publishGhostMetrics();
 }
 function sgFrame(){
+  if(LAZY1){const k=lazyKey();if(k!==lazySig){lazySig=k;scheduleSpacing(true);dirty=true}} /* v21.44: the called routes are spaced (canon: no overlap) and their trails follow the selection */
   if(TWO&&S.sghost&&Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.004)buildShortGhost(); /* v20.84: the trail follows the run and the slider */
   const on=TWO&&SGREP.n>0&&(!!S.sghost||!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost')))&&S.layers.c1!==false;SGREP.group.visible=on;if(!on)return;
   const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
@@ -1478,6 +1481,27 @@ function inSelObs(kind,idx){
   if(kind===1)for(const k of S.pickSet){if(k.charAt(0)!=='2')continue;const c=CARDS[+k.slice(2)];if(c&&c.mset&&c.mset.has(idx))return true}
   return false;
 }
+/* v21.44 (Éric, voice, 5 Dec 2026, 14 h 47): « the routes … our basic Class 1 object … only called and made obvious once the
+   selection is done, because this extra layer is too heavy to be constantly displayed. » A floor marked lazyC1 (Voyage · routes)
+   draws a Class 1 only when a selection calls it: the object itself picked or in focus, a picked / focused / observed Class 2
+   it belongs to, the net or the dance. The mathematics is untouched: every Class 1 still counts in Classes 2, 3 and 4. */
+const LAZY1=!!(GC&&DATA.lazyC1);
+function lazyOn(i){
+  if(S.pickSet&&S.pickSet.has('1:'+i))return true;
+  if(inSelObs(1,i))return true;
+  const f=S.focus;if(f){if(f.kind===1&&f.idx===i)return true;if(f.kind===2&&CARDS[f.idx]&&CARDS[f.idx].mset.has(i))return true}
+  const s=S.sel;if(s&&s.kind===2&&CARDS[s.idx]&&CARDS[s.idx].mset.has(i))return true;
+  if(S.obsC2!=null&&CARDS[S.obsC2]&&CARDS[S.obsC2].mset.has(i))return true;
+  return NET.has(i)||ACT.has(i);
+}
+let lazySig='';
+function lazyKey(){return [...(S.pickSet||[])].join(',')+'|'+(S.focus?S.focus.kind+':'+S.focus.idx:'')+'|'+(S.sel?S.sel.kind+':'+S.sel.idx:'')+'|'+S.obsC2+'|'+NET.size+'|'+ACT.size}
+/* v21.44 (Éric, voice, 5 Dec 2026, 14 h 48): « once a selection is made, the result has to be obvious, like 30 % more obvious
+   than the rest of what is displayed, so the user can observe the various airlines and routes he can move across. »
+   On the Voyage floors, what is not selected stays at 1 ÷ 1.3 of the selection (it used to fall to 0.12): the selection is
+   30 % more visible and the rest stays readable. The other universes keep their 0.12 (v21.27). */
+const TRAVELSYS=String(SYS.id).indexOf('travel')===0;
+const RESTDIM=TRAVELSYS?1/1.3:.12;
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
@@ -1811,24 +1835,24 @@ window.__umNetApi=id=>{
 function focusDim(o){
   let d=focusDim0(o);
   if(o.kind===1){
-    if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,.12);
-    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:.16;
+    if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,RESTDIM);
+    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:(TRAVELSYS?RESTDIM:.16);
   }
   if(o.kind!==1&&o.kind!==2)return d;
-  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,.12); /* v21.27: every selected object and its members stay lit */
+  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,RESTDIM); /* v21.27: every selected object and its members stay lit */
   if(S.obsC2==null)return d;
   const card=CARDS[S.obsC2];
   if(o.kind===2&&o.idx===S.obsC2)return d;
   if(o.kind===1&&card&&card.mset&&card.mset.has(o.idx))return d;
-  return Math.min(d,.12);
+  return Math.min(d,RESTDIM);
 }
 function focusDim0(o){
   if(!S.focus)return 1;
   const f=S.focus;
   if(f.kind===o.kind&&f.idx===o.idx)return 1;
-  if(f.kind===2&&o.kind===1&&CARDS[f.idx].mset.has(o.idx))return .8;
-  if(f.kind===1&&o.kind===2&&CARDS[o.idx].mset.has(f.idx))return .8;
-  return .12;
+  if(f.kind===2&&o.kind===1&&CARDS[f.idx].mset.has(o.idx))return TRAVELSYS?1:.8;
+  if(f.kind===1&&o.kind===2&&CARDS[o.idx].mset.has(f.idx))return TRAVELSYS?1:.8;
+  return RESTDIM;
 }
 let bloomLevel=0,bloomPrev=0,bloomT0=0;
 function bloomK(depth){
@@ -1872,6 +1896,7 @@ function applyObj(o,d0,d1,t,dt){
   if(!(p0||p1)||(!forced&&!layerOn(o))){o.root.visible=false;o.cur=null;return}
   const aggSt=window.__umAgg&&__umAgg.of?__umAgg.of(o.kind,o.idx):'on';
   if(aggSt==='off'||aggSt==='ghost'){o.root.visible=false;o.cur=null;return}
+  if(LAZY1&&!isC&&!lazyOn(o.idx)){o.root.visible=false;o.cur=null;return} /* v21.44: drawn only once a selection calls it */
   let bk=1;
   if(SYS.id==='world'&&isC){ if(!forced) bk=bloomK(cardBloom(o.idx)); }
   else if(SYS.id==='world'&&TK[o.idx]&&TK[o.idx].bloom) bk=bloomK(TK[o.idx].bloom);
@@ -2003,7 +2028,8 @@ function spacingTakes(){
   [S.T0,S.T1].forEach((d,ti)=>{
     const P=[],R=[],M=[],ref=[];
     const gap=SYS.id==='world'?1.7:1; /* World doors must clear each other's hit sphere from the opening angle */
-    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;const p=posOf(V,j);P.push({x:p[0],y:p[1],z:p[2]});R.push(.1*DENS*gap);M.push(1);ref.push([OFF1,i,p])}
+    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;if(LAZY1&&!lazyOn(i))continue; /* v21.44: a route not called is not drawn, so it is not spaced */
+      const p=posOf(V,j);P.push({x:p[0],y:p[1],z:p[2]});R.push(.1*DENS*gap);M.push(1);ref.push([OFF1,i,p])}
     for(let c=0;c<NC;c++){const q=c*F+d;if(!CP[q])continue;const p=posOf(CV,q);P.push({x:p[0],y:p[1],z:p[2]});R.push(.2*DENS*gap);M.push(8);ref.push([OFF2,c,p])}
     const nd=P.length;
     C3.forEach(g=>{P.push({x:g.position.x,y:g.position.y,z:g.position.z});R.push(.3);M.push(0)});
@@ -3026,6 +3052,8 @@ window.__umGhostClass={
   setOn:function(k,v){S.gHostK[k]=!!v;if(k===4)S.layers.c4gh=!!v;buildShortGhost();syncGhostUI();dirty=true;},
   setVol:function(k,v){S.gvolK[k]=Math.max(.05,Math.min(16,v));buildShortGhost();dirty=true;}
 };
+/* v21.44: how lit an object is (1 = fully; the rest of a Voyage selection stands at 1 ÷ 1.3), and whether a lazy route is called */
+window.__umDimOf=function(kind,idx){const o=kind===1?O1[idx]:kind===2?O2[idx]:null;return o?{dim:+focusDim(o).toFixed(4),shown:!!o.root.visible,lazy:LAZY1}:null};
 window.__umProbe=function(){
   const vis=[];
   const pack=(o,name,floor)=>{

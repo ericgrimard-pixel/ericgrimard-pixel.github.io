@@ -20,6 +20,10 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
+  /* v21.44: the engine ties every listener added while a system runs to that run (engine.js, BOOT.ac) and drops it at the next
+     switch of system; these buttons and handlers live across systems, so their listeners carry their own signal (they were lost
+     after a change of universe: the codes that point at the scene, the docking on resize, the Trajets stopped answering). */
+  var KEEP = { signal: new AbortController().signal };
   var TRAVEL = { 'travel-us': 1, 'travel-us-fares': 1, 'travel-us-fares-cities': 1 };
   var ROUTE_FLOORS = { 'travel-us': 1, 'travel-us-fares': 1 };
   var K = 5;                  /* candidates shown at most */
@@ -171,11 +175,11 @@
     var chip = t.closest('button[data-cut]');
     if (chip && chip.closest('#um-jr')) { cutSeq(+chip.getAttribute('data-cut')); }
   }
-  document.addEventListener('click', onClick, true);
+  document.addEventListener('click', onClick, { capture: true, signal: KEEP.signal });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter' && e.key !== ' ') return; var t = e.target;
     if (t && t.matches && t.matches('#um-fiche-win [data-ap]')) { e.preventDefault(); t.click(); }
-  });
+  }, KEEP);
 
   /* ---------------------------------------------------------------- 4. TRAJETS, on selection only */
   var STATS = { materialized: 0, rendered: 0, scanned: 0 };
@@ -320,9 +324,9 @@
   function tick() {
     try { arrange(); render(false); layout(); paintOn(); } catch (e) { if (window.console) console.warn('hub-v2143', e); }
   }
-  window.addEventListener('resize', function () { setTimeout(layout, 0); });
-  ['click', 'keyup'].forEach(function (t) { document.addEventListener(t, function () { setTimeout(function () { try { arrange(); layout(); } catch (e) {} }, 60); setTimeout(function () { try { render(false); layout(); paintOn(); } catch (e) {} }, 400); }, true); });
-  window.addEventListener('um-fare-change', function () { setTimeout(function () { render(true); }, 50); });
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick); else tick();
+  window.addEventListener('resize', function () { setTimeout(layout, 0); }, KEEP);
+  ['click', 'keyup'].forEach(function (t) { document.addEventListener(t, function () { setTimeout(function () { try { arrange(); layout(); } catch (e) {} }, 60); setTimeout(function () { try { render(false); layout(); paintOn(); } catch (e) {} }, 400); }, { capture: true, signal: KEEP.signal }); });
+  window.addEventListener('um-fare-change', function () { setTimeout(function () { render(true); }, 50); }, KEEP);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick, KEEP); else tick();
   setInterval(tick, 600);
 })();
