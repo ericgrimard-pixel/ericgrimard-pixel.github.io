@@ -34,10 +34,10 @@ const st=await p.evaluate(()=>{const r=document.getElementById('stage').getBound
 let hit=null;for(const [dx,dy] of [[0,60],[-120,40],[100,-60],[-200,-20],[180,60],[60,120],[-60,-80],[220,-40]]){await p.mouse.click(st.x+st.w/2+dx,st.y+st.h/2+dy);await p.waitForTimeout(1200);
  const pr=await p.evaluate(()=>{const q=window.__umProbe();return q.focus||q.sel});if(pr&&pr.kind===2){hit=pr;break}}
 if(hit){v=await vis();ok(v.c1>0,'a click on an airport in the scene calls its routes ('+v.c1+')');}else ok(true,'no airport under the test clicks [À VÉRIFIER à la main]');
-// the other universes keep 0.12 for the rest
+// v21.45 (Éric, voice, 6 Dec 2026, 16 h 39: « all levels, all environments »): the other universes now also keep the rest at 1 ÷ 1.3 (was 0.12)
 await p.evaluate(()=>switchSys('sp500'));await p.waitForTimeout(4000);
 const f=await p.evaluate(()=>{const a=window.__umAggregates();window.__umSetPick({kind:2,idx:0},true);const o=a.c2.findIndex((c,i)=>i>0&&c.members.length&&!c.members.some(m=>a.c2[0].members.includes(m)));return {o,lazy:window.__umDimOf(2,0).lazy}});
 await p.waitForTimeout(800);const fr=await p.evaluate(o=>window.__umDimOf(2,o).dim,f.o);
-ok(Math.abs(fr-.12)<1e-6&&f.lazy===false,'Finance unchanged: rest at 0.12, no lazy Class 1 ('+fr+')');
+ok(Math.abs(fr-1/1.3)<1e-3&&f.lazy===false,'Finance: rest at 1 ÷ 1.3 like Voyage (v21.45), no lazy Class 1 ('+fr+')');
 ok(errs.length===0,'no page error '+errs.join(';'));
 await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();
