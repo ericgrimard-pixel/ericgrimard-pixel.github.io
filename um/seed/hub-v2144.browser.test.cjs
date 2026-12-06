@@ -10,6 +10,8 @@ const shown=p=>p.evaluate(()=>{const out=[];const st=document.getElementById('st
  [document.body,document.querySelector('.app'),document.querySelector('header'),document.getElementById('right')].forEach(h=>[...h.children].forEach(c=>{if(/SCRIPT|STYLE|LINK|CANVAS/.test(c.tagName)||c.tagName==='HEADER'||c.id==='stage')return;const ps=getComputedStyle(c).position;if(ps==='fixed'||ps==='absolute'||c.id==='left'||c.id==='right')cands.push(c)}));
  ['seed-badge'].forEach(id=>{const e=document.getElementById(id);if(e)cands.push(e)});
  cands.forEach(c=>{if(c.getClientRects().length&&getComputedStyle(c).display!=='none'&&getComputedStyle(c).visibility!=='hidden'){const r=c.getBoundingClientRect();if(r.width>=30&&r.height>=14)out.push(c.id||c.tagName)}});return [...new Set(out)]});
+// v21.45: in the minimal Vue pleine these buttons are hidden; the v21.44 mechanism is still checked by a DOM click
+const jc=(p,sel)=>p.evaluate(s=>document.querySelector(s).click(),sel);
 const stage=p=>p.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}});
 for(const fl of ['travel-us-fares','health','sp500']){
 const ctx=await b.newContext({viewport:{width:1500,height:950}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -22,15 +24,15 @@ ok(s.length===0,fl+' Vue pleine: nothing over or beside the scene ('+s.join(',')
 // push buttons and click the system: nothing comes back
 const st=await stage(p);const cx=st.x+st.w/2,cy=st.y+st.h/2;const back=[];
 const acts=[['click',()=>p.mouse.click(cx-100,cy+30)],['click 2',()=>p.mouse.click(cx+90,cy-50)],['double-click',()=>p.mouse.dblclick(cx-100,cy+30)],
- ['volume +',()=>p.click('#volPlus')],['play',()=>p.click('#play')],['play again',()=>p.click('#play')],['Variations box',()=>p.evaluate(()=>{const c=document.querySelector('#um-varbar input[type=checkbox]');c.click();c.click()})],
- ['universe Finance',()=>p.click('#um-universes [data-universe="finance"]')],['universe back',()=>p.goto(URL+'#'+fl)]];
+ ['volume +',()=>p.click('#volPlus')],['play',()=>jc(p,'#play')],['play again',()=>jc(p,'#play')],['Variations box',()=>p.evaluate(()=>{const c=document.querySelector('#um-varbar input[type=checkbox]');c.click();c.click()})],
+ ['universe Finance',()=>jc(p,'#um-universes [data-universe="finance"]')],['universe back',()=>p.goto(URL+'#'+fl)]];
 for(const [n,f] of acts){await f();await p.waitForTimeout(n.startsWith('universe')?4500:1000);const x=await shown(p);if(x.length)back.push(n+':'+x.join('+'))}
 ok(back.length===0,fl+' while pushing buttons, no panel came back '+back.join(' | '));
 ok(await p.evaluate(()=>window.__umVue.on()),fl+' still in Vue pleine after the actions');
 // a panel's own button brings back that one panel
-await p.click('#um-fiche-tg');await p.waitForTimeout(600);s=await shown(p);ok(s.length===1&&s[0]==='um-fiche-win',fl+' Fiche ▣ in Vue pleine brings back the fiche only ('+s.join(',')+')');
-await p.click('#tgL');await p.waitForTimeout(600);s=await shown(p);ok(s.includes('left'),fl+' Attributs brings back the icons column');
-if(!s0.includes('um-fiche-win')){await p.click('#um-fiche-tg');await p.waitForTimeout(600);ok(!(await shown(p)).includes('um-fiche-win'),fl+' Fiche ▣ again closes it (it was not open before the Vue pleine)')}
+await jc(p,'#um-fiche-tg');await p.waitForTimeout(600);s=await shown(p);ok(s.length===1&&s[0]==='um-fiche-win',fl+' Fiche ▣ in Vue pleine brings back the fiche only ('+s.join(',')+')');
+await jc(p,'#tgL');await p.waitForTimeout(600);s=await shown(p);ok(s.includes('left'),fl+' Attributs brings back the icons column');
+if(!s0.includes('um-fiche-win')){await jc(p,'#um-fiche-tg');await p.waitForTimeout(600);ok(!(await shown(p)).includes('um-fiche-win'),fl+' Fiche ▣ again closes it (it was not open before the Vue pleine)')}
 // second press gives back what was there before
 await p.click('#um-vue');await p.waitForTimeout(900);s=await shown(p);
 ok(s0.every(id=>s.includes(id)),fl+' second press gives back the panels ('+s.join(',')+')');

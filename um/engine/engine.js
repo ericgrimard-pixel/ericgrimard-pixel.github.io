@@ -1501,7 +1501,11 @@ function lazyKey(){return [...(S.pickSet||[])].join(',')+'|'+(S.focus?S.focus.ki
    On the Voyage floors, what is not selected stays at 1 ÷ 1.3 of the selection (it used to fall to 0.12): the selection is
    30 % more visible and the rest stays readable. The other universes keep their 0.12 (v21.27). */
 const TRAVELSYS=String(SYS.id).indexOf('travel')===0;
-const RESTDIM=TRAVELSYS?1/1.3:.12;
+/* v21.45 (Éric, voice, 6 Dec 2026, 16 h 39: « make sure the latest adjustments are implemented on all levels, in all
+   environments »): the selection 30 % more visible now holds in every universe (Finance, Art, Santé, Sport, Voyage), not only
+   on the Voyage floors. TRAVELSYS stays (nothing removed); SEL30 extends its lighting rule to every system. */
+const SEL30=true;
+const RESTDIM=(TRAVELSYS||SEL30)?1/1.3:.12;
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
@@ -1836,7 +1840,7 @@ function focusDim(o){
   let d=focusDim0(o);
   if(o.kind===1){
     if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,RESTDIM);
-    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:(TRAVELSYS?RESTDIM:.16);
+    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:((TRAVELSYS||SEL30)?RESTDIM:.16);
   }
   if(o.kind!==1&&o.kind!==2)return d;
   if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,RESTDIM); /* v21.27: every selected object and its members stay lit */
@@ -1850,8 +1854,8 @@ function focusDim0(o){
   if(!S.focus)return 1;
   const f=S.focus;
   if(f.kind===o.kind&&f.idx===o.idx)return 1;
-  if(f.kind===2&&o.kind===1&&CARDS[f.idx].mset.has(o.idx))return TRAVELSYS?1:.8;
-  if(f.kind===1&&o.kind===2&&CARDS[o.idx].mset.has(f.idx))return TRAVELSYS?1:.8;
+  if(f.kind===2&&o.kind===1&&CARDS[f.idx].mset.has(o.idx))return (TRAVELSYS||SEL30)?1:.8;
+  if(f.kind===1&&o.kind===2&&CARDS[o.idx].mset.has(f.idx))return (TRAVELSYS||SEL30)?1:.8;
   return RESTDIM;
 }
 let bloomLevel=0,bloomPrev=0,bloomT0=0;
@@ -3052,7 +3056,7 @@ window.__umGhostClass={
   setOn:function(k,v){S.gHostK[k]=!!v;if(k===4)S.layers.c4gh=!!v;buildShortGhost();syncGhostUI();dirty=true;},
   setVol:function(k,v){S.gvolK[k]=Math.max(.05,Math.min(16,v));buildShortGhost();dirty=true;}
 };
-/* v21.44: how lit an object is (1 = fully; the rest of a Voyage selection stands at 1 ÷ 1.3), and whether a lazy route is called */
+/* v21.44: how lit an object is (1 = fully; the rest of a selection stands at 1 ÷ 1.3, every universe since v21.45), and whether a lazy route is called */
 window.__umDimOf=function(kind,idx){const o=kind===1?O1[idx]:kind===2?O2[idx]:null;return o?{dim:+focusDim(o).toFixed(4),shown:!!o.root.visible,lazy:LAZY1}:null};
 window.__umProbe=function(){
   const vis=[];

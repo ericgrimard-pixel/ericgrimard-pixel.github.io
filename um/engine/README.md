@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.44
+# MANIFESTATION ENGINE — Hub v21.45
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44`. Next free number: `v21.45`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45`. Next free number: `v21.46`.
+
+## Ce qui est nouveau en v21.45
+
+Éric, voix, 6 déc 2026, 16 h 39 (Toronto) : « when we click on full view we should have the full screen with the system, and the only visible layer on top is the volume and the classes of objects and the variation panel. We need to minimalize when we go in full view, to only have access to what is directly a way to tweak the system. » Puis : « make sure that the latest adjustments were implemented on all levels, in all environments. »
+
+- **⛶ Vue pleine minimale** (`hub-v2145.js`, nouveau ; `hub-v2144.js` inchangé) : en Vue pleine, la scène prend tout l'écran (`#stage` fixe, plein écran) et la seule couche au-dessus est : la rangée **Volume** (Classe 1 · Classe 2 · Fantôme · Tout, − / curseur / + / facteur), le panneau **Variations** (`#um-varbar` : classes d'objets, ○ sélection, fantômes, Classe 4) et le bouton **⛶** pour revenir (touche `\` aussi). Tout le reste de l'en-tête (univers, Invitation, titre et menu de système, transport T₀ / T₁, rangée Fourier · Libre · Fantôme, Outils, Attributs / Objets / Fiche, lectures, bande de sélection, état de la graine) est caché le temps de la Vue pleine et revient tel quel au second appui. Règle par CSS seulement, sous `body.um-vue`, la même dans tous les univers (Finance, Art, Santé, Sport, Voyage). Rien n'est retiré.
+- **Sélection 30 % plus visible dans tous les univers** (`engine.js`, `SEL30`) : la règle de v21.44 (`RESTDIM` = 1 ÷ 1,3 au lieu de 0,12 ; membres du focus pleinement allumés ; filet à 1 ÷ 1,3 au lieu de 0,16) vaut maintenant pour Finance, Art, Santé, Sport et Voyage. `TRAVELSYS` est gardé.
+- Les « routes en Classe 1 sur sélection » (`DATA.lazyC1`) restent propres à l'étage Voyage · routes : ce sont des données de trajets ; un autre étage le prend en posant `lazyC1` dans ses données.
+- Tests : `seed/hub-v2145.browser.test.cjs` (nouveau, cinq univers) ; `seed/hub-v2144.browser.test.cjs` ajusté pour cliquer par le DOM les boutons que la Vue pleine minimale cache (le mécanisme v21.44 reste vérifié tel quel).
 
 ## Ce qui est nouveau en v21.44
 
