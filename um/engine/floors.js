@@ -265,7 +265,8 @@
   if(trav&&trav.data){ addFloor({id:'travel-us', name:'Voyage', level:'silo', parent:'world', children:[], n:trav.data.t.length, source:'travel-us'}); if(!by.world.children.includes('travel-us')) by.world.children.push('travel-us'); }
   /* v21.36 (Éric, voice, 3–4 Dec 2026: « the common denominator for the travel environment … it's the only thing »): fares floors under Voyage,
      placed by fare per passenger (X), fare per mile (Y), passengers per day (Z). Cities now (DOT Table 1); airports when lib-travel-us-fares.js is loaded (DOT Table 1a). */
-  ['travel-us-fares-cities','travel-us-fares'].forEach(function(fid){ const tf=sys(fid); if(!tf||!tf.data||!by['travel-us']) return;
+  /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 47): the routes, Class 1 of Voyage, a floor under Voyage beside the airports and the cities */
+  ['travel-us-fares-cities','travel-us-fares','travel-us-routes'].forEach(function(fid){ const tf=sys(fid); if(!tf||!tf.data||!by['travel-us']) return;
     addFloor({id:fid, name:tf.name, level:'index', parent:'travel-us', children:[], n:tf.data.t.length, source:fid});
     if(!by['travel-us'].children.includes(fid)) by['travel-us'].children.push(fid); });
   const ZONE_NAME={
