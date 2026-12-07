@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.45
+# MANIFESTATION ENGINE — Hub v21.46
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45`. Next free number: `v21.46`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46`. Next free number: `v21.47`.
+
+## Ce qui est nouveau en v21.46
+
+Éric, voix, 6 déc 2026, 16 h 58 – 16 h 59 (Toronto), relayé par Grok : « Les deux options de l'univers Sport sont FIFA et la Ligue nationale de hockey (LNH). Dans la vue galaxie, ces deux objets sont presque invisibles. » Demandé : quand on ouvre Sport, FIFA et LNH nettement visibles et faciles à distinguer.
+
+- **Sport seulement** (`engine.js`, `SPORTSYS`, `SPORTDOOR` = 4, `SPORTTAG`) : chaque objet-porte de Classe 1 de l'étage Sport (LNH, Football · 13 ligues) est dessiné 4 fois plus grand (taille de la Classe 4 centrale) dans `applyMeshVol` ; `R` du canon inchangé (affichage seulement, la sonde rapporte toujours 0,1). Chacun porte une étiquette de nom au-dessus de lui (`o.ntag`), toujours lisible, dans sa couleur propre (LNH `#a6dcff`, Football `#9be39b`) ; ses arêtes prennent la même couleur, sauf quand il est sélectionné (l'or de la sélection garde la priorité). Faces : couleur des données, inchangée.
+- Crochet de test `window.__umSportTags()`.
+- Tests : `seed/hub-v2146.browser.test.cjs` (nouveau).
 
 ## Ce qui est nouveau en v21.45
 
