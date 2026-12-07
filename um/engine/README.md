@@ -1,6 +1,18 @@
-# MANIFESTATION ENGINE — Hub v21.46
+# MANIFESTATION ENGINE — Hub v21.47
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46`. Next free number: `v21.47`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47`. Next free number: `v21.48`.
+
+## Ce qui est nouveau en v21.47
+
+Éric, voix, 7 déc 2026, 16 h 21 (clarification, note 1XNjq9tq…, qui prévaut sur la note du 6 déc. 20 h 17) et 16 h 23 (ordre de pousser si tous les tests passent), Toronto.
+
+1. **Sport — six objets uniques, sans Classe 2.** La LNH et FIFA (Football · 13 ligues), inchangés depuis v21.46, et quatre sports placeholders : cricket, baseball, basketball, rugby. Chacun est un objet visible (corps octaédrique, un anneau horizontal, son nom et « [INCOMPLET] » au-dessus, dans sa couleur), sans donnée, hors de tout agrégat, non sélectionnable, placé au hasard dans la galaxie (positions tirées une fois, fixes d'une ouverture à l'autre) en attendant des données réelles [INCOMPLET]. `silos.js` (entrée `sports`) : `placeholders` = ces quatre sports. `engine.js` : groupe `sport-placeholders`, crochet `window.__umSportPlaceholders()`. Les 14 noms pâles de la première lecture de Claude (football américain, tennis, golf…) ne sont pas repris : absents de la liste d'Éric du 7 déc.
+2. **Sens ± de chaque attribut** (préparé par Claude sous le nom v21.48) : à côté de la courbe gaussienne, un interrupteur ± (`#gPol`) échange les deux bouts : sens + (défaut), la plus grande valeur s'exprime en α ; sens −, la plus petite. Données, courbe et bornes ne bougent pas ; la lecture est renversée (`normFn`, `pol`).
+3. **Daltonisme** (préparé par Claude sous le nom v21.48) : dans la fenêtre Couleur seulement, ligne Palette (`#gPal`) : Standard (défaut, toujours celui de l'ouverture d'une visite neuve), Okabe–Ito, Paul Tol. Repeint la langue des zones, aucune mesure.
+
+- Tests : `seed/hub-v2147.browser.test.cjs` (réécrit : les cinq points).
+- Retraits : aucun par rapport à v21.46.
+
 
 ## Ce qui est nouveau en v21.46
 

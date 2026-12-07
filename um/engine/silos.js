@@ -41,7 +41,19 @@
         silo:'Sports',
         name:'Sports',
         source:'Sports — Classe 4 à côté de Finance. Étages : LNH (points moyens et matchs joués, T₀ 2024-25 → T₁ 2025-26)'+(fb?' ; Football (points par match moyens des clubs et matchs joués, T₀ 2024-25 → T₁ 2025-26, Brésil 2024 → 2025)':'')+'. Hors de l\'agrégat finance.',
-        data:{dates:['T₀','T₁'], t:sp}
+        data:{dates:['T₀','T₁'], t:sp},
+        /* v21.47 (Éric, voice, 7 Dec 2026, 16 h 21, relayed by YB1 1XNjq9tq…, which prevails over the 6 Dec 20 h 17 note): the Sport
+           universe shows six single objects, with no Class 2 subdivision: the LNH and FIFA (Football · 13 ligues), and four placeholder
+           sports (cricket, baseball, basketball, rugby), each one visible object, placed at random in the galaxy until real data fills
+           it: [INCOMPLET], nothing invented. Claude's earlier 14 faint placeholder names (football américain, tennis, golf…) are not
+           carried: not in Éric's list of 16 h 21. */
+        visibleSports:['LNH','FIFA'],
+        placeholders:[
+          {id:'cricket', name:'Cricket', named:true},
+          {id:'baseball', name:'Baseball', named:true},
+          {id:'basketball', name:'Basketball', named:true},
+          {id:'rugby', name:'Rugby', named:true}
+        ]
       });
   }
   /* v20.80 (Éric, 18-19 Nov 2026): Santé, a third Class 4 beside Finance. Placeholder only: no floor, no data yet. */
