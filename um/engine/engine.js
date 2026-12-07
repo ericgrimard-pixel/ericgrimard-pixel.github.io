@@ -1192,6 +1192,11 @@ C4O.rings=addRings(core, makeRings(C4O.R, false, 0xe8c872));
 /* v21.09 — Finance, Art, Santé and Sport are the top bar, not objects in the scene. */
 window.__umSides=[];
 window.__umUniverseObjects=0;
+/* v21.46 (Éric, voice, 6 Dec 2026, 16 h 58 – 16 h 59: « when we open Sport, the two options [FIFA and the NHL] must be much easier
+   to see and to tell apart; right now they are nearly invisible in the galaxy »). On the Sport floor only, each Class 1 that is a door
+   (LNH, Football) is drawn SPORTDOOR (4) times larger, the size of the central Class 4, and carries its own name tag above it, in its own colour. Canon sizes (R) unchanged:
+   display only. Every other floor is untouched. */
+const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#ffb347','#e6a6ff'];
 function makeObj(kind,idx){
   const R=(kind===1?.1:.2)*DENS;
   const root=new THREE.Group(),orient=new THREE.Group(),spin=new THREE.Group(),body=new THREE.Group();
@@ -1220,6 +1225,9 @@ function setShape(o,z){
 }
 const O1=TK.map((t,i)=>makeObj(1,i));
 const O2=CARDS.map((c,i)=>makeObj(2,i));
+if(SPORTSYS){let k=0;O1.forEach((o,i)=>{if(!(TK[i]&&TK[i].floor))return;const col=SPORTTAG[k++%SPORTTAG.length];
+  const sp=label(TK[i].s,col,.1,700),asp=sp.scale.x/sp.scale.y,hh=o.R*.62;sp.scale.set(hh*asp,hh,1);sp.position.set(0,o.R*1.75,0);
+  sp.material.depthTest=false;sp.renderOrder=10;o.ntag=sp;o.ntagCol=col;o.root.add(sp);o.edgeMat.color.set(col)});} /* v21.46 Sport: one tag per door */
 
 /* Cardinal trails (they lead the dance) */
 const TRL=48;
@@ -1939,6 +1947,7 @@ function applyObj(o,d0,d1,t,dt){
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
+  if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=Math.max(.45,dim)*pf;if(!(S.pickSet&&S.pickSet.has('1:'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport */
   o.cur={d:t<.5?da:db,p:o.root.position};
 }
 function applyC3(t,dt){
@@ -2216,7 +2225,7 @@ function scheduleSpacing(lazy){ /* while the knob turns, the spacing is recomput
 function applyMeshVol(){
   WORLD.scale.setScalar(1);
   const a=S.volAll,c1=a*(S.volC1||1),c=a*(S.volC2||1);
-  O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov')*selVolOf(1,o.idx));if(o.hit)o.hit.scale.setScalar(1)});
+  O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov')*selVolOf(1,o.idx)*(o.ntag?SPORTDOOR:1));if(o.hit)o.hit.scale.setScalar(1)});
   O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov')*selVolOf(2,o.idx));if(o.hit)o.hit.scale.setScalar(1)});
   C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
   const gs=a*S.gAll;
@@ -2226,6 +2235,7 @@ function applyMeshVol(){
   window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,targets:vtActive(),selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
+window.__umSportTags=function(){return O1.filter(o=>o.ntag).map(o=>({idx:o.idx,name:TK[o.idx].s,floor:TK[o.idx].floor,col:o.ntagCol,shown:!!o.ntag.visible}))}; /* v21.46 test hook */
 window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o.root?+o.root.scale.x.toFixed(4):0};
 /* v21.30 (Éric, voice, 2 Dec 2026 01:01): ONE volume control. The selector beside it (Classe 1, Classe 2, Fantôme, Sélection, Tout)
    says what the − / + (× 1.25 per step, 0.05 – 1000) and the slider tweak; any of them may be pressed together. Tout = the volume of
