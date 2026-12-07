@@ -49,7 +49,19 @@ const F=DATA.dates.length, TK=DATA.t, N1=TK.length;
 const TWO=F===2; /* a system delivered as two sessions only: each take is built from its own file */
 const WL=TWO?'tv1':'tv20'; /* weight of a cardinal's members */
 const ZN=['Ω','φ⁻','Σ','φ⁺','α'], ZNL=['Ω Oméga','φ⁻ phi moins','Σ Sigma','φ⁺ phi plus','α Alpha'];
-const ZCOL=['#ff5c5c','#ffb347','#5fd690','#4fa7ff','#b388ff'];
+/* v21.47 (Éric, voice, 7 Dec 2026, 15 h): many people are colour-blind; the two commonly accepted colour-blind-safe charts are
+   offered in the Colour attribute window, beside the standard one. Okabe–Ito (Color Universal Design, 2008) and Paul Tol
+   (« sunset », diverging, pale at Σ). Same order everywhere: Ω warm, Σ in the middle, α cool, as in the standard chart.
+   The chart is the zone language of the whole interface (objects, zone bars, Gaussian window, legend, Fiche); it changes no
+   measure. Kept for the viewer (localStorage um.palette) and across universes (window.__umPalId). */
+const ZPAL={
+  std:{name:'Standard',col:['#ff5c5c','#ffb347','#5fd690','#4fa7ff','#b388ff'],lv:['rouge','jaune','vert','bleu','violet']},
+  oi:{name:'Okabe–Ito · daltonisme',col:['#D55E00','#E69F00','#009E73','#56B4E9','#CC79A7'],lv:['vermillon','orange','vert bleuté','bleu ciel','pourpre rosé']},
+  tol:{name:'Paul Tol · daltonisme',col:['#DD3D2D','#FDB366','#EAECCC','#98CAE1','#4A7BB7'],lv:['rouge','orange clair','crème','bleu clair','bleu']}
+};
+const PALID=(()=>{let id=window.__umPalId;if(!id){try{id=localStorage.getItem('um.palette')}catch(e){}}return ZPAL[id]?id:'std'})();
+window.__umPalId=PALID;
+const ZCOL=ZPAL[PALID].col.slice();
 const KN=[-1,-.6,-.2,.2,.6,1];
 const zoneOf=v=>v<-.6?0:v<-.2?1:v<.2?2:v<.6?3:4;
 const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -443,7 +455,7 @@ const ATTR=[
   {name:'Z',tag:'position · distance au centre',levels:ZNL,desc:"La distance au centre, sur la ligne horizontale : +1 à l'intérieur (rayon 1), −1 à l'extérieur (rayon 3)."},
   {name:'Forme',tag:'physique · axe X',levels:['merkaba','octaèdre','cube','tétraèdre','dodécaèdre']},
   {name:'Étirement-écrasement',tag:'physique · axe Y',levels:['écrasé','court','neutre','long','élancé']},
-  {name:'Couleur',tag:'physique · axe Z',levels:['rouge','jaune','vert','bleu','violet']},
+  {name:'Couleur',tag:'physique · axe Z',levels:ZPAL[PALID].lv.slice()}, /* v21.47: the names follow the chosen chart (standard: rouge, jaune, vert, bleu, violet) */
   {name:'Avant-arrière',tag:'angulaire · moment triangulaire X',levels:['recule fort','recule','droit','penche en avant','plonge en avant']},
   {name:'Rotation',tag:'angulaire · moment triangulaire Y',levels:['contre-horaire rapide','contre-horaire','immobile','horaire','horaire rapide']},
   {name:'Centre-extérieur',tag:'angulaire · moment triangulaire Z',levels:['vers le centre fort','vers le centre','droit',"vers l'extérieur","vers l'extérieur fort"]},
@@ -453,7 +465,7 @@ const FOURIER_LINES=['fs0','fs1','fs2','fl0','fl1','fl2'];
 const S={
   mode:TWO?'free':'fourier',km:false,
   assign:HK?['pts','gp','toi','g','a','pm','ppg','shots','age','km']:GC?DATA.assign.slice():TWO?['lprice','lvol','tv1','ytd','ytd','lvol','ytd','lprice','tv1','km']:['ytd','vol20','tv20','dd','mom20','lvol','ret1','ret5','lprice','km'],
-  cut:ATTR.map(()=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1})),
+  cut:ATTR.map((_,k)=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1,pol:(window.__umPol&&window.__umPol[k]===-1)?-1:1})), /* v21.47: pol = sense of the attribute (+1: the highest value expresses α; −1: the lowest one does) */
   open:0,session:null,records:[],
   prog:0,playing:false,dur:60,exp:(window.__umExp||(()=>{try{return Math.max(.05,Math.min(1000,+localStorage.getItem('um.volume')||1))}catch(e){return 1}})()),
   sel:{kind:4},pickSet:new Set(['4:0']),focus:null,plan:false,
@@ -483,12 +495,17 @@ let SCOPE=null,SCOPEC=-1; /* zoom descendant (LNH): the players of the level sho
 const quant=(P,q)=>{if(!P.length)return 0;const p=(P.length-1)*q,a=Math.floor(p),b=Math.ceil(p);return P[a]+(P[b]-P[a])*(p-a)};
 function normFn(cu){
   const xs=[cu.lo,...cu.c,cu.hi];
-  return x=>{
+  const f=x=>{
     if(!Number.isFinite(x))return 0;
     if(x<=xs[0])return -1; if(x>=xs[5])return 1;
     for(let z=0;z<5;z++){if(x<xs[z+1]){const w=xs[z+1]-xs[z];return KN[z]+(w>0?(x-xs[z])/w:.5)*.4}}
     return 1;
   };
+  /* v21.47 (Éric, voice, 7 Dec 2026): « sometimes the best result is the smallest one, sometimes the biggest one ». The ± switch
+     beside the Gaussian curve swaps its two ends: with −1 the lowest value expresses α and the highest Ω. The curve, its four
+     thresholds and the data stay where they are; only the reading in the language of the metaphor is mirrored, and everything
+     built on it (Fourier lines, collapse, Class 2, Class 3, Z-ZERO, relative reading) follows. */
+  return cu.pol===-1?(x=>-f(x)):f;
 }
 function fixOrder(cu){
   const span=Math.max(1e-9,Math.abs(cu.hi-cu.lo))*1e-4;
@@ -858,7 +875,7 @@ const REL={entry:SYS.id,name:SYS.name,own:true,indep:false,miss:[],zz:[NaN,NaN],
 let MEAS0=null; /* this system's own measure, unscoped: the entry of an inner zoom */
 const FOUR=/^f[sl][012]$/;
 const NZ=i=>!!(TK[i]&&TK[i].nz0);
-function measureNow(){return {id:SYS.id,name:SYS.name,kind:SYS.kind||'finance',eff:ATTR.map((_,k)=>eff(k)),cuts:S.cut.map(c=>({lo:c.lo,hi:c.hi,c:c.c.slice()})),zz:[ZZ[S.T0],ZZ[S.T1]],dates:[DATA.dates[S.T0],DATA.dates[S.T1]]}}
+function measureNow(){return {id:SYS.id,name:SYS.name,kind:SYS.kind||'finance',eff:ATTR.map((_,k)=>eff(k)),cuts:S.cut.map(c=>({lo:c.lo,hi:c.hi,c:c.c.slice(),pol:c.pol===-1?-1:1})),zz:[ZZ[S.T0],ZZ[S.T1]],dates:[DATA.dates[S.T0],DATA.dates[S.T1]]}}
 function relFour(E,fn){ /* the entry's Fourier lines, read on this system's axes measured with the entry's cuts (same windows 5 / 63) */
   const out={},W=[5,63];['fs0','fs1','fs2','fl0','fl1','fl2'].forEach(id=>out[id]=new Float64Array(N1*2).fill(NaN));
   for(let ax=0;ax<3;ax++){const raw=LN[E.eff[ax]],f=fn[ax];if(!raw)continue;
@@ -880,7 +897,7 @@ function relCompute(){
   if(indep||!E){if(SCOPE&&MEAS0)E=MEAS0;else E=null}
   REL.own=!E;REL.indep=indep;REL.miss=indep?miss.map(k=>ATTR[k].name):[];
   REL.entry=E?E.id:SYS.id;REL.name=E?(E.id===SYS.id?SYS.name+' · avant le zoom':E.name):SYS.name;
-  const takes=[S.T0,S.T1],fn=E?E.cuts.map(c=>normFn({lo:c.lo,hi:c.hi,c:c.c})):null,R4=E&&E.eff.some(id=>FOUR.test(id))?relFour(E,fn):null;
+  const takes=[S.T0,S.T1],fn=E?E.cuts.map(c=>normFn({lo:c.lo,hi:c.hi,c:c.c,pol:c.pol})):null,R4=E&&E.eff.some(id=>FOUR.test(id))?relFour(E,fn):null;
   takes.forEach((d,ti)=>{let s=0,n=0;
     for(let i=0;i<N1;i++){const j=i*F+d,b=(i*2+ti)*10;
       if(!E){for(let k=0;k<10;k++)VR[b+k]=V[j*10+k];VIR[i*2+ti]=VI[j]}
@@ -1145,7 +1162,7 @@ function relRow1(i){
   const p0=PRES[i*F+S.T0],p1=PRES[i*F+S.T1];
   return `<dl class="kv"><dt>Lecture relative · ${esc(REL.name)}</dt><dd>${p0?f8r(VIR[i*2]/REL.ezz[0]):'—'} → ${p1?f8r(VIR[i*2+1]/REL.ezz[1]):'—'}</dd></dl>`;
 }
-const C3=[],C3O=[];
+const C3=[],C3O=[],C3LB=[]; /* v21.47: C3LB keeps each container's name tag so a new colour chart can repaint it */
 let C3DIAG=null; /* rev. 23.12: the dashed diagonal Ω–Σ–α is a line between objects: its own layer, off on opening */
 {const pts=[];for(let s=0;s<=240;s++){const t=-1+2*s/240;pts.push(W3(AZ(t),2-t,t))}
  const g=new THREE.BufferGeometry().setFromPoints(pts),l=C3DIAG=new THREE.Line(g,new THREE.LineDashedMaterial({color:0xa6dcff,transparent:true,opacity:.45,dashSize:.05,gapSize:.05}));l.computeLineDistances();G.c3.add(l);}
@@ -1159,7 +1176,7 @@ for(let z=0;z<5;z++){
     /* A container leads to no other system: one horizontal ring, in its own colour. */
     C3O[z].rings=addRings(g, makeRings(C3O[z].R, false, ZCOL[z]));
   } else {const e=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(.3,1)),new THREE.LineDashedMaterial({color:0x8b98ad,transparent:true,opacity:.35,dashSize:.025,gapSize:.03}));e.computeLineDistances();g.add(e);}
-  const lb=label(C3SYM[z],C3ON[z]?ZCOL[z]:'#8b98ad',C3ON[z]?.2:.16);lb.position.set(0,0,0);g.add(lb);
+  const lb=label(C3SYM[z],C3ON[z]?ZCOL[z]:'#8b98ad',C3ON[z]?.2:.16);lb.position.set(0,0,0);g.add(lb);C3LB[z]=lb;
   g.add(hitSphere(.33,{kind:3,idx:z}));
   G.c3.add(g);C3.push(g);
 }
@@ -1228,6 +1245,36 @@ const O2=CARDS.map((c,i)=>makeObj(2,i));
 if(SPORTSYS){let k=0;O1.forEach((o,i)=>{if(!(TK[i]&&TK[i].floor))return;const col=SPORTTAG[k++%SPORTTAG.length];
   const sp=label(TK[i].s,col,.1,700),asp=sp.scale.x/sp.scale.y,hh=o.R*.62;sp.scale.set(hh*asp,hh,1);sp.position.set(0,o.R*1.75,0);
   sp.material.depthTest=false;sp.renderOrder=10;o.ntag=sp;o.ntagCol=col;o.root.add(sp);o.edgeMat.color.set(col)});} /* v21.46 Sport: one tag per door */
+/* v21.47 (Éric, voice, 7 Dec 2026, 16 h 21): Sport placeholder sports — each one a single VISIBLE object (body, one horizontal ring,
+   its name and « [INCOMPLET] » above it), no Class 2 subdivision, no data, outside every aggregate, placed at random in the galaxy
+   (fixed seed: same place on every opening) until real data fills it. Sport floor only. */
+const SPORTPH=SPORTSYS&&Array.isArray(SYS.placeholders)?SYS.placeholders:[];
+const SPH=new THREE.Group();SPH.name='sport-placeholders';WORLD.add(SPH);
+const SPHO=[];
+const SPHPOS={cricket:[2.2,-.7,.2],baseball:[-.3,-.85,2.6],basketball:[-2.0,-.5,1.6],rugby:[-1.3,.9,-2.5]}; /* v21.47: random draws (fixed seed) kept clear of LNH, FIFA and the containers */
+(function(){if(!SPORTPH.length)return;
+  let seed=2147;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const R=.1*DENS,cols=['#ffb347','#e6a6ff','#ff8f8f','#f2e08a'],taken=[];
+  O1.forEach(o=>taken.push(o.root.position.clone()));O2.forEach(o=>taken.push(o.root.position.clone()));C3.forEach(g=>taken.push(g.position.clone()));
+  SPORTPH.forEach((p,i)=>{const col=cols[i%cols.length];
+    const root=new THREE.Group(),body=new THREE.Group();root.add(body);
+    const faceMat=new THREE.MeshStandardMaterial({color:0xdfe6f0,flatShading:true,metalness:.05,roughness:.55,transparent:true,opacity:.8});
+    const edgeMat=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:1});
+    const g=geo(1,R);g.faces.forEach(f=>body.add(new THREE.Mesh(f,faceMat)));g.edges.forEach(e=>body.add(new THREE.LineSegments(e,edgeMat)));
+    addRings(root,makeRings(R,false));
+    const sp=label(p.name+' · [INCOMPLET]',col,.1,700),asp=sp.scale.x/sp.scale.y,hh=R*.62;sp.scale.set(hh*asp,hh,1);sp.position.set(0,R*1.75,0);
+    sp.material.depthTest=false;sp.renderOrder=10;root.add(sp);
+    root.scale.setScalar(SPORTDOOR);
+    let best=null,bd=-1;
+    for(let t=0;t<60;t++){const r=1.25+rnd()*1.55,an=rnd()*Math.PI*2,y=(rnd()*2-1)*.75,c=new THREE.Vector3(r*Math.sin(an),y,-r*Math.cos(an));
+      let d=1e9;taken.forEach(q=>{d=Math.min(d,q.distanceTo(c))});d=Math.min(d,c.length()+0);if(d>bd){bd=d;best=c}if(d>.9)break}
+    if(SPHPOS[p.id])best=new THREE.Vector3(...SPHPOS[p.id]);
+    root.position.copy(best);taken.push(best.clone());
+    SPH.add(root);SPHO.push({id:p.id,name:p.name,col,root,body})});
+})();
+window.__umSportPlaceholders=function(){return {visible:(SPORTSYS&&SYS.visibleSports)||[],placeholders:SPHO.map(o=>({id:o.id,name:o.name,col:o.col,
+  inScene:!!(o.root.parent&&SPH.visible&&o.root.visible),body:o.body.children.length>0,ring:o.root.children.some(c=>c.name==='um-ring-h'),
+  door:o.root.children.some(c=>c.name==='um-ring-v'),scale:+o.root.scale.x.toFixed(3),pos:o.root.position.toArray().map(x=>+x.toFixed(3))}))}}; /* v21.47 test hook */
 
 /* Cardinal trails (they lead the dance) */
 const TRL=48;
@@ -2147,7 +2194,8 @@ function drawGauss(){
   const span=cu.hi-cu.lo||1,x0=cu.lo-span*.04,x1=cu.hi+span*.04;
   const X=x=>L+(x-x0)/(x1-x0)*w;gGeom={X,inv:px=>x0+(px-L)/w*(x1-x0),T,B,L,w,h};
   const edges=[x0,...cu.c,x1];
-  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[z]+'1c';gx.fillRect(X(edges[z]),T,X(edges[z+1])-X(edges[z]),h)}
+  const zx=z=>cu.pol===-1?4-z:z; /* v21.47: with the sense −, the band left of the first threshold expresses α, the right one Ω */
+  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)]+'1c';gx.fillRect(X(edges[z]),T,X(edges[z+1])-X(edges[z]),h)}
   const NB=46,bins=new Array(NB).fill(0);let below=0,above=0,inN=0,mu=0,m2=0;
   for(const x of P){if(x<cu.lo){below++;continue}if(x>cu.hi){above++;continue}const b=Math.min(NB-1,Math.floor((x-cu.lo)/span*NB));bins[b]++;inN++;mu+=x;m2+=x*x}
   mu=inN?mu/inN:0;const sd=inN?Math.sqrt(Math.max(1e-18,m2/inN-mu*mu)):1;
@@ -2166,7 +2214,7 @@ function drawGauss(){
     const pct=P.length?Math.round(below/P.length*100):0;gx.fillStyle='#8b98ad';gx.textAlign='center';gx.fillText(pct+' %',px,9);
   });
   gx.textAlign='center';
-  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[z];gx.font='500 11px "IBM Plex Mono", monospace';gx.fillText(ZN[z],(X(edges[z])+X(edges[z+1]))/2,T+12)}
+  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)];gx.font='500 11px "IBM Plex Mono", monospace';gx.fillText(ZN[zx(z)],(X(edges[z])+X(edges[z+1]))/2,T+12)}
   const raw=LN[id],cl=x=>Math.max(x0,Math.min(x1,x));
   [[S.T0,'#5c6a82',T+h+3],[S.T1,'#a6dcff',T+h+9]].forEach(([d,c,y])=>{gx.strokeStyle=c;gx.lineWidth=1;for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;const px=X(cl(raw[j]));gx.beginPath();gx.moveTo(px,y);gx.lineTo(px,y+5);gx.stroke()}});
   if(S.sel&&S.sel.kind===1){const a=S.sel.idx*F+S.T0,b=S.sel.idx*F+S.T1,ym=T+h*.5;gx.strokeStyle='#ffffff';gx.lineWidth=1.6;
@@ -2181,10 +2229,11 @@ function drawGauss(){
   const yr=[0,0,0,0,0];for(const x of P)yr[x<cu.c[0]?0:x<cu.c[1]?1:x<cu.c[2]?2:x<cu.c[3]?3:4]++;
   const bounds=[`< ${fmt(id,cu.c[0])}`,`${fmt(id,cu.c[0])} → ${fmt(id,cu.c[1])}`,`${fmt(id,cu.c[1])} → ${fmt(id,cu.c[2])}`,`${fmt(id,cu.c[2])} → ${fmt(id,cu.c[3])}`,`≥ ${fmt(id,cu.c[3])}`];
   $('ztab').innerHTML=`<tr><th>zone</th><th>T₀</th><th>T₁</th><th>expression</th></tr>`+
-    [4,3,2,1,0].map(z=>`<tr title="${esc(bounds[z])}"><td style="color:${ZCOL[z]}">${ZN[z]}</td><td>${c0[z]}</td><td>${cy[z]}</td><td style="color:var(--muted)">${esc(ATTR[k].levels[z])}</td></tr>`).join('');
+    [4,3,2,1,0].map(z=>`<tr title="${esc(bounds[zx(z)])}"><td style="color:${ZCOL[z]}">${ZN[z]}</td><td>${c0[z]}</td><td>${cy[z]}</td><td style="color:var(--muted)">${esc(ATTR[k].levels[z])}</td></tr>`).join('');
   $('lockmsg').textContent=S.session?'Session ouverte : bornes fixées':(S.cut[k].auto?'Bornes 20 / 40 / 60 / 80 · déplaçables':'Bornes déplacées · non fixées');
   $('resetCut').disabled=!!S.session||S.cut[k].auto;
   gc.style.cursor=S.session?'default':'ew-resize';
+  polPaint();palPaint();
 }
 function gPick(e){const r=gc.getBoundingClientRect();return e.clientX-r.left}
 gc.addEventListener('pointerdown',e=>{
@@ -2201,6 +2250,55 @@ gc.addEventListener('pointermove',e=>{
 const endDrag=()=>{if(drag<0)return;drag=-1;rebuild();drawGauss();renderFiche()};
 gc.addEventListener('pointerup',endDrag);gc.addEventListener('pointercancel',endDrag);
 $('resetCut').addEventListener('click',()=>{S.cut[S.open].auto=true;rebuild();drawGauss();renderFiche()});
+
+/* ---------------- v21.47 (Éric, voice, 7 Dec 2026, 15 h, Toronto) ----------------
+   1. « Sometimes the best result is the smallest one, and sometimes the biggest one. » Beside the Gaussian curve of every
+      attribute, a ± switch swaps its two ends: + at the right (the highest value expresses α, default) or + at the left (the
+      lowest value expresses α). The data, the curve and the four thresholds do not move; the reading is mirrored (normFn).
+      The sense is fixed with the bounds when a session is open, kept per attribute across universes during the visit
+      (window.__umPol), and a tile whose sense is − carries a small −.
+   2. « Lots of people are colour-blind. » The Colour attribute window offers the two commonly accepted colour-blind-safe
+      charts (Okabe–Ito, Paul Tol) beside the standard one. The chart repaints the whole zone language at once. */
+(function(){if(document.getElementById('um2148css'))return;const st=document.createElement('style');st.id='um2148css';st.textContent=
+ '.gpol{display:flex;align-items:center;gap:6px;margin:0 0 3px}'+
+ '.gpol .pe{flex:0 0 auto;min-width:24px;text-align:center;font:700 14px/20px "IBM Plex Mono",ui-monospace,monospace;border:1px solid #2a3a52;border-radius:6px;background:#0b121c}'+
+ '.gpol button{flex:1 1 auto;min-width:0;font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#101a28;border:1px solid #2a3a52;border-radius:6px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '.gpol button[aria-pressed="true"]{border-color:#a6dcff;color:#a6dcff}'+
+ '.gpol button:disabled{opacity:.5;cursor:default}'+
+ '.gpal[hidden]{display:none!important}'+
+ '.tile[data-pol="-1"]{position:relative}'+
+ '.tile[data-pol="-1"]::after{content:"−";position:absolute;top:0;right:3px;font:700 12px/14px "IBM Plex Mono",ui-monospace,monospace;color:#a6dcff;pointer-events:none}';
+ document.head.appendChild(st)})();
+function umEnsure(id,html,before){let e=$(id);if(!e&&before&&before.parentNode){const t=document.createElement('div');t.innerHTML=html;e=t.firstElementChild;before.parentNode.insertBefore(e,before)}return e}
+umEnsure('gPolRow','<div class="gpol" id="gPolRow" role="group" aria-label="Sens de l’attribut : quel bout de la courbe exprime α"><span class="pe" id="gPolL">−</span><button type="button" id="gPol" aria-pressed="false">⇄</button><span class="pe" id="gPolR">+</span></div>',$('gauss'));
+umEnsure('gPalRow','<label class="asel gpal" id="gPalRow" hidden><span>Palette</span><select id="gPal" aria-label="Palette de couleurs des cinq zones, dont deux conçues pour le daltonisme" title="Okabe–Ito et Paul Tol restent lisibles en protanopie, deutéranopie et tritanopie"></select></label>',$('gline'));
+if($('gPal'))$('gPal').innerHTML=Object.keys(ZPAL).map(id=>`<option value="${id}">${esc(ZPAL[id].name)}</option>`).join('');
+function polPaint(){
+  const b=$('gPol'),L=$('gPolL'),R=$('gPolR');
+  ATTR.forEach((A,kk)=>{const t=rack.children[kk];if(t)t.dataset.pol=S.cut[kk].pol===-1?'-1':'1'});
+  if(!b||!L||!R)return;const k=S.open,neg=S.cut[k].pol===-1;
+  L.textContent=neg?'+':'−';R.textContent=neg?'−':'+';L.style.color=ZCOL[neg?4:0];R.style.color=ZCOL[neg?0:4];
+  L.title='Bout gauche (valeurs les plus petites) : '+(neg?'+ · s’exprime en α':'− · s’exprime en Ω');
+  R.title='Bout droit (valeurs les plus grandes) : '+(neg?'− · s’exprime en Ω':'+ · s’exprime en α');
+  b.textContent=neg?'⇄ Sens − · le plus petit = α':'⇄ Sens + · le plus grand = α';
+  b.setAttribute('aria-pressed',neg?'true':'false');b.disabled=!!S.session;
+  b.title=S.session?'Session ouverte : le sens est fixé avec les bornes':'Inverser les deux bouts de la courbe pour '+ATTR[k].name+' : le meilleur résultat peut être le plus petit ou le plus grand';
+}
+function setPol(k,p){if(S.session)return false;const cu=S.cut[k];cu.pol=p===-1?-1:1;window.__umPol=window.__umPol||[];window.__umPol[k]=cu.pol;rebuild();syncControls();drawGauss();renderFiche();return true}
+if($('gPol'))$('gPol').addEventListener('click',()=>{const k=S.open;setPol(k,S.cut[k].pol===-1?1:-1)});
+function palPaint(){const r=$('gPalRow'),sel=$('gPal');if(!r||!sel)return;r.hidden=S.open!==5;if(sel.value!==window.__umPalId)sel.value=window.__umPalId}
+function applyPal(id){
+  if(!ZPAL[id])return false;const p=ZPAL[id];window.__umPalId=id;try{localStorage.setItem('um.palette',id)}catch(e){}
+  for(let z=0;z<5;z++){ZCOL[z]=p.col[z];const c=new THREE.Color(p.col[z]);ZRGB[z][0]=c.r;ZRGB[z][1]=c.g;ZRGB[z][2]=c.b}
+  ATTR[5].levels=p.lv.slice();
+  [...rack.children].forEach(t=>{const bar=t.querySelector('.zbar');if(bar)[...bar.children].forEach((i,z)=>{i.style.background=ZCOL[z]})});
+  C3O.forEach((o,z)=>{if(o&&o.edgeMat)o.edgeMat.color.set(ZCOL[z])});
+  C3LB.forEach((lb,z)=>{if(!lb||!C3ON[z]||!lb.parent)return;const g=lb.parent,nl=label(C3SYM[z],ZCOL[z],.2);nl.position.copy(lb.position);nl.visible=lb.visible;g.remove(lb);if(lb.material.map)lb.material.map.dispose();lb.material.dispose();g.add(nl);C3LB[z]=nl});
+  drawLegend();drawGauss();renderFiche();dirty=true;return true;
+}
+if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
+window.__umPolarity=function(k,p){if(p!=null)setPol(k,p);return {k,pol:S.cut[k].pol,t0:zoneCounts(k,S.T0),t1:zoneCounts(k,S.T1),all:ATTR.map((_,kk)=>zoneCounts(kk,S.T1))}}; /* v21.47 test hook */
+window.__umPalette=function(id){if(id)applyPal(id);return {id:window.__umPalId,col:ZCOL.slice(),lv:ATTR[5].levels.slice(),zrgb:ZRGB.map(c=>c.map(x=>+x.toFixed(4)))}}; /* v21.47 test hook */
 
 /* ---------------- UI: header controls ---------------- */
 const scrub=$('scrub');
@@ -2824,7 +2922,7 @@ function renderFiche(){
     const M=[0,1,2,3,4].map(()=>[0,0,0,0,0]);let migr=0;
     for(let i=0;i<N1;i++){const a=i*F+S.T0,b=i*F+S.T1;if(PRES[a]&&PRES[b]){const za=zoneOf(V[a*10+k]),zb=zoneOf(V[b*10+k]);M[za][zb]++;if(za!==zb)migr++}}
     const mx=Math.max(1,...M.flat());
-    h=`<div class="cls">Classe 4 · système contenu et borné</div><h3>${esc(SYS.name)}</h3>${SYS.empty?`<p class="note" style="color:#e8c872">[INCOMPLET] ${esc(SYS.name)} est vide : aucun étage ni donnée pour l'instant, rien n'est inventé. Deux clics sur l'objet central ramènent à l'accueil du HUB.</p>`:''}
+    h=`<div class="cls">Classe 4 · système contenu et borné</div><h3>${esc(SYS.name)}</h3>${SPORTPH.length?`<p class="note">Visibles : ${esc((SYS.visibleSports||[]).join(' · '))}. Placeholders [INCOMPLET], sans donnée : ${esc(SPORTPH.map(p=>p.name).join(' · '))}.</p>`:''}${SYS.empty?`<p class="note" style="color:#e8c872">[INCOMPLET] ${esc(SYS.name)} est vide : aucun étage ni donnée pour l'instant, rien n'est inventé. Deux clics sur l'objet central ramènent à l'accueil du HUB.</p>`:''}
     <div class="meta">${HK?hkMeta4():GC?`${N1} ${UN} · `+Object.keys(CTYPE).map(ty=>CARDS.filter(c=>c.ty===ty).length+' '+CTYPE[ty].plural).join(' · '):`${N1} titres · ${CARDS.filter(c=>c.ty==='sec').length} secteurs · ${CARDS.filter(c=>c.ty==='cty').length} pays · ${CARDS.filter(c=>c.ty==='ind').length} industries`} · 5 conteneurs actifs (Ω, λ⁻, Σ, λ⁺, α) · singularité au centre du système</div>
     <dl class="kv"><dt>Z-ZERO(T₀) · ${DATA.dates[S.T0]}</dt><dd>${f8(ZZ[S.T0])}</dd><dt>Z-ZERO(T₁) · ${DATA.dates[S.T1]}</dt><dd>${f8(ZZ[S.T1])}</dd>
     <dt>ΔZ</dt><dd class="big">${(ZZ[S.T1]-ZZ[S.T0]>=0?'+':'')+f8(ZZ[S.T1]-ZZ[S.T0])}</dd></dl>
@@ -2964,7 +3062,7 @@ function copyState(){
     z0:{T0:Z0A.map(x=>+x.toFixed(6)),T1:Z0B.map(x=>+x.toFixed(6)),ensemble:Z0N.slice(),classe2:S.layers.z0c2,classe3:S.layers.z0c3,regle:'moyenne de tout, un seul ensemble ; fil linéaire ; écart cycloïdal par axe'},
     lancer:{horizon:S.thr,poids:S.thrW,seance:THR.d>=0?DATA.dates[THR.d]:null,maintenant:THR.now,fenetre:THR.win},
     session:S.session,prises:{T0:{date:DATA.dates[S.T0],zzero:+ZZ[S.T0].toFixed(8)},T1:{date:DATA.dates[S.T1],zzero:+ZZ[S.T1].toFixed(8)},dZ:+(ZZ[S.T1]-ZZ[S.T0]).toFixed(8)},
-    attributs:ATTR.map((A,k)=>({k:k+1,nom:A.name,ligne:eff(k),bornes:S.cut[k].c.map(x=>+x.toPrecision(8))})),
+    attributs:ATTR.map((A,k)=>({k:k+1,nom:A.name,ligne:eff(k),bornes:S.cut[k].c.map(x=>+x.toPrecision(8)),sens:S.cut[k].pol===-1?'−':'+'})),palette:window.__umPalId,
     classe1:TK.map((t,i)=>{const a=vals({kind:1,idx:i},S.T0),b=vals({kind:1,idx:i},S.T1),pk=v=>v?{v:v.map(x=>+x.toFixed(4)),zones:v.map(x=>ZN[zoneOf(x)])}:null;return HK?{s:t.s,id:t.id,position:t.pos,nationalite:t.nat,clubs:t.cl,T0:pk(a),T1:pk(b)}:GC?{s:t.s,artistes:t.a,album:t.al,id:t.id,genres:t.g,T0:pk(a),T1:pk(b)}:{s:t.s,secteur:t.sec,pays:t.cty,industrie:t.ind,T0:pk(a),T1:pk(b)}}),
     classe2:CARDS.map((c,ci)=>{const a=vals({kind:2,idx:ci},S.T0),b=vals({kind:2,idx:ci},S.T1);return {type:c.ty,nom:c.name,membres:c.members.length,T0:a?a.map(x=>+x.toFixed(4)):null,T1:b?b.map(x=>+x.toFixed(4)):null}})};
   const txt=JSON.stringify(out,null,1);
