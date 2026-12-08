@@ -1,6 +1,18 @@
-# MANIFESTATION ENGINE — Hub v21.49
+# MANIFESTATION ENGINE — Hub v21.50
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49`. Next free number: `v21.50`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50`. Next free number: `v21.51`.
+
+## Ce qui est nouveau en v21.50 (deltas du morceau Claude « v21.48 une seule poussée » du 7 déc 20 h 35, portés sur v21.49)
+
+Éric, chat, 7 déc 2026, 20 h 58 (Toronto) : « Oui » — appliquer ce morceau sur v21.49 en v21.50. Le morceau Classe 2 → panneau de droite et l'univers Sport en Classes 2 (17 h 54) étaient déjà en ligne en v21.49 ; seuls les deltas ci-dessous sont ajoutés.
+
+Éric, voix, 7 déc 2026, 20 h 01 (Toronto) : une seule poussée avec tout. « The Class 4 object is called Sports, and inside the galaxy we just have the various ones. » « It's FIFA, so we can distinguish it from football. » « Two buttons at the end of the Gaussian curve with a plus and minus, by default plus on the right; we can switch it so the smallest will come to the right and become the best; for every attribute. » « Panels have to be hideable, and we click on them when we want to dispose of them; we don't put useless things. » « When you click on a bigger Class 2 you have its constituents right underneath; we apply this logic everywhere. »
+
+- `engine.js` (étage Sport) : les enveloppes de Classe 2 « Sport » et « Sports » sont éteintes à l'ouverture (couches `sec` et `cty`) ; la galaxie ne montre que les six sports ; elles restent dans Couches (rien n'est retiré).
+- `engine.js` (fenêtre gaussienne, tous les attributs, tous les univers) : deux boutons sous les deux bouts de la courbe, − à gauche et + à droite ; le bout droit est toujours le meilleur (α). Un clic sur l'un ou l'autre change le sens : en sens −, l'axe est retourné, les plus petites valeurs viennent à droite et deviennent les meilleures. Données, bornes et comptes de zones ne bougent pas. Crochet `window.__umGaussEnds()`.
+- `engine.js` (tous les univers) : un clic sur une Classe 2 ou un objet de contrôle ne cache plus le panneau de gauche ; la personne le cache avec son bouton (touche [). Une Classe 1 garde la vue pleine.
+- Tests : `hub-v2147` (boutons − / +, axe retourné, enveloppes éteintes et présentes dans Couches), `hub-v2148` (panneau de gauche laissé tel quel), `attr-parity` (même règle).
+
 
 ## Ce qui est nouveau en v21.49
 

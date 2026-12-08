@@ -16,7 +16,9 @@ await p.click('#um-universes [data-universe="'+uni+'"]');await p.waitForTimeout(
 const tag=uni+' '+vp.width+'px';
 const c2=await p.evaluate(()=>{const v=(window.__umProbe().visible||[]).filter(x=>x.kind===2);return v.length?v[0].idx:null});
 if(c2!=null){
+ const L0=await p.evaluate(()=>document.querySelector('.app').classList.contains('noL'));
  await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:2,idx:i},toggle:true}),c2);await p.waitForTimeout(2000);
+ ok(await p.evaluate(()=>document.querySelector('.app').classList.contains('noL'))===L0,tag+' Class 2 click: the left panel stays as the person left it (hidden only by its own button)'); /* Éric, 7 Dec 20 h 01 */
  const s=await p.evaluate(i=>{const app=document.querySelector('.app'),fw=document.getElementById('um-fiche-win'),n=document.querySelector('#um-u-c2 .um-u-nest[data-c2="'+i+'"]');
   const ag=window.__umAggregates?window.__umAggregates():null,c=ag&&(ag.c2||[]).find(x=>x.idx===i);
   const vis=new Set((window.__umProbe().visible||[]).filter(x=>x.kind===1).map(x=>x.idx));

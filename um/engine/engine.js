@@ -480,7 +480,7 @@ const S={
   obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
   selVol:1,selGhost:1 /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
-if(SYS.sportClass2)S.layers.ind=true; /* v21.49: the six sports are shown from the opening of the Sport floor */
+if(SYS.sportClass2){S.layers.ind=true;S.layers.sec=false;S.layers.cty=false} /* v21.49: the six sports are shown from the opening of the Sport floor. v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01: « the Class 4 object is called Sports, and inside the galaxy we just have the various ones »): the envelopes « Sport » and « Sports » are off at the opening, kept in Couches (nothing removed) */
 /* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
 if(GC&&Array.isArray(DATA.layersOn))DATA.layersOn.forEach(k=>{S.layers[k]=true});
 const eff=k=>{
@@ -2209,16 +2209,18 @@ function drawGauss(){
   gc.width=Wc*dpr;gc.height=Hc*dpr;gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,Wc,Hc);
   const L=10,R=10,T=26,B=34,w=Wc-L-R,h=Hc-T-B;
   const span=cu.hi-cu.lo||1,x0=cu.lo-span*.04,x1=cu.hi+span*.04;
-  const X=x=>L+(x-x0)/(x1-x0)*w;gGeom={X,inv:px=>x0+(px-L)/w*(x1-x0),T,B,L,w,h};
+  /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 01): the right end of the curve is always the best (+). Sense − mirrors the axis: the
+     smallest values come to the right and become the best. Data, thresholds and zone counts do not move. */
+  const NEG=cu.pol===-1,X=x=>L+(NEG?(x1-x)/(x1-x0):(x-x0)/(x1-x0))*w;gGeom={X,inv:px=>NEG?x1-(px-L)/w*(x1-x0):x0+(px-L)/w*(x1-x0),T,B,L,w,h};
   const edges=[x0,...cu.c,x1];
   const zx=z=>cu.pol===-1?4-z:z; /* v21.47: with the sense −, the band left of the first threshold expresses α, the right one Ω */
-  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)]+'1c';gx.fillRect(X(edges[z]),T,X(edges[z+1])-X(edges[z]),h)}
+  for(let z=0;z<5;z++){const a=X(edges[z]),b=X(edges[z+1]);gx.fillStyle=ZCOL[zx(z)]+'1c';gx.fillRect(Math.min(a,b),T,Math.abs(b-a),h)}
   const NB=46,bins=new Array(NB).fill(0);let below=0,above=0,inN=0,mu=0,m2=0;
   for(const x of P){if(x<cu.lo){below++;continue}if(x>cu.hi){above++;continue}const b=Math.min(NB-1,Math.floor((x-cu.lo)/span*NB));bins[b]++;inN++;mu+=x;m2+=x*x}
   mu=inN?mu/inN:0;const sd=inN?Math.sqrt(Math.max(1e-18,m2/inN-mu*mu)):1;
   const mx=Math.max(1,...bins),bw=w*(span/(x1-x0))/NB;
   gx.fillStyle='#4a5a74';
-  bins.forEach((c,b)=>{const hh=c/mx*h;gx.fillRect(X(cu.lo)+b*bw+.5,T+h-hh,Math.max(1,bw-1),hh)});
+  bins.forEach((c,b)=>{const hh=c/mx*h,xa=Math.min(X(cu.lo+span*b/NB),X(cu.lo+span*(b+1)/NB));gx.fillRect(xa+.5,T+h-hh,Math.max(1,bw-1),hh)});
   gx.strokeStyle='#dbe3ee';gx.globalAlpha=.75;gx.lineWidth=1.3;gx.beginPath();
   const pdfScale=inN*(span/NB);
   for(let s=0;s<=120;s++){const x=cu.lo+span*s/120,y=pdfScale*Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI));const py=T+h-Math.min(h,y/mx*h);s?gx.lineTo(X(x),py):gx.moveTo(X(x),py)}
@@ -2228,7 +2230,7 @@ function drawGauss(){
     const px=X(c);gx.strokeStyle='#e9eef6';gx.lineWidth=1.2;gx.beginPath();gx.moveTo(px,T-4);gx.lineTo(px,T+h);gx.stroke();
     gx.beginPath();gx.arc(px,T-8,4.5,0,Math.PI*2);gx.fillStyle=S.session?'#05080d':'#e9eef6';gx.fill();gx.strokeStyle='#e9eef6';gx.stroke();
     let below=0;for(const x of P){if(x<c)below++;else break}
-    const pct=P.length?Math.round(below/P.length*100):0;gx.fillStyle='#8b98ad';gx.textAlign='center';gx.fillText(pct+' %',px,9);
+    const pct=P.length?Math.round(below/P.length*100):0;gx.fillStyle='#8b98ad';gx.textAlign='center';gx.fillText((NEG?100-pct:pct)+' %',px,9);
   });
   gx.textAlign='center';
   for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)];gx.font='500 11px "IBM Plex Mono", monospace';gx.fillText(ZN[zx(z)],(X(edges[z])+X(edges[z+1]))/2,T+12)}
@@ -2239,8 +2241,9 @@ function drawGauss(){
     if(PRES[b]){const px=X(cl(raw[b]));gx.beginPath();gx.moveTo(px,T);gx.lineTo(px,T+h+14);gx.stroke()}
     if(PRES[a]&&PRES[b]){const pa=X(cl(raw[a])),pb=X(cl(raw[b])),dx=pb>=pa?5:-5;gx.beginPath();gx.moveTo(pa,ym);gx.lineTo(pb,ym);gx.moveTo(pb,ym);gx.lineTo(pb-dx,ym-4);gx.moveTo(pb,ym);gx.lineTo(pb-dx,ym+4);gx.stroke()}}
   gx.font='10px "IBM Plex Mono", monospace';gx.fillStyle='#5c6a82';
-  gx.textAlign='left';gx.fillText((below?'‹ '+below+'  ':'')+fmt(id,cu.lo),L,Hc-6);
-  gx.textAlign='right';gx.fillText(fmt(id,cu.hi)+(above?'  '+above+' ›':''),L+w,Hc-6);
+  const lo=(below?'‹ '+below+'  ':'')+fmt(id,cu.lo),hi=fmt(id,cu.hi)+(above?'  '+above+' ›':'');
+  gx.textAlign='left';gx.fillText(NEG?hi:lo,L,Hc-6);
+  gx.textAlign='right';gx.fillText(NEG?lo:hi,L+w,Hc-6);
   gx.textAlign='center';gx.fillText('μ '+fmt(id,mu),L+w/2,Hc-6);
   const c0=zoneCounts(k,S.T0),cy=zoneCounts(k,S.T1);
   const yr=[0,0,0,0,0];for(const x of P)yr[x<cu.c[0]?0:x<cu.c[1]?1:x<cu.c[2]?2:x<cu.c[3]?3:4]++;
@@ -2277,32 +2280,38 @@ $('resetCut').addEventListener('click',()=>{S.cut[S.open].auto=true;rebuild();dr
    2. « Lots of people are colour-blind. » The Colour attribute window offers the two commonly accepted colour-blind-safe
       charts (Okabe–Ito, Paul Tol) beside the standard one. The chart repaints the whole zone language at once. */
 (function(){if(document.getElementById('um2148css'))return;const st=document.createElement('style');st.id='um2148css';st.textContent=
- '.gpol{display:flex;align-items:center;gap:6px;margin:0 0 3px}'+
- '.gpol .pe{flex:0 0 auto;min-width:24px;text-align:center;font:700 14px/20px "IBM Plex Mono",ui-monospace,monospace;border:1px solid #2a3a52;border-radius:6px;background:#0b121c}'+
- '.gpol button{flex:1 1 auto;min-width:0;font:500 11px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#101a28;border:1px solid #2a3a52;border-radius:6px;padding:3px 6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
- '.gpol button[aria-pressed="true"]{border-color:#a6dcff;color:#a6dcff}'+
- '.gpol button:disabled{opacity:.5;cursor:default}'+
+ '.gpol{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:3px 0 3px}'+
+ '.gpol .pe{flex:0 0 auto;min-width:30px;text-align:center;font:700 15px/22px "IBM Plex Mono",ui-monospace,monospace;border:1px solid #2a3a52;border-radius:6px;background:#0b121c;cursor:pointer;padding:0 6px}'+
+ '.gpol .pe[aria-pressed="true"]{border-color:#a6dcff}'+
+ '.gpol .pe:disabled{opacity:.5;cursor:default}'+
+ '.gpol .gpolc{flex:1 1 auto;min-width:0;text-align:center;font:500 10px "IBM Plex Mono",ui-monospace,monospace;color:#8b98ad;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
  '.gpal[hidden]{display:none!important}'+
  '.tile[data-pol="-1"]{position:relative}'+
  '.tile[data-pol="-1"]::after{content:"−";position:absolute;top:0;right:3px;font:700 12px/14px "IBM Plex Mono",ui-monospace,monospace;color:#a6dcff;pointer-events:none}';
  document.head.appendChild(st)})();
 function umEnsure(id,html,before){let e=$(id);if(!e&&before&&before.parentNode){const t=document.createElement('div');t.innerHTML=html;e=t.firstElementChild;before.parentNode.insertBefore(e,before)}return e}
-umEnsure('gPolRow','<div class="gpol" id="gPolRow" role="group" aria-label="Sens de l’attribut : quel bout de la courbe exprime α"><span class="pe" id="gPolL">−</span><button type="button" id="gPol" aria-pressed="false">⇄</button><span class="pe" id="gPolR">+</span></div>',$('gauss'));
+/* v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01): « two buttons at the end of the Gaussian curve with a plus and minus, by
+   default plus on the right; we can switch it so the smallest will come to the right and become the best; for every attribute ».
+   Two buttons sit under the two ends of the curve: − at the left end, + at the right end. A click on either switches the sense. */
+(function(){const g=$('gauss');if(!g||$('gPolRow'))return;const t=document.createElement('div');
+  t.innerHTML='<div class="gpol" id="gPolRow" role="group" aria-label="Sens de l’attribut : le bout droit de la courbe est le meilleur"><button type="button" class="pe" id="gPolL">−</button><span class="gpolc" id="gPol" role="status" aria-pressed="false"></span><button type="button" class="pe" id="gPolR">+</button></div>';
+  g.parentNode.insertBefore(t.firstElementChild,g.nextSibling)})();
 umEnsure('gPalRow','<label class="asel gpal" id="gPalRow" hidden><span>Palette</span><select id="gPal" aria-label="Palette de couleurs des cinq zones, dont deux conçues pour le daltonisme" title="Okabe–Ito et Paul Tol restent lisibles en protanopie, deutéranopie et tritanopie"></select></label>',$('gline'));
 if($('gPal'))$('gPal').innerHTML=Object.keys(ZPAL).map(id=>`<option value="${id}">${esc(ZPAL[id].name)}</option>`).join('');
 function polPaint(){
   const b=$('gPol'),L=$('gPolL'),R=$('gPolR');
   ATTR.forEach((A,kk)=>{const t=rack.children[kk];if(t)t.dataset.pol=S.cut[kk].pol===-1?'-1':'1'});
   if(!b||!L||!R)return;const k=S.open,neg=S.cut[k].pol===-1;
-  L.textContent=neg?'+':'−';R.textContent=neg?'−':'+';L.style.color=ZCOL[neg?4:0];R.style.color=ZCOL[neg?0:4];
-  L.title='Bout gauche (valeurs les plus petites) : '+(neg?'+ · s’exprime en α':'− · s’exprime en Ω');
-  R.title='Bout droit (valeurs les plus grandes) : '+(neg?'− · s’exprime en Ω':'+ · s’exprime en α');
-  b.textContent=neg?'⇄ Sens − · le plus petit = α':'⇄ Sens + · le plus grand = α';
-  b.setAttribute('aria-pressed',neg?'true':'false');b.disabled=!!S.session;
-  b.title=S.session?'Session ouverte : le sens est fixé avec les bornes':'Inverser les deux bouts de la courbe pour '+ATTR[k].name+' : le meilleur résultat peut être le plus petit ou le plus grand';
+  L.textContent='−';R.textContent='+';L.style.color=ZCOL[0];R.style.color=ZCOL[4];
+  b.textContent=neg?'à droite : le plus petit = meilleur':'à droite : le plus grand = meilleur';
+  b.setAttribute('aria-pressed',neg?'true':'false');
+  const tt=S.session?'Session ouverte : le sens est fixé avec les bornes':'Inverser le sens de '+ATTR[k].name+' : le plus '+(neg?'grand':'petit')+' viendra à droite et sera le meilleur';
+  [L,R].forEach(x=>{x.disabled=!!S.session;x.title=tt;x.setAttribute('aria-pressed',neg?'true':'false')});
+  L.title=(neg?'Bout gauche : valeurs les plus grandes, − (Ω). ':'Bout gauche : valeurs les plus petites, − (Ω). ')+tt;
+  R.title=(neg?'Bout droit : valeurs les plus petites, + (α). ':'Bout droit : valeurs les plus grandes, + (α). ')+tt;
 }
 function setPol(k,p){if(S.session)return false;const cu=S.cut[k];cu.pol=p===-1?-1:1;window.__umPol=window.__umPol||[];window.__umPol[k]=cu.pol;rebuild();syncControls();drawGauss();renderFiche();return true}
-if($('gPol'))$('gPol').addEventListener('click',()=>{const k=S.open;setPol(k,S.cut[k].pol===-1?1:-1)});
+['gPolL','gPolR'].forEach(id=>{if($(id))$(id).addEventListener('click',()=>{const k=S.open;setPol(k,S.cut[k].pol===-1?1:-1)})});
 function palPaint(){const r=$('gPalRow'),sel=$('gPal');if(!r||!sel)return;r.hidden=S.open!==5;if(sel.value!==window.__umPalId)sel.value=window.__umPalId}
 function applyPal(id){
   if(!ZPAL[id])return false;const p=ZPAL[id];window.__umPalId=id;try{localStorage.setItem('um.palette',id)}catch(e){}
@@ -2314,6 +2323,7 @@ function applyPal(id){
   drawLegend();drawGauss();renderFiche();dirty=true;return true;
 }
 if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
+window.__umGaussEnds=function(){const cu=S.cut[S.open];return gGeom?{lo:+gGeom.X(cu.lo).toFixed(1),hi:+gGeom.X(cu.hi).toFixed(1),pol:cu.pol===-1?-1:1}:null}; /* v21.48 consolidated test hook: which value lies at which end */
 window.__umPolarity=function(k,p){if(p!=null)setPol(k,p);return {k,pol:S.cut[k].pol,t0:zoneCounts(k,S.T0),t1:zoneCounts(k,S.T1),all:ATTR.map((_,kk)=>zoneCounts(kk,S.T1))}}; /* v21.47 test hook */
 window.__umPalette=function(id){if(id)applyPal(id);return {id:window.__umPalId,col:ZCOL.slice(),lv:ATTR[5].levels.slice(),zrgb:ZRGB.map(c=>c.map(x=>+x.toFixed(4)))}}; /* v21.47 test hook */
 
@@ -2840,9 +2850,11 @@ function observedFull(ref){
      as buttons that lead straight to them; the right panel stays open for it. A Class 1 keeps the full view (v21.27). */
   const vue=!!(window.__umVue&&window.__umVue.on&&window.__umVue.on()); /* in the Vue pleine nothing comes back by itself (v21.44, v21.45) */
   const keepR=(ref.kind===2||ref.kind===3)&&!vue;
-  app.classList.add('noL'); app.classList.toggle('noR',!keepR);
+  /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 01): « panels have to be hideable and we click on them when we want to dispose of them »:
+     a Class 2 or control-object click no longer hides the left panel; the person hides it with its own button ([). */
+  if(!keepR) app.classList.add('noL'); app.classList.toggle('noR',!keepR);
   const bL=$('tgL'), bR=$('tgR');
-  if(bL) bL.setAttribute('aria-pressed','false');
+  if(bL) bL.setAttribute('aria-pressed',app.classList.contains('noL')?'false':'true');
   if(bR) bR.setAttribute('aria-pressed',keepR?'true':'false');
 }
 function enterPlan(){S.focus=null;S.plan=true;flyTo(new THREE.Vector3(0,10.5,.01),new THREE.Vector3(0,0,0));banner('Mode Plan · cadran vu d\'en haut, midi en haut')}
