@@ -1,0 +1,224 @@
+/* um/engine/hub-v2151-design.css — Hub v21.51 — design « pimpé et homogène » (Éric, chat, 7 Dec 2026, 21 h 00 and 21 h 53, Toronto).
+   Source: spec « Panneau droit », section 3 (design). STYLE ONLY, loaded last: no button, row, panel or behaviour is added,
+   removed, hidden or moved. Every rule below only changes size, type, colour, radius, spacing or relief.
+   Tokens: controls 44 px (desktop ≥ 981 px) / 48 px (phone ≤ 980 px); icon buttons 44×44 / 48×48; checkboxes 24×24 seen,
+   whole row clickable; type 20/700 · 16/700 · 15/600 · 14/500, nothing under 14 px; spacing 4/8/12/16/24;
+   one button radius 10 px, one panel radius 14 px; text ≥ 7:1, control outlines ≥ 3:1 (#8FA3C2 = 7.8:1 on #05080D);
+   relief of v21.30: vertical gradient, darker 3 px bottom edge, drop shadow, pressed = 1 px down; circles keep a radial dome.
+   Colours: v21.49 palette only (#05080D, #3D5373 → #2A3B55 → #162033, #F4F8FD, gold #F6DD94 → #E8C872 → #CF9F3C, #FFE9A8). */
+
+/* One cascade layer: its !important rules outrank the older !important rules of v21.29 / v21.30 / hub-nav without an id war. */
+@layer hubdesign{
+:root{
+  --d-h:44px!important;--d-ic:44px!important;--d-r:10px!important;--d-pr:14px!important;
+  --d-top:#3D5373!important;--d-mid:#2A3B55!important;--d-bot:#162033!important;--d-fg:#F4F8FD!important;--d-edge:#8FA3C2!important;--d-bg:#05080D!important;
+  --d-g1:#F6DD94!important;--d-g2:#E8C872!important;--d-g3:#CF9F3C!important;--d-gfg:#1A1204!important;--d-gedge:#FFE9A8!important;
+  --d-sh:0 4px 10px rgba(0,0,0,.35)!important;
+}
+/* the page's own tokens, raised to ≥ 7:1 (html:root outranks the inline :root of index.html) */
+html:root{--muted:#8FA3C2!important;--dim:#8FA3C2!important;--fg:#F4F8FD!important;--line-2:#8FA3C2!important}
+@media (max-width:980px){:root{--d-h:48px!important;--d-ic:48px!important}}
+
+html body{font:500 14px/1.45 system-ui,"Segoe UI",sans-serif!important}
+
+/* ---------- 1. Every control: one height, one radius, one relief ---------- */
+html body :where(button,select,summary,input[type=number],input[type=text],input[type=search],.tile,#um-universes a,a#um-invite-left):not([id="bridget-open"]):not([hidden]){
+  min-height:var(--d-h)!important;box-sizing:border-box!important;
+  font:600 15px/1.2 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important;
+  border-radius:var(--d-r)!important;padding:4px 12px!important;
+  color:var(--d-fg)!important;text-shadow:0 1px 0 rgba(0,0,0,.5)!important;
+  background:linear-gradient(180deg,var(--d-top) 0%,var(--d-mid) 55%,var(--d-bot) 100%)!important;
+  border:1px solid var(--d-edge)!important;border-bottom:3px solid var(--d-bg)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),var(--d-sh)!important;
+  transform:none!important;transition:transform .07s ease,filter .12s ease!important;
+}
+html body :where(button,select,summary,.tile,#um-universes a):not(:disabled):not([id="bridget-open"]):hover{filter:brightness(1.14)!important}
+html body :where(button,.tile,#um-universes a,summary):not(:disabled):not([id="bridget-open"]):active{
+  transform:translateY(1px)!important;border-bottom-width:1px!important;box-shadow:inset 0 2px 3px rgba(0,0,0,.45),0 1px 2px rgba(0,0,0,.35)!important}
+html body :is(button,select,input,summary,a,.tile,[tabindex]):focus-visible{outline:3px solid #FFFFFF!important;outline-offset:2px!important}
+html body option{background:var(--d-bot)!important;color:var(--d-fg)!important;font:500 15px system-ui,sans-serif!important}
+html body select{padding-right:28px!important}
+html body :is(#um-universes,header,.readouts,.modes,.transport,#selStrip,#um-varbar,.um-tools,#volSel,.vol) a:not([hidden]){display:inline-flex;align-items:center!important}
+html body :is(#um-universes a,a#um-invite-left):not([hidden]){display:inline-flex;align-items:center!important;text-decoration:none!important}
+html body button:not([id="bridget-open"]):not([hidden]):not(.um-dup){align-items:center!important;justify-content:center!important;gap:4px!important}
+html body button[hidden],html body .tile[hidden]{display:none!important}
+
+/* range sliders: same hit zone */
+html body input[type=range]{min-height:var(--d-h)!important;accent-color:var(--d-g2)!important}
+
+/* ---------- 2. Selected / in evidence: one gold ---------- */
+html body :is(button,.tile,summary)[aria-pressed=true]:not(.um-sel):not(.um-gh),
+html body :is(button,.tile)[aria-current=true],
+html body .tile[aria-expanded=true],
+html body .seg button[aria-pressed=true],
+html body #um-universes button[aria-current=true],
+html body #right button[data-c1][data-picked="1"],html body #right button[data-c2][data-picked="1"],
+html body #hub-nav button[data-picked="1"],html body #gModes button.on,html body #gModes button[aria-pressed=true]{
+  background:linear-gradient(180deg,var(--d-g1) 0%,var(--d-g2) 50%,var(--d-g3) 100%)!important;
+  color:var(--d-gfg)!important;text-shadow:none!important;
+  border:1px solid var(--d-gedge)!important;border-bottom:3px solid #6B5320!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 0 10px rgba(232,200,114,.45),var(--d-sh)!important}
+html body #right button[data-c2][data-picked="half"]{border-color:var(--d-g2)!important;box-shadow:0 0 8px rgba(232,200,114,.4),var(--d-sh)!important}
+
+/* gold call-to-action stays gold (Invitation, Activer toute la Classe 2) */
+html body a#um-invite-left,html body #um-act-c2b,html body #um-ghost-c2,html body #um-hide-c2,html body #um-more-all,html body #um-mine-new{
+  background:linear-gradient(180deg,var(--d-top) 0%,var(--d-mid) 55%,var(--d-bot) 100%)!important;
+  color:var(--d-fg)!important;border:2px solid var(--d-g2)!important;border-bottom:3px solid var(--d-bg)!important}
+/* inside a control every word is #F4F8FD (7.3:1 on #3D5373) */
+html body :is(button,select,summary,.tile,#um-universes a):not([aria-pressed=true]):not([aria-current=true]):not([data-picked="1"]) :is(em,small,i,b,span:not([style*="color"])):not(.um-gap-badge){color:var(--d-fg)!important}
+/* zone-coloured words inside a chip sit on a dark plate */
+html body .chip>span[style*="color"],html body .chip>span:not(:only-child){background:var(--d-bg)!important;padding:0 8px!important;border-radius:var(--d-r)!important;line-height:1.6!important}
+
+/* ---------- 3. Icon buttons: square 44 / 48 ---------- */
+html body :is(#play,#volMinus,#volPlus,#selVolMinus,#selVolPlus,#gPolL,#gPolR,#gClose,#rX,.um-wx,.um-c3h button,#gModes button,#hub-up .um-wx,#um-card-x,.x){
+  min-width:var(--d-ic)!important;width:var(--d-ic)!important;height:var(--d-ic)!important;min-height:var(--d-ic)!important;
+  padding:0!important;font:700 20px/1 system-ui,sans-serif!important;flex:0 0 auto!important}
+/* selection circles ○ ● ◐ and ghost ◌: enlarged domes */
+html body button.um-sel:not([hidden]),html body button.um-gh:not([hidden]){
+  flex:0 0 auto!important;width:var(--d-ic)!important;min-width:var(--d-ic)!important;height:var(--d-ic)!important;min-height:var(--d-ic)!important;
+  padding:0!important;border-radius:50%!important;font:700 20px/1 system-ui,sans-serif!important;
+  background:radial-gradient(circle at 35% 30%,var(--d-top) 0%,var(--d-mid) 55%,var(--d-bot) 100%)!important;
+  border:1px solid var(--d-edge)!important;border-bottom:3px solid var(--d-bg)!important;color:var(--d-fg)!important;
+  align-items:center!important;justify-content:center!important;align-self:center!important}
+html body button.um-sel[aria-pressed=true]:not([hidden]),html body button.um-gh[aria-pressed=true]:not([hidden]){
+  background:radial-gradient(circle at 35% 30%,#FFF3C4 0%,var(--d-g2) 50%,var(--d-g3) 100%)!important;
+  color:var(--d-gfg)!important;border-color:var(--d-gedge)!important;border-bottom-color:#6B5320!important;text-shadow:none!important}
+
+/* ---------- 4. Checkboxes: 24 px seen, the whole row is the hit zone ---------- */
+html body input[type=checkbox],html body input[type=radio]{width:24px!important;height:24px!important;min-width:24px!important;margin:0!important;accent-color:var(--d-g2)!important;flex:0 0 auto!important}
+html body label.chk,html body #layers label{
+  min-height:var(--d-h)!important;align-items:center!important;gap:8px!important;
+  font:500 14px/1.3 system-ui,sans-serif!important;color:var(--d-fg)!important;padding:0 4px!important;box-sizing:border-box!important}
+html body #layers label.chk:not(.um-dup):not([hidden]){display:flex}
+
+/* ---------- 5. Panels: one radius, one edge, one spacing ---------- */
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge){
+  border-radius:var(--d-pr)!important}
+html body .panel{padding:12px!important;border:1px solid var(--d-top)!important}
+html body :is(.vol,.um-tools,#um-varbar){padding:4px 8px!important;gap:8px!important;border-color:var(--d-top)!important}
+html body #selStrip{padding:8px 12px!important;gap:8px!important;font:600 14px/1.3 system-ui,sans-serif!important}
+html body #selStrip :is(b,span){font-size:14px!important}
+html body :is(.transport,.modes,.readouts,#um-universes){gap:8px!important}
+html body .seg{border:0!important;gap:4px!important;overflow:visible!important}
+html body .seg button{border-radius:var(--d-r)!important}
+
+/* ---------- 6. Type: 20 / 16 / 15 / 14, nothing under 14 ---------- */
+html body :is(.panel h2,.um-u-h,#um-varbar .um-u-h,#right h2,#right h3){
+  font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--d-fg)!important}
+html body :is(.um-u-h span,.panel h2 span){font:500 14px/1.3 system-ui,sans-serif!important;color:var(--d-edge)!important}
+html body :is(.take,.ro,.ro b,#date,.vol,.vol b,.um-tools b,#modes label,.modes label,.um-u-empty,.um-u-empty span,.inc,.um-move,.um-c3h b,.um-c3h span,.hint,p.hint,#bannerTxt,#banner,#seed-badge,#seed-badge span,.um-gap-badge,.gep,.tn,.attr .nm small,.attr select,.zz i,#volScopeFactor,#selVolNum,#zzNow,#zzRel,#zzRelRo,#um-mine-new span,
+  .asel>span,#gline,#gPol,#left>.panel:last-child :is(th,td),#lockmsg,.gfoot span,.fw-h>span,#fiche .cls,#fiche .meta,.chip em,.kv dt,.kv dd,#fiche p.note,.note,.row span.a,.row .a span,.zz span.z,.row span.n,.vcl-l,#volC1F,#volC2F,#selVolF,#selGhF,#gvolScopeFactor,.hklogo,.hklogo i){
+  font-size:14px!important;letter-spacing:0!important}
+html body :is(.take,.ro,.vol,.um-tools b,.modes label){color:var(--d-edge)!important;font-weight:500!important}
+html body :is(.ro b,.vol b,#date){color:var(--d-fg)!important}
+html body .gep{text-transform:none!important;padding:4px 8px!important;line-height:1.3!important;border-radius:var(--d-r)!important;color:var(--d-gedge)!important;border-color:var(--d-g3)!important}
+html body .um-gap-badge{padding:2px 8px!important;border-radius:var(--d-r)!important;font-weight:700!important;line-height:1.3!important}
+html body #seed-badge{line-height:1.4!important}
+html body .brand h1{font:700 20px/1.2 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important}
+html body #stage .um-skel,html body #stage .um-sante-real{font-size:14px!important}
+html body #stage :is(.um-skel,.um-sante-real) h3{font:700 16px/1.3 system-ui,sans-serif!important}
+html body .hint{color:var(--d-fg)!important}
+
+/* ---------- 7. Attribute rack (left strip): tiles 44+ high, names 14 px ---------- */
+html body{--strip:120px!important}
+html body #left>.panel:first-child{padding:8px 4px!important}
+@media (max-width:600px){html body{--strip:72px!important}html body #gModes{grid-template-columns:1fr!important}}
+html body .tiles{gap:8px!important}
+html body .tile{padding:6px 2px!important;gap:4px!important;flex-direction:column!important;height:auto!important}
+html body .tile .tn{font:600 14px/1.15 system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;hyphens:auto!important;text-align:center!important;color:inherit!important}
+html body #gModes{gap:4px!important}
+
+/* ---------- 8. Right panel rows (C2 list, α/λ/Σ/Ω population, aggregates, layers, hub nav) ---------- */
+html body :is(#um-u-c2,#um-u-mine,#hub-nav,.um-agg,.um-c3pop,.um-pick,.um-u-nest,.um-row){gap:8px!important}
+html body :is(.um-pick,#hub-nav) button:not(.um-sel):not(.um-gh){min-height:var(--d-h)!important;white-space:normal!important;text-align:left!important;justify-content:flex-start!important}
+html body .um-agg-tg,html body #um-agg-tg{justify-content:flex-start!important;width:100%!important}
+html body #right details>summary{align-items:center!important;font:700 16px/1.3 system-ui,sans-serif!important;color:var(--d-g2)!important;background:none!important;border:0!important;box-shadow:none!important;text-shadow:none!important;padding:4px 0!important}
+html body :is(.um-u-nest){border-left:3px solid var(--d-g2)!important;padding-left:16px!important}
+
+/* ---------- 9. Canvases that carry text: room for 14 px labels ---------- */
+html body #gauss{height:190px!important}
+html body canvas.vbars{height:96px!important}
+
+/* ---------- 10. Strips that wrap instead of clipping ---------- */
+html body #seed-badge{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important;max-width:100%!important}
+html body #gPol{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
+html body .asel>span{text-transform:none!important;color:var(--d-edge)!important}
+html body #right #um-rg-couches>summary{padding-right:calc(var(--d-ic) + 12px)!important}
+
+/* ---------- 11. Phone: every strip wraps inside the column ---------- */
+html body :is(header,#um-varbar,.vol,.modes,.transport,.readouts,#selStrip,.um-tools,#seed-badge,.brand,#volSel,.seg,.take){max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;box-sizing:border-box!important}
+@media (max-width:980px){html body select{max-width:100%!important}}
+html body #volNum{width:72px!important;padding:4px 8px!important;font:600 15px/1.2 ui-monospace,Menlo,Consolas,monospace!important}
+html body .um-hasx.um-hasx:not([hidden]){padding-right:calc(var(--d-ic) + 8px)!important;min-height:calc(var(--d-ic) + 4px)!important;box-sizing:border-box!important}
+html body #seed-badge.um-hasx{padding-top:10px!important;padding-bottom:10px!important}
+
+/* ---------- 12. Gap badges (RÉEL · CONFIGURABLE · MANQUANT · LACUNE): dark plate, red rim, white words (15:1) ---------- */
+html body .um-gap-badge{background:var(--d-bot)!important;color:var(--d-fg)!important;border:2px solid #E0533F!important;font:700 14px/1.3 system-ui,sans-serif!important;padding:2px 8px!important;border-radius:var(--d-r)!important}
+html body :is(button,.tile,summary):is([aria-pressed=true],[aria-current=true],[data-picked="1"],[aria-expanded=true]):not(.um-sel):not(.um-gh) :is(em,small,i,b,span:not([style*="color"])):not(.um-gap-badge){color:var(--d-gfg)!important;text-shadow:none!important}
+
+
+/* ---------- 13. Titles: T1 20/700 for panel titles, T2 16/700 for block heads and the selected name ---------- */
+html body :is(.panel>h2,#right details>summary,#um-rg-couches>summary){font:700 20px/1.25 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important}
+html body :is(.um-c3h b,#selStripT,#um-varbar .um-u-h){font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important}
+html body #gPol{color:var(--d-fg)!important}
+/* Variations and Couches: box and words 4 px apart, so a strip holds its row */
+html body :is(#um-varbar,.um-row,.um-gset,.um-agg,#layers) label.chk{gap:4px!important;padding:0!important}
+@media (min-width:981px){html body #thrBox select{max-width:212px!important}}
+html body #banner{max-width:calc(100% - 24px)!important;width:max-content!important;flex-wrap:wrap!important;font-size:14px!important;line-height:1.35!important;padding:8px 12px!important}
+html body #right details>summary{white-space:normal!important}
+html body #hub-up .hint{line-height:1.3!important}
+html body :is(#right,#stage,.um-days-card,#um-travel-cible) summary{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;height:auto!important}
+html body #um-rg-couches #hub-nav::before{font:700 16px/1.3 system-ui,sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--d-fg)!important}
+html body .tile[data-pol="-1"]::after{font:700 14px/16px system-ui,sans-serif!important;color:var(--d-fg)!important}
+html body .um-rg>summary::before{color:var(--d-edge)!important}
+/* universe bar: T2 16/700, as before */
+html body #um-universes :is(button,a){font:700 16px/1.2 system-ui,"Segoe UI",sans-serif!important}
+/* ---------- 14. Header kept compact: long labels wrap inside their 44 px row instead of opening a new row ---------- */
+html body #um-varbar label.chk{max-width:240px!important;white-space:normal!important;line-height:1.2!important}
+html body #seed-badge.um-hasx.um-hasx{padding-top:6px!important;padding-bottom:6px!important;line-height:1.3!important}
+html body #seed-badge .um-gap-badge{padding:0 6px!important;line-height:1.25!important}
+html body #vol{width:96px!important}
+html body #scrub{min-width:80px!important}
+/* Vue pleine: when the icon column comes back, the floating header starts right of it */
+html body.um-vue .app:not(.noL)>header{padding-left:calc(var(--strip) - 2px)!important}
+
+/* ---------- 15. Header merged (Éric, 7 Dec 2026, 23 h 45: « Fusionne les commandes en double du bandeau pour réduire ses lignes ») ----------
+   The mode strip's groups flow with the rest of the header instead of each opening a full-width row; Outils joins the universe row;
+   the three « Fantôme Classe 1 / 2 / 4 » switches share one « Fantôme » caption. Rows 4 px apart (spacing scale). */
+html body:not(.um-menu):not(.um-vue) header>.modes{display:contents!important}
+html body header{gap:4px 12px!important;align-content:flex-start!important}
+html body header :is(.transport,.brand,.readouts,.seg,#um-varbar,#um-tools,.vol,#gwBox,#gtauBox,#thrBox,#um-universes){flex:0 1 auto!important}
+html body header #scrub{flex:0 1 160px!important;width:160px!important}
+html body header>#um-universes{order:0!important}
+html body header #um-tools{order:1!important}
+html body header>:not(#um-universes):not(#um-tools),html body header>.modes>:not(#um-tools){order:2!important}
+html body header #um-universes{gap:8px!important}
+@media (min-width:981px){html body header #um-universes{width:auto!important;flex:1 0 auto!important;min-width:max-content!important}}
+@media (max-width:980px){html body header #um-universes{width:100%!important;flex:1 1 100%!important}}
+html body header #um-universes>button{padding-left:8px!important;padding-right:8px!important}
+html body header #um-tools button{white-space:normal!important;line-height:1.15!important;max-width:120px!important}
+html body header .vol{gap:4px!important}
+html body header #volSel button{padding-left:8px!important;padding-right:8px!important}
+html body header #volNum{width:72px!important;padding-left:6px!important;padding-right:4px!important}
+html body header #vol{width:80px!important}
+html body header .readouts .ro{display:inline-flex!important;flex-direction:column!important;align-items:flex-start!important;line-height:1.2!important;gap:0!important}
+html body header .readouts .gep{white-space:normal!important;max-width:150px!important;line-height:1.25!important}
+@media (min-width:981px){html body header :is(.vol,#um-varbar){padding-top:0!important;padding-bottom:0!important}}
+html body header #um-varbar label.chk{max-width:120px!important}
+html body #um-act-c2b{white-space:normal!important;line-height:1.15!important;max-width:130px!important}
+html body #um-varbar .um-gset{display:inline-flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+html body #um-varbar .um-gset .um-gcap{font:600 14px/1.2 system-ui,"Segoe UI",sans-serif!important;color:var(--d-edge)!important}
+/* « poids » no longer cut: the select is as wide as its longest choice */
+@media (min-width:981px){html body #thrBox select#thrW{max-width:none!important;width:auto!important}}
+/* Gauss table: the zone glyph in text colour (Ω was 6.3:1), its colour on the swatch beside it */
+html body .zt td:first-child{color:var(--d-fg)!important;white-space:nowrap!important}
+html body .zt .zsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px var(--d-bg)}
+
+/* the objects column's × stays inside the column: it sticks to the bottom edge when the column's content is taller than the screen */
+@media (min-width:981px){html body #right>.rclose{top:0!important;bottom:0!important;height:var(--d-ic)!important;margin-bottom:calc(-1 * var(--d-ic))!important;pointer-events:none}html body #right>.rclose>*{pointer-events:auto}}
+/* selects show their whole chosen value (Classe 4 system name) */
+@media (min-width:981px){html body header #sys{max-width:240px!important}}
+html body header #um-varbar label.chk:has(input[data-agg="4"]){max-width:240px!important}
+/* icon column 120 px: tile words keep 4 px side padding so « écrasement » stays whole */
+html body #rack .tile{padding-left:4px!important;padding-right:4px!important}
+}
