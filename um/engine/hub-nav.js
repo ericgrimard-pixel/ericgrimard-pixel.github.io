@@ -584,6 +584,11 @@
     +'#um-u-c2 .um-u-empty{font:11px/1.35 system-ui,sans-serif;color:#9aa3ad}'
     +'#um-u-c2 button[aria-pressed=true]{border-color:#5fd690;color:#c9f5da}'
     +'#um-u-c2 .um-u-nest{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid #e8c872}'
+    /* v21.48: the population of a control object (Class 3), same buttons as a Class 2's members */
+    +'#um-u-c2 .um-c3pop{margin:0 0 6px 0;border-left-color:#a6dcff}'
+    +'#um-u-c2 .um-c3h{flex:1 1 100%;display:flex;align-items:center;gap:6px;font:600 11px/1.3 system-ui,sans-serif;color:#cfe3f5}'
+    +'#um-u-c2 .um-c3h b{font-weight:700;color:#a6dcff}#um-u-c2 .um-c3h span{color:#9aa3ad;font-weight:500}'
+    +'#um-u-c2 .um-c3h button{margin-left:auto;min-width:24px;padding:1px 6px}'
     +'#um-u-sys .take{font-size:11px}#um-u-sys select{max-width:170px;font-size:11px}'
     +'#um-u-sys #hub-nav{flex:1 1 100%;margin:2px 0 0;padding:0;border:0;gap:4px}'
     +'#um-u-sys #hub-nav::before{content:none!important}'
@@ -730,11 +735,31 @@
     let agg=null; if(open.size){ try{ agg=window.__umAggregates?__umAggregates():null; }catch(e){ agg=null; } }
     const memOf=idx=>{ const c=agg&&(agg.c2||[]).find(x=>x.idx===idx); return c?(c.members||[]).filter(i=>shown1.has(i)):[]; };
     const mines=mineHere(p.sys);
-    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',');
+    /* v21.48 (YB1 for Éric, 7 Dec 2026, 17 h 20): a clicked control object (α, λ⁻, Σ, λ⁺, Ω) lists its population here */
+    let c3=null; try{ const z=window.__umObservedC3?__umObservedC3():null; if(z!=null&&window.__umC3Pop) c3=__umC3Pop(z); }catch(e){ c3=null; }
+    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',')
+      +'|c3:'+(c3?c3.z+':'+c3.date+':'+c3.members.map(function(m){ return m.idx; }).join('.'):'');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
     const f1=p.sel&&p.sel.kind===1?p.sel.idx:-1;
     if(s===sig){ if(window.__umGhostSync) window.__umGhostSync(); r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
     const h=r.firstChild; r.innerHTML=''; r.appendChild(h);
+    if(c3){
+      const box=document.createElement('div'); box.className='um-u-nest um-c3pop'; box.id='um-c3pop'; box.dataset.c3=String(c3.z);
+      const hd=document.createElement('div'); hd.className='um-c3h';
+      const nm=String(c3.name).indexOf(c3.sym)===0?c3.name:c3.sym+' · '+c3.name, dt=String(c3.date||'');
+      hd.innerHTML='<b>Classe 3 · '+esc(nm)+'</b><span>population '+(dt.indexOf('T')===0?esc(dt):'à '+esc(c3.take)+' · '+esc(dt))+' : '+c3.members.length+'</span>';
+      const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Fermer la population de cet objet de contrôle'; x.setAttribute('aria-label','Fermer la population');
+      x.addEventListener('click',function(){ if(window.__umObserveC3) __umObserveC3(null); sig=''; c2(); });
+      hd.appendChild(x); box.appendChild(hd);
+      if(!c3.members.length) box.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 1 dans ce conteneur à '+esc(c3.take)+'.</span>');
+      c3.members.forEach(function(m){ const i=m.idx;
+        const mb=document.createElement('button'); mb.type='button'; mb.dataset.c1=i; mb.textContent=m.name; mb.title='Un clic : sélection';
+        mb.setAttribute('aria-pressed',i===f1?'true':'false');
+        mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
+        dragRef(mb,{kind:1,idx:i},m.name);
+        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); w.appendChild(ghBtn('1:'+i,m.name)); box.appendChild(w); });
+      r.appendChild(box);
+    }
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
     list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const isOpen=open.has(v.idx);
@@ -759,6 +784,11 @@
   window.__umC2RowSync=function(){
     const id=window.__umObservedC2?__umObservedC2():null;
     if(id!=null&&!open.has(id)){ open.add(id); sig=''; c2(); }
+    /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): the constituents of the clicked Class 2, or the population of the clicked control
+       object, are brought into view in the right panel (desktop; on a phone the panel is below the scene and the page does not jump). */
+    sig=''; c2();
+    if(innerWidth>980){ const r=$('um-u-c2'); const t=r&&(r.querySelector('#um-c3pop')||(id!=null?r.querySelector('.um-u-nest[data-c2="'+id+'"]'):null));
+      if(t&&t.scrollIntoView) try{ t.scrollIntoView({block:'nearest'}); }catch(e){} }
   };
   /* Un clic : le même aiguilleur que la scène (window.__umAct, clicks 1 : sélection, carte, fiche, observation), sans la vue
      pleine, et ouvrir / fermer dans la liste (v21.27 ; Éric, 29 nov 23 h 40 : la vue pleine reste au clic dans la scène).
@@ -1187,7 +1217,7 @@
       (byTy[ty]=byTy[ty]||[]).push(c);
     });
     Object.keys(byTy).forEach(function(ty){
-      if(ty) row(box,'2ty:'+ty,'Classe 2 · '+(TYN[ty]||ty));
+      if(ty) row(box,'2ty:'+ty,'Classe 2 · '+((window.__umTypeLabel&&__umTypeLabel(ty))||TYN[ty]||ty)); /* v21.49: a floor may name its own type */
     });
     const here=sys();
     const seenMineRow={};
