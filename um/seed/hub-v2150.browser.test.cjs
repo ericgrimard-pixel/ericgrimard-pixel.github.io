@@ -1,5 +1,6 @@
 // Browser test, v21.50 — Éric, voice, 7 Dec 2026, 20 h 41 – 20 h 50 (Toronto).
-// 1. A · B · C · D at the very top of the attribute panel: A analysis, B benchmark, C comparative (placeholder), D discriminant (default).
+// 1. A · B · C · D in the window that controls the Gaussian curve (Éric, 8 Dec 0 h 15: not on top of the attribute icons), under its
+//    title row: A analysis, B benchmark, C comparative (placeholder), D discriminant (default); a click on the active one leaves it (none).
 // 2. A click on a λ opens the attribute panel in B, on X, for that λ.
 // 3. B on X, Y, Z sets the λ trap: what falls in the three bands is contained, absent from the system; the population is renormalized.
 // 4. Each control object (α, Σ, Ω, λ) lists who entered and who exited between T₀ and T₁; the scene marks them while it is observed.
@@ -16,18 +17,28 @@ await p.click('#um-universes [data-universe="'+uni+'"]');await p.waitForTimeout(
 const tag=uni+' '+vp.width+'px';
 // 1
 const m=await p.evaluate(()=>{const g=document.getElementById('gModes'),L=document.getElementById('left');
-  const R=document.getElementById('rack'),gb=g&&g.getBoundingClientRect(),rb=R&&R.getBoundingClientRect();
-  return {there:!!g,first:!!(g&&R&&g.nextElementSibling===R&&gb.width>0&&gb.bottom<=rb.top+1),keys:g?[...g.querySelectorAll('[data-gmode]')].map(b=>b.dataset.gmode).join(''):'',mode:window.__umGMode().mode}});
-ok(m.there&&m.first&&m.keys==='ABCD',tag+' A B C D at the very top of the attribute panel ('+m.keys+')');
+  const W=document.querySelector('#left>.panel:last-child'),T=document.getElementById('gtitle'),R=document.getElementById('rack');
+  return {there:!!g,first:!!(g&&W&&W.contains(g)&&g.nextElementSibling===T&&!(R&&R.parentNode.contains(g)&&R.parentNode!==W)),keys:g?[...g.querySelectorAll('[data-gmode]')].map(b=>b.dataset.gmode).join(''):'',mode:window.__umGMode().mode}});
+ok(m.there&&m.first&&m.keys==='ABCD',tag+' A B C D in the Gaussian window, under its title row, not on the attribute icons ('+m.keys+')');
 ok(m.mode==='D',tag+' default mode D · discriminant');
 if(vp.width>500){
  await p.evaluate(()=>document.querySelector('.app').classList.remove('noL'));
+ await p.evaluate(()=>document.querySelector('#rack .tile').click());await p.waitForTimeout(500); /* the modes are in the Gaussian window: open it */
  await p.click('#gModes [data-gmode="C"]');await p.waitForTimeout(400);
- ok(await p.evaluate(()=>window.__umGMode().mode==='C'&&document.querySelector('.app').classList.contains('gOpen')&&/INCOMPLET/.test(document.getElementById('gModeBox').textContent)),tag+' C opens the comparative window, a placeholder [INCOMPLET]');
+ ok(await p.evaluate(()=>window.__umGMode().mode==='C'&&document.querySelector('.app').classList.contains('gOpen')&&/INCOMPLET/.test(document.getElementById('gModeBox').textContent)),tag+' C opens the comparative window ([INCOMPLET] beyond the analysis list)');
+ const cl=await p.evaluate(()=>{const a=[...document.getElementById('asel').options].map(o=>o.value),g=document.getElementById('gCmp');return {same:!!g&&JSON.stringify([...g.options].slice(1).map(o=>o.value))===JSON.stringify(a),pick:a.find(v=>v!==document.getElementById('asel').value)||a[0]}});
+ ok(cl.same,tag+' C offers the same analysis list as A');
+ await p.selectOption('#gCmp',cl.pick);await p.waitForTimeout(500);
+ const cs=await p.evaluate(()=>({c:window.__umCmp(),txt:document.getElementById('gModeBox').textContent}));
+ ok(cs.c.id===cl.pick&&/médiane|Aucune valeur/.test(cs.txt),tag+' choosing a C analysis compares it ('+cs.c.stats.replace(/<[^>]+>/g,'').slice(0,140)+')');
  await p.click('#gModes [data-gmode="A"]');await p.waitForTimeout(400);
  ok(await p.evaluate(()=>window.__umGMode().mode==='A'&&document.activeElement&&document.activeElement.id==='asel'),tag+' A opens the analysis choice (focus on Analyse)');
  await p.keyboard.press('Escape');
  await p.click('#gModes [data-gmode="D"]');await p.waitForTimeout(300);
+ await p.click('#gModes [data-gmode="D"]');await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>window.__umGMode().mode===null&&/Aucun mode/.test(document.getElementById('gModeBox').textContent)&&![...document.querySelectorAll('#gModes [data-gmode]')].some(b=>b.getAttribute('aria-pressed')==='true')),tag+' a click on the active mode leaves it: none');
+ await p.click('#gModes [data-gmode="D"]');await p.waitForTimeout(300);
+ ok(await p.evaluate(()=>window.__umGMode().mode==='D'),tag+' and back to D');
 }
 // 2
 await p.evaluate(()=>{document.querySelector('.app').classList.add('noL');window.__umAct({clicks:1,ref:{kind:3,idx:3},toggle:true})});await p.waitForTimeout(1500);

@@ -2275,7 +2275,7 @@ function drawGauss(){
   $('lockmsg').textContent=S.session?'Session ouverte : bornes fixées':(S.cut[k].auto?'Bornes 20 / 40 / 60 / 80 · déplaçables':'Bornes déplacées · non fixées');
   $('resetCut').disabled=!!S.session||S.cut[k].auto;
   gc.style.cursor=S.session?'default':'ew-resize';
-  benchDraw();gmodePaint();
+  benchDraw();cmpDraw();gmodePaint();
   polPaint();palPaint();
 }
 function gPick(e){const r=gc.getBoundingClientRect();return e.clientX-r.left}
@@ -2353,10 +2353,10 @@ if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
    D · Discriminant : what the window already was — four thresholds that squeeze the middle and define the sides (five zones).
    A click on λ⁻ or λ⁺ opens the attribute panel in B on X for that λ. */
 (function(){if(document.getElementById('um2150css'))return;const st=document.createElement('style');st.id='um2150css';st.textContent=
- '#gModes{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 0 6px;margin:0 0 4px;border-bottom:1px solid #1c2738}'+
- '#gModes button{min-width:0;font:700 13px/22px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#0b121c;border:1px solid #2a3a52;border-radius:6px;cursor:pointer;padding:0}'+
+ '#gModes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 6px}'+
+ '#gModes button{min-width:0;font:700 14px/26px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#0b121c;border:1px solid #2a3a52;border-radius:6px;cursor:pointer;padding:0}'+
  '#gModes button[aria-pressed="true"]{border-color:#e8c872;color:#e8c872;background:#1a1608}'+
- '#gModeBox{font:500 10.5px/1.45 "IBM Plex Mono",ui-monospace,monospace;color:#b8c3d4;margin:2px 0 4px}'+
+ '#gModeBox{font:500 14px/1.45 system-ui,"Segoe UI",sans-serif;color:#b8c3d4;margin:2px 0 4px}'+
  '#gModeBox:empty{display:none}#gModeBox .gm-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}'+
  '#gModeBox button{font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#101a28;border:1px solid #2a3a52;border-radius:5px;padding:2px 7px;cursor:pointer}'+
  '#gModeBox button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}#gModeBox button:disabled{opacity:.5;cursor:default}'+
@@ -2366,10 +2366,14 @@ if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
   [['A','Analyse : choisir l’analyse (la ligne de données) de l’attribut'],['B','Benchmark : deux bornes sur la courbe délimitent une cible ; sur X, Y, Z elles règlent le piège λ'],['C','Comparative : une autre analyse à comparer (autre fenêtre de temps…) [INCOMPLET]'],['D','Discriminant : quatre bornes qui serrent le milieu et définissent les côtés']].forEach(([m,t])=>{
     const b=document.createElement('button');b.type='button';b.dataset.gmode=m;b.textContent=m;b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',m==='D'?'true':'false');
     b.addEventListener('click',()=>setGMode(m));d.appendChild(b)});
-  const R=$('rack');R.parentNode.insertBefore(d,R); /* very top of the attribute rail, above the ten icons (the rail's own title is hidden) */
+  /* v21.51 (Éric, voice, 8 Dec 2026, 0 h 15): « not on top of the attribute symbols — in every window where you control the Gaussian
+     curve; in every one of them you choose your A, B, C, D, and you can have none ». In the window, under its title row. */
+  const gt=$('gtitle');gt.parentNode.insertBefore(d,gt);
   const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}})();
 function setGMode(m,opts){
-  if(!/^[ABCD]$/.test(m))return false;S.gmode=m;
+  if(m!==null&&!/^[ABCD]$/.test(m))return false;
+  if(m!==null&&m===S.gmode&&!(opts&&opts.force))m=null; /* v21.51: a click on the active mode leaves it: no mode (the window only reads) */
+  S.gmode=m;
   if(m==='B'&&S.open>2)S.open=0;
   if(opts&&opts.k!=null)S.open=opts.k;
   document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gmode===m?'true':'false'));
@@ -2379,6 +2383,21 @@ function setGMode(m,opts){
   return true;
 }
 const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
+/* v21.51 add-on: C draws the chosen analysis over the curve (its own range, the same width: outline in light blue) and compares the
+   two lines over the objects present at T₁: n, medians, Spearman's rank correlation. */
+S.cmp=S.cmp||{};let cmpStats='';const CMPCOL='#7fd8ff';
+function cmpDraw(){
+  cmpStats='';if(S.gmode!=='C'||!gGeom)return;const k=S.open,id=S.cmp[k];if(!id||!LN[id])return;const me=eff(k),A=LN[me],B=LN[id];
+  const vals=[],pairs=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
+  if(vals.length<2){cmpStats='Aucune valeur de cette analyse à T₁ pour ces objets.';return}
+  vals.sort((x,y)=>x-y);const lo=quant(vals,.005),hi=quant(vals,.995),span=(hi-lo)||1,{L,w,T,h}=gGeom,NB=40,bins=new Array(NB).fill(0);
+  vals.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
+  gx.save();gx.strokeStyle=CMPCOL;gx.lineWidth=2;gx.beginPath();bins.forEach((c,b)=>{const x=L+(b+.5)/NB*w,y=T+h-c/mx*h*.92;b?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();
+  gx.fillStyle=CMPCOL;gx.font='600 14px system-ui, sans-serif';gx.textAlign='left';gx.fillText('C · '+fmt(id,lo),L,T+14);gx.textAlign='right';gx.fillText(fmt(id,hi),L+w,T+14);gx.restore();
+  const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=new Array(a.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;const m=(i+j)/2;for(let t=i;t<=j;t++)r[o[t][1]]=m;i=j+1}return r};
+  let rho=null;if(pairs.length>2){const ra=rk(pairs.map(p=>p[0])),rb=rk(pairs.map(p=>p[1])),n=pairs.length,ma=(n-1)/2;let sab=0,saa=0,sbb=0;for(let t=0;t<n;t++){const da=ra[t]-ma,db=rb[t]-ma;sab+=da*db;saa+=da*da;sbb+=db*db}rho=saa&&sbb?sab/Math.sqrt(saa*sbb):null}
+  cmpStats=`<span style="color:${CMPCOL}">${esc(LINEINFO[id].label)}</span> · n ${vals.length} à T₁ · médiane ${fmt(id,quant(vals,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`);
+}
 function benchOf(k){const z=S.trapZ,b=trapAxis(z,k);if(b)return {lo:b.lo,hi:b.hi,set:true};const P=POOL[k]||[];return P.length?{lo:quant(P,.4),hi:quant(P,.6),set:false}:null}
 function benchDraw(){
   bGeom=null;if(S.gmode!=='B'||S.open>2||!gGeom)return;const k=S.open,b=benchOf(k);if(!b)return;
@@ -2393,9 +2412,16 @@ function trapCaught(z){let t0=0,t1=0;for(let i=0;i<N1;i++){if(TRAPZ[i*F+S.T0]===
 function gmodePaint(){
   const box=$('gModeBox');if(!box)return;const m=S.gmode,k=S.open;
   document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gmode===m?'true':'false'));
+  if(m===null){box.innerHTML='<b>Aucun mode</b> — la fenêtre se lit seulement ; choisissez A, B, C ou D pour agir sur la courbe.';return}
   if(m==='D'){box.innerHTML='';return}
   if(m==='A'){box.innerHTML='<b>A · Analyse</b> — choisissez ci-dessus la ligne de données de '+esc(ATTR[k].name)+'.';return}
-  if(m==='C'){box.innerHTML='<b>C · Analyse comparative</b> — <span class="inc">[INCOMPLET]</span> fenêtre réservée : comparer la même analyse sur une autre fenêtre de temps, ou une autre comparaison, à définir.';return}
+  if(m==='C'){ /* v21.51 add-on (Éric, voice, 8 Dec 2026, 0 h 16): « in the C window you can already assign the same analysis list that
+     you have in the A window, so I can process some tests of comparison between data ». The rest of C stays a placeholder. */
+    const a=$('asel'),cur=S.cmp[k]||'';
+    box.innerHTML='<b>C · Analyse comparative</b> — comparer avec :<div class="gm-row"><select id="gCmp" aria-label="Analyse de comparaison" style="flex:1;min-width:0"><option value="">— choisir une analyse —</option>'+
+      (a?[...a.options].map(o=>`<option value="${esc(o.value)}"${o.value===cur?' selected':''}>${esc(o.textContent)}</option>`).join(''):'')+'</select></div>'+
+      (cur&&cmpStats?`<div>${cmpStats}</div>`:'')+'<div><span class="inc">[INCOMPLET]</span> autres comparaisons (autre fenêtre de temps…) à définir.</div>';
+    const g=$('gCmp');if(g)g.addEventListener('change',()=>{S.cmp[k]=g.value||null;drawGauss()});return}
   const lam=[1,3].map(z=>`<button type="button" data-tz="${z}" aria-pressed="${S.trapZ===z}">${C3SYM[z]}</button>`).join('');
   const axes=[0,1,2].map(kk=>`<button type="button" data-tk="${kk}" aria-pressed="${k===kk}">${['X','Y','Z'][kk]} ${trapAxis(S.trapZ,kk)?'✓':'—'}</button>`).join('');
   let html=`<b>B · Benchmark</b> · piège <span class="gm-row" style="display:inline-flex">${lam}</span><div class="gm-row">${axes}</div>`;
@@ -2408,7 +2434,7 @@ function gmodePaint(){
     :`<div><span class="inc">[INCOMPLET]</span> ${C3SYM[S.trapZ]} reste un placeholder tant que X, Y et Z n’ont pas leurs deux bornes.</div>`;
   box.innerHTML=html;
   box.querySelectorAll('[data-tz]').forEach(b=>b.addEventListener('click',()=>{S.trapZ=+b.dataset.tz;drawGauss()}));
-  box.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setGMode('B',{k:+b.dataset.tk})));
+  box.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setGMode('B',{k:+b.dataset.tk,force:true})));
   const fx=$('gbFix');if(fx)fx.addEventListener('click',()=>{const b=benchOf(k);if(b)setTrap(S.trapZ,k,b.lo,b.hi)});
   const cr=$('gbClr');if(cr)cr.addEventListener('click',()=>setTrap(S.trapZ,null));
 }
@@ -2418,8 +2444,9 @@ function setTrap(z,k,lo,hi){
   rebuild();syncControls();drawGauss();renderFiche();if(window.__umObsSync)window.__umObsSync();return true;
 }
 gc.addEventListener('pointerdown',e=>{
-  if(S.gmode!=='B'||S.session||!bGeom||S.open>2)return;const px=gPick(e),da=Math.abs(px-bGeom.a),dc=Math.abs(px-bGeom.c);
-  if(Math.min(da,dc)>12)return;bDrag=da<=dc?0:1;gc.setPointerCapture(e.pointerId);e.stopImmediatePropagation();
+  if(S.gmode==='D')return; /* v21.51: the four discriminant thresholds move in D only */
+  if(S.gmode!=='B'||S.session||!bGeom||S.open>2){e.stopImmediatePropagation();return}const px=gPick(e),da=Math.abs(px-bGeom.a),dc=Math.abs(px-bGeom.c);
+  if(Math.min(da,dc)>12){e.stopImmediatePropagation();return}bDrag=da<=dc?0:1;gc.setPointerCapture(e.pointerId);e.stopImmediatePropagation();
 },true);
 gc.addEventListener('pointermove',e=>{
   if(bDrag<0)return;e.stopImmediatePropagation();const k=S.open,b=benchOf(k),v=gGeom.inv(gPick(e));
@@ -2430,8 +2457,9 @@ gc.addEventListener('pointerup',bEnd,true);gc.addEventListener('pointercancel',b
 function lambdaOpen(z){
   if(!(z===1||z===3))return;S.trapZ=z;
   APPEL.classList.remove('noL');const tl=$('tgL');if(tl)tl.setAttribute('aria-pressed','true');
-  setGMode('B',{k:S.open<=2?S.open:0});
+  setGMode('B',{k:S.open<=2?S.open:0,force:true});
 }
+window.__umCmp=function(id){const k=S.open;if(id!==undefined){S.cmp[k]=id;drawGauss()}return {id:S.cmp[k]||null,stats:cmpStats}};
 window.__umGMode=function(m,k){if(m)setGMode(m,k!=null?{k}:null);return {mode:S.gmode,open:S.open,trapZ:S.trapZ,boxShown:!!($('gModeBox')&&$('gModeBox').innerHTML)}};
 window.__umTrap=function(z,k,lo,hi){if(z!=null&&k!==undefined)setTrap(z,k,lo,hi);const o={};[1,3].forEach(zz=>{o[zz]={on:trapOn(zz),caught:trapCaught(zz),listed:[c3Pop(zz,0).length,c3Pop(zz,1).length],axes:[0,1,2].map(kk=>trapAxis(zz,kk))}});
   o.n1=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+(t?S.T1:S.T0)])n++;return n});o.pool=[0,1,2].map(kk=>(POOL[kk]||[]).length);o.cut=[0,1,2].map(kk=>S.cut[kk].c.slice());return o}; /* v21.50 test hook */
