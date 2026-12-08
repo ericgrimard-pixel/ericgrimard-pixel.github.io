@@ -35,13 +35,14 @@ if(uni==='sport'){
  ok(ph.length===4&&ph.every(x=>!x.door),tag+' placeholders are not doors (no dive, no subdivision)');
  ok(ph.length===4&&ph.every(x=>Math.abs(x.scale-4)<.01),tag+' placeholders drawn at the Sport door size (4 ×)');
  ok(new Set(ph.map(x=>x.pos.join())).size===4,tag+' four distinct positions');
- ok(same(r.c2.slice().sort(),['FIFA','LNH','Sport','Sports']),tag+' Class 2: the envelopes Sport and Sports stay, LNH and FIFA join them ('+r.c2.join(', ')+')');
+ ok(same(r.c2.slice().sort(),['FIFA','LNH']),tag+' Class 2 in the galaxy: the sports only, the envelopes Sport and Sports off at the opening ('+r.c2.join(', ')+')'); /* v21.48 consolidated, Éric 7 Dec 20 h 01 */
+ ok(await p.evaluate(()=>{const pr=window.__umProbe();return !!pr}) && await p.evaluate(()=>[...document.querySelectorAll('input[type=checkbox]')].some(c=>/Sport|secteurs|pays/.test((c.closest('label')||{}).textContent||''))),tag+' the envelopes stay reachable in Couches (nothing removed)');
  ok(sp.length===2&&r.sc.placeholders.length===4&&sp.concat(r.sc.placeholders).every(x=>Math.abs(x.r-0.4)<.001),tag+' the six sports are of equal size (0,4)');
 }else{
  ok(!r.ph||r.ph.placeholders.length===0,tag+' no Sport placeholder here');
 }
 // 4. ± sense
-ok(await p.evaluate(()=>!!document.getElementById('gPol')),tag+' ± switch beside the Gaussian curve');
+ok(await p.evaluate(()=>!!document.getElementById('gPolL')&&!!document.getElementById('gPolR')&&document.getElementById('gPolL').textContent==='−'&&document.getElementById('gPolR').textContent==='+'),tag+' − and + buttons at the two ends of the Gaussian curve, + on the right');
 for(const k of [1,4]){
  const a=await p.evaluate(k=>window.__umPolarity(k),k);
  ok(a.pol===1,tag+' attribute '+(k+1)+' opens in sense + (largest = α)');
@@ -52,10 +53,12 @@ for(const k of [1,4]){
 }
 if(vp.width>500){
  await p.evaluate(()=>{const e=document.querySelector('#rack .tile[data-k="4"]');if(e)e.click()});await p.waitForTimeout(500);
- await p.click('#gPol');await p.waitForTimeout(700);
- ok(await p.evaluate(()=>window.__umPolarity(4).pol===-1&&document.getElementById('gPol').getAttribute('aria-pressed')==='true'),tag+' click on the ± switch: sense −');
- await p.click('#gPol');await p.waitForTimeout(700);
+ await p.click('#gPolR');await p.waitForTimeout(700);
+ ok(await p.evaluate(()=>window.__umPolarity(4).pol===-1&&document.getElementById('gPol').getAttribute('aria-pressed')==='true'),tag+' click on the + button: sense −, the smallest comes to the right');
+ ok(await p.evaluate(()=>{const e=window.__umGaussEnds();return e&&e.lo>e.hi}),tag+' sense −: the curve is mirrored, the smallest value at the right end');
+ await p.click('#gPolL');await p.waitForTimeout(700);
  ok(await p.evaluate(()=>window.__umPolarity(4).pol===1),tag+' second click: back to sense +');
+ ok(await p.evaluate(()=>{const e=window.__umGaussEnds();return e&&e.lo<e.hi}),tag+' sense +: the largest value at the right end');
 }
 // 5. palette
 ok(r.pal==='std',tag+' default palette = standard ('+r.pal+')');
