@@ -108,7 +108,10 @@ const parity = await page.evaluate(() => {
   const orig = window.__umAct;
   window.__umAct = function (cmd) { seen.push(JSON.parse(JSON.stringify(cmd))); return orig(cmd); };
   const direct = orig({ clicks: 1, kind: parts[0], idx: parts[1] });
-  const full = document.querySelector('.app').classList.contains('noL') && document.querySelector('.app').classList.contains('noR');
+  /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 (or a control object) clicked keeps the right panel open, where its
+     constituents are listed; a Class 1 keeps the full view (no left, no right panel). */
+  const appC = document.querySelector('.app').classList;
+  const full = appC.contains('noL') && (parts[0] === 2 || parts[0] === 3 ? !appC.contains('noR') : appC.contains('noR'));
   /* v21.27: in « Classe 2 · objets » a click opens / closes (Éric, 29 Nov 23 h 40). The object observed just above is already
      open there, so the first click closes it; the click that opens it goes through the same dispatcher (clicks 1). */
   let row = btn;
