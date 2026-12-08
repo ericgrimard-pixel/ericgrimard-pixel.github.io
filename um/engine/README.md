@@ -1,6 +1,29 @@
-# MANIFESTATION ENGINE — Hub v21.47
+# MANIFESTATION ENGINE — Hub v21.49
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47`. Next free number: `v21.48`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49`. Next free number: `v21.50`.
+
+## Ce qui est nouveau en v21.49
+
+Éric, voix, 7 déc 2026, 17 h 17 – 17 h 20 (Toronto), relayé par YB1 (note version 3, 1NktzwoipmhOuqh1tnVuuLarYvH7RJ8Q7roHfL-f_utM, qui prévaut sur 16 h 21) : Sport est l'objet de Classe 4 ; dans l'application Sport, tous les objets sauf l'objet central sont des objets de Classe 2. LNH, FIFA, cricket, baseball, basketball et rugby sont chacun un objet de Classe 2, tous de taille égale ; la hiérarchie est sport, puis équipes, puis joueurs. Aucune Classe 1 tant que la totalité des joueurs n'est pas disponible [INCOMPLET]. Les enveloppes « Sport » et « Sports » restent.
+
+- `silos.js` (entrée `sports`) : `sportClass2:true` ; le champ `ind` des deux lignes porte le sport (`LNH`, `FIFA`), ce qui en fait leurs Classes 2 (avant : « Points moyens · matchs joués », « Points par match moyens · matchs joués »). Les mesures ne changent pas.
+- `engine.js` (étage Sport seulement) : les cartes `ind` sont les sports (type « Sport », rangée « Classe 2 · sports », visibles dès l'ouverture) ; chacune plonge dans son étage (LNH → nhl, FIFA → football ; deux anneaux) ; dessinées à 2 × le rayon de Classe 2, soit 0,4, la taille qu'avaient déjà les objets Sport en v21.46–v21.47 et celle des quatre placeholders ; une étiquette de couleur au-dessus de chacune (v21.46). Les lignes de Classe 1 portent toujours la mesure mais ne sont pas dessinées. Les quatre placeholders prennent l'aspect d'une Classe 2 (faces translucides). Crochets `window.__umSportC2()`, `window.__umTypeLabel(ty)` ; `window.__umSportTags()` couvre aussi les Classes 2.
+- `hub-nav.js` : la rangée de type prend le nom donné par l'étage (`__umTypeLabel`).
+- Tests : `hub-v2146` et `hub-v2147` lisent maintenant LNH et FIFA comme Classes 2 (la décision d'Éric remplace la vérification des portes de Classe 1 de v21.46–v21.47) ; « Sport » et « Sports » restent vérifiées.
+- Retraits : aucun objet, aucune donnée. Le dessin des Classes 1 de l'étage Sport est suspendu jusqu'à l'arrivée de tous les joueurs.
+
+## Ce qui est nouveau en v21.48
+
+Éric, voix, 7 déc 2026, 17 h 22 (Toronto), et note de YB1 de 17 h 20 (version 3, point 3) :
+
+1. « Quand je clique sur un objet de catégorie 2, je veux voir dans mon panneau de droite tous les boutons qui me donnent directement accès à ces constituants. Et ça dans tous les environnements. » Un clic sur une Classe 2 dans la scène garde le panneau de droite ouvert (`observedFull` n'ajoute plus `noR` pour une Classe 2) ; ses constituants s'y ouvrent, sous son nom, dans « Classe 2 · objets », avec les mêmes boutons que la liste (nom, sélection, fantôme) ; un clic sur un bouton mène droit à l'objet. La fenêtre Fiche ne s'ouvre plus par-dessus l'environnement pour une Classe 2 ou un objet de contrôle, et une Fiche ouverte s'efface ; Fiche ▣ la rappelle à la demande (`hub-v2141.js`, `autoOpen`). Sur ordinateur, le bloc ouvert est amené dans la vue du panneau ; sur téléphone, le panneau reste sous la scène et la page ne saute pas.
+2. Objets de contrôle α, λ⁻ (φ⁻), Σ, λ⁺ (φ⁺), Ω (Classe 3) : un clic affiche leur population dans le panneau de droite, avec les mêmes boutons. La population est ce que le conteneur tient à T₁ : les objets de Classe 1 présents à T₁ dont X, Y, Z tombent dans sa boîte (`boxOf`, même règle que `containers()`). × ferme la liste. Tous les univers.
+
+- `engine.js` : `S.obsC3`, `observeC3`, `c3Pop` ; crochets `window.__umObserveC3`, `window.__umObservedC3`, `window.__umC3Pop(z, prise)`.
+- `hub-nav.js` : bloc `#um-c3pop` en tête de « Classe 2 · objets » ; `__umC2RowSync` amène le bloc ouvert dans la vue.
+- En Vue pleine (⛶), rien ne revient de soi-même (v21.44, v21.45) : le panneau de droite ne s'ouvre pas au clic.
+- Tests : `seed/hub-v2148.browser.test.cjs` (nouveau). Deux lignes existantes suivent la nouvelle règle : `attr-parity` (une Classe 2 cliquée garde le panneau de droite ; une Classe 1 garde la vue pleine) et `hub-v2141` (une Classe 2 choisie ouvre ses constituants à droite, sans fenêtre Fiche ; avant : « selection opens the fiche »).
+- Retraits : aucun. Une Classe 1 garde la vue pleine (v21.27).
 
 ## Ce qui est nouveau en v21.47
 
