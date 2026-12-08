@@ -1,6 +1,13 @@
-# MANIFESTATION ENGINE — Hub v21.51
+# MANIFESTATION ENGINE — Hub v21.52
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51`. Next free number: `v21.52`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52`. Next free number: `v21.52`.
+
+## Ce qui est nouveau en v21.52 (Éric, voix, 8 déc 2026, 0 h 15 – 0 h 16, poussé sur v21.51)
+
+- A · B · C · D quittent le haut du rail des attributs : ils sont dans la fenêtre gaussienne, sous sa ligne de titre. Un clic sur le mode actif le quitte (aucun mode). Les quatre bornes discriminantes ne bougent qu'en D ; un clic sur un λ ouvre toujours B.
+- C · Comparative : la même liste d'analyses que A ; l'analyse choisie est tracée sur la courbe (contour bleu clair), avec n et médiane à T₁ et la corrélation de rang de Spearman avec l'attribut (objets présents à T₁). Le reste de C reste [INCOMPLET].
+- Texte de la fenêtre des modes et étiquettes de C à 14 px (design v21.51). Fichiers : engine.js, seed/hub-v2150.browser.test.cjs. Rien retiré.
+- Bandeau du haut restructuré (Éric, voix, 8 déc 2026, 10 h 50 : « rends sa hauteur à la scène ») : mêmes commandes, regroupées en rangées serrées (boutons 32 px bureau, 40 px téléphone) ; sur téléphone, chaque groupe est une bande qui défile à l'horizontale. Une enveloppe `.mstrip` (sans effet visuel) regroupe Mode et Fantôme. Boutons de la fenêtre gaussienne (A·B·C·D, − / +, ×, rétablir) à 24 px (Éric, 10 h 51 : « boutons d'attribut plus petits »), textes de la fenêtre à 14 px ; les tuiles du rail sont à 24 px, icône (16 px, 18 px téléphone) à côté du nom, dessins des icônes d'origine v21.50 (Éric, 13 h 42) Fichiers : hub-v2151-design.css (§16 à §18), index.html. Rien retiré, aucune commande ajoutée.
 
 ## Ce qui est nouveau en v21.51 (morceau Claude de 21 h 45 + design « pimpé et homogène », poussés sur v21.50)
 
