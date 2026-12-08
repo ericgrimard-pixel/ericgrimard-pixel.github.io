@@ -1,6 +1,30 @@
-# MANIFESTATION ENGINE — Hub v21.50
+# MANIFESTATION ENGINE — Hub v21.51
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50`. Next free number: `v21.51`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51`. Next free number: `v21.52`.
+
+## Ce qui est nouveau en v21.51 (morceau Claude de 21 h 45 + design « pimpé et homogène », poussés sur v21.50)
+
+Éric, chat, 7 déc 2026, 21 h 00 (Toronto) : « Oublie pas le design pimpé et homogène ». 21 h 53 : « push it when you have coherent design ». Une seule poussée sur v21.50 : les deltas du morceau de Claude `hub-v21.50.patch` (21 h 45) absents de v21.50, puis le design de la spec « Panneau droit », section 3. Les − / + de la courbe gaussienne, le panneau de gauche qui reste visible et les enveloppes Sport / Sports éteintes sont gardés tels quels.
+
+Morceau Claude (Éric, voix, 7 déc 2026, 20 h 41 – 20 h 50) :
+
+- Panneau de droite (20 h 41, tous les univers) : ce qui vient d'être cliqué est en haut de la liste, ses constituants juste en dessous, et la colonne défile jusque-là. Un clic sur α, λ⁻, Σ, λ⁺ ou Ω liste sa population.
+- A · B · C · D (20 h 45 – 20 h 49), tout en haut du panneau des attributs : A Analyse ; B Benchmark (deux bornes dorées) ; C Comparative ([INCOMPLET]) ; D Discriminant (mode par défaut).
+- Pièges λ (20 h 42 – 20 h 48) : un λ est défini par les deux bornes B sur X, Y et Z ; un clic sur λ⁻ ou λ⁺ ouvre B sur X ; ce qui tombe dans le λ sort du système à cette prise, la population est renormalisée, le λ compte pour un objet. `TRAP`, `applyTraps()`, `memberOf()` ; crochets `__umTrap`, `__umGMode`.
+- Entrées et sorties (20 h 47) : chaque objet de contrôle liste les entrés (↘) et les sortis (↗) entre T₀ et T₁ ; la scène les colore pendant qu'il est observé. Crochet `__umC3Move`.
+- Tests : `hub-v2150` (nouveau) ; `hub-v2148` suit (en haut de la liste, sortis à part).
+
+Design (style seulement : aucun bouton, panneau ni fonction ajouté, retiré, caché ou déplacé ; vérifié élément par élément sur neuf vues, bureau et téléphone) :
+
+- `hub-v2151-design.css` (nouveau, chargé en dernier, une seule couche CSS `hubdesign`) : tout bouton, sélecteur, tuile et ligne cliquable fait au moins 44 px de haut au bureau et 48 px au téléphone ; ○ ● ◌ × − + A B C D sont des carrés ou des dômes de 44 × 44 / 48 × 48 ; cases à cocher 24 × 24, toute la ligne cliquable. Type 20 / 16 / 15 / 14 px, rien sous 14 px (en-tête, bande de sélection, Variations, panneau de droite, fenêtre gaussienne, Fiche, badges). Un seul rayon de bouton (10 px) et un seul rayon de panneau (14 px). Relief v21.30 partout : dégradé #3D5373 → #2A3B55 → #162033, bord bas 3 px, ombre 0 4 px 10 px ; enfoncé : 1 px plus bas. Sélection : or #F6DD94 → #E8C872 → #CF9F3C, texte #1A1204, bord #FFE9A8. Contour #8FA3C2 (7,8 : 1) ; textes secondaires #8FA3C2 ; anneau de focus 3 px blanc. Badges RÉEL / CONFIGURABLE / MANQUANT / LACUNE : plaque sombre, bord rouge, texte blanc.
+- `engine.js` : fenêtre gaussienne et barres de volume dessinées en 14 px (les % des bornes passent sur une deuxième ligne quand ils se touchent ; bas de courbe sur trois lignes) ; téléphone (H15) : sur une scène étroite, le champ vertical s'élargit pour que les étiquettes de côté (« Basketball · [INCOMPLET] ») restent dans le cadre ; au bureau, la caméra de 40° est inchangée.
+- Densité : plafond `setPixelRatio` laissé à 2 ([INCOMPLET] : plafond exact à confirmer par Éric ; le relever ne toucherait que les téléphones à densité 3).
+- Non tranché (structure, contradictions ouvertes) : doublons de commandes (H12, C10) et superpositions sur la scène (H13, C9) gardés tels quels ; au téléphone, la scène arrive plus bas, sous un en-tête plus haut.
+
+
+### Bandeau fusionné (Éric, chat, 7 déc 2026, 23 h 45)
+
+**Bandeau fusionné** (Éric, chat, 7 déc 2026, 23 h 45 : « Fusionne les commandes en double du bandeau pour réduire ses lignes ») : « Fantôme Classe 1 », « Fantôme Classe 2 », « Fantôme Classe 4 » deviennent une seule légende « Fantôme · Classe » suivie des trois cases 1 · 2 · 4 (mêmes cases, mêmes noms lus à voix haute) ; les groupes du bandeau s’enchaînent au lieu d’ouvrir chacun une ligne pleine largeur ; Outils rejoint la ligne des univers. Aucune fonction retirée : chacune reste joignable une fois. Volume et sélection restent dans le bandeau. Scène à 1280 × 800 : 208 → 405 px (Finance) ; 1440 × 900 : 416 → 509 px ; 1920 × 1080 : 596 → 737 px. Ω du tableau gaussien écrit en couleur de texte, sa couleur de zone sur une pastille (6,3 : 1 → 17 : 1) ; menu « poids » plus coupé ; × du panneau des objets toujours visible au bas de sa colonne.
 
 ## Ce qui est nouveau en v21.50 (deltas du morceau Claude « v21.48 une seule poussée » du 7 déc 20 h 35, portés sur v21.49)
 
