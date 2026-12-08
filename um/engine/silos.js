@@ -23,7 +23,7 @@
     const pts0=colMean(rows,0,3), pts1=colMean(rows,1,3);
     const gp0=colMean(rows,0,0), gp1=colMean(rows,1,0);
     if(pts0>0&&pts1>0) sp.push({
-          s:nhl.name, sec:'Sport', ind:'Points moyens · matchs joués', cty:'Sports', o:0,
+          s:nhl.name, sec:'Sport', ind:'LNH', cty:'Sports', o:0, /* v21.49: ind = the sport, its Class 2 (was 'Points moyens · matchs joués') */
           c:[pts0, pts1], v:[(gp0>0)?gp0:1, (gp1>0)?gp1:1], floor:'nhl'
         });
   }
@@ -31,7 +31,7 @@
     const rows=fb.data.t||[];
     const p0=colMean(rows,0,0), p1=colMean(rows,1,0), m0=colMean(rows,0,11), m1=colMean(rows,1,11);
     if(p0>0&&p1>0) sp.push({
-          s:fb.name, sec:'Sport', ind:'Points par match moyens · matchs joués', cty:'Sports', o:0,
+          s:fb.name, sec:'Sport', ind:'FIFA', cty:'Sports', o:0, /* v21.49: ind = the sport, its Class 2 (was 'Points par match moyens · matchs joués') */
           c:[p0, p1], v:[(m0>0)?m0:1, (m1>0)?m1:1], floor:'football'
         });
   }
@@ -47,6 +47,12 @@
            sports (cricket, baseball, basketball, rugby), each one visible object, placed at random in the galaxy until real data fills
            it: [INCOMPLET], nothing invented. Claude's earlier 14 faint placeholder names (football américain, tennis, golf…) are not
            carried: not in Éric's list of 16 h 21. */
+        /* v21.49 (Éric, voice, 7 Dec 2026, 17 h 17 – 17 h 20, relayed by YB1 1NktzwoipmhOuqh1tnVuuLarYvH7RJ8Q7roHfL-f_utM, version 3,
+           which prevails over 16 h 21): Sport is the Class 4; every other object of the Sport application is a Class 2. LNH, FIFA,
+           cricket, baseball, basketball and rugby are each one Class 2 object, all of equal size (genres of sport); the hierarchy is
+           sport, then teams, then players. No Class 1 until the whole of the players is available [INCOMPLET]. The envelopes
+           « Sport » and « Sports » stay. sportClass2: the engine reads the six sports as Class 2 on this floor. */
+        sportClass2:true,
         visibleSports:['LNH','FIFA'],
         placeholders:[
           {id:'cricket', name:'Cricket', named:true},

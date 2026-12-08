@@ -148,7 +148,11 @@
     if (lastSel === null || (s.split('@')[1] || '') !== (lastSel.split('@')[1] || '')) { lastSel = s; lastTrip = trip; return; } /* a new system: its default is not a choice */
     /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 39): closed by × = stays closed (only Fiche ▣ or ↺ Fenêtres bring it back);
        in the Vue pleine nothing opens by itself, so the system stays visible while buttons are pushed. */
-    if (((s && s !== lastSel) || (trip && trip !== lastTrip)) && !CLOSED['um-fiche-win'] && !vue()) { place(); win.hidden = false; }
+    /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 (or a control object, Class 3) clicked shows its constituents in the right
+       panel as buttons; the Fiche no longer opens for it, and an open Fiche steps aside (Fiche ▣ still brings it back on demand). */
+    var k23 = /^[23]:/.test(s || '');
+    if (s && s !== lastSel && k23 && !trip) { win.hidden = true; }
+    else if (((s && s !== lastSel) || (trip && trip !== lastTrip)) && !CLOSED['um-fiche-win'] && !vue()) { place(); win.hidden = false; }
     lastSel = s; lastTrip = trip;
     var w = $('um-fiche-what'); if (w) w.textContent = trip ? '· trajet + objet' : '';
     syncFtg();

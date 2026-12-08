@@ -477,9 +477,10 @@ const S={
   thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
   volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
-  obsC2:null,
+  obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
   selVol:1,selGhost:1 /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
+if(SYS.sportClass2)S.layers.ind=true; /* v21.49: the six sports are shown from the opening of the Sport floor */
 /* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
 if(GC&&Array.isArray(DATA.layersOn))DATA.layersOn.forEach(k=>{S.layers[k]=true});
 const eff=k=>{
@@ -557,7 +558,7 @@ function collapse(){
   for(let i=0;i<N1;i++)for(let d=0;d<F;d++){const j=i*F+d;km[j]=PRES0[j]?VI[j]-ZZ[d]:NaN}
 }
 /* Cardinals (Class 2): qualitative memberships, weighted by 20-session traded value */
-const CTYPE=HK?HKCTYPE:GC?DATA.ctype:{sec:{label:'Secteur',key:'sec'},cty:{label:'Pays',key:'cty'},ind:{label:'Industrie',key:'ind'}};
+const CTYPE=HK?HKCTYPE:GC?DATA.ctype:{sec:{label:'Secteur',key:'sec'},cty:{label:'Pays',key:'cty'},ind:{label:SYS.sportClass2?'Sport':'Industrie',key:'ind'}}; /* v21.49: on the Sport floor, the « ind » cards are the sports */
 const CTYS=Object.keys(CTYPE);
 const CARDS=[];
 if(HK)hkCards();else if(GC)gcCards();else ['sec','cty','ind'].forEach(ty=>{
@@ -1214,6 +1215,13 @@ window.__umUniverseObjects=0;
    (LNH, Football) is drawn SPORTDOOR (4) times larger, the size of the central Class 4, and carries its own name tag above it, in its own colour. Canon sizes (R) unchanged:
    display only. Every other floor is untouched. */
 const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#ffb347','#e6a6ff'];
+/* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): on the Sport floor every object but the central Class 4 is a Class 2.
+   Each sport (LNH, FIFA, cricket, baseball, basketball, rugby) is one Class 2 of the same size: SPORTC2 × the Class 2 radius, which is
+   the size the v21.46–v21.47 Sport objects already had (0,4 × DENS), so they stay as easy to see. The sports with data (LNH, FIFA)
+   are the « ind » cards of this floor (silos.js), doors to their floor; their Class 1 rows still carry the measure but are not drawn
+   (no Class 1 until the whole of the players is available). The envelopes « Sport » and « Sports » stay at the canon size. */
+const SPORTC2SYS=SPORTSYS&&!!SYS.sportClass2,SPORTC2=2;
+const sportCard=idx=>SPORTC2SYS&&CARDS[idx]&&CARDS[idx].ty==='ind';
 function makeObj(kind,idx){
   const R=(kind===1?.1:.2)*DENS;
   const root=new THREE.Group(),orient=new THREE.Group(),spin=new THREE.Group(),body=new THREE.Group();
@@ -1242,9 +1250,12 @@ function setShape(o,z){
 }
 const O1=TK.map((t,i)=>makeObj(1,i));
 const O2=CARDS.map((c,i)=>makeObj(2,i));
-if(SPORTSYS){let k=0;O1.forEach((o,i)=>{if(!(TK[i]&&TK[i].floor))return;const col=SPORTTAG[k++%SPORTTAG.length];
+if(SPORTSYS&&!SPORTC2SYS){let k=0;O1.forEach((o,i)=>{if(!(TK[i]&&TK[i].floor))return;const col=SPORTTAG[k++%SPORTTAG.length];
   const sp=label(TK[i].s,col,.1,700),asp=sp.scale.x/sp.scale.y,hh=o.R*.62;sp.scale.set(hh*asp,hh,1);sp.position.set(0,o.R*1.75,0);
   sp.material.depthTest=false;sp.renderOrder=10;o.ntag=sp;o.ntagCol=col;o.root.add(sp);o.edgeMat.color.set(col)});} /* v21.46 Sport: one tag per door */
+if(SPORTC2SYS){let k=0;O2.forEach((o,i)=>{if(!sportCard(i))return;const col=SPORTTAG[k++%SPORTTAG.length];
+  const sp=label(CARDS[i].name,col,.1,700),asp=sp.scale.x/sp.scale.y,hh=o.R*.62;sp.scale.set(hh*asp,hh,1);sp.position.set(0,o.R*1.75,0);
+  sp.material.depthTest=false;sp.renderOrder=10;o.ntag=sp;o.ntagCol=col;o.root.add(sp);o.edgeMat.color.set(col)});} /* v21.49 Sport: one tag per sport */
 /* v21.47 (Éric, voice, 7 Dec 2026, 16 h 21): Sport placeholder sports — each one a single VISIBLE object (body, one horizontal ring,
    its name and « [INCOMPLET] » above it), no Class 2 subdivision, no data, outside every aggregate, placed at random in the galaxy
    (fixed seed: same place on every opening) until real data fills it. Sport floor only. */
@@ -1258,7 +1269,8 @@ const SPHPOS={cricket:[2.2,-.7,.2],baseball:[-.3,-.85,2.6],basketball:[-2.0,-.5,
   O1.forEach(o=>taken.push(o.root.position.clone()));O2.forEach(o=>taken.push(o.root.position.clone()));C3.forEach(g=>taken.push(g.position.clone()));
   SPORTPH.forEach((p,i)=>{const col=cols[i%cols.length];
     const root=new THREE.Group(),body=new THREE.Group();root.add(body);
-    const faceMat=new THREE.MeshStandardMaterial({color:0xdfe6f0,flatShading:true,metalness:.05,roughness:.55,transparent:true,opacity:.8});
+    const faceMat=SPORTC2SYS?new THREE.MeshBasicMaterial({color:0xdfe6f0,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}) /* v21.49: a Class 2, same look as the others */
+      :new THREE.MeshStandardMaterial({color:0xdfe6f0,flatShading:true,metalness:.05,roughness:.55,transparent:true,opacity:.8});
     const edgeMat=new THREE.LineBasicMaterial({color:col,transparent:true,opacity:1});
     const g=geo(1,R);g.faces.forEach(f=>body.add(new THREE.Mesh(f,faceMat)));g.edges.forEach(e=>body.add(new THREE.LineSegments(e,edgeMat)));
     addRings(root,makeRings(R,false));
@@ -1272,6 +1284,10 @@ const SPHPOS={cricket:[2.2,-.7,.2],baseball:[-.3,-.85,2.6],basketball:[-2.0,-.5,
     root.position.copy(best);taken.push(best.clone());
     SPH.add(root);SPHO.push({id:p.id,name:p.name,col,root,body})});
 })();
+window.__umTypeLabel=ty=>SYS.sportClass2&&ty==='ind'?'sports':null; /* v21.49: the right panel names the Sport floor's « ind » cards « sports » */
+window.__umSportC2=function(){return {on:SPORTC2SYS,sports:O2.filter(o=>sportCard(o.idx)).map(o=>({idx:o.idx,name:CARDS[o.idx].name,floor:class2Floor(o.idx),shown:!!o.root.visible,
+  door:!!(o.rings&&o.rings.v),r:+(o.R*o.root.scale.x/(S.volAll*(S.volC2||1))).toFixed(4)})),c1shown:O1.filter(o=>o.root.visible).length,
+  placeholders:SPHO.map(o=>({id:o.id,r:+(.1*DENS*o.root.scale.x).toFixed(4)}))}}; /* v21.49 test hook */
 window.__umSportPlaceholders=function(){return {visible:(SPORTSYS&&SYS.visibleSports)||[],placeholders:SPHO.map(o=>({id:o.id,name:o.name,col:o.col,
   inScene:!!(o.root.parent&&SPH.visible&&o.root.visible),body:o.body.children.length>0,ring:o.root.children.some(c=>c.name==='um-ring-h'),
   door:o.root.children.some(c=>c.name==='um-ring-v'),scale:+o.root.scale.x.toFixed(3),pos:o.root.position.toArray().map(x=>+x.toFixed(3))}))}}; /* v21.47 test hook */
@@ -1956,6 +1972,7 @@ function applyObj(o,d0,d1,t,dt){
   const aggSt=window.__umAgg&&__umAgg.of?__umAgg.of(o.kind,o.idx):'on';
   if(aggSt==='off'||aggSt==='ghost'){o.root.visible=false;o.cur=null;return}
   if(LAZY1&&!isC&&!lazyOn(o.idx)){o.root.visible=false;o.cur=null;return} /* v21.44: drawn only once a selection calls it */
+  if(SPORTC2SYS&&!isC){o.root.visible=false;o.cur=null;return} /* v21.49: no Class 1 on the Sport floor until the whole of the players is available [INCOMPLET] */
   let bk=1;
   if(SYS.id==='world'&&isC){ if(!forced) bk=bloomK(cardBloom(o.idx)); }
   else if(SYS.id==='world'&&TK[o.idx]&&TK[o.idx].bloom) bk=bloomK(TK[o.idx].bloom);
@@ -1994,7 +2011,7 @@ function applyObj(o,d0,d1,t,dt){
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
-  if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=Math.max(.45,dim)*pf;if(!(S.pickSet&&S.pickSet.has('1:'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport */
+  if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=Math.max(.45,dim)*pf;if(!(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport; v21.49: a sport Class 2 too */
   o.cur={d:t<.5?da:db,p:o.root.position};
 }
 function applyC3(t,dt){
@@ -2324,7 +2341,7 @@ function applyMeshVol(){
   WORLD.scale.setScalar(1);
   const a=S.volAll,c1=a*(S.volC1||1),c=a*(S.volC2||1);
   O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov')*selVolOf(1,o.idx)*(o.ntag?SPORTDOOR:1));if(o.hit)o.hit.scale.setScalar(1)});
-  O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov')*selVolOf(2,o.idx));if(o.hit)o.hit.scale.setScalar(1)});
+  O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov')*selVolOf(2,o.idx)*(sportCard(o.idx)?SPORTC2:1));if(o.hit)o.hit.scale.setScalar(1)}); /* v21.49: a sport Class 2 at the Sport objects' size */
   C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
   const gs=a*S.gAll;
   if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=gs;
@@ -2333,7 +2350,7 @@ function applyMeshVol(){
   window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,targets:vtActive(),selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
-window.__umSportTags=function(){return O1.filter(o=>o.ntag).map(o=>({idx:o.idx,name:TK[o.idx].s,floor:TK[o.idx].floor,col:o.ntagCol,shown:!!o.ntag.visible}))}; /* v21.46 test hook */
+window.__umSportTags=function(){return O1.concat(O2).filter(o=>o.ntag).map(o=>({kind:o.kind,idx:o.idx,name:o.kind===1?TK[o.idx].s:CARDS[o.idx].name,floor:o.kind===1?TK[o.idx].floor:class2Floor(o.idx),col:o.ntagCol,shown:!!o.ntag.visible}))}; /* v21.46 test hook; v21.49: the sport Class 2 tags */
 window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o.root?+o.root.scale.x.toFixed(4):0};
 /* v21.30 (Éric, voice, 2 Dec 2026 01:01): ONE volume control. The selector beside it (Classe 1, Classe 2, Fantôme, Sélection, Tout)
    says what the − / + (× 1.25 per step, 0.05 – 1000) and the slider tweak; any of them may be pressed together. Tout = the volume of
@@ -2449,7 +2466,7 @@ function syncControls(){
 
 /* Layers */
 const FINLAY=[['c1','Classe 1 · titres'],['sec','Classe 2 · secteurs'],['cty','Classe 2 · pays'],['ind','Classe 2 · industries'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['ghost','Fantômes · copies de l\'objet'],['tlabels','Symbole dans l\'objet (Classe 1)'],['gpaths','Fantôme · lignes de trajectoire'],['links','Liens de la chaîne'],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
-const LAY=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[ty,'Classe 2 · '+CTYPE[ty].plural])].concat(FINLAY.filter(x=>!['c1','sec','cty','ind'].includes(x[0]))):FINLAY;
+const LAY=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[ty,'Classe 2 · '+CTYPE[ty].plural])].concat(FINLAY.filter(x=>!['c1','sec','cty','ind'].includes(x[0]))):(SYS.sportClass2?FINLAY.map(x=>x[0]==='ind'?['ind','Classe 2 · sports']:x):FINLAY); /* v21.49 */
 if(!LAY.some(x=>x[0]==='c4v'))LAY.push(['c4v','Classe 4 · vecteurs depuis Z0(τ)']);
 if(!LAY.some(x=>x[0]==='c3d'))LAY.push(['c3d','Classe 3 · diagonale Ω–Σ–α']);
 if(!LAY.some(x=>x[0]==='micro'))LAY.push(['micro','Classe 4 · microcosme (lecture relative)']);
@@ -2547,7 +2564,9 @@ function goParent(){
 /* A Class 2 names a floor when that floor is the current system's child,
    was built from this system, or is the zone whose name the card carries. */
 function class2Floor(idx){
-  const c=CARDS[idx]; if(!c||!window.UM_FLOORS) return '';
+  const c=CARDS[idx];
+  if(c&&SPORTC2SYS&&c.ty==='ind'){const fl=[...new Set(c.members.map(i=>TK[i]&&TK[i].floor).filter(Boolean))];return fl.length===1&&LIB.some(x=>x.id===fl[0]&&x.data)?fl[0]:''} /* v21.49: a sport dives into its own floor */
+  if(!c||!window.UM_FLOORS) return '';
   if(GC&&DATA.c2f){const f=DATA.c2f[c.cid];return f&&UM_FLOOR_BY[f]?f:''} /* v20.85: football cards name their own floor */
   if(SYS.id==='world'&&c.ty==='sec'){
     const z=UM_FLOORS.find(f=>f.level==='zone'&&f.name===c.name);
@@ -2629,11 +2648,13 @@ function umAct(cmd){
     if(target.kind===1){if(on)ACT.add(target.idx);else ACT.delete(target.idx);netUI()}
     if(on&&(target.kind===1||target.kind===2))observedFull(target);
     if(target.kind===2)observeC2(target.idx);
+    if(target.kind===3){observeC3(target.idx);observedFull(target)} /* v21.48: the control object's population in the right panel */
     return {action:'focus',kind:target.kind,idx:target.idx==null?0:target.idx,sys:SYS.id};
   }
   if(!ref||ref.kind===4){select({kind:4,idx:0});return {action:'focus',kind:4,sys:SYS.id}}
   select(ref);
   if(ref.kind===2)observeC2(ref.idx);
+  if(ref.kind===3){observeC3(ref.idx);if(!cmd.list)observedFull(ref)} /* v21.48 */
   if((ref.kind===1||ref.kind===2)&&!cmd.list)observedFull(ref); /* v21.27: a click in the panel list keeps the panels (Éric, 29 Nov 23 h 40) */
   if(ref.kind===1){ACT.add(ref.idx);netUI()}
   return {action:'focus',kind:ref.kind,idx:ref.idx,sys:SYS.id};
@@ -2786,19 +2807,43 @@ function enterFocus(ref){
 /* 28 nov 00:02 : l'objet observé occupe la vue pleine déjà définie par .noL et .noR. Pas de nouveau bouton. */
 function observeC2(idx){
   const n=idx==null||idx<0?null:idx|0;
+  if(n!=null)S.obsC3=null; /* v21.48: one observed object at a time in the right panel */
   if(S.obsC2===n)return;
   S.obsC2=n;dirty=true;
   if(window.__umObsSync)window.__umObsSync();
 }
+/* v21.48 (YB1 for Éric, 7 Dec 2026, 17 h 20): a click on a control object (α, λ⁻/φ⁻, Σ, λ⁺/φ⁺, Ω) lists its population in the right
+   panel, with the same buttons as a Class 2. The population is what the container holds at T₁: the Class 1 objects present at T₁
+   whose X, Y, Z fall in its box (boxOf, the same rule as containers()). Every universe. */
+function observeC3(z){
+  const n=z==null||z<0||z>4?null:z|0;
+  if(n!=null)S.obsC2=null;
+  S.obsC3=n;dirty=true;
+  if(window.__umObsSync)window.__umObsSync();
+}
+function c3Pop(z,take){
+  const d=take===0?S.T0:S.T1,out=[];
+  if(z==null||z<0||z>4||!C3ON[z])return out;
+  for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j]||NZ(i))continue;if(boxOf(V[j*10],V[j*10+1],V[j*10+2])===z)out.push(i)}
+  return out;
+}
+window.__umObserveC3=observeC3;
+window.__umObservedC3=function(){return S.obsC3};
+window.__umC3Pop=function(z,take){const zz=z==null?S.obsC3:z;if(zz==null)return null;const m=c3Pop(zz,take);
+  return {z:zz,sym:C3SYM[zz],name:ZNL[zz],on:!!C3ON[zz],take:take===0?'T₀':'T₁',date:DATA.dates[take===0?S.T0:S.T1],members:m.map(i=>({idx:i,name:TK[i].s}))}};
 window.__umObserveC2=observeC2;
 window.__umObservedC2=function(){return S.obsC2};
 function observedFull(ref){
-  enterFocus(ref);
+  if(ref.kind!==3)enterFocus(ref);
   const app=document.querySelector('.app'); if(!app)return;
-  app.classList.add('noL'); app.classList.add('noR');
+  /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a click on a Class 2 (or a control object) shows its constituents in the right panel,
+     as buttons that lead straight to them; the right panel stays open for it. A Class 1 keeps the full view (v21.27). */
+  const vue=!!(window.__umVue&&window.__umVue.on&&window.__umVue.on()); /* in the Vue pleine nothing comes back by itself (v21.44, v21.45) */
+  const keepR=(ref.kind===2||ref.kind===3)&&!vue;
+  app.classList.add('noL'); app.classList.toggle('noR',!keepR);
   const bL=$('tgL'), bR=$('tgR');
   if(bL) bL.setAttribute('aria-pressed','false');
-  if(bR) bR.setAttribute('aria-pressed','false');
+  if(bR) bR.setAttribute('aria-pressed',keepR?'true':'false');
 }
 function enterPlan(){S.focus=null;S.plan=true;flyTo(new THREE.Vector3(0,10.5,.01),new THREE.Vector3(0,0,0));banner('Mode Plan · cadran vu d\'en haut, midi en haut')}
 function exitModes(){S.focus=null;S.plan=false;$('banner').style.display='none';flyTo(HOME.p.clone(),HOME.t.clone());dirty=true}
