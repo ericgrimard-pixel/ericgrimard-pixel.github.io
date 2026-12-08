@@ -146,7 +146,7 @@ html body .asel>span{text-transform:none!important;color:var(--d-edge)!important
 html body #right #um-rg-couches>summary{padding-right:calc(var(--d-ic) + 12px)!important}
 
 /* ---------- 11. Phone: every strip wraps inside the column ---------- */
-html body :is(header,#um-varbar,.vol,.modes,.transport,.readouts,#selStrip,.um-tools,#seed-badge,.brand,#volSel,.seg,.take){max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;box-sizing:border-box!important}
+html body :is(header,[id=um-varbar],.vol,.modes,.transport,.readouts,[id=selStrip],.um-tools,[id=seed-badge],.brand,[id=volSel],.seg,.take){max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;box-sizing:border-box!important}
 @media (max-width:980px){html body select{max-width:100%!important}}
 html body #volNum{width:72px!important;padding:4px 8px!important;font:600 15px/1.2 ui-monospace,Menlo,Consolas,monospace!important}
 html body .um-hasx.um-hasx:not([hidden]){padding-right:calc(var(--d-ic) + 8px)!important;min-height:calc(var(--d-ic) + 4px)!important;box-sizing:border-box!important}
@@ -187,11 +187,10 @@ html body.um-vue .app:not(.noL)>header{padding-left:calc(var(--strip) - 2px)!imp
    the three « Fantôme Classe 1 / 2 / 4 » switches share one « Fantôme » caption. Rows 4 px apart (spacing scale). */
 html body:not(.um-menu):not(.um-vue) header>.modes{display:contents!important}
 html body header{gap:4px 12px!important;align-content:flex-start!important}
-html body header :is(.transport,.brand,.readouts,.seg,#um-varbar,#um-tools,.vol,#gwBox,#gtauBox,#thrBox,#um-universes){flex:0 1 auto!important}
+html body header :is(.transport,.brand,.readouts,.seg,[id=um-varbar],[id=um-tools],.vol,#gwBox,#gtauBox,#thrBox,#um-universes){flex:0 1 auto!important}
 html body header #scrub{flex:0 1 160px!important;width:160px!important}
 html body header>#um-universes{order:0!important}
 html body header #um-tools{order:1!important}
-html body header>:not(#um-universes):not(#um-tools),html body header>.modes>:not(#um-tools){order:2!important}
 html body header #um-universes{gap:8px!important}
 @media (min-width:981px){html body header #um-universes{width:auto!important;flex:1 0 auto!important;min-width:max-content!important}}
 @media (max-width:980px){html body header #um-universes{width:100%!important;flex:1 1 100%!important}}
@@ -221,4 +220,104 @@ html body .zt .zsw{display:inline-block;width:12px;height:12px;border-radius:3px
 html body header #um-varbar label.chk:has(input[data-agg="4"]){max-width:240px!important}
 /* icon column 120 px: tile words keep 4 px side padding so « écrasement » stays whole */
 html body #rack .tile{padding-left:4px!important;padding-right:4px!important}
+
+/* ---------- 16. v21.52 — attribute rail and attribute (Gaussian) window back to compact (Éric, voice, 8 Dec 2026, 9 h 34 Toronto) ----------
+   Éric: the windows were enlarged horribly in v21.51. The 44 / 48 px minimum stays on the top bar and the right panel; it is dropped HERE,
+   in #left (attribute rail + Gaussian window). Same v21.51 design otherwise: ≥ 7:1 text, 14 / 15 / 16 / 20 px type (nothing under 14 px),
+   10 px button radius, 14 px panel radius, v21.30 relief, v21.49 colours. Size, padding and spacing only: nothing added, removed or moved. */
+html body{--d-hc:24px}
+html body #left{gap:6px!important}
+html body{--strip:120px!important}
+@media (max-width:600px){html body{--strip:72px!important}}
+html body #left>.panel{padding:8px!important}
+html body #left>.panel:first-child{padding:6px 4px!important}
+/* rail: icon tiles at v21.50 height, 14 px names under the icon */
+html body #left .tiles{gap:4px!important}
+html body #left .tile{min-height:0!important;height:auto!important;position:relative!important;padding:0 4px 4px!important;min-height:24px!important;gap:0 4px!important;border-radius:var(--d-r)!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important}
+html body #left .tile .tn{font:600 14px/1.1 system-ui,sans-serif!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:manual!important;text-align:left!important;flex:1 1 0!important;min-width:0!important}
+html body #left .tile .zbar{position:absolute!important;left:5px!important;right:5px!important;bottom:1px!important;width:auto!important;margin:0!important}
+html body #left .tile img.ico,html body #left .tile .ico{width:16px!important;height:16px!important;flex:0 0 16px!important}
+@media (max-width:600px){html body #left .tile{justify-content:center!important}html body #left .tile img.ico{width:18px!important;height:18px!important;flex:0 0 18px!important}}
+/* the window: buttons, select, reset, checkbox row */
+html body #left :is(button,select,summary,input[type=number],input[type=text]):not(.tile){min-height:var(--d-hc)!important;padding:0 8px!important;font:600 14px/1.2 system-ui,sans-serif!important}
+html body #left :is(#gModes button,#gPolL,#gPolR,#gClose){min-width:var(--d-hc)!important;width:auto!important;height:var(--d-hc)!important;min-height:var(--d-hc)!important;padding:0 6px!important;line-height:1!important;font:700 14px/1 system-ui,sans-serif!important}
+html body #left #gClose{width:var(--d-hc)!important;padding:0!important}
+html body #left #gPolL,html body #left #gPolR{width:var(--d-hc)!important;padding:0!important}
+html body #left #gModes{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin:0 0 4px!important}
+html body #left #gModes button{width:auto!important}
+html body #left :is(label.chk,.asel){min-height:0!important;padding:2px 0!important;gap:6px!important}
+html body #left input[type=checkbox]{width:16px!important;height:16px!important;min-width:16px!important}
+html body #left .panel h2{font:700 16px/1.3 system-ui,sans-serif!important;margin:0 0 6px!important}
+html body #left #gline{line-height:1.3!important}
+html body #left #ztab td,html body #left #ztab th{padding:2px 4px!important}
+@media (max-width:600px){html body #left #gModes{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+
+/* ---------- 17. v21.52 — the top bar restructured so the scene keeps its height (Éric, voice, 8 Dec 2026, 10 h 50 Toronto) ----------
+   Header controls are 32 px high on a desktop and 40 px on a phone (they were 44 / 48): still 14 px text, ≥ 7:1, radii 10 / 14.
+   Nothing is removed or hidden. Desktop: the groups flow in 7 rows instead of 11 (the wrapper .mstrip and the readouts group add no box).
+   Phone: every group is ONE row that scrolls sideways (every control stays reachable by a swipe). */
+html body{--d-hh:32px}
+@media (max-width:980px){html body{--d-hh:40px}}
+html body header :is(button,select,summary,input[type=number],input[type=text],#um-universes a,a#um-invite-left):not(#bridget-open):not(.um-sel):not(.um-gh){
+  min-height:var(--d-hh)!important;height:var(--d-hh)!important;padding:0 10px!important;white-space:nowrap!important;max-width:none!important}
+html body header select{padding-right:26px!important}
+html body header :is(#play,#volMinus,#volPlus,.um-wx,button.um-sel,button.um-gh){width:var(--d-hh)!important;min-width:var(--d-hh)!important;height:var(--d-hh)!important;min-height:var(--d-hh)!important;padding:0!important;font-size:16px!important}
+html body header input[type=range]{min-height:var(--d-hh)!important;height:var(--d-hh)!important}
+html body header label.chk{min-height:var(--d-hh)!important;padding:0!important}
+html body header input[type=checkbox]{width:20px!important;height:20px!important;min-width:20px!important}
+html body header{gap:4px 8px!important}
+html body header :is(.transport,.readouts,#um-universes,.seg,.mstrip){gap:4px 6px!important}
+html body header :is(.vol,.um-tools,#um-varbar){padding:2px 6px!important;gap:4px 6px!important;min-height:0!important}
+html body header #um-varbar label.chk{max-width:none!important;white-space:nowrap!important}
+html body header :is(#um-act-c2b,#um-tools button){max-width:none!important;white-space:nowrap!important;line-height:1.2!important}
+html body header #seed-badge{padding:4px 52px 4px 8px!important;line-height:1.3!important;min-height:0!important}
+html body header #seed-badge.um-hasx.um-hasx{padding-top:3px!important;padding-bottom:3px!important;min-height:0!important}
+html body header #seed-badge .um-wx{top:50%!important;right:6px!important;transform:translateY(-50%)!important}
+html body header .readouts .gep{max-width:none!important;white-space:nowrap!important;padding:2px 8px!important}
+html body header .readouts .ro{flex-direction:row!important;gap:6px!important;white-space:nowrap!important}
+html body header .take{white-space:nowrap!important}
+@media (min-width:981px){
+html body:not(.um-menu):not(.um-vue) header :is(.mstrip,.readouts){display:contents!important}
+html body header>#um-universes{order:0!important}
+html body header #um-tools{order:1!important}
+html body header>#seed-badge{order:2!important;flex:1 1 100%!important}
+html body header>.brand{order:3!important}
+html body header>.transport{order:4!important}
+html body header .mstrip>.seg{order:10!important}
+html body header #ghost{order:11!important}
+html body header #gwBox{order:12!important}
+html body header #gtauBox{order:13!important}
+html body header #gContact{order:14!important}
+html body header #thrBox{order:15!important}
+html body header .vol:not(.um-tools){order:20!important}
+html body header #um-varbar{order:21!important;flex:1 1 100%!important}
+html body header .readouts>button{order:22!important}
+html body header .readouts>.ro,html body header .readouts>.gep{order:23!important}
+html body header #selStrip{order:40!important}
+html body header #sys{width:200px!important;max-width:200px!important}
+html body header #scrub{flex:0 1 120px!important;width:120px!important}
+}
+@media (max-width:980px){
+html body header>*:not(.um-wx){box-sizing:border-box}
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol:not(.um-tools),#um-varbar,.readouts,#selStrip){
+  flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
+  flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;scrollbar-color:var(--d-edge) transparent;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;-webkit-overflow-scrolling:touch}
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip)>*{flex:0 0 auto!important}
+html body header .mstrip[hidden],html body header #selStrip[hidden]{display:none!important}
+html body header #scrub{flex:0 0 120px!important;width:120px!important;min-width:120px!important}
+html body header #sys{width:200px!important;max-width:none!important}
+html body header #um-invite-left{margin-left:0!important}
+html body header :is(.seg,#volSel,.take){flex-wrap:nowrap!important;max-width:none!important}
+html body header #seed-badge{flex:0 0 100%!important;display:block!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;height:var(--d-hh)!important;padding:0 8px!important;line-height:calc(var(--d-hh) - 2px)!important;scrollbar-width:none}
+html body header #seed-badge.um-closed{display:none!important}
+html body header #seed-badge::-webkit-scrollbar,html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip)::-webkit-scrollbar{display:none}
+html body header #seed-badge .um-wx{position:sticky!important;display:inline-block!important;top:auto!important;right:0!important;transform:none!important;margin-left:12px!important;vertical-align:middle!important}
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip){scrollbar-width:none!important}
+}
+}
+
+/* ---- 18. v21.52 : texte de la fenêtre gaussienne jamais sous 14 px (étiquette « Analyse », tableau des zones) ---- */
+@layer hubdesign{
+html body #left :is(.asel,.zt,.zt *){font-size:14px!important;line-height:1.25!important}
 }
