@@ -15,10 +15,14 @@ const r=await p.evaluate(()=>{const pr=window.__umProbe(),tags=window.__umSportT
  all1:(pr.visible||[]).filter(x=>x.kind===1).slice(0,50).map(d=>window.__umObjScale(1,d.idx)/c1)}});
 const tag=uni+' '+vp.width+'px';
 if(uni==='sport'){
+ /* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): the LNH and FIFA are Class 2 objects on the Sport floor, doors to their
+    floor, drawn at the Sport objects' size (0,4); the v21.46 checks on Class 1 doors are read on these Class 2. */
+ const sc=await p.evaluate(()=>window.__umSportC2?window.__umSportC2():null);
+ const sp=sc?sc.sports:[];
  ok(r.sys==='sports',tag+' Sport floor on screen');
- ok(r.doors.length===2&&r.doors.some(d=>/LNH/.test(d.name))&&r.doors.some(d=>/Football/.test(d.name)),tag+' both options there ('+r.doors.map(d=>d.name).join(' | ')+')');
- ok(r.doors.every(d=>Math.abs(d.k-4)<.01),tag+' each drawn 4 × ('+r.doors.map(d=>d.k.toFixed(3)).join(', ')+')');
- ok(r.doors.every(d=>d.r===0.1),tag+' canon R unchanged (0.1)');
+ ok(sp.length===2&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.every(d=>d.shown&&d.door),tag+' both options there, as Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
+ ok(sp.every(d=>Math.abs(d.r-0.4)<.001),tag+' each drawn at the Sport size 0,4 ('+sp.map(d=>d.r).join(', ')+')');
+ ok(r.doors.length===0,tag+' no Class 1 door drawn on the Sport floor');
  ok(r.tags&&r.tags.length===2&&r.tags.every(t=>t.shown)&&r.tags[0].col!==r.tags[1].col,tag+' two name tags shown, two colours ('+(r.tags||[]).map(t=>t.name+' '+t.col).join(' | ')+')');
 }else{
  ok(!r.tags||r.tags.length===0,tag+' no Sport tag here');

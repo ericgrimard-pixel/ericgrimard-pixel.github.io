@@ -18,21 +18,25 @@ const ctx=await b.newContext({viewport:vp});const p=await ctx.newPage();const er
 await p.goto(URL,{waitUntil:'load'});await p.waitForTimeout(2500);
 await p.click(uniSel(uni));await p.waitForTimeout(7000);
 const tag=uni+' '+vp.width+'px';
-const r=await p.evaluate(()=>{const pr=window.__umProbe(),ph=window.__umSportPlaceholders?window.__umSportPlaceholders():null;
+const r=await p.evaluate(()=>{const pr=window.__umProbe(),ph=window.__umSportPlaceholders?window.__umSportPlaceholders():null,sc=window.__umSportC2?window.__umSportC2():null;
  const doors=(pr.visible||[]).filter(x=>x.kind===1&&x.door);
  return {sys:pr.sys,ph,doors:doors.map(d=>d.name),n1:(pr.visible||[]).filter(x=>x.kind===1).length,c2:(pr.visible||[]).filter(x=>x.kind===2).map(x=>x.name),
-  pal:window.__umPalette?window.__umPalette().id:null}});
+  pal:window.__umPalette?window.__umPalette().id:null,sc}});
 if(uni==='sport'){
  ok(r.sys==='sports',tag+' Sport floor on screen');
- ok(r.doors.length===2&&r.doors.some(d=>/LNH/.test(d))&&r.doors.some(d=>/Football/.test(d)),tag+' LNH and FIFA are the two Class 1 doors ('+r.doors.join(' | ')+')');
- ok(r.n1===2,tag+' no placeholder became a Class 1 data object ('+r.n1+' Class 1)');
+ /* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): every object but the central one is a Class 2; LNH and FIFA are
+    Class 2 doors; no Class 1 is drawn until the whole of the players is available. */
+ const sp=r.sc?r.sc.sports:[];
+ ok(sp.length===2&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.every(d=>d.door),tag+' LNH and FIFA are Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
+ ok(r.n1===0&&r.doors.length===0,tag+' no Class 1 drawn on the Sport floor ('+r.n1+')');
  const ph=r.ph?r.ph.placeholders:[];
  ok(ph.length===4&&PH.every(n=>ph.some(x=>x.name===n)),tag+' four placeholder sports: '+ph.map(x=>x.name).join(', '));
  ok(ph.length===4&&ph.every(x=>x.inScene&&x.body&&x.ring),tag+' each placeholder is a visible object (in scene, body, ring)');
  ok(ph.length===4&&ph.every(x=>!x.door),tag+' placeholders are not doors (no dive, no subdivision)');
  ok(ph.length===4&&ph.every(x=>Math.abs(x.scale-4)<.01),tag+' placeholders drawn at the Sport door size (4 ×)');
  ok(new Set(ph.map(x=>x.pos.join())).size===4,tag+' four distinct positions');
- ok(same(r.c2.slice().sort(),['Sport','Sports']),tag+' Class 2 unchanged since v21.46 ('+r.c2.join(', ')+')');
+ ok(same(r.c2.slice().sort(),['FIFA','LNH','Sport','Sports']),tag+' Class 2: the envelopes Sport and Sports stay, LNH and FIFA join them ('+r.c2.join(', ')+')');
+ ok(sp.length===2&&r.sc.placeholders.length===4&&sp.concat(r.sc.placeholders).every(x=>Math.abs(x.r-0.4)<.001),tag+' the six sports are of equal size (0,4)');
 }else{
  ok(!r.ph||r.ph.placeholders.length===0,tag+' no Sport placeholder here');
 }

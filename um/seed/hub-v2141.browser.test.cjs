@@ -17,7 +17,11 @@ const trv=/^travel/.test(fl);ok(trv?s.fw:!s.fw,fl+(trv?' fiche window open on ar
 ok(!s.invInLeft&&s.invBar==='um-universes'&&s.invFirst&&!s.ghostAll&&!s.hideAll&&!s.oldF,fl+' Invitation on the top bar (not in the icons column), still in Outils · Portes; Fantôme/Masquer toute the Classe 2 and Fiche · lecture gone');
 // select first class-2 object
 await p.locator('#um-u-c2 button').filter({hasText:/^▸/}).first().click();await p.waitForTimeout(1500);
-s=await g();ok(s.fw,fl+' selection opens the fiche');ok(s.ss&&s.ssIn==='um-varbar',fl+' selection visibility on the Variations bar');
+s=await g();
+/* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 selected shows its constituents in the right panel; the Fiche window no longer
+   opens over the environment for it (Fiche ▣ brings it back on demand). This line read « selection opens the fiche » up to v21.47. */
+{const nest=await p.evaluate(()=>{const b=document.querySelector('#um-u-c2 button[aria-expanded="true"][data-c2]');return b?!!document.querySelector('#um-u-c2 .um-u-nest[data-c2="'+b.dataset.c2+'"]'):false});
+ ok(nest&&!s.fw,fl+' Class 2 selection: its constituents open in the right panel, no Fiche window over the environment');}ok(s.ss&&s.ssIn==='um-varbar',fl+' selection visibility on the Variations bar');
 const v0=await p.evaluate(()=>window.__umSelVol());await p.click('#selVolPlus');await p.waitForTimeout(300);const v1=await p.evaluate(()=>window.__umSelVol());
 ok(Math.abs(v1/v0-1.25)<1e-6,fl+' selection volume + steps ×1.25');
 await p.click('#selHideBtn');await p.waitForTimeout(500);let h=await p.evaluate(()=>document.getElementById('selHideBtn').getAttribute('aria-pressed'));ok(h==='true',fl+' Masquer la sélection');
