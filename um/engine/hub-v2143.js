@@ -106,7 +106,7 @@
       dockL = Math.min(Lr, dl);
       var reserve = winOn && !moved ? fw + 8 : 0;
       mr = Math.max(0, sr.right - (dockL - 10 - reserve));
-      ml = gOn ? Math.max(0, 86 + gw + 10 - sr.left) : 0;
+      ml = gOn ? Math.max(0, (g ? Math.round(g.getBoundingClientRect().left) : 86) + gw + 10 - sr.left) : 0; /* v21.51: the window's own left edge (the icon column is wider) */
       var w = sr.width - ml - mr;
       if (w < MINW && rtOn && !narrow) { narrow = true; body.classList.add('um-rw'); if (dr) document.documentElement.style.setProperty('--um-dw', '280px'); continue; }
       if (w < MINW && fw > 300) { fw = 300; continue; }

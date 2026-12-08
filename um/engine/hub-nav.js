@@ -586,6 +586,7 @@
     +'#um-u-c2 .um-u-nest{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid #e8c872}'
     /* v21.48: the population of a control object (Class 3), same buttons as a Class 2's members */
     +'#um-u-c2 .um-c3pop{margin:0 0 6px 0;border-left-color:#a6dcff}'
+    +'#um-u-c2 .um-c3pop .um-in{border-color:#7cf0b0!important}#um-u-c2 .um-c3pop .um-out{border-color:#ff6b6b!important;opacity:.85}#um-u-c2 .um-c3pop .um-move,#um-u-c2 .um-c3pop .um-trap{flex:1 1 100%}' /* v21.50 */
     +'#um-u-c2 .um-c3h{flex:1 1 100%;display:flex;align-items:center;gap:6px;font:600 11px/1.3 system-ui,sans-serif;color:#cfe3f5}'
     +'#um-u-c2 .um-c3h b{font-weight:700;color:#a6dcff}#um-u-c2 .um-c3h span{color:#9aa3ad;font-weight:500}'
     +'#um-u-c2 .um-c3h button{margin-left:auto;min-width:24px;padding:1px 6px}'
@@ -729,6 +730,10 @@
     list.forEach(v=>c2seen.set(v.idx,{name:v.name,floor:v.floor||''}));
     [...c2seen.keys()].forEach(i=>{ if(inList.has(i)) return; if(ghState('2:'+i)==='ghost'){ const m=c2seen.get(i); list.push({kind:2,idx:i,name:m.name,floor:m.floor,ghostOnly:true}); } else c2seen.delete(i); });
     list.sort((a,b)=>a.idx-b.idx);
+    /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 41, « foundational to our system », every universe): what was just clicked is on top,
+       so nobody scrolls to find it: the observed Class 2, with its constituents right under it, comes first in the list. */
+    let obs2=null; try{ obs2=window.__umObservedC2?__umObservedC2():null; }catch(e){ obs2=null; }
+    if(obs2!=null){ const k=list.findIndex(v=>v.idx===obs2); if(k>0) list.unshift(list.splice(k,1)[0]); }
     const shown1=new Map(vis.filter(v=>v.kind===1).map(v=>[v.idx,v]));
     shown1.forEach((v,i)=>c1seen.set(i,v));
     c1seen.forEach((v,i)=>{ if(!shown1.has(i)){ if(ghState('1:'+i)==='ghost') shown1.set(i,v); else c1seen.delete(i); } });
@@ -737,8 +742,8 @@
     const mines=mineHere(p.sys);
     /* v21.48 (YB1 for Éric, 7 Dec 2026, 17 h 20): a clicked control object (α, λ⁻, Σ, λ⁺, Ω) lists its population here */
     let c3=null; try{ const z=window.__umObservedC3?__umObservedC3():null; if(z!=null&&window.__umC3Pop) c3=__umC3Pop(z); }catch(e){ c3=null; }
-    const s=p.sys+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',')
-      +'|c3:'+(c3?c3.z+':'+c3.date+':'+c3.members.map(function(m){ return m.idx; }).join('.'):'');
+    const s=p.sys+'|o'+obs2+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',')
+      +'|c3:'+(c3?c3.z+':'+c3.date+':'+c3.members.map(function(m){ return m.idx; }).join('.')+':'+(c3.exited||[]).map(function(m){ return m.idx; }).join('.')+':'+JSON.stringify(c3.trap||0):'');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
     const f1=p.sel&&p.sel.kind===1?p.sel.idx:-1;
     if(s===sig){ if(window.__umGhostSync) window.__umGhostSync(); r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
@@ -751,13 +756,25 @@
       const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Fermer la population de cet objet de contrôle'; x.setAttribute('aria-label','Fermer la population');
       x.addEventListener('click',function(){ if(window.__umObserveC3) __umObserveC3(null); sig=''; c2(); });
       hd.appendChild(x); box.appendChild(hd);
+      /* v21.50 (Éric, 7 Dec 2026, 20 h 42 – 20 h 47): a λ is a trap set by B on X, Y, Z (placeholder until then); during a review the
+         objects that enter (↘) or exit (↗) the control between T₀ and T₁ are shown. */
+      if(c3.trap) box.insertAdjacentHTML('beforeend','<span class="um-u-empty um-trap">'+(c3.trap.on?'Piège réglé par B : '+c3.trap.axes.map(function(a,k){ return ['X','Y','Z'][k]+' '+esc(a.txt); }).join(' · ')+' — contenus absents du système, population renormalisée.':'Placeholder <span class="inc">[INCOMPLET]</span> : réglez le piège avec B sur X, Y, Z ('+c3.trap.axes.map(function(a,k){ return ['X','Y','Z'][k]+(a?' ✓':' —'); }).join(' ')+').')+'</span>');
+      const ent=new Set((c3.entered||[]).map(function(m){ return m.idx; }));
+      if(c3.entered||c3.exited) box.insertAdjacentHTML('beforeend','<span class="um-u-empty um-move">'+esc(c3.dates?c3.dates[0]:'T₀')+' → '+esc(c3.dates?c3.dates[1]:'T₁')+' : ↘ '+(c3.entered||[]).length+' entrés · ↗ '+(c3.exited||[]).length+' sortis</span>');
       if(!c3.members.length) box.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 1 dans ce conteneur à '+esc(c3.take)+'.</span>');
       c3.members.forEach(function(m){ const i=m.idx;
         const mb=document.createElement('button'); mb.type='button'; mb.dataset.c1=i; mb.textContent=m.name; mb.title='Un clic : sélection';
         mb.setAttribute('aria-pressed',i===f1?'true':'false');
+        if(ent.has(i)){ mb.textContent='↘ '+m.name; mb.classList.add('um-in'); mb.title='Entré entre T₀ et T₁ · un clic : sélection'; }
         mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
         dragRef(mb,{kind:1,idx:i},m.name);
         const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); w.appendChild(ghBtn('1:'+i,m.name)); box.appendChild(w); });
+      if((c3.exited||[]).length){
+        box.insertAdjacentHTML('beforeend','<span class="um-u-empty um-move">↗ Sortis entre '+esc(c3.dates?c3.dates[0]:'T₀')+' et '+esc(c3.dates?c3.dates[1]:'T₁')+' :</span>');
+        c3.exited.forEach(function(m){ const i=m.idx;
+          const mb=document.createElement('button'); mb.type='button'; mb.dataset.c1=i; mb.dataset.out='1'; mb.className='um-out'; mb.textContent='↗ '+m.name; mb.title='Sorti entre T₀ et T₁ · un clic : sélection';
+          mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
+          const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); box.appendChild(w); }); }
       r.appendChild(box);
     }
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
@@ -787,8 +804,12 @@
     /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): the constituents of the clicked Class 2, or the population of the clicked control
        object, are brought into view in the right panel (desktop; on a phone the panel is below the scene and the page does not jump). */
     sig=''; c2();
-    if(innerWidth>980){ const r=$('um-u-c2'); const t=r&&(r.querySelector('#um-c3pop')||(id!=null?r.querySelector('.um-u-nest[data-c2="'+id+'"]'):null));
-      if(t&&t.scrollIntoView) try{ t.scrollIntoView({block:'nearest'}); }catch(e){} }
+    /* v21.48 (Éric, 20 h 41): it is on top of the list, and the right panel is scrolled to that top (its own column only, the
+       page does not jump; on a phone the panel is below the scene and nothing moves). */
+    if(innerWidth>980){ const r=$('um-u-c2'); const t=r&&(r.querySelector('#um-c3pop')||(id!=null?r.querySelector('[data-c2="'+id+'"]'):null));
+      if(t){ let sc=r.parentElement; while(sc&&sc!==document.body){ const o=getComputedStyle(sc).overflowY; if((o==='auto'||o==='scroll')&&sc.scrollHeight>sc.clientHeight) break; sc=sc.parentElement; }
+        if(sc&&sc!==document.body){ const top=r.getBoundingClientRect().top-sc.getBoundingClientRect().top+sc.scrollTop; sc.scrollTop=Math.max(0,top-4); }
+        else if(t.scrollIntoView) try{ t.scrollIntoView({block:'nearest'}); }catch(e){} } }
   };
   /* Un clic : le même aiguilleur que la scène (window.__umAct, clicks 1 : sélection, carte, fiche, observation), sans la vue
      pleine, et ouvrir / fermer dans la liste (v21.27 ; Éric, 29 nov 23 h 40 : la vue pleine reste au clic dans la scène).
@@ -1168,9 +1189,14 @@
       const input=document.createElement('input'); input.type='checkbox'; input.id='um-g'+k; input.checked=gc.on[k]!==false;
       input.setAttribute('aria-label','Fantôme Classe '+k);
       input.addEventListener('change',function(){ if(window.__umGhostClass) __umGhostClass.setOn(k,input.checked); });
-      lab.appendChild(input); lab.appendChild(document.createTextNode(' Fantôme Classe '+k));
+      /* v21.51 (Éric, chat, 7 Dec 2026, 23 h 45: « Fusionne les commandes en double du bandeau »): the word « Fantôme » was
+         written three times in a row (« Fantôme Classe 1 », « Fantôme Classe 2 », « Fantôme Classe 4 »). One caption « Fantôme · Classe »,
+         then the three switches « 1 · 2 · 4 ». Same inputs (#um-g1, #um-g2, #um-g4), same names for screen readers. */
+      lab.title='Fantôme Classe '+k;
+      lab.appendChild(input); lab.appendChild(document.createTextNode(' '+k));
       gset.appendChild(lab);
     });
+    { const cap=document.createElement('b'); cap.className='um-gcap'; cap.textContent='Fantôme · Classe'; gset.insertBefore(cap, gset.firstChild); }
     const t0=performance.now();
     const probe=window.__umProbe?__umProbe():null;
     if(probe&&openedFor!==probe.sys){
@@ -1551,7 +1577,9 @@
     tools.querySelectorAll('[data-pane]').forEach(function(b){ b.setAttribute('aria-pressed',b.dataset.pane===cur?'true':'false'); });
     dr.hidden=!cur;
     const t=document.getElementById('um-drawer-t'); if(t) t.textContent=cur?NAMES[cur]:'Outils';
-    if(cur){ const h=document.querySelector('header'); if(h){ dr.style.top=Math.max(8,Math.round(h.getBoundingClientRect().bottom+6))+'px'; } }
+    if(cur){ const h=document.querySelector('header'); if(h){ const tp=Math.max(8,Math.round(h.getBoundingClientRect().bottom+6)); dr.style.top=tp+'px';
+      /* v21.51 (design): the drawer stops 60 px above the bottom of the screen and scrolls inside, so the objects column keeps its × free under it */
+      dr.style.maxHeight=Math.max(160,innerHeight-tp-60)+'px'; } }
   }
   tools.addEventListener('click',function(e){ const b=e.target.closest('[data-pane]'); if(!b) return; show(cur===b.dataset.pane?'':b.dataset.pane); });
   const x=document.getElementById('um-drawer-x'); if(x) x.addEventListener('click',function(){ show(''); });

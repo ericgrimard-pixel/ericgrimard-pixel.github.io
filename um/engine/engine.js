@@ -468,7 +468,7 @@ const S={
   cut:ATTR.map((_,k)=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1,pol:(window.__umPol&&window.__umPol[k]===-1)?-1:1})), /* v21.47: pol = sense of the attribute (+1: the highest value expresses α; −1: the lowest one does) */
   open:0,session:null,records:[],
   prog:0,playing:false,dur:60,exp:(window.__umExp||(()=>{try{return Math.max(.05,Math.min(1000,+localStorage.getItem('um.volume')||1))}catch(e){return 1}})()),
-  sel:{kind:4},pickSet:new Set(['4:0']),focus:null,plan:false,
+  sel:{kind:4},pickSet:new Set(['4:0']),focus:null,plan:false,gmode:'D',trapZ:3, /* v21.50: A / B / C / D window mode; the λ that B sets */
   T0:0,T1:F-1,
   ghost:!TWO&&(window.__umGhost!=null?window.__umGhost:(()=>{try{return localStorage.getItem('um.fantome')!=='0'}catch(e){return true}})()),
   sghost:TWO&&(()=>{try{return localStorage.getItem('um.fantomeCourt')!=='0'}catch(e){return true}})(), /* v20.75 short ghost */
@@ -492,6 +492,21 @@ const eff=k=>{
 /* ---------------- Pipeline ---------------- */
 const PRES0=new Uint8Array(NF),PRES=new Uint8Array(NF), V=new Float32Array(NF*10), VI=new Float64Array(NF), ZZ=new Float64Array(F);
 const POOL=new Array(10);
+/* v21.50 (Éric, voice, 7 Dec 2026, 20 h 42 – 20 h 50): the λ are traps. A λ is defined by the two Benchmark (B) thresholds set on
+   the Gaussian curves of X, Y and Z. Whatever falls inside the three bands at a take is caught: it is contained in the λ and
+   physically absent from the system at that take, so the whole population is renormalized without it (pools, thresholds 20/40/60/80,
+   Class 2, Class 3, Z0 recomputed), and the λ counts as one object, like the other control objects. Until its three axes are set,
+   a λ stays the placeholder it was. TRAP[z][k] = {lo, hi, line} on the raw values of the line the axis reads (another line = not set). */
+const TRAP={1:[null,null,null],3:[null,null,null]},TRAPZ=new Int8Array(NF).fill(-1);
+const trapAxis=(z,k)=>{const b=TRAP[z]&&TRAP[z][k];return b&&b.line===eff(k)?b:null};
+const trapOn=z=>!!(TRAP[z]&&[0,1,2].every(k=>trapAxis(z,k)));
+function applyTraps(){
+  TRAPZ.fill(-1);
+  for(const z of [1,3]){if(!trapOn(z))continue;const T=[0,1,2].map(k=>trapAxis(z,k)),ax=[0,1,2].map(k=>LN[eff(k)]);
+    for(let j=0;j<NF;j++){if(!PRES[j]||TRAPZ[j]>=0)continue;let inn=true;for(let k=0;k<3;k++){const x=ax[k][j];if(!(x>=T[k].lo&&x<=T[k].hi)){inn=false;break}}if(inn){TRAPZ[j]=z;PRES[j]=0}}}
+}
+/* the control object that holds take j: a set trap holds what it caught; α, Σ, Ω and an unset λ hold by their box; the field of a set λ holds nothing else */
+function memberOf(j){if(TRAPZ[j]>=0)return TRAPZ[j];if(!PRES[j])return -1;const b=boxOf(V[j*10],V[j*10+1],V[j*10+2]);return (b===1||b===3)&&trapOn(b)?-1:b}
 let SCOPE=null,SCOPEC=-1; /* zoom descendant (LNH): the players of the level shown; null = the whole system */
 const quant=(P,q)=>{if(!P.length)return 0;const p=(P.length-1)*q,a=Math.floor(p),b=Math.ceil(p);return P[a]+(P[b]-P[a])*(p-a)};
 function normFn(cu){
@@ -590,7 +605,7 @@ const c3v=(z,ti)=>C3N[z*2+ti]?Array.from(C3V.subarray((z*2+ti)*10,(z*2+ti)*10+10
 function containers(){
   C3V.fill(0);C3N.fill(0);
   [S.T0,S.T1].forEach((d,ti)=>{for(let z=0;z<5;z++){if(!C3ON[z])continue;const acc=new Float64Array(10);let W=0,n=0;
-    for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j]||(TK[i]&&TK[i].nz0)||boxOf(V[j*10],V[j*10+1],V[j*10+2])!==z)continue;const w=wOf(j);W+=w;n++;for(let k=0;k<10;k++)acc[k]+=w*V[j*10+k]}
+    for(let i=0;i<N1;i++){const j=i*F+d;if((TK[i]&&TK[i].nz0)||memberOf(j)!==z)continue;const w=wOf(j);W+=w;n++;for(let k=0;k<10;k++)acc[k]+=w*V[j*10+k]}
     C3N[z*2+ti]=n;for(let k=0;k<10;k++)C3V[(z*2+ti)*10+k]=n?acc[k]/W:0}});
 }
 /* Class 4 vivante (Éric, 10 Nov., 18 h 30, via YB1 v20.21: « in the core, everywhere »): one shared path for every system.
@@ -612,6 +627,7 @@ function c4live(){
 function rebuild(){
   const ax=[0,1,2].map(k=>LN[eff(k)]);
   for(let j=0;j<NF;j++){PRES0[j]=(Number.isFinite(ax[0][j])&&Number.isFinite(ax[1][j])&&Number.isFinite(ax[2][j]))?1:0;PRES[j]=PRES0[j]&&(!SCOPE||SCOPE[j])?1:0}
+  applyTraps(); /* v21.50: what a λ caught leaves the system before anything is normalized */
   for(let k=0;k<3;k++)normalizeAttr(k);
   if(S.mode==='fourier')fourier();
   for(let k=3;k<9;k++)normalizeAttr(k);
@@ -626,6 +642,7 @@ function rebuild(){
   buildTrail();
   buildGhost();buildShortGhost();
   buildThrowWin();THR.d=-1;
+  if(typeof moveSync==='function')moveSync(); /* v21.50 */
   dirty=true;
 }
 
@@ -688,7 +705,9 @@ renderer.domElement.style.touchAction='none';
   renderer.domElement.addEventListener('pointercancel',clear,true);
   renderer.domElement.addEventListener('contextmenu',e=>{e.preventDefault()});
 }
-function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);camera.aspect=r.width/Math.max(1,r.height);camera.updateProjectionMatrix()}
+/* v21.51 (design, H15): on a narrow stage (phone), widen the vertical field so the horizontal field never drops below that of a
+   1.25 aspect; the side labels (« Basketball · [INCOMPLET] ») stay inside the frame. Wide screens keep the 40° camera exactly. */
+function resize(){const r=stage.getBoundingClientRect();renderer.setSize(r.width,r.height,false);const a=r.width/Math.max(1,r.height);camera.aspect=a;camera.fov=a<1.25?Math.min(64,2*Math.atan(Math.tan(20*Math.PI/180)*1.25/a)*180/Math.PI):40;camera.updateProjectionMatrix()}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 
 const W3=(a,r,y)=>new THREE.Vector3(r*Math.sin(a),y,-r*Math.cos(a));
@@ -2007,6 +2026,7 @@ function applyObj(o,d0,d1,t,dt){
   if(o.kind===1){const fo=dim*pf*kmOp;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
   else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=.45*dim*pf*kmOp}
   if(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)){o.edgeMat.color.lerp(PICKGOLD,.55);o.edgeMat.opacity=1}
+  if(!isC&&MOVE&&MOVE.has(o.idx)){o.edgeMat.color.lerp(MOVE.get(o.idx)>0?MOVE.col:MOVEOUT,.75);o.edgeMat.opacity=1} /* v21.50: entering / exiting the observed control */
   syncRings(o, .95*dim*pf*kmOp);
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
@@ -2207,7 +2227,7 @@ function drawGauss(){
   $('gline').textContent=LINEINFO[id].label+(S.mode==='fourier'&&k>=3&&k<=8?' · dérivé (PROPOSED)':'');
   const dpr=Math.min(2,window.devicePixelRatio||1),Wc=gc.clientWidth,Hc=gc.clientHeight;
   gc.width=Wc*dpr;gc.height=Hc*dpr;gx.setTransform(dpr,0,0,dpr,0,0);gx.clearRect(0,0,Wc,Hc);
-  const L=10,R=10,T=26,B=34,w=Wc-L-R,h=Hc-T-B;
+  const L=10,R=10,T=48,B=72,w=Wc-L-R,h=Hc-T-B; /* v21.51 design: 14 px labels, three staggered bottom rows */
   const span=cu.hi-cu.lo||1,x0=cu.lo-span*.04,x1=cu.hi+span*.04;
   /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 01): the right end of the curve is always the best (+). Sense − mirrors the axis: the
      smallest values come to the right and become the best. Data, thresholds and zone counts do not move. */
@@ -2225,34 +2245,37 @@ function drawGauss(){
   const pdfScale=inN*(span/NB);
   for(let s=0;s<=120;s++){const x=cu.lo+span*s/120,y=pdfScale*Math.exp(-.5*((x-mu)/sd)**2)/(sd*Math.sqrt(2*Math.PI));const py=T+h-Math.min(h,y/mx*h);s?gx.lineTo(X(x),py):gx.moveTo(X(x),py)}
   gx.stroke();gx.globalAlpha=1;
-  gx.font='10px "IBM Plex Mono", monospace';gx.textBaseline='alphabetic';
+  gx.font='600 14px system-ui, sans-serif';gx.textBaseline='alphabetic';
+  const pRow=[-1e9,-1e9]; /* v21.51: the four % labels take a second row when they would touch */
   cu.c.forEach((c,z)=>{
     const px=X(c);gx.strokeStyle='#e9eef6';gx.lineWidth=1.2;gx.beginPath();gx.moveTo(px,T-4);gx.lineTo(px,T+h);gx.stroke();
     gx.beginPath();gx.arc(px,T-8,4.5,0,Math.PI*2);gx.fillStyle=S.session?'#05080d':'#e9eef6';gx.fill();gx.strokeStyle='#e9eef6';gx.stroke();
     let below=0;for(const x of P){if(x<c)below++;else break}
-    const pct=P.length?Math.round(below/P.length*100):0;gx.fillStyle='#8b98ad';gx.textAlign='center';gx.fillText((NEG?100-pct:pct)+' %',px,9);
+    const pct=P.length?Math.round(below/P.length*100):0;gx.fillStyle='#8FA3C2';gx.textAlign='center';const pt=(NEG?100-pct:pct)+' %',pw=gx.measureText(pt).width,row=px-pw/2>pRow[0]+4?0:1;pRow[row]=px+pw/2;gx.fillText(pt,px,row?30:14);
   });
   gx.textAlign='center';
-  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)];gx.font='500 11px "IBM Plex Mono", monospace';gx.fillText(ZN[zx(z)],(X(edges[z])+X(edges[z+1]))/2,T+12)}
+  for(let z=0;z<5;z++){gx.fillStyle=ZCOL[zx(z)];gx.font='700 14px system-ui, sans-serif';gx.fillText(ZN[zx(z)],(X(edges[z])+X(edges[z+1]))/2,T+16)}
   const raw=LN[id],cl=x=>Math.max(x0,Math.min(x1,x));
   [[S.T0,'#5c6a82',T+h+3],[S.T1,'#a6dcff',T+h+9]].forEach(([d,c,y])=>{gx.strokeStyle=c;gx.lineWidth=1;for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j])continue;const px=X(cl(raw[j]));gx.beginPath();gx.moveTo(px,y);gx.lineTo(px,y+5);gx.stroke()}});
   if(S.sel&&S.sel.kind===1){const a=S.sel.idx*F+S.T0,b=S.sel.idx*F+S.T1,ym=T+h*.5;gx.strokeStyle='#ffffff';gx.lineWidth=1.6;
     if(PRES[a]){const px=X(cl(raw[a]));gx.setLineDash([3,3]);gx.beginPath();gx.moveTo(px,T);gx.lineTo(px,T+h+8);gx.stroke();gx.setLineDash([])}
     if(PRES[b]){const px=X(cl(raw[b]));gx.beginPath();gx.moveTo(px,T);gx.lineTo(px,T+h+14);gx.stroke()}
     if(PRES[a]&&PRES[b]){const pa=X(cl(raw[a])),pb=X(cl(raw[b])),dx=pb>=pa?5:-5;gx.beginPath();gx.moveTo(pa,ym);gx.lineTo(pb,ym);gx.moveTo(pb,ym);gx.lineTo(pb-dx,ym-4);gx.moveTo(pb,ym);gx.lineTo(pb-dx,ym+4);gx.stroke()}}
-  gx.font='10px "IBM Plex Mono", monospace';gx.fillStyle='#5c6a82';
+  gx.font='500 14px system-ui, sans-serif';gx.fillStyle='#8FA3C2';
   const lo=(below?'‹ '+below+'  ':'')+fmt(id,cu.lo),hi=fmt(id,cu.hi)+(above?'  '+above+' ›':'');
-  gx.textAlign='left';gx.fillText(NEG?hi:lo,L,Hc-6);
+  gx.textAlign='left';gx.fillText(NEG?hi:lo,L,Hc-42);
+  gx.textAlign='center';gx.fillText('μ '+fmt(id,mu),L+w/2,Hc-24);
   gx.textAlign='right';gx.fillText(NEG?lo:hi,L+w,Hc-6);
-  gx.textAlign='center';gx.fillText('μ '+fmt(id,mu),L+w/2,Hc-6);
   const c0=zoneCounts(k,S.T0),cy=zoneCounts(k,S.T1);
   const yr=[0,0,0,0,0];for(const x of P)yr[x<cu.c[0]?0:x<cu.c[1]?1:x<cu.c[2]?2:x<cu.c[3]?3:4]++;
   const bounds=[`< ${fmt(id,cu.c[0])}`,`${fmt(id,cu.c[0])} → ${fmt(id,cu.c[1])}`,`${fmt(id,cu.c[1])} → ${fmt(id,cu.c[2])}`,`${fmt(id,cu.c[2])} → ${fmt(id,cu.c[3])}`,`≥ ${fmt(id,cu.c[3])}`];
+  /* v21.51 (design): the zone glyph is written in the panel's text colour (Ω red on dark was 6.3:1, under 7:1); its zone colour is the swatch before it */
   $('ztab').innerHTML=`<tr><th>zone</th><th>T₀</th><th>T₁</th><th>expression</th></tr>`+
-    [4,3,2,1,0].map(z=>`<tr title="${esc(bounds[zx(z)])}"><td style="color:${ZCOL[z]}">${ZN[z]}</td><td>${c0[z]}</td><td>${cy[z]}</td><td style="color:var(--muted)">${esc(ATTR[k].levels[z])}</td></tr>`).join('');
+    [4,3,2,1,0].map(z=>`<tr title="${esc(bounds[zx(z)])}"><td><i class="zsw" style="background:${ZCOL[z]}"></i>${ZN[z]}</td><td>${c0[z]}</td><td>${cy[z]}</td><td style="color:var(--muted)">${esc(ATTR[k].levels[z])}</td></tr>`).join('');
   $('lockmsg').textContent=S.session?'Session ouverte : bornes fixées':(S.cut[k].auto?'Bornes 20 / 40 / 60 / 80 · déplaçables':'Bornes déplacées · non fixées');
   $('resetCut').disabled=!!S.session||S.cut[k].auto;
   gc.style.cursor=S.session?'default':'ew-resize';
+  benchDraw();gmodePaint();
   polPaint();palPaint();
 }
 function gPick(e){const r=gc.getBoundingClientRect();return e.clientX-r.left}
@@ -2323,6 +2346,96 @@ function applyPal(id){
   drawLegend();drawGauss();renderFiche();dirty=true;return true;
 }
 if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
+/* ---------------- v21.50 (Éric, voice, 7 Dec 2026, 20 h 45 – 20 h 49): A · B · C · D at the very top of the attribute panel ----------------
+   A · Analyse : opens the window where the analysis (the data line) of the attribute is chosen.
+   B · Benchmark : two thresholds on the Gaussian curve bound a target. On X, Y and Z they define the λ trap (TRAP above).
+   C · Comparative : another analysis window to compare (same analysis on another time frame, or other) — placeholder [INCOMPLET].
+   D · Discriminant : what the window already was — four thresholds that squeeze the middle and define the sides (five zones).
+   A click on λ⁻ or λ⁺ opens the attribute panel in B on X for that λ. */
+(function(){if(document.getElementById('um2150css'))return;const st=document.createElement('style');st.id='um2150css';st.textContent=
+ '#gModes{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:0 0 6px;margin:0 0 4px;border-bottom:1px solid #1c2738}'+
+ '#gModes button{min-width:0;font:700 13px/22px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#0b121c;border:1px solid #2a3a52;border-radius:6px;cursor:pointer;padding:0}'+
+ '#gModes button[aria-pressed="true"]{border-color:#e8c872;color:#e8c872;background:#1a1608}'+
+ '#gModeBox{font:500 10.5px/1.45 "IBM Plex Mono",ui-monospace,monospace;color:#b8c3d4;margin:2px 0 4px}'+
+ '#gModeBox:empty{display:none}#gModeBox .gm-row{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:3px}'+
+ '#gModeBox button{font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:#101a28;border:1px solid #2a3a52;border-radius:5px;padding:2px 7px;cursor:pointer}'+
+ '#gModeBox button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}#gModeBox button:disabled{opacity:.5;cursor:default}'+
+ '#gModeBox .inc{color:#ff9f6b}#gModeBox b{color:#ffd166;font-weight:600}'+
+ '.app.gmA #asel{outline:2px solid #e8c872;outline-offset:1px}';document.head.appendChild(st)})();
+(function(){const L=$('left');if(!L||$('gModes'))return;const d=document.createElement('div');d.id='gModes';d.setAttribute('role','group');d.setAttribute('aria-label','Mode de la fenêtre de l’attribut');
+  [['A','Analyse : choisir l’analyse (la ligne de données) de l’attribut'],['B','Benchmark : deux bornes sur la courbe délimitent une cible ; sur X, Y, Z elles règlent le piège λ'],['C','Comparative : une autre analyse à comparer (autre fenêtre de temps…) [INCOMPLET]'],['D','Discriminant : quatre bornes qui serrent le milieu et définissent les côtés']].forEach(([m,t])=>{
+    const b=document.createElement('button');b.type='button';b.dataset.gmode=m;b.textContent=m;b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',m==='D'?'true':'false');
+    b.addEventListener('click',()=>setGMode(m));d.appendChild(b)});
+  const R=$('rack');R.parentNode.insertBefore(d,R); /* very top of the attribute rail, above the ten icons (the rail's own title is hidden) */
+  const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}})();
+function setGMode(m,opts){
+  if(!/^[ABCD]$/.test(m))return false;S.gmode=m;
+  if(m==='B'&&S.open>2)S.open=0;
+  if(opts&&opts.k!=null)S.open=opts.k;
+  document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gmode===m?'true':'false'));
+  APPEL.classList.toggle('gmA',m==='A');
+  refreshRack();setGOpen(true);drawGauss();placeFly();renderFiche();
+  if(m==='A'){const a=$('asel');if(a){try{a.focus()}catch(e){}try{if(a.showPicker)a.showPicker()}catch(e){}}}
+  return true;
+}
+const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
+function benchOf(k){const z=S.trapZ,b=trapAxis(z,k);if(b)return {lo:b.lo,hi:b.hi,set:true};const P=POOL[k]||[];return P.length?{lo:quant(P,.4),hi:quant(P,.6),set:false}:null}
+function benchDraw(){
+  bGeom=null;if(S.gmode!=='B'||S.open>2||!gGeom)return;const k=S.open,b=benchOf(k);if(!b)return;
+  const {X,T,h}=gGeom,cu=S.cut[k],cl=x=>Math.max(cu.lo-(cu.hi-cu.lo)*.04,Math.min(cu.hi+(cu.hi-cu.lo)*.04,x));
+  const a=X(cl(b.lo)),c=X(cl(b.hi)),l=Math.min(a,c),r=Math.max(a,c);
+  gx.save();gx.fillStyle=BENCHCOL+(b.set?'33':'18');gx.fillRect(l,T,r-l,h);
+  gx.strokeStyle=BENCHCOL;gx.lineWidth=2;if(!b.set)gx.setLineDash([4,3]);
+  [a,c].forEach(px=>{gx.beginPath();gx.moveTo(px,T-6);gx.lineTo(px,T+h);gx.stroke();gx.beginPath();gx.moveTo(px-6,T-12);gx.lineTo(px+6,T-12);gx.lineTo(px,T-4);gx.closePath();gx.fillStyle=BENCHCOL;gx.fill()});
+  gx.restore();bGeom={a,c};
+}
+function trapCaught(z){let t0=0,t1=0;for(let i=0;i<N1;i++){if(TRAPZ[i*F+S.T0]===z)t0++;if(TRAPZ[i*F+S.T1]===z)t1++}return [t0,t1]}
+function gmodePaint(){
+  const box=$('gModeBox');if(!box)return;const m=S.gmode,k=S.open;
+  document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gmode===m?'true':'false'));
+  if(m==='D'){box.innerHTML='';return}
+  if(m==='A'){box.innerHTML='<b>A · Analyse</b> — choisissez ci-dessus la ligne de données de '+esc(ATTR[k].name)+'.';return}
+  if(m==='C'){box.innerHTML='<b>C · Analyse comparative</b> — <span class="inc">[INCOMPLET]</span> fenêtre réservée : comparer la même analyse sur une autre fenêtre de temps, ou une autre comparaison, à définir.';return}
+  const lam=[1,3].map(z=>`<button type="button" data-tz="${z}" aria-pressed="${S.trapZ===z}">${C3SYM[z]}</button>`).join('');
+  const axes=[0,1,2].map(kk=>`<button type="button" data-tk="${kk}" aria-pressed="${k===kk}">${['X','Y','Z'][kk]} ${trapAxis(S.trapZ,kk)?'✓':'—'}</button>`).join('');
+  let html=`<b>B · Benchmark</b> · piège <span class="gm-row" style="display:inline-flex">${lam}</span><div class="gm-row">${axes}</div>`;
+  if(k>2)html+='<div>Le piège λ se règle par deux bornes sur X, Y et Z : choisissez un axe.</div>';
+  else{const b=benchOf(k),id=eff(k);
+    html+=b?`<div>${['X','Y','Z'][k]} · ${esc(LINEINFO[id].label)} : ${fmt(id,Math.min(b.lo,b.hi))} → ${fmt(id,Math.max(b.lo,b.hi))} ${b.set?'(fixé)':'(proposé : glissez les deux bornes dorées ou fixez)'}</div>`:'';
+    html+=`<div class="gm-row"><button type="button" id="gbFix"${S.session||!b||b.set?' disabled':''}>Fixer sur ${['X','Y','Z'][k]}</button><button type="button" id="gbClr"${S.session?' disabled':''}>Effacer le piège ${C3SYM[S.trapZ]}</button></div>`}
+  const on=trapOn(S.trapZ),c=on?trapCaught(S.trapZ):null;
+  html+=on?`<div>Piège ${C3SYM[S.trapZ]} armé : ${c[0]} ${UN} contenus à T₀, ${c[1]} à T₁ — absents du système, population renormalisée ; ${C3SYM[S.trapZ]} compte pour un objet.</div>`
+    :`<div><span class="inc">[INCOMPLET]</span> ${C3SYM[S.trapZ]} reste un placeholder tant que X, Y et Z n’ont pas leurs deux bornes.</div>`;
+  box.innerHTML=html;
+  box.querySelectorAll('[data-tz]').forEach(b=>b.addEventListener('click',()=>{S.trapZ=+b.dataset.tz;drawGauss()}));
+  box.querySelectorAll('[data-tk]').forEach(b=>b.addEventListener('click',()=>setGMode('B',{k:+b.dataset.tk})));
+  const fx=$('gbFix');if(fx)fx.addEventListener('click',()=>{const b=benchOf(k);if(b)setTrap(S.trapZ,k,b.lo,b.hi)});
+  const cr=$('gbClr');if(cr)cr.addEventListener('click',()=>setTrap(S.trapZ,null));
+}
+function setTrap(z,k,lo,hi){
+  if(S.session||!(z===1||z===3))return false;
+  if(k==null){TRAP[z]=[null,null,null]}else{if(!(k>=0&&k<=2)||!Number.isFinite(lo)||!Number.isFinite(hi))return false;TRAP[z][k]={lo:Math.min(lo,hi),hi:Math.max(lo,hi),line:eff(k)}}
+  rebuild();syncControls();drawGauss();renderFiche();if(window.__umObsSync)window.__umObsSync();return true;
+}
+gc.addEventListener('pointerdown',e=>{
+  if(S.gmode!=='B'||S.session||!bGeom||S.open>2)return;const px=gPick(e),da=Math.abs(px-bGeom.a),dc=Math.abs(px-bGeom.c);
+  if(Math.min(da,dc)>12)return;bDrag=da<=dc?0:1;gc.setPointerCapture(e.pointerId);e.stopImmediatePropagation();
+},true);
+gc.addEventListener('pointermove',e=>{
+  if(bDrag<0)return;e.stopImmediatePropagation();const k=S.open,b=benchOf(k),v=gGeom.inv(gPick(e));
+  const lo=bDrag?b.lo:v,hi=bDrag?v:b.hi;TRAP[S.trapZ][k]={lo,hi,line:eff(k)};drawGauss();
+},true);
+const bEnd=e=>{if(bDrag<0)return;e.stopImmediatePropagation();bDrag=-1;const k=S.open,b=TRAP[S.trapZ][k];if(b)setTrap(S.trapZ,k,b.lo,b.hi)};
+gc.addEventListener('pointerup',bEnd,true);gc.addEventListener('pointercancel',bEnd,true);
+function lambdaOpen(z){
+  if(!(z===1||z===3))return;S.trapZ=z;
+  APPEL.classList.remove('noL');const tl=$('tgL');if(tl)tl.setAttribute('aria-pressed','true');
+  setGMode('B',{k:S.open<=2?S.open:0});
+}
+window.__umGMode=function(m,k){if(m)setGMode(m,k!=null?{k}:null);return {mode:S.gmode,open:S.open,trapZ:S.trapZ,boxShown:!!($('gModeBox')&&$('gModeBox').innerHTML)}};
+window.__umTrap=function(z,k,lo,hi){if(z!=null&&k!==undefined)setTrap(z,k,lo,hi);const o={};[1,3].forEach(zz=>{o[zz]={on:trapOn(zz),caught:trapCaught(zz),listed:[c3Pop(zz,0).length,c3Pop(zz,1).length],axes:[0,1,2].map(kk=>trapAxis(zz,kk))}});
+  o.n1=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+(t?S.T1:S.T0)])n++;return n});o.pool=[0,1,2].map(kk=>(POOL[kk]||[]).length);o.cut=[0,1,2].map(kk=>S.cut[kk].c.slice());return o}; /* v21.50 test hook */
+window.__umC3Move=function(z){const m=c3Move(z);return {entered:m.entered,exited:m.exited,scene:MOVE?[...MOVE.entries()]:[]}}; /* v21.50 test hook */
 window.__umGaussEnds=function(){const cu=S.cut[S.open];return gGeom?{lo:+gGeom.X(cu.lo).toFixed(1),hi:+gGeom.X(cu.hi).toFixed(1),pol:cu.pol===-1?-1:1}:null}; /* v21.48 consolidated test hook: which value lies at which end */
 window.__umPolarity=function(k,p){if(p!=null)setPol(k,p);return {k,pol:S.cut[k].pol,t0:zoneCounts(k,S.T0),t1:zoneCounts(k,S.T1),all:ATTR.map((_,kk)=>zoneCounts(kk,S.T1))}}; /* v21.47 test hook */
 window.__umPalette=function(id){if(id)applyPal(id);return {id:window.__umPalId,col:ZCOL.slice(),lv:ATTR[5].levels.slice(),zrgb:ZRGB.map(c=>c.map(x=>+x.toFixed(4)))}}; /* v21.47 test hook */
@@ -2658,13 +2771,13 @@ function umAct(cmd){
     if(target.kind===1){if(on)ACT.add(target.idx);else ACT.delete(target.idx);netUI()}
     if(on&&(target.kind===1||target.kind===2))observedFull(target);
     if(target.kind===2)observeC2(target.idx);
-    if(target.kind===3){observeC3(target.idx);observedFull(target)} /* v21.48: the control object's population in the right panel */
+    if(target.kind===3){observeC3(target.idx);observedFull(target);if(target.idx===1||target.idx===3)lambdaOpen(target.idx)} /* v21.48: the control object's population in the right panel; v21.50: a λ opens B */
     return {action:'focus',kind:target.kind,idx:target.idx==null?0:target.idx,sys:SYS.id};
   }
   if(!ref||ref.kind===4){select({kind:4,idx:0});return {action:'focus',kind:4,sys:SYS.id}}
   select(ref);
   if(ref.kind===2)observeC2(ref.idx);
-  if(ref.kind===3){observeC3(ref.idx);if(!cmd.list)observedFull(ref)} /* v21.48 */
+  if(ref.kind===3){observeC3(ref.idx);if(!cmd.list)observedFull(ref);if(ref.idx===1||ref.idx===3)lambdaOpen(ref.idx)} /* v21.48; v21.50: a λ opens B */
   if((ref.kind===1||ref.kind===2)&&!cmd.list)observedFull(ref); /* v21.27: a click in the panel list keeps the panels (Éric, 29 Nov 23 h 40) */
   if(ref.kind===1){ACT.add(ref.idx);netUI()}
   return {action:'focus',kind:ref.kind,idx:ref.idx,sys:SYS.id};
@@ -2695,7 +2808,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
 });
 /* A finger double-tap never becomes a dblclick: the orbit handler cancels the touch. Mouse keeps dblclick. */
 renderer.domElement.addEventListener('dblclick',e=>{if(lastTouchNav&&performance.now()-lastTouchNav<700)return;ascendOrEnter(e)});
-function boxMembers(z,d){const m=[];for(let i=0;i<N1;i++){const j=i*F+d;if(PRES[j]&&boxOf(V[j*10],V[j*10+1],V[j*10+2])===z)m.push(i)}return m}
+function boxMembers(z,d){const m=[];for(let i=0;i<N1;i++){const j=i*F+d;if(memberOf(j)===z)m.push(i)}return m} /* v21.50: a set λ holds what it caught */
 /* The leading object carries its information inside itself: its symbol always; when chosen, a short card. Ghosts carry none. */
 let CARD=null;
 function infoCard(lines,col){
@@ -2792,6 +2905,7 @@ function tipHTML(ref){
   }
   if(ref.kind===3){const z=ref.idx,c=boxMembers(z,d).length;
     if(!C3ON[z])return `<div class="t">Classe 3 · piège ${C3SYM[z]} · non activé</div><div class="k">Champ ${ZN[z]} · (X, Y, Z) = ${c3xyz(z)}</div><div class="k" style="margin-top:4px">Prêt à être conditionné pour recevoir sa cible. Champ ouvert : ${c} ${UN} y passent sans être contenus (${HK?'saison':GC?'prise':'séance du'} ${DATA.dates[d]}).</div>`;
+    if(z===1||z===3){const tr=trapOn(z),tc=tr?trapCaught(z):null;return `<div class="t">Classe 3 · piège ${C3SYM[z]}</div><div class="k">${esc(ZNL[z])} · ${C3ROLE[z]}</div><div class="k" style="margin-top:4px">${tr?`réglé par B sur X, Y, Z : ${tc[0]} ${UN} contenus à T₀, ${tc[1]} à T₁, absents du système (population renormalisée ; le piège compte pour un objet)`:`placeholder [INCOMPLET] : réglez ses deux bornes avec B sur X, Y et Z ; d’ici là, ${c} ${UN} dans sa boîte ${(HK||GC)?'en':'à la séance du'} ${DATA.dates[d]}`}</div>`} /* v21.50 */
     return `<div class="t">Classe 3 · conteneur ${C3SYM[z]}</div><div class="k">${esc(ZNL[z])} · ${C3ROLE[z]} · piège fixe actif en (X, Y, Z) = ${c3xyz(z)}</div><div class="k" style="margin-top:4px">${c} ${UN} contenus ${(HK||GC)?'en':'à la séance du'} ${DATA.dates[d]}</div>${(()=>{const v=c3v(z,1)||c3v(z,0);return v?`<div class="k" style="margin-top:4px">manifeste à T₁ : ${esc(ATTR[3].levels[zoneOf(v[3])])} · ${esc(ATTR[5].levels[zoneOf(v[5])])} · rotation ${esc(ATTR[7].levels[zoneOf(v[7])])}</div>`:''})()}`}
   const v0=vals(ref,S.T0),v1=vals(ref,S.T1);
   const ti=ref.kind===1&&S.ghost&&S.thr?thrInfo(ref.idx):null;
@@ -2828,19 +2942,28 @@ function observeC2(idx){
 function observeC3(z){
   const n=z==null||z<0||z>4?null:z|0;
   if(n!=null)S.obsC2=null;
-  S.obsC3=n;dirty=true;
+  S.obsC3=n;dirty=true;moveSync();
   if(window.__umObsSync)window.__umObsSync();
 }
 function c3Pop(z,take){
   const d=take===0?S.T0:S.T1,out=[];
   if(z==null||z<0||z>4||!C3ON[z])return out;
-  for(let i=0;i<N1;i++){const j=i*F+d;if(!PRES[j]||NZ(i))continue;if(boxOf(V[j*10],V[j*10+1],V[j*10+2])===z)out.push(i)}
+  for(let i=0;i<N1;i++){const j=i*F+d;if(NZ(i))continue;if(memberOf(j)===z)out.push(i)} /* v21.50: memberOf */
   return out;
 }
+/* v21.50 (Éric, voice, 7 Dec 2026, 20 h 47): « when we do a review I want to see objects enter or exit one of the controls — the
+   head, the belly, the tail, or the λ ». Entered: held at T₁, not at T₀. Exited: held at T₀, not at T₁. Listed in the right panel;
+   in the scene, while a control object is observed, an entering object's edges take that control's colour, an exiting one's red. */
+function c3Move(z){const a=new Set(c3Pop(z,0)),bl=c3Pop(z,1),b=new Set(bl);return {entered:bl.filter(i=>!a.has(i)),exited:[...a].filter(i=>!b.has(i))}}
+var MOVE=null,MOVEOUT=new THREE.Color('#ff6b6b');
+function moveSync(){MOVE=null;const z=S.obsC3;if(z==null)return;const m=c3Move(z);MOVE=new Map();m.entered.forEach(i=>MOVE.set(i,1));m.exited.forEach(i=>MOVE.set(i,-1));MOVE.col=new THREE.Color(ZCOL[z])}
 window.__umObserveC3=observeC3;
 window.__umObservedC3=function(){return S.obsC3};
 window.__umC3Pop=function(z,take){const zz=z==null?S.obsC3:z;if(zz==null)return null;const m=c3Pop(zz,take);
-  return {z:zz,sym:C3SYM[zz],name:ZNL[zz],on:!!C3ON[zz],take:take===0?'T₀':'T₁',date:DATA.dates[take===0?S.T0:S.T1],members:m.map(i=>({idx:i,name:TK[i].s}))}};
+  const mv=c3Move(zz),nm=i=>({idx:i,name:TK[i].s}),lam=zz===1||zz===3;
+  return {z:zz,sym:C3SYM[zz],name:ZNL[zz],on:!!C3ON[zz],take:take===0?'T₀':'T₁',date:DATA.dates[take===0?S.T0:S.T1],members:m.map(nm),
+   entered:mv.entered.map(nm),exited:mv.exited.map(nm),dates:[DATA.dates[S.T0],DATA.dates[S.T1]],
+   trap:lam?{on:trapOn(zz),axes:[0,1,2].map(k=>{const b=trapAxis(zz,k);return b?{lo:b.lo,hi:b.hi,txt:fmt(eff(k),b.lo)+' → '+fmt(eff(k),b.hi)}:null})}:null}};
 window.__umObserveC2=observeC2;
 window.__umObservedC2=function(){return S.obsC2};
 function observedFull(ref){
@@ -3105,13 +3228,13 @@ function drawVBars(i){
   const c=$('vbars');if(!c)return;const g=c.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1),W=c.clientWidth,H=c.clientHeight;
   c.width=W*dpr;c.height=H*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const t=TK[i],cd=curD(),lo=-2,hi=3,span=Math.max(1,S.T1-S.T0);
-  const Y=r=>H-12-(Math.max(lo,Math.min(hi,Math.log2(r)))-lo)/(hi-lo)*(H-22),X=d=>3+(d-S.T0)/span*(W-6),bw=Math.max(1,(W-6)/(span+1)-.4),y1=Y(1),col=secCol(t.sec);
+  const Y=r=>H-18-(Math.max(lo,Math.min(hi,Math.log2(r)))-lo)/(hi-lo)*(H-38),X=d=>3+(d-S.T0)/span*(W-6),bw=Math.max(1,(W-6)/(span+1)-.4),y1=Y(1),col=secCol(t.sec);
   g.strokeStyle='#2b3c55';g.lineWidth=1;g.beginPath();g.moveTo(0,y1);g.lineTo(W,y1);g.stroke();
   const WC=CLK[S.gclk]||RVOL;for(let d=S.T0;d<=S.T1;d++){const j=i*F+d,r=WC[j];if(!(r>0))continue;const y=Y(r);g.globalAlpha=d<=cd?.85:.13;g.fillStyle=col;g.fillRect(X(d)-bw/2,Math.min(y,y1),bw,Math.max(1,Math.abs(y1-y)))}
-  g.globalAlpha=1;g.strokeStyle='#ffffff';g.beginPath();g.moveTo(X(cd),4);g.lineTo(X(cd),H-11);g.stroke();
-  g.font='9px "IBM Plex Mono", monospace';g.fillStyle='#8b98ad';g.textAlign='left';g.fillText('×1',2,y1-3);g.fillText(DATA.dates[S.T0],2,H-1);
-  g.textAlign='right';g.fillText(DATA.dates[S.T1],W-2,H-1);
-  const j=i*F+cd;if(WC[j]>0){g.fillStyle='#dbe3ee';g.fillText(DATA.dates[cd]+' · ×'+WC[j].toFixed(2),W-2,9)}
+  g.globalAlpha=1;g.strokeStyle='#ffffff';g.beginPath();g.moveTo(X(cd),18);g.lineTo(X(cd),H-17);g.stroke();
+  g.font='500 14px system-ui, sans-serif';g.fillStyle='#8FA3C2';g.textAlign='left';g.fillText('×1',2,y1-3);g.fillText(DATA.dates[S.T0],2,H-2);
+  g.textAlign='right';g.fillText(DATA.dates[S.T1],W-2,H-2);
+  const j=i*F+cd;if(WC[j]>0){g.fillStyle='#F4F8FD';g.fillText(DATA.dates[cd]+' · ×'+WC[j].toFixed(2),W-2,14)}
 }
 function copyState(){
   const d=curD();
