@@ -679,6 +679,7 @@
     const seenMine={};
     mineHere(sys).forEach(function(c){
       if(seenMine[c.id]) return; seenMine[c.id]=1;
+      if(window.__umMineCard&&__umMineCard(c.id)) return; /* v21.56: manifested — it is already in the list as a Class 2 */
       const b=document.createElement('button'); b.type='button'; b.dataset.mine=c.id; b.textContent='✦ '+c.name;
       b.title='✦ '+c.name;
       b.addEventListener('click',function(){
@@ -1315,6 +1316,7 @@
     +'#um-u-mine .um-mine-item{display:inline-flex;align-items:stretch;border:1px solid #c9a7ff;border-radius:4px;background:#17112a;overflow:hidden}'
     +'#um-u-mine .um-mine-item>button{border:0;border-radius:0;background:none;color:#e4d6ff;font:500 11px/1.25 system-ui,sans-serif;padding:3px 7px}'
     +'#um-u-mine .um-mine-item>button.gh{border:0;border-left:1px solid #4a3a6e;border-radius:0;min-width:0;min-height:0;padding:3px 6px;font:700 12px/1.25 system-ui,sans-serif}'
+    +'#um-u-mine .um-mine-item>button.ed{border-left:1px solid #4a3a6e;color:#e4d6ff;padding:3px 6px}'
     +'#um-u-mine .um-mine-item>button.rm{border-left:1px solid #4a3a6e;color:#ffb4a6;padding:3px 6px}'
     +'#um-u-mine .um-mine-item[aria-pressed=true]{border-color:#5fd690}'
     +'#um-mine-new{border:1px dashed #c9a7ff!important;color:#e4d6ff!important;background:#120d20!important;font-weight:700!important}'
@@ -1332,6 +1334,22 @@
 
   let sel=new Map(); /* clé kind:sys:idx → {kind,idx,name,sys} */
   let open=false, pressed=null;
+  /* v21.56 (Éric, voice, 9 Dec 2026, 14 h 15 – 14 h 23): « Create » opens an EMPTY container named for the universe — your dream
+     team in Sport, your portfolio in Finance (the other universes keep the generic name until Éric names them). It is filled from
+     the right panel (open a Class 2 — division, club, sector… — and pick inside it) or from the scene, with the same multi-selection
+     as everywhere (S.pickSet), then « Add the selection ». Saved, the creation manifests as a Class 2 of the system: the engine
+     re-reads it and collapses its members like any other card (window.__umRemanifest). Nothing removed: the search list stays, folded. */
+  let editId=null;
+  const uni=()=>{ const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
+  const KINDN={sport:['Équipe de rêve','Dream team'],finance:['Portefeuille','Portfolio']};
+  const kindOf=u=>KINDN[u]||['Ma Classe 2','My Class 2'];
+  const keyOfPart=o=>o.kind+':'+o.sys+':'+(o.key!=null?o.key:o.idx);
+  function addPick(){
+    let L=[]; try{ L=window.__umPickList?__umPickList():[]; }catch(e){ L=[]; }
+    let n=0;
+    L.forEach(o=>{ const xs=o.kind===2&&o.members&&o.members.length?o.members:[o]; xs.forEach(x=>{ if(x.kind===2&&!x.members) return; const k=keyOfPart(x); if(!sel.has(k)){ sel.set(k,{kind:x.kind,idx:x.idx,name:x.name,sys:x.sys,key:x.key}); n++; } }); });
+    return n;
+  }
   const probe=()=>{ try{ return window.__umProbe?__umProbe():null; }catch(e){ return null; } };
   const sysName=id=>{ const f=window.UM_FLOOR_BY&&UM_FLOOR_BY[id]; return f?f.name:id; };
   function compsText(c){ return c.parts.map(p=>'Classe '+p.kind+' · '+p.name+' ('+sysName(p.sys)+')').join('\n'); }
@@ -1343,10 +1361,11 @@
     if(!r){ r=document.createElement('div'); r.id='um-u-mine'; r.className='um-u-row';
       /* délégation sur la rangée elle-même : survit aux re-rendus */
       r.addEventListener('click',e=>{
-        const nb=e.target.closest('#um-mine-new'); if(nb){ open=!open; render(); if(open){ const s=$('um-mine-q'); if(s) s.focus(); } return; }
+        const nb=e.target.closest('#um-mine-new'); if(nb){ open=!open; if(open){ editId=null; sel=new Map(); } render(); return; }
         const it=e.target.closest('.um-mine-item'); if(!it) return; const id=it.dataset.id;
         if(e.target.closest('.gh')){ if(window.__umAggState) __umAggState.toggleGhost('mine:'+id); return; }
-        if(e.target.closest('.rm')){ const c=load().find(x=>x.id===id); if(!c) return; if(!confirm('Retirer « '+c.name+' » de mes créations ? (Les objets du moteur ne sont pas touchés.)')) return; save(load().filter(x=>x.id!==id)); if(pressed===id) pressed=null; const f=$('um-mine-fiche'); if(f&&f.dataset.id===id) f.remove(); render(); return; }
+        if(e.target.closest('.rm')){ const c=load().find(x=>x.id===id); if(!c) return; if(!confirm('Retirer « '+c.name+' » de mes créations ? (Les objets du moteur ne sont pas touchés.)')) return; save(load().filter(x=>x.id!==id)); if(pressed===id) pressed=null; const f=$('um-mine-fiche'); if(f&&f.dataset.id===id) f.remove(); render(); if(window.__umRemanifest) try{ __umRemanifest(); }catch(err){} return; }
+        if(e.target.closest('.ed')){ const c=load().find(x=>x.id===id); if(!c) return; editId=id; sel=new Map(); (c.parts||[]).forEach(x=>sel.set(keyOfPart(x),x)); open=true; render(); const nm=$('um-mine-name'); if(nm) nm.value=c.name; return; }
         if(e.target.closest('.nm')){ if(e.detail>=2) fiche(id); else pick(id); }
       },KEEP);
       r.addEventListener('dblclick',e=>{ const it=e.target.closest('.um-mine-item .nm'); if(it) fiche(it.parentNode.dataset.id); },KEEP);
@@ -1368,8 +1387,9 @@
     const r=place(); if(!r) return;
     const mine=load();
     let h='<span class="um-u-h">Mes créations · Classe 2 <span style="text-transform:none;letter-spacing:0">/ My creations ('+mine.length+')</span></span>';
-    mine.forEach(c=>{ h+='<span class="um-mine-item" data-id="'+esc(c.id)+'" aria-pressed="'+(pressed===c.id?'true':'false')+'"><button type="button" class="nm" title="'+esc('✦ '+c.name+' — ma Classe 2\n'+compsText(c)+'\nUn clic : sélection · deux clics : fiche')+'">✦ '+esc(c.name)+'</button><button type="button" class="gh um-gh" data-gh="mine:'+esc(c.id)+'" aria-pressed="'+((window.__umAggState?__umAggState.get('mine:'+c.id):'on')==='ghost'?'true':'false')+'" title="Fantôme : '+esc(c.name)+' (un clic : en fantôme · un autre clic : visible)" aria-label="Fantôme, '+esc(c.name)+'">◌</button><button type="button" class="rm" title="Retirer ma création / Remove my creation" aria-label="Retirer '+esc(c.name)+'">×</button></span>'; });
-    h+='<button type="button" id="um-mine-new" aria-expanded="'+open+'">＋ Créer <span style="font-weight:400;opacity:.8">/ Create</span></button>';
+    mine.forEach(c=>{ h+='<span class="um-mine-item" data-id="'+esc(c.id)+'" aria-pressed="'+(pressed===c.id?'true':'false')+'"><button type="button" class="nm" title="'+esc('✦ '+c.name+' — ma Classe 2\n'+compsText(c)+'\nUn clic : sélection · deux clics : fiche')+'">✦ '+esc(c.name)+'</button><button type="button" class="gh um-gh" data-gh="mine:'+esc(c.id)+'" aria-pressed="'+((window.__umAggState?__umAggState.get('mine:'+c.id):'on')==='ghost'?'true':'false')+'" title="Fantôme : '+esc(c.name)+' (un clic : en fantôme · un autre clic : visible)" aria-label="Fantôme, '+esc(c.name)+'">◌</button><button type="button" class="ed" title="Modifier / Edit" aria-label="Modifier '+esc(c.name)+'">✎</button><button type="button" class="rm" title="Retirer ma création / Remove my creation" aria-label="Retirer '+esc(c.name)+'">×</button></span>'; });
+    const kn=kindOf(uni());
+    h+='<button type="button" id="um-mine-new" aria-expanded="'+open+'">＋ Créer <span style="font-weight:400;opacity:.8">/ Create</span> · '+esc(kn[0])+'</button>';
     r.innerHTML=h;
     if(open) r.appendChild(composer());
   }
@@ -1390,24 +1410,38 @@
     if(!objs) list='<span class="inc">Liste du moteur non lisible (__umProbe absent) [INCOMPLET]</span>';
     else if(!objs.length) list='<span class="inc">Aucun objet de Classe 1 ou 2 affiché à ce niveau ('+esc(sysName(p.sys))+') — ouvrez un système ou une zone ; la sélection est gardée d\u2019un niveau à l\u2019autre. [INCOMPLET]</span>';
     else list=objs.sort((a,b)=>b.kind-a.kind||a.name.localeCompare(b.name)).map(o=>{ const k=o.kind+':'+o.sys+':'+o.idx; return '<label data-n="'+esc(o.name.toLowerCase())+'"><input type="checkbox" data-k="'+esc(k)+'"'+(sel.has(k)?' checked':'')+'><span class="k">C'+o.kind+'</span>'+esc(o.name)+'</label>'; }).join('');
-    d.innerHTML='<div><b>Composer une Classe 2</b> / Compose a Class 2 — objets réels du moteur, niveau : '+esc(p?sysName(p.sys):'?')+(objs?' ('+objs.filter(o=>o.kind===1).length+' Classe 1 · '+objs.filter(o=>o.kind===2).length+' Classe 2)':'')+'</div>'
+    const kn=kindOf(uni()), nOld=load().filter(c=>c.kindName===kn[1]).length;
+    d.innerHTML='<div><b>'+esc(kn[0])+'</b> / '+esc(kn[1])+(editId?' — modifier / edit':' — vide au départ / empty to start')+'</div>'
+      +'<div style="color:#9aa3ad">Ouvrez une Classe 2 dans la liste (▸) ou cliquez dans la scène, choisissez, puis « Ajouter la sélection ». Niveau : '+esc(p?sysName(p.sys):'?')+'</div>'
+      +'<div class="row"><button type="button" id="um-mine-add">＋ Ajouter la sélection <span style="font-weight:400;opacity:.8">/ Add the selection</span></button><span id="um-mine-addn" style="color:#8b98ad"></span></div>'
+      +'<div id="um-mine-sel"></div>'
+      +'<input type="text" id="um-mine-name" maxlength="60" placeholder="Nom / Name" value="'+esc(editId?'':kn[1]+' '+(nOld+1))+'">'
+      +'<details id="um-mine-find"><summary>Chercher par nom / Find by name</summary>'
+      +'<div style="color:#8b98ad">Objets réels du moteur, niveau : '+esc(p?sysName(p.sys):'?')+(objs?' ('+objs.filter(o=>o.kind===1).length+' Classe 1 · '+objs.filter(o=>o.kind===2).length+' Classe 2)':'')+'</div>'
       +'<input type="search" id="um-mine-q" placeholder="Chercher / Search…" value="'+esc(q)+'">'
-      +'<div id="um-mine-list">'+list+'</div>'
-      +'<div id="um-mine-sel" class="row"></div>'
-      +'<input type="text" id="um-mine-name" maxlength="60" placeholder="Nom / Name">'
-      +'<div class="row"><button type="button" id="um-mine-go" disabled>Créer ma Classe 2 <span style="font-weight:400;opacity:.8">/ Create my Class 2</span></button><button type="button" id="um-mine-cancel">Annuler / Cancel</button></div>'
+      +'<div id="um-mine-list">'+list+'</div></details>'
+      +'<div class="row"><button type="button" id="um-mine-go" disabled>'+(editId?'Enregistrer':'Créer')+' · '+esc(kn[0])+' <span style="font-weight:400;opacity:.8">/ '+(editId?'Save':'Create')+'</span></button><button type="button" id="um-mine-cancel">Annuler / Cancel</button></div>'
       +'<div style="color:#8b98ad">Gardé dans ce navigateur seulement (localStorage). Rien n\u2019est envoyé.</div>';
     const m=new Map(); (objs||[]).forEach(o=>m.set(o.kind+':'+o.sys+':'+o.idx,o));
     const upd=()=>{ const n=d.querySelector('#um-mine-name').value.trim(); d.querySelector('#um-mine-go').disabled=!(n&&sel.size);
-      d.querySelector('#um-mine-sel').innerHTML=sel.size?('Choisis ('+sel.size+') : '+[...sel.values()].map(o=>'C'+o.kind+' '+esc(o.name)).join(' · ')):'<span style="color:#8b98ad">Aucun objet choisi / none selected</span>'; };
+      const box=d.querySelector('#um-mine-sel');
+      box.innerHTML=sel.size?('<div style="color:#e4d6ff">'+sel.size+' dans '+esc(kn[0].toLowerCase())+' / in the '+esc(kn[1].toLowerCase())+'</div>'+[...sel.entries()].map(([k,o])=>'<div class="row" style="gap:4px"><button type="button" class="um-mine-out" data-k="'+esc(k)+'" title="Retirer / Remove" aria-label="Retirer '+esc(o.name)+'">×</button><span>'+esc(o.name)+' <span style="color:#8b98ad">('+esc(sysName(o.sys))+')</span></span></div>').join('')):'<span style="color:#8b98ad">Vide / empty</span>';
+      box.querySelectorAll('.um-mine-out').forEach(b=>b.addEventListener('click',()=>{ sel.delete(b.dataset.k); const i=d.querySelector('#um-mine-list input[data-k="'+CSS.escape(b.dataset.k)+'"]'); if(i) i.checked=false; upd(); },KEEP)); };
     const filt=()=>{ const s=q.toLowerCase(); d.querySelectorAll('#um-mine-list label').forEach(l=>{ l.style.display=!s||l.dataset.n.indexOf(s)>=0?'':'none'; }); };
     d.querySelector('#um-mine-q').addEventListener('input',e=>{ q=e.target.value; filt(); },KEEP);
     d.querySelectorAll('#um-mine-list input').forEach(i=>i.addEventListener('change',()=>{ const o=m.get(i.dataset.k); if(i.checked) sel.set(i.dataset.k,o); else sel.delete(i.dataset.k); upd(); },KEEP));
     d.querySelector('#um-mine-name').addEventListener('input',upd,KEEP);
-    d.querySelector('#um-mine-cancel').addEventListener('click',()=>{ open=false; render(); },KEEP);
+    d.querySelector('#um-mine-add').addEventListener('click',()=>{ const n=addPick(); const a=d.querySelector('#um-mine-addn'); if(a) a.textContent=n?('+'+n):'rien de neuf dans la sélection / nothing new selected'; upd(); },KEEP);
+    d.querySelector('#um-mine-cancel').addEventListener('click',()=>{ open=false; editId=null; sel=new Map(); render(); },KEEP);
     d.querySelector('#um-mine-go').addEventListener('click',()=>{ const n=d.querySelector('#um-mine-name').value.trim(); if(!n||!sel.size) return;
-      const c={id:'mc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,created:new Date().toISOString(),parts:[...sel.values()].map(o=>({kind:o.kind,idx:o.idx,name:o.name,sys:o.sys}))};
-      const a=load(); a.push(c); save(a); sel=new Map(); q=''; open=false; render(); },KEEP);
+      const parts=[...sel.values()].map(o=>({kind:o.kind,idx:o.idx,name:o.name,sys:o.sys,key:o.key}));
+      const a=load(); let c=editId?a.find(x=>x.id===editId):null;
+      if(c){ c.name=n; c.parts=parts; c.changed=new Date().toISOString(); }
+      else{ c={id:'mc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,kindName:kn[1],universe:uni(),created:new Date().toISOString(),parts:parts}; a.push(c); }
+      save(a); pressed=c.id; sel=new Map(); q=''; open=false; editId=null; render();
+      /* v21.56: the new Class 2 manifests now — the engine re-reads the creations and collapses their members */
+      if(window.__umRemanifest) try{ __umRemanifest(); }catch(err){}
+      setTimeout(()=>pick(c.id),400); },KEEP);
     setTimeout(()=>{ filt(); upd(); },0);
     return d;
   }
@@ -1415,7 +1449,9 @@
     const c=load().find(x=>x.id===id); if(!c) return;
     pressed=id; const p=probe();
     const here=p?c.parts.filter(x=>x.sys===p.sys):[];
-    if(here.length&&typeof window.__umSelect==='function') window.__umSelect({kind:here[0].kind,idx:here[0].idx});
+    const mc=window.__umMineCard?__umMineCard(id):null; /* v21.56: the creation is a Class 2 of this floor — select it */
+    if(mc&&typeof window.__umSelect==='function') window.__umSelect({kind:2,idx:mc.idx});
+    else if(here.length&&typeof window.__umSelect==='function') window.__umSelect({kind:here[0].kind,idx:here[0].idx});
     render(); fiche(id,true);
   }
   function fiche(id,quiet){
