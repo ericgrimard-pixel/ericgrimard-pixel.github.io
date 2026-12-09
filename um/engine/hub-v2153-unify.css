@@ -1,0 +1,43 @@
+/* um/engine/hub-v2153-unify.css — Hub v21.53 — design unification of ALL buttons and ALL frames (Éric, chat, 8 Dec 2026, 22 h 48 Toronto;
+   Éric, voice, 22 h 08 and 22 h 45: « the buttons are not well defined on all of their four sides … I want to see a margin around … volume and
+   nuance … unify the design for all buttons and all frames, everywhere »). Spec: Claude's note of 22 h 46. Loaded after hub-v2153.css, same layer.
+   The rule of the attribute rail (hub-v2153.css) extended to every button, window and frame, in the five universes, on desktop and phone:
+   · edges on all four sides: 1 px #8FA3C2 top / left / right, 3 px #05080D bottom, outer ring 0 0 0 1px rgba(5,8,13,.9);
+   · relief: gradient #3D5373 → #2A3B55 → #162033 (buttons, already in v21.51), inner light inset 0 1px 0 rgba(255,255,255,.28), inner low shade
+     inset 0 -6px 10px rgba(0,0,0,.28), drop shadow 0 4px 10px rgba(0,0,0,.35); gold = active / open (existing gold rules untouched);
+   · radii 10 px buttons, 14 px frames, 50 % circles (unchanged); text ≥ 14 px, contrast ≥ 7:1 (unchanged);
+   · frames keep their dark fill (so every word keeps its ≥ 7:1 contrast) and take the same four-sided edge and relief;
+   · SIZE-NEUTRAL: no width, height, border width or padding that Éric set is changed (header 32 / 40 px, attribute rows 24 px, circles 44 px,
+     rail squares 44 px + margin). A frame whose border is 1 px at the bottom reads 3 px through an inner shade, not through a thicker border,
+     so the scene keeps its height. Only the margins listed at the end are opened (≥ 4 px) where a button touched another or its frame.
+   Nothing is added, removed or moved. */
+@layer hubdesign{
+/* ---- 1. one outer ring + drop shadow token (every state of every button uses var(--d-sh)) ---- */
+:root{--d-sh:0 0 0 1px rgba(5,8,13,.9),0 4px 10px rgba(0,0,0,.35)!important}
+
+/* ---- 2. neutral buttons: inner light .28 and a low inner shade (the gold states keep their own, higher-specificity rules) ---- */
+html body :where(button,select,summary,input[type=number],input[type=text],input[type=search],.tile,#um-universes a,a#um-invite-left):not([id="bridget-open"]):not([hidden]){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.28),var(--d-sh)!important}
+
+/* ---- 3. frames: four-sided edge (light top / left / right, dark bottom), ring, relief ---- */
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge,#um-fiche-win,#hub-up){
+  box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
+/* frames that already have a 1 px border: light edge on three sides, dark edge at the bottom, read as 3 px through an inner shade */
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#um-creer .box,.um-days-card){
+  border-top-color:var(--d-edge)!important;border-left-color:var(--d-edge)!important;border-right-color:var(--d-edge)!important;border-bottom-color:var(--d-bg)!important;
+  box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 var(--d-bg),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
+html body :is(.vol,.um-tools,#um-varbar){border-color:var(--d-edge) var(--d-edge) var(--d-bg)!important}
+/* gold-edged frames keep their gold (or green) edge; they gain the ring, the relief and a dark-gold bottom */
+html body :is(#um-c2-pin,#um-rg-couches,#um-fiche-win,#um-travel-cible){
+  border-bottom-color:#6B5320!important;
+  box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,243,196,.45),inset 0 -2px 0 #6B5320,inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
+html body .um-sante-real{
+  box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
+/* frames drawn without any border (state band, back-up card): the four sides come from inner edges, so no size changes */
+html body :is(#seed-badge,#hub-up,#banner):not([hidden]){
+  box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 1px 0 0 var(--d-edge),inset -1px 0 0 var(--d-edge),inset 0 1px 0 var(--d-edge),inset 0 -3px 0 var(--d-bg),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
+
+/* ---- 4. margins: no button touches another button or the edge of its frame (≥ 4 px) ---- */
+html body :is(.seg,#volSel){gap:4px!important}
+html body #um-fiche-win>.um-wx,html body #um-fiche-win .fw-h>.um-wx{top:4px!important;right:4px!important}
+}
