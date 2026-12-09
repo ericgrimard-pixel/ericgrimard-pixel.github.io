@@ -480,6 +480,7 @@ const S={
   obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
   selVol:1,selGhost:1,restI:1, /* v21.53: intensity of what is not selected */ /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
+S.layers.mine=true; /* v21.56: my creations are drawn from the opening */
 if(SYS.sportClass2){S.layers.ind=true;S.layers.sec=false;S.layers.cty=false} /* v21.49: the six sports are shown from the opening of the Sport floor. v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01: « the Class 4 object is called Sports, and inside the galaxy we just have the various ones »): the envelopes « Sport » and « Sports » are off at the opening, kept in Couches (nothing removed) */
 /* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
 if(GC&&Array.isArray(DATA.layersOn))DATA.layersOn.forEach(k=>{S.layers[k]=true});
@@ -573,13 +574,32 @@ function collapse(){
   for(let i=0;i<N1;i++)for(let d=0;d<F;d++){const j=i*F+d;km[j]=PRES0[j]?VI[j]-ZZ[d]:NaN}
 }
 /* Cardinals (Class 2): qualitative memberships, weighted by 20-session traded value */
-const CTYPE=HK?HKCTYPE:GC?DATA.ctype:{sec:{label:'Secteur',key:'sec'},cty:{label:'Pays',key:'cty'},ind:{label:SYS.sportClass2?'Sport':'Industrie',key:'ind'}}; /* v21.49: on the Sport floor, the « ind » cards are the sports */
+const CTYPE=Object.assign({},HK?HKCTYPE:GC?DATA.ctype:{sec:{label:'Secteur',key:'sec'},cty:{label:'Pays',key:'cty'},ind:{label:SYS.sportClass2?'Sport':'Industrie',key:'ind'}}); /* v21.49: on the Sport floor, the « ind » cards are the sports. v21.56: a copy, so « mine » never leaks into the data */
+/* v21.56 (Éric, voice, 9 Dec 2026, 14 h 23): a Class 2 one creates (dream team in Sport, portfolio in Finance) has to manifest in
+   the system like any other Class 2: the collapse of all its members (same weighting as every card), present in the scene, among
+   the environment, read through the same cuts (renormalized). The creations are read here, at boot, from the browser store
+   (um.myClass2.v1); each one with members on this floor becomes one more card of type « mine ». Members: Class 1 by stable id
+   (t.id, else t.s), else by name, else by the stored index; a Class 2 part brings all its members. Nothing invented: a part that
+   is not on this floor is simply not counted here. */
+const MINE=(()=>{let a=[];try{a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]')}catch(e){a=[]}return Array.isArray(a)?a:[]})();
+if(MINE.length)CTYPE.mine={label:'Ma création',plural:'mes créations',key:null};
 const CTYS=Object.keys(CTYPE);
 const CARDS=[];
 if(HK)hkCards();else if(GC)gcCards();else ['sec','cty','ind'].forEach(ty=>{
   const g={};TK.forEach((t,i)=>{(g[t[CTYPE[ty].key]]=g[t[CTYPE[ty].key]]||[]).push(i)});
   Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b)).forEach(nm=>CARDS.push({ty,name:nm,members:g[nm],mset:new Set(g[nm])}));
 });
+(function mineCards(){if(!MINE.length)return;
+  const byKey={},byName={};TK.forEach((t,i)=>{const k=t.id!=null?String(t.id):t.s;if(k!=null&&byKey[k]==null)byKey[k]=i;if(t.s!=null&&byName[t.s]==null)byName[t.s]=i});
+  const base=CARDS.length;
+  MINE.forEach(c=>{if(!c||!c.id||!c.name||!Array.isArray(c.parts))return;const m=new Set();
+    c.parts.forEach(p=>{if(!p||(p.sys&&p.sys!==SYS.id))return;
+      if(p.kind===1){let i=p.key!=null&&byKey[p.key]!=null?byKey[p.key]:p.name!=null&&byName[p.name]!=null?byName[p.name]:null;
+        if(i==null&&Number.isInteger(p.idx)&&TK[p.idx]&&(p.name==null||TK[p.idx].s===p.name))i=p.idx;if(i!=null)m.add(i)}
+      else if(p.kind===2){const k=CARDS.slice(0,base).find(x=>(p.cid&&x.cid===p.cid)||x.name===p.name);if(k)k.members.forEach(i=>m.add(i))}});
+    if(!m.size)return;const mem=[...m].sort((a,b)=>a-b);
+    CARDS.push({ty:'mine',name:'✦ '+c.name,short:'✦ '+c.name.slice(0,14),cid:'mine:'+c.id,members:mem,mset:new Set(mem),mine:c.id,kindName:c.kindName||null})});
+})();
 const NC=CARDS.length,CV=new Float32Array(NC*F*10),CP=new Uint8Array(NC*F),CW=new Float64Array(NC*F),CN=new Uint16Array(NC*F);
 const cardOf=(i,ty)=>CARDS.findIndex(c=>c.ty===ty&&c.mset.has(i));
 const CI=(HK||GC)?{}:{sec:TK.map((t,i)=>cardOf(i,'sec')),cty:TK.map((t,i)=>cardOf(i,'cty')),ind:TK.map((t,i)=>cardOf(i,'ind'))};
@@ -1233,7 +1253,7 @@ window.__umUniverseObjects=0;
    to see and to tell apart; right now they are nearly invisible in the galaxy »). On the Sport floor only, each Class 1 that is a door
    (LNH, Football) is drawn SPORTDOOR (4) times larger, the size of the central Class 4, and carries its own name tag above it, in its own colour. Canon sizes (R) unchanged:
    display only. Every other floor is untouched. */
-const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#7fe0d0','#ffb347','#e6a6ff']; /* v21.54: a third visible sport (NFL) gets its own colour, distinct from the placeholders' */
+const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#7fe0d0','#e6a6ff','#ffb347']; /* v21.54: a third visible sport (NFL) gets its own colour, distinct from the placeholders'; v21.55: the fourth (MLB) takes the colour the Baseball placeholder had */
 /* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): on the Sport floor every object but the central Class 4 is a Class 2.
    Each sport (LNH, FIFA, cricket, baseball, basketball, rugby) is one Class 2 of the same size: SPORTC2 × the Class 2 radius, which is
    the size the v21.46–v21.47 Sport objects already had (0,4 × DENS), so they stay as easy to see. The sports with data (LNH, FIFA)
@@ -1286,7 +1306,7 @@ const SPHPOS={cricket:[2.2,-.7,.2],baseball:[-.3,-.85,2.6],basketball:[-2.0,-.5,
   let seed=2147;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
   const R=.1*DENS,cols=['#ffb347','#e6a6ff','#ff8f8f','#f2e08a'],taken=[];
   O1.forEach(o=>taken.push(o.root.position.clone()));O2.forEach(o=>taken.push(o.root.position.clone()));C3.forEach(g=>taken.push(g.position.clone()));
-  SPORTPH.forEach((p,i)=>{const col=cols[i%cols.length];
+  SPORTPH.forEach((p,i)=>{const col=cols[({cricket:0,baseball:1,basketball:2,rugby:3})[p.id]??(i%cols.length)]; /* v21.55: each placeholder keeps its own colour when Baseball leaves the list */
     const root=new THREE.Group(),body=new THREE.Group();root.add(body);
     const faceMat=SPORTC2SYS?new THREE.MeshBasicMaterial({color:0xdfe6f0,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}) /* v21.49: a Class 2, same look as the others */
       :new THREE.MeshStandardMaterial({color:0xdfe6f0,flatShading:true,metalness:.05,roughness:.55,transparent:true,opacity:.8});
@@ -2639,7 +2659,8 @@ function syncControls(){
 
 /* Layers */
 const FINLAY=[['c1','Classe 1 · titres'],['sec','Classe 2 · secteurs'],['cty','Classe 2 · pays'],['ind','Classe 2 · industries'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['ghost','Fantômes · copies de l\'objet'],['tlabels','Symbole dans l\'objet (Classe 1)'],['gpaths','Fantôme · lignes de trajectoire'],['links','Liens de la chaîne'],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
-const LAY=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[ty,'Classe 2 · '+CTYPE[ty].plural])].concat(FINLAY.filter(x=>!['c1','sec','cty','ind'].includes(x[0]))):(SYS.sportClass2?FINLAY.map(x=>x[0]==='ind'?['ind','Classe 2 · sports']:x):FINLAY); /* v21.49 */
+const LAY0=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[ty,'Classe 2 · '+CTYPE[ty].plural])].concat(FINLAY.filter(x=>!['c1','sec','cty','ind'].includes(x[0]))):(SYS.sportClass2?FINLAY.map(x=>x[0]==='ind'?['ind','Classe 2 · sports']:x):FINLAY); /* v21.49 */
+const LAY=(CTYPE.mine&&!LAY0.some(x=>x[0]==='mine'))?(()=>{const a=LAY0.slice();let k=-1;a.forEach((x,i)=>{if(/^Classe 2/.test(x[1]))k=i});a.splice(k+1,0,['mine','Classe 2 · mes créations ✦']);return a})():LAY0; /* v21.56 */
 if(!LAY.some(x=>x[0]==='c4v'))LAY.push(['c4v','Classe 4 · vecteurs depuis Z0(τ)']);
 if(!LAY.some(x=>x[0]==='c3d'))LAY.push(['c3d','Classe 3 · diagonale Ω–Σ–α']);
 if(!LAY.some(x=>x[0]==='micro'))LAY.push(['micro','Classe 4 · microcosme (lecture relative)']);
@@ -3369,9 +3390,16 @@ window.__umAggregates=function(){
     c1Items:TK.map((t,i)=>({idx:i,name:t.s})),
     c4:SYS&&SYS.name||'',
     c3:(typeof C3SYM!=='undefined'?C3SYM.slice():[]),
-    c2:CARDS.map((c,i)=>({idx:i,name:c.name,ty:c.ty,members:(c.members||[]).slice()}))
+    c2:CARDS.map((c,i)=>({idx:i,name:c.name,ty:c.ty,cid:c.cid||null,mine:c.mine||null,members:(c.members||[]).slice()})) /* v21.56: cid, mine */
   };
 };
+/* v21.56: what the creation container reads — the current multi-selection (list and scene), each Class 1 with its stable key */
+window.__umPickList=function(){const out=[];S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1&&TK[idx])out.push({kind:1,idx,name:TK[idx].s,key:TK[idx].id!=null?String(TK[idx].id):TK[idx].s,sys:SYS.id});
+  else if(kind===2&&CARDS[idx])out.push({kind:2,idx,name:CARDS[idx].name,cid:CARDS[idx].cid||null,sys:SYS.id,members:CARDS[idx].members.filter(i=>TK[i]).map(i=>({kind:1,idx:i,name:TK[i].s,key:TK[i].id!=null?String(TK[i].id):TK[i].s,sys:SYS.id}))})});return out};
+window.__umCardCV=function(i){if(!CARDS[i])return null;return [S.T0,S.T1].map(d=>{const q=i*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+10)).map(v=>+v.toFixed(6)):null})}; /* v21.56 test hook */
+window.__umMineCard=function(id){const i=CARDS.findIndex(c=>c.mine===id);return i<0?null:{idx:i,n:CARDS[i].members.length,cv:[S.T0,S.T1].map(d=>{const q=i*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+3)).map(v=>+v.toFixed(5)):null})}};
+/* v21.56: re-read the creations and boot the same floor again, same takes, so a new or changed creation manifests at once */
+window.__umRemanifest=function(){switchSys(SYS.id,{})};
 window.__umAggRefresh=function(){dirty=true;if(TWO)buildShortGhost();};
 window.__umAggSys=function(){return SYS.id;};
 window.__umShowAllC2=window.__umShowAllC2||{};
