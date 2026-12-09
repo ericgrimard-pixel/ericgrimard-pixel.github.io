@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.54
+# MANIFESTATION ENGINE — Hub v21.56
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54`. Next free number: `v21.52`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56`. Next free number: `v21.57`.
+
+## Ce qui est nouveau en v21.56 (Éric, voix, 9 déc 2026, 14 h 15 – 14 h 23, poussé sur v21.55)
+
+- ＋ Créer : contenant vide nommé par univers (Équipe de rêve · Sport, Portefeuille · Finance), rempli par la sélection multiple (liste ou scène) ; enregistré, il devient une carte de Classe 2 de type `mine` lue au boot depuis `um.myClass2.v1` (MINE, mineCards avant NC), effondrement de ses membres par `cardinals()` comme toute carte, donc renormalisé par les mêmes coupes ; `S.layers.mine` allumée ; couche « Classe 2 · mes créations ✦ ». Crochets : `__umPickList`, `__umMineCard`, `__umCardCV`, `__umRemanifest`. CTYPE est désormais une copie (rien n'est ajouté aux données). Rien retiré.
+
+## Ce qui est nouveau en v21.55 (Éric, voix, 8 déc 2026, 23 h 44 et 23 h 52, poussé sur v21.54)
+
+- MLB : étage `mlb` (data/lib-mlb.js, construit par data/build_mlb.py depuis le paquet R Lahman 14.0-0, CC-BY-SA 3.0 ; data/rdata_read.py lit les .RData sans R, bibliothèque standard seulement, contrôlé contre le CSV 2015 du même paquet : 1 486 lignes, 0 écart), kind `cols`, deux prises 2024 → 2025, 1 798 joueurs (1 121 aux deux prises), Classe 2 = colonnes du jeu de données seulement : teamID, lgID, POS, bats, throws, birthCountry ; X points produits par match (R + RBI − HR), Y retraits comme lanceur par match, Z chances en défensive par match. Quatrième sport visible ; l'espace réservé Baseball quitte la liste (entrée gardée, filtrée quand `mlb` existe) ; couleurs des espaces réservés fixées par sport. Rien retiré.
 
 ## Ce qui est nouveau en v21.54 (Éric, voix, 8 déc 2026, 23 h 50, poussé sur v21.53)
 
