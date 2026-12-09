@@ -20,10 +20,11 @@ if(uni==='sport'){
  const sc=await p.evaluate(()=>window.__umSportC2?window.__umSportC2():null);
  const sp=sc?sc.sports:[];
  ok(r.sys==='sports',tag+' Sport floor on screen');
- ok(sp.length===2&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.every(d=>d.shown&&d.door),tag+' both options there, as Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
+ /* v21.54: the NFL is a third visible sport door (Éric, voice, 8 Dec 2026, 23 h 50). */
+ ok(sp.length===3&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.some(d=>/NFL/.test(d.name))&&sp.every(d=>d.shown&&d.door),tag+' LNH, FIFA and NFL there, as Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
  ok(sp.every(d=>Math.abs(d.r-0.4)<.001),tag+' each drawn at the Sport size 0,4 ('+sp.map(d=>d.r).join(', ')+')');
  ok(r.doors.length===0,tag+' no Class 1 door drawn on the Sport floor');
- ok(r.tags&&r.tags.length===2&&r.tags.every(t=>t.shown)&&r.tags[0].col!==r.tags[1].col,tag+' two name tags shown, two colours ('+(r.tags||[]).map(t=>t.name+' '+t.col).join(' | ')+')');
+ ok(r.tags&&r.tags.length===3&&r.tags.every(t=>t.shown)&&new Set(r.tags.map(t=>t.col)).size===3,tag+' three name tags shown, three colours ('+(r.tags||[]).map(t=>t.name+' '+t.col).join(' | ')+')');
 }else{
  ok(!r.tags||r.tags.length===0,tag+' no Sport tag here');
  ok(r.all1.every(k=>Math.abs(k-1)<.01),tag+' Class 1 sizes unchanged ('+r.all1.length+' checked)');

@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.53
+# MANIFESTATION ENGINE — Hub v21.54
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53`. Next free number: `v21.52`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54`. Next free number: `v21.52`.
+
+## Ce qui est nouveau en v21.54 (Éric, voix, 8 déc 2026, 23 h 50, poussé sur v21.53)
+
+- NFL : étage `nfl` (data/lib-nfl.js, construit par data/build_nfl.py depuis nflverse stats_player_reg_2024/2025, CC-BY 4.0), kind `cols`, deux prises 2024 → 2025, 2 479 joueurs, Classe 2 = colonnes du jeu de données seulement : recent_team (32 équipes), position_group, position ; X verges offensives, Y jeux défensifs, Z points produits, par match. Troisième sport visible de l'univers Sport (silos.js, floors.js). Chargé avant world.js (qui fusionne window.LIB). Rien retiré.
+
+- Sélection, volume et estompage liés (Éric, voix, 9 déc 2026, 11 h 36 – 11 h 37) : en mode observation, tout ce qui n'est pas lié à la sélection s'estompe ; une Classe 2 sélectionnée montre son volume et reste pleinement visible. Un seul état pilote les deux (`selLitC2`, `selLit`, `selOn` dans engine.js) : `focusDim()` estompe ce que `selLit` laisse dehors, le volume d'une Classe 2 s'affiche exactement quand `selLitC2` est vrai. Avant, le volume suivait seulement la dernière Classe 2 observée (`S.obsC2`) : avec deux Classes 2 sélectionnées, une seule avait son volume. Relâcher la sélection retire les deux ensemble. Sondes `__umSelLit`, `__umVolShown`. Test `seed/hub-v2154-dim.browser.test.cjs`. Rien retiré.
+
+- Voyage · aéroports (Éric, voix, 9 déc 2026, 14 h 11) : SEA, RSW et MIA se superposaient à l'écran (4,9 / 2,6 / 3,4 px), si bien qu'un vrai clic sur SEA tombait sur un voisin. Un seul facteur sur un seul axe : la hauteur (Y) des objets de l'étage `travel-us-fares` est multipliée par 3 (`yStretch` dans `data/lib-travel-us-fares.js`, lu par `posOf` dans engine.js ; défaut 1 pour tous les autres systèmes). Écarts mesurés après : 70,8 / 38,9 / 32,1 px ; paires d'aéroports à moins de 6 px : 35 → 16. X et Z inchangés. Le test `seed/verify-v2143.cjs` vise en plus le point vivant de l'aéroport et ne clique que là où l'infobulle du moteur nomme cet aéroport. Rien retiré.
 
 ## Ce qui est nouveau en v21.53 (Éric, voix, 8 déc 2026, 22 h 08, poussé sur v21.52)
 

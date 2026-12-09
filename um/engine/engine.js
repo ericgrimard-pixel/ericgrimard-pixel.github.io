@@ -1233,7 +1233,7 @@ window.__umUniverseObjects=0;
    to see and to tell apart; right now they are nearly invisible in the galaxy »). On the Sport floor only, each Class 1 that is a door
    (LNH, Football) is drawn SPORTDOOR (4) times larger, the size of the central Class 4, and carries its own name tag above it, in its own colour. Canon sizes (R) unchanged:
    display only. Every other floor is untouched. */
-const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#ffb347','#e6a6ff'];
+const SPORTSYS=SYS.id==='sports',SPORTDOOR=4,SPORTTAG=['#a6dcff','#9be39b','#7fe0d0','#ffb347','#e6a6ff']; /* v21.54: a third visible sport (NFL) gets its own colour, distinct from the placeholders' */
 /* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): on the Sport floor every object but the central Class 4 is a Class 2.
    Each sport (LNH, FIFA, cricket, baseball, basketball, rugby) is one Class 2 of the same size: SPORTC2 × the Class 2 radius, which is
    the size the v21.46–v21.47 Sport objects already had (0,4 × DENS), so they stay as easy to see. The sports with data (LNH, FIFA)
@@ -1599,6 +1599,20 @@ const RESTDIM=(TRAVELSYS||SEL30)?1/1.3:.12;
 /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12, applies everywhere): « we don't want to erase the selection; the volume decreases
    the intensity of everything that is not selected » — not its volume. S.restI multiplies the intensity of what is not selected
    (1 = the v21.45 rule, 1 ÷ 1.3); the selection itself keeps its size and its light. */
+/* v21.54 (Éric, voice, 9 Dec 2026, 11 h 37): « volume shows only for the selected / observed Class 2; when an element is selected its
+   volume appears and it stays fully visible with that volume; everything not related to the selection dims out » — dimming and
+   volume are driven by ONE selection state, not two. selLitC2 says whether a Class 2 is in the selection (picked or observed);
+   selLit adds the Class 1 members of every such Class 2 and the picked objects (inSelObs); selOn says whether a selection exists.
+   focusDim() dims what selLit leaves out; applyObj() shows a Class 2's volume exactly when selLitC2 holds. Releasing the selection
+   turns both off together. */
+function selLitC2(idx){return S.obsC2===idx||!!(S.pickSet&&S.pickSet.has('2:'+idx))}
+function selOn(){return selC2On()||S.obsC2!=null}
+function selLit(kind,idx){
+  if(kind===2)return selLitC2(idx);
+  if(kind!==1)return false;
+  if(inSelObs(1,idx))return true;
+  const c=S.obsC2!=null?CARDS[S.obsC2]:null;return !!(c&&c.mset&&c.mset.has(idx));
+}
 function restDim(){return Math.min(1,RESTDIM*(S.restI==null?1:S.restI))}
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
@@ -1716,7 +1730,10 @@ function ghostFrame(c){
 function ensureTL(){O1.forEach((o,i)=>{if(o.tl)return;o.tl=HK?badgeSprite(i,o):(GC&&DATA.sigle&&TK[i].sg)?sigSprite(i,o):label(TK[i].s,'#ffffff',o.R*.46,500);o.tl.position.set(0,0,0);o.tl.material.depthTest=false;o.tl.renderOrder=9;o.tl.visible=false;o.root.add(o.tl);
   /* v20.72 (Éric, 16 Nov 2026): the large cardinal signs (N, E, S, W, SW) are erased from the chamber. */})
 }
-function posOf(VV,q){const X=VV[q*10],Y=VV[q*10+1],Z=VV[q*10+2],a=AZ(X),r=2-Z;return [r*Math.sin(a),Y,-r*Math.cos(a)]}
+/* v21.54 (Éric, voice, 9 Dec 2026, 14 h 11): a system may stretch the height axis of its objects by ONE factor, DATA.yStretch (default 1), so that
+   airports that sat one behind the other on the screen (SEA, RSW, MIA on the Voyage floor) stand clear. Only Y; X and Z are untouched. */
+const YST=(+DATA.yStretch>0)?+DATA.yStretch:1;
+function posOf(VV,q){const X=VV[q*10],Y=VV[q*10+1],Z=VV[q*10+2],a=AZ(X),r=2-Z;return [r*Math.sin(a),Y*YST,-r*Math.cos(a)]}
 const NS=48;
 
 /* ---------------- Canon Z0 (Éric, 5 Nov.; Grok v20.2) ----------------
@@ -1937,12 +1954,9 @@ function focusDim(o){
     else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:((TRAVELSYS||SEL30)?restDim():.16);
   }
   if(o.kind!==1&&o.kind!==2)return d;
-  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,restDim()); /* v21.27: every selected object and its members stay lit */
-  if(S.obsC2==null)return d;
-  const card=CARDS[S.obsC2];
-  if(o.kind===2&&o.idx===S.obsC2)return d;
-  if(o.kind===1&&card&&card.mset&&card.mset.has(o.idx))return d;
-  return Math.min(d,restDim());
+  /* v21.27: every selected object and its members stay lit; v21.54: the same state (selOn / selLit) also shows the volume */
+  if(!selOn())return d;
+  return selLit(o.kind,o.idx)?d:Math.min(d,restDim());
 }
 function focusDim0(o){
   if(!S.focus)return 1;
@@ -2016,7 +2030,7 @@ function applyObj(o,d0,d1,t,dt){
   if(bk<1)o.root.position.multiplyScalar(bk);
   const za=k=>zoneOf(VV[A+k]),zb=k=>zoneOf(VV[B+k]),zd=k=>t<.5?za(k):zb(k);
   setShape(o,zd(3));
-  if(isC){const show=S.obsC2===o.idx;for(let ci=0;ci<o.body.children.length;ci++){const ch=o.body.children[ci];if(ch.isMesh)ch.visible=show}}
+  if(isC){const show=selLitC2(o.idx); /* v21.54: the volume shows for every Class 2 of the selection, from the same state as the dimming */for(let ci=0;ci<o.body.children.length;ci++){const ch=o.body.children[ci];if(ch.isMesh)ch.visible=show}}
   const L=(arr,k)=>CY(arr[za(k)],arr[zb(k)],t);
   const st=L(LV.stretch,4),pit=L(LV.pitch,6),om=L(LV.spin,7),rol=L(LV.roll,8);
   o.orient.rotation.set(pit,Math.PI/2-heading,-rol,'YXZ');
@@ -2605,6 +2619,8 @@ window.__umSelGhostSync=function(){const b=$('selGhostBtn');if(!b||!window.__umA
 /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32: in selection mode the visibility layer sits on the Variations bar): the selection's own volume, stepped from there (same × 1.25 and limits). */
 window.__umRestI=function(r){if(r!=null){const top=1/RESTDIM;S.restI=Math.max(.05,Math.min(top,(S.restI==null?1:S.restI)*r));dirty=true}return S.restI==null?1:S.restI}; /* v21.53 */
 window.__umRestDim=restDim;
+window.__umSelLit=function(kind,idx){return selOn()&&selLit(kind,idx)}; /* v21.54 */
+window.__umVolShown=function(idx){const o=O2[idx];if(!o||!o.body)return false;for(const ch of o.body.children)if(ch.isMesh&&ch.visible)return true;return false}; /* v21.54: the Class 2 volume as drawn */
 window.__umSelVol=function(r){if(r!=null&&selCount()){S.selVol=VOL_LIM((S.selVol||1)*r);selRefresh();paintVol()}return S.selVol||1};
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
