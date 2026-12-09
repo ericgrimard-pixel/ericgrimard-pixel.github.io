@@ -632,7 +632,7 @@
   function unify(){
     const dC=$('um-rg-couches'), nav=$('hub-nav'), lay=$('layers');
     if(!dC||!nav||!lay){ if(++tries<60) setTimeout(unify,250); return; }
-    const rC2=row('um-u-c2','Classe 2 · objets — un clic : sélection et ouvrir / fermer · deux clics : plonger',dC);
+    const rC2=row('um-u-c2','Classe 2 · objets — un clic : tout sélectionner · ▸ : dérouler · deux clics : plonger',dC);
     const rSys=row('um-u-sys','Pôles · zones · systèmes',dC,rC2);
     if(!$('um-invite-first')){
       const a=document.createElement('a'); a.id='um-invite-first'; a.className='um-u-a';
@@ -697,7 +697,7 @@
      its Class 1 members that the scene shows sit right under it, indented, in the engine's order; a double-click dives.
      Opening observes the object (v21.22: its volume is drawn); closing stops that observation. A Class 2 observed from the
      scene opens here too. Changing system closes everything. The selection button (v21.17) stays on every line. */
-  const open=new Set(); let openSys='';
+  const open=new Set(); let openSys=''; let fromList=null; /* v21.53: the Class 2 being selected by its big name button */
   function dragRef(b,ref,label){
     b.draggable=true;
     b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain',JSON.stringify({kind:ref.kind,idx:ref.idx,name:label})); e.dataTransfer.effectAllowed='copy'; });
@@ -780,11 +780,18 @@
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
     list.forEach(v=>{ if(seenC2[v.idx]) return; seenC2[v.idx]=1; const isOpen=open.has(v.idx);
-      const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=(isOpen?'▾ ':'▸ ')+v.name+(v.floor?' ↧':'');
+      /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08, every subgroup of every kind, all universes): the big name button selects
+         everything the group contains and does NOT unroll it (another click releases it; two clicks still dive). The first round
+         button beside it unrolls / rolls up the list, where a multiple sub-selection is made. The ▸ / ▾ moved from the name to it. */
+      const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
       b.setAttribute('aria-expanded',isOpen?'true':'false');
-      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : sélection et ouvrir / fermer · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
+      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : sélectionne tout ce qu\u2019il contient, sans dérouler · un autre clic : relâche · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
       dragRef(b,{kind:2,idx:v.idx},v.name);
-      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); wrap.appendChild(ghBtn('2:'+v.idx,v.name)); r.appendChild(wrap);
+      const u=document.createElement('button'); u.type='button'; u.className='um-unroll'; u.dataset.unroll=String(v.idx); u.textContent=isOpen?'▾':'▸';
+      u.setAttribute('aria-expanded',isOpen?'true':'false'); u.setAttribute('aria-label',(isOpen?'Enrouler ':'Dérouler ')+v.name);
+      u.title=(isOpen?'Enrouler la liste de ':'Dérouler la liste de ')+v.name+' (sous-sélection multiple)';
+      u.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(open.has(v.idx)) open.delete(v.idx); else open.add(v.idx); sig=''; c2(); });
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); wrap.appendChild(u); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); wrap.appendChild(ghBtn('2:'+v.idx,v.name)); r.appendChild(wrap);
       if(!isOpen) return;
       const nest=document.createElement('div'); nest.className='um-u-nest'; nest.dataset.c2=String(v.idx);
       memOf(v.idx).forEach(function(i){ const m=shown1.get(i);
@@ -800,7 +807,8 @@
   /* The observed Class 2 (scene click, Bridget, arrival) opens in the row. */
   window.__umC2RowSync=function(){
     const id=window.__umObservedC2?__umObservedC2():null;
-    if(id!=null&&!open.has(id)){ open.add(id); sig=''; c2(); }
+    /* v21.53: a Class 2 observed from the scene still opens here; one selected with its big name button does not unroll. */
+    if(id!=null&&id!==fromList&&!open.has(id)){ open.add(id); sig=''; c2(); }
     /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): the constituents of the clicked Class 2, or the population of the clicked control
        object, are brought into view in the right panel (desktop; on a phone the panel is below the scene and the page does not jump). */
     sig=''; c2();
@@ -824,13 +832,18 @@
       else { const floor=b.dataset.floor; if(floor) switchSys(floor); }
       return;
     }
-    if(open.has(idx)){
-      open.delete(idx);
-      if(window.__umObservedC2&&__umObservedC2()===idx&&window.__umObserveC2) __umObserveC2(null);
+    /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): one click selects everything the group contains, without unrolling it; a click on a
+       group already selected releases it (hub-v2129.js takes it out of the selection set). Opening is the round ▸ button's job. */
+    const obsNow=!!(window.__umObservedC2&&__umObservedC2()===idx);
+    const pickedNow=!!(window.__umPicked&&__umPicked({kind:2,idx:idx}));
+    if(obsNow||pickedNow){
+      if(obsNow&&window.__umObserveC2) __umObserveC2(null);
     }else{
-      open.add(idx);
-      if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:idx,list:true});
-      else if(typeof window.__umSelect==='function'){ window.__umSelect({kind:2,idx:idx}); if(window.__umObserveC2) __umObserveC2(idx); }
+      fromList=idx;
+      try{
+        if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:idx,list:true});
+        else if(typeof window.__umSelect==='function'){ window.__umSelect({kind:2,idx:idx}); if(window.__umObserveC2) __umObserveC2(idx); }
+      }finally{ fromList=null; }
     }
     sig=''; c2();
   }
