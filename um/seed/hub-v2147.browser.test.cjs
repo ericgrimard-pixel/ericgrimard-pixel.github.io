@@ -27,7 +27,8 @@ if(uni==='sport'){
  /* v21.49 (Éric, 7 Dec 2026, 17 h 17 – 17 h 20, YB1 version 3): every object but the central one is a Class 2; LNH and FIFA are
     Class 2 doors; no Class 1 is drawn until the whole of the players is available. */
  const sp=r.sc?r.sc.sports:[];
- ok(sp.length===2&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.every(d=>d.door),tag+' LNH and FIFA are Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
+ /* v21.54 (Éric, voice, 8 Dec 2026, 23 h 50): American football is its own sport; the NFL is a third visible Class 2 door. Up to v21.53: LNH and FIFA only. */
+ ok(sp.length===3&&sp.some(d=>/LNH/.test(d.name))&&sp.some(d=>/FIFA/.test(d.name))&&sp.some(d=>/NFL/.test(d.name))&&sp.every(d=>d.door),tag+' LNH, FIFA and NFL are Class 2 doors ('+sp.map(d=>d.name+' → '+d.floor).join(' | ')+')');
  ok(r.n1===0&&r.doors.length===0,tag+' no Class 1 drawn on the Sport floor ('+r.n1+')');
  const ph=r.ph?r.ph.placeholders:[];
  ok(ph.length===4&&PH.every(n=>ph.some(x=>x.name===n)),tag+' four placeholder sports: '+ph.map(x=>x.name).join(', '));
@@ -35,9 +36,9 @@ if(uni==='sport'){
  ok(ph.length===4&&ph.every(x=>!x.door),tag+' placeholders are not doors (no dive, no subdivision)');
  ok(ph.length===4&&ph.every(x=>Math.abs(x.scale-4)<.01),tag+' placeholders drawn at the Sport door size (4 ×)');
  ok(new Set(ph.map(x=>x.pos.join())).size===4,tag+' four distinct positions');
- ok(same(r.c2.slice().sort(),['FIFA','LNH']),tag+' Class 2 in the galaxy: the sports only, the envelopes Sport and Sports off at the opening ('+r.c2.join(', ')+')'); /* v21.48 consolidated, Éric 7 Dec 20 h 01 */
+ ok(same(r.c2.slice().sort(),['FIFA','LNH','NFL']),tag+' Class 2 in the galaxy: the sports only, the envelopes Sport and Sports off at the opening ('+r.c2.join(', ')+')'); /* v21.48 consolidated, Éric 7 Dec 20 h 01 */
  ok(await p.evaluate(()=>{const pr=window.__umProbe();return !!pr}) && await p.evaluate(()=>[...document.querySelectorAll('input[type=checkbox]')].some(c=>/Sport|secteurs|pays/.test((c.closest('label')||{}).textContent||''))),tag+' the envelopes stay reachable in Couches (nothing removed)');
- ok(sp.length===2&&r.sc.placeholders.length===4&&sp.concat(r.sc.placeholders).every(x=>Math.abs(x.r-0.4)<.001),tag+' the six sports are of equal size (0,4)');
+ ok(sp.length===3&&r.sc.placeholders.length===4&&sp.concat(r.sc.placeholders).every(x=>Math.abs(x.r-0.4)<.001),tag+' the seven sports are of equal size (0,4)');
 }else{
  ok(!r.ph||r.ph.placeholders.length===0,tag+' no Sport placeholder here');
 }
