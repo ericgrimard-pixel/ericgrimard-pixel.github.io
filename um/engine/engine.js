@@ -478,7 +478,7 @@ const S={
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
   volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
   obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
-  selVol:1,selGhost:1 /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
+  selVol:1,selGhost:1,restI:1, /* v21.53: intensity of what is not selected */ /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
 if(SYS.sportClass2){S.layers.ind=true;S.layers.sec=false;S.layers.cty=false} /* v21.49: the six sports are shown from the opening of the Sport floor. v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01: « the Class 4 object is called Sports, and inside the galaxy we just have the various ones »): the envelopes « Sport » and « Sports » are off at the opening, kept in Couches (nothing removed) */
 /* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
@@ -1426,9 +1426,9 @@ void main(){if(vA<0.003)discard;gl_FragColor=vec4(vCol,min(1.0,vA));}`,
    copies appear along the line. Ghosts carry no symbol and no information: those stay with the leading object.
    Thrown ghosts (the throw ahead) are drawn hollow: edges only. */
 function makeReps(){
-  const U={uCur:{value:0},uT0:{value:0},uTau:{value:0},uGain:{value:.5},uSel:{value:-1},uSize:{value:1},uAll:{value:0},uMulti:{value:0}};
+  const U={uCur:{value:0},uT0:{value:0},uTau:{value:0},uGain:{value:.5},uSel:{value:-1},uSize:{value:1},uAll:{value:0},uMulti:{value:0},uRest:{value:1}}; /* v21.53: uRest = intensity of what is not selected */
   const VS=`attribute vec3 iPos;attribute vec4 iQ;attribute float iS;attribute vec3 iCol;attribute float aDay;attribute float aTk;attribute float aOut;attribute float aOrg;attribute float aVol;attribute float aScale;attribute float aPick;
-uniform float uCur;uniform float uT0;uniform float uTau;uniform float uGain;uniform float uSel;uniform float uSize;uniform float uFace;uniform float uAll;uniform float uMulti;
+uniform float uCur;uniform float uT0;uniform float uTau;uniform float uGain;uniform float uSel;uniform float uSize;uniform float uFace;uniform float uAll;uniform float uMulti;uniform float uRest;
 varying vec3 vCol;varying float vA;
 vec3 qrot(vec4 q,vec3 v){return v+2.0*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 void main(){
@@ -1440,8 +1440,8 @@ void main(){
      If the trail fades correctly from head to origin, the Z0 transposition is coherent: the gradient is the built-in check. */
   float g=1.0;if(uAll<0.5){float span=max(0.001,uCur-aOrg);g=mix(0.1,1.0,clamp((aDay-aOrg)/span,0.0,1.0));}
   a*=g*aVol;
-  if(uMulti>0.5){a=aPick>0.5?min(1.0,max(a,0.12)*2.2):a*0.22;}
-  else if(uSel>-0.5){a=abs(aTk-uSel)<0.5?min(1.0,max(a,0.12)*2.2):a*0.22;}
+  if(uMulti>0.5){a=aPick>0.5?min(1.0,max(a,0.12)*2.2):a*0.22*uRest;}
+  else if(uSel>-0.5){a=abs(aTk-uSel)<0.5?min(1.0,max(a,0.12)*2.2):a*0.22*uRest;}
   vA=a*(uFace>0.5?0.3:1.0);vCol=iCol*(0.35+0.65*g);
   vec3 p=position*uSize*aScale;p.y*=iS;p=qrot(iQ,p)+iPos;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);
@@ -1555,7 +1555,7 @@ function sgFrame(){
   if(LAZY1){const k=lazyKey();if(k!==lazySig){lazySig=k;scheduleSpacing(true);dirty=true}} /* v21.44: the called routes are spaced (canon: no overlap) and their trails follow the selection */
   if(TWO&&S.sghost&&Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.004)buildShortGhost(); /* v20.84: the trail follows the run and the slider */
   const on=TWO&&SGREP.n>0&&(!!S.sghost||!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost')))&&S.layers.c1!==false;SGREP.group.visible=on;if(!on)return;
-  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
+  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
   publishGhostMetrics();
 }
 /* Large systems: the copies unfold for the chosen stock, or for the members of the chosen Class 2 object. */
@@ -1596,6 +1596,10 @@ const TRAVELSYS=String(SYS.id).indexOf('travel')===0;
    on the Voyage floors. TRAVELSYS stays (nothing removed); SEL30 extends its lighting rule to every system. */
 const SEL30=true;
 const RESTDIM=(TRAVELSYS||SEL30)?1/1.3:.12;
+/* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12, applies everywhere): « we don't want to erase the selection; the volume decreases
+   the intensity of everything that is not selected » — not its volume. S.restI multiplies the intensity of what is not selected
+   (1 = the v21.45 rule, 1 ÷ 1.3); the selection itself keeps its size and its light. */
+function restDim(){return Math.min(1,RESTDIM*(S.restI==null?1:S.restI))}
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
@@ -1700,7 +1704,7 @@ function ghostFrame(c){
   const on=S.ghost,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
   GHOST.pts.visible=false;GHOST.trl.visible=on&&S.layers.gpaths;REP.group.visible=on&&S.layers.ghost;
   if(!on)return;
-  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll*S.gAll;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
+  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll*S.gAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
   u.uCur.value=c;u.uT0.value=S.T0;u.uTau.value=S.gtau;u.uD.value=(GHOST.ruler?GHOST.ruler.dg:.01)*S.volAll*S.gAll;u.uPx.value=1.8*Math.min(2,window.devicePixelRatio||1); /* display floor: the ruler's diameter is below one pixel at the home view */
   u.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
   u.uGain.value=Math.min(.8,.6*Math.sqrt(101/N1));
@@ -1929,16 +1933,16 @@ window.__umNetApi=id=>{
 function focusDim(o){
   let d=focusDim0(o);
   if(o.kind===1){
-    if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,RESTDIM);
-    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:((TRAVELSYS||SEL30)?RESTDIM:.16);
+    if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,restDim());
+    else if(NET.size&&!S.focus)d=NET.has(o.idx)?1:((TRAVELSYS||SEL30)?restDim():.16);
   }
   if(o.kind!==1&&o.kind!==2)return d;
-  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,RESTDIM); /* v21.27: every selected object and its members stay lit */
+  if(selC2On())return inSelObs(o.kind,o.idx)?d:Math.min(d,restDim()); /* v21.27: every selected object and its members stay lit */
   if(S.obsC2==null)return d;
   const card=CARDS[S.obsC2];
   if(o.kind===2&&o.idx===S.obsC2)return d;
   if(o.kind===1&&card&&card.mset&&card.mset.has(o.idx))return d;
-  return Math.min(d,RESTDIM);
+  return Math.min(d,restDim());
 }
 function focusDim0(o){
   if(!S.focus)return 1;
@@ -1946,7 +1950,7 @@ function focusDim0(o){
   if(f.kind===o.kind&&f.idx===o.idx)return 1;
   if(f.kind===2&&o.kind===1&&CARDS[f.idx].mset.has(o.idx))return (TRAVELSYS||SEL30)?1:.8;
   if(f.kind===1&&o.kind===2&&CARDS[o.idx].mset.has(f.idx))return (TRAVELSYS||SEL30)?1:.8;
-  return RESTDIM;
+  return restDim();
 }
 let bloomLevel=0,bloomPrev=0,bloomT0=0;
 function bloomK(depth){
@@ -2597,8 +2601,10 @@ function paintSel(force){
 function selGhostIds(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return ids}
 window.__umSelGhostSync=function(){const b=$('selGhostBtn');if(!b||!window.__umAggState)return;const ids=selGhostIds();b.setAttribute('aria-pressed',ids.length>0&&ids.every(i=>window.__umAggState.get('2:'+i)==='ghost')?'true':'false')};
 {const b=$('selGhostBtn');if(b)b.addEventListener('click',()=>{if(!window.__umAggState)return;const ids=selGhostIds();if(!ids.length)return;const all=ids.every(i=>window.__umAggState.get('2:'+i)==='ghost');ids.forEach(i=>window.__umAggState.set('2:'+i,all?'on':'ghost'))})}
-{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;selRefresh();paintSel(true);paintVol()})}
+{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;S.restI=1;selRefresh();paintSel(true);paintVol()})}
 /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32: in selection mode the visibility layer sits on the Variations bar): the selection's own volume, stepped from there (same × 1.25 and limits). */
+window.__umRestI=function(r){if(r!=null){const top=1/RESTDIM;S.restI=Math.max(.05,Math.min(top,(S.restI==null?1:S.restI)*r));dirty=true}return S.restI==null?1:S.restI}; /* v21.53 */
+window.__umRestDim=restDim;
 window.__umSelVol=function(r){if(r!=null&&selCount()){S.selVol=VOL_LIM((S.selVol||1)*r);selRefresh();paintVol()}return S.selVol||1};
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
@@ -3295,7 +3301,7 @@ function tick(now){
   ghostFrame(gCur());sgFrame();
   z0Frame(S.ghost?tauOf(gCur()):t);applyC4(t,dt);vecFrame(S.ghost?tauOf(gCur()):t);microFrame(S.ghost?tauOf(gCur()):t,dt);
   if(S.ghost&&S.thr){const dI=Math.min(S.T1,Math.floor(gCur()));if(dI!==THR.d)buildThrowFrame(dI);
-    const U=THRREP.U;U.uSize.value=S.volAll*S.gAll;U.uAll.value=1;U.uGain.value=.35; /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
+    const U=THRREP.U;U.uSize.value=S.volAll*S.gAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uAll.value=1;U.uGain.value=.35; /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
     THRREP.group.visible=S.layers.ghost;THR.pts.visible=false;}
   else{THR.pts.visible=false;THRREP.group.visible=false;THR.err.visible=false;THR.land.visible=false;if(THR.d!==-1&&(!S.ghost||!S.thr))THR.d=-1}
   applyTrails();applyLinks();applyXfer();applyPTrail();

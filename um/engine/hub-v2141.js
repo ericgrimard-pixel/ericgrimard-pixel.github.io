@@ -170,16 +170,18 @@
       var all = ids.every(function (i) { return A.get('2:' + i) === 'off'; });
       ids.forEach(function (i) { A.set('2:' + i, all ? 'on' : 'off'); }); paintSelV();
     }, KEEP);
-    var v = document.createElement('span'); v.className = 'um-selv'; v.title = 'Volume de la sélection (× 1,25 par pas)';
-    v.innerHTML = '<span>Volume</span><button type="button" id="selVolMinus" aria-label="Contracter la sélection">−</button><b id="selVolNum">×1.00</b><button type="button" id="selVolPlus" aria-label="Dilater la sélection">+</button>';
-    v.querySelector('#selVolMinus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1 / 1.25); paintSelV(); }, KEEP);
-    v.querySelector('#selVolPlus').addEventListener('click', function () { if (window.__umSelVol) window.__umSelVol(1.25); paintSelV(); }, KEEP);
+    /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12, everywhere): this volume no longer shrinks the selection (it erased it); it
+       lowers / raises the intensity of everything that is NOT selected, × 1,25 per step. The selection keeps its size and its light. */
+    var v = document.createElement('span'); v.className = 'um-selv'; v.title = 'Intensité de tout ce qui n\u2019est pas sélectionné (× 1,25 par pas) ; la sélection ne change pas';
+    v.innerHTML = '<span>Hors sélection</span><button type="button" id="selVolMinus" aria-label="Baisser l\u2019intensité de ce qui n\u2019est pas sélectionné">−</button><b id="selVolNum">100 %</b><button type="button" id="selVolPlus" aria-label="Monter l\u2019intensité de ce qui n\u2019est pas sélectionné">+</button>';
+    v.querySelector('#selVolMinus').addEventListener('click', function () { if (window.__umRestI) window.__umRestI(1 / 1.25); paintSelV(); }, KEEP);
+    v.querySelector('#selVolPlus').addEventListener('click', function () { if (window.__umRestI) window.__umRestI(1.25); paintSelV(); }, KEEP);
     (g || r).insertAdjacentElement('afterend', hide);
     hide.insertAdjacentElement('afterend', v);
     if (r) r.addEventListener('click', function () { setTimeout(paintSelV, 0); }, KEEP);
   }
   function paintSelV() {
-    var n = $('selVolNum'); if (n && window.__umSelVol) { var x = window.__umSelVol(); n.textContent = '×' + (x >= 10 ? x.toFixed(1) : x.toFixed(2)); }
+    var n = $('selVolNum'); if (n && window.__umRestDim) { n.textContent = Math.round(window.__umRestDim() * 100) + ' %'; } /* v21.53: the intensity of what is not selected */
     var h = $('selHideBtn'), A = window.__umAggState, ids = selIds();
     if (h && A) h.setAttribute('aria-pressed', ids.length && ids.every(function (i) { return A.get('2:' + i) === 'off'; }) ? 'true' : 'false');
   }

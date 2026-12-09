@@ -1,6 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.52
+# MANIFESTATION ENGINE — Hub v21.53
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52`. Next free number: `v21.52`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53`. Next free number: `v21.52`.
+
+## Ce qui est nouveau en v21.53 (Éric, voix, 8 déc 2026, 22 h 08, poussé sur v21.52)
+
+- Rail des attributs : l'icône de chaque bouton a la taille des boutons ronds du panneau de droite (`--d-ic`), dans un carré à coins arrondis avec une marge sur les quatre côtés, en relief ; actif = cerné d'or, ouvert = or plus fort ; nom sous le carré, 14 px. Les dix tuiles tiennent sans défiler à 1440×900 ; sous cette hauteur, le rail défile dans son panneau. Feuille `hub-v2153.css`, chargée après `hub-v2151-design.css`, même couche.
+- Panneau de droite, chaque sous-groupe, tous les univers : le grand bouton du nom sélectionne tout ce que le groupe contient sans le dérouler (un autre clic relâche, deux clics plongent) ; le premier bouton rond `.um-unroll` (▸ / ▾) déroule la liste pour une sous-sélection multiple. Une Classe 2 observée depuis la scène s'ouvre toujours dans la liste (v21.27 / v21.48). `hub-nav.js`.
+- Volume de la sélection (Éric, voix, 22 h 08 – 22 h 12 : « we don't want to erase the selection ») : les − / + de la bande Sélection baissent ou remontent l'intensité de tout ce qui n'est pas sélectionné (`S.restI`, × 1,25 par pas ; objets via `restDim()` dans `focusDim`, fantômes via `uRest`), jusqu'à 100 % ; la sélection garde sa taille (`S.selVol` inchangé). Réinitialiser remet 1. `engine.js`, `hub-v2141.js`. Architecture du moteur inchangée.
+- Design unifié, tous les boutons et tous les cadres, tous les univers, ordinateur et téléphone (Éric, chat, 8 déc 2026, 22 h 48) : même bord sur les quatre côtés (1 px #8FA3C2 en haut, à gauche et à droite ; bas sombre #05080D lu comme 3 px), même anneau extérieur, même relief (lumière intérieure .28, ombre intérieure basse, ombre portée), marges de 4 px ou plus entre boutons. Feuille `hub-v2153-unify.css`, chargée après `hub-v2153.css`, même couche ; aucune taille changée (en-tête 32 / 40 px, lignes d'attributs 24 px, ronds 44 px, carrés du rail 44 px) ; les cadres gardent leur fond sombre pour le contraste ≥ 7:1.
+- Rien retiré.
 
 ## Ce qui est nouveau en v21.52 (Éric, voix, 8 déc 2026, 0 h 15 – 0 h 16, poussé sur v21.51)
 

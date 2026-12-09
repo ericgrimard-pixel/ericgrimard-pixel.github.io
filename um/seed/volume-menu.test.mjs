@@ -76,6 +76,9 @@ async function target(list) {
 }
 const before = await page.evaluate(census);
 await page.click('#um-u-c2 [data-c2]');
+/* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): the name selects the whole group without unrolling it; the round ▸ beside it unrolls. */
+await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && !document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
+await page.click('#um-u-c2 > .um-pick > .um-unroll');
 await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
 const one = await page.evaluate(census);
 await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
@@ -109,14 +112,16 @@ await page.click('#selGhostBtn');
 const gSel2 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
 /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32): the top bar holds the system only; the selection's volume sits on the Variations bar, in the selection strip. */
 const selChipShown = await page.evaluate(() => { const s = document.getElementById('selStrip'); return !!s && s.parentNode.id === 'um-varbar' && !s.hidden && !!document.getElementById('selVolPlus') && getComputedStyle(document.querySelector('#volSel [data-vt=sel]')).display === 'none'; });
-for (let k = 0; k < 2; k++) await page.click('#selVolPlus');
+/* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12): the selection's volume no longer sizes (erases) the selection; − lowers the
+   intensity of everything not selected. Up to v21.52 this clicked + twice and checked the selection grew × 1.5625. */
+for (let k = 0; k < 2; k++) await page.click('#selVolMinus');
 const sized = await page.evaluate(() => {
   const s = __umSelObs(), p = __umProbe();
   const other = p.visible.filter(v => v.kind === 2).map(v => v.idx).find(i => s.c2.indexOf(i) < 0);
-  return { vol: s.vol, a: __umObjScale(2, s.c2[0]), b: __umObjScale(2, s.c2[1]), other: other == null ? null : __umObjScale(2, other) };
+  return { vol: s.vol, a: __umObjScale(2, s.c2[0]), b: __umObjScale(2, s.c2[1]), other: other == null ? null : __umObjScale(2, other), rest: __umRestI() };
 });
 await page.click('#selReset');
-const reset = await page.evaluate(() => { const s = __umSelObs(); return { vol: s.vol, ghost: s.ghost, a: __umObjScale(2, s.c2[0]) }; });
+const reset = await page.evaluate(() => { const s = __umSelObs(); return { vol: s.vol, ghost: s.ghost, a: __umObjScale(2, s.c2[0]), rest: __umRestI() }; });
 await target(['c2']);
 await page.click('#volPlus');
 const bar = await page.evaluate(() => ({ c2: window.__umVol.c2, f: document.getElementById('volScopeFactor').textContent, all: window.__umVol.all }));
@@ -140,8 +145,8 @@ const ok = !errors.length
   && gMember.present && gMember.on === 'ghost' && gMember.off === 'on'
   && gSel1.states.length === 2 && gSel1.states.every(x => x === 'ghost') && gSel1.pressed === 'true'
   && gSel2.states.every(x => x === 'on') && gSel2.pressed === 'false'
-  && near(sized.vol, 1.5625) && near(sized.a, 1.5625) && near(sized.b, 1.5625) && (sized.other == null || near(sized.other, 1))
-  && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1)
+  && near(sized.vol, 1) && near(sized.a, 1) && near(sized.b, 1) && (sized.other == null || near(sized.other, 1)) && near(sized.rest, 0.64)
+  && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1) && near(reset.rest, 1)
   && near(bar.c2, 1.25) && bar.f === '×1.25' && near(bar.all, 1);
 if (!ok) process.exit(1);
 console.log('volume menu checks passed');

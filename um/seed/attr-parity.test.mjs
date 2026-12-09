@@ -114,13 +114,18 @@ const parity = await page.evaluate(() => {
   /* v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01): panels are hidden by the person, not by a Class 2 click; the left panel stays
      as it was (open here, reopened above). */
   const full = parts[0] === 2 || parts[0] === 3 ? (!appC.contains('noR') && !appC.contains('noL')) : (appC.contains('noL') && appC.contains('noR'));
-  /* v21.27: in « Classe 2 · objets » a click opens / closes (Éric, 29 Nov 23 h 40). The object observed just above is already
-     open there, so the first click closes it; the click that opens it goes through the same dispatcher (clicks 1). */
+  /* v21.27: in « Classe 2 · objets » a click opens / closes (Éric, 29 Nov 23 h 40). v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): the
+     name button selects everything the group holds without unrolling it, and a click on a group already selected releases it; the
+     round ▸ button unrolls. The object observed just above is already selected, so it is released first (same state as a second
+     click on its name); the click that selects it goes through the same dispatcher (clicks 1). */
   let row = btn;
   if (btn.dataset.c2 != null) {
     const q = () => document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || btn;
     row = q();
-    if (row.getAttribute('aria-expanded') === 'true') { row.click(); row = q(); }
+    const ref = { kind: 2, idx: +btn.dataset.c2 };
+    if (window.__umObservedC2 && window.__umObservedC2() === ref.idx && window.__umObserveC2) window.__umObserveC2(null);
+    if (window.__umPicked && window.__umPicked(ref) && window.__umSetPick) window.__umSetPick(ref, false);
+    row = q();
   }
   row.click();
   row = btn.dataset.c2 != null ? (document.querySelector('#um-u-c2 [data-c2="' + btn.dataset.c2 + '"]') || row) : row;
