@@ -19,6 +19,8 @@
   const fb=LIB.find(function(s){return s.id==='football'&&s.data;}); /* v20.85 SPORT 02 */
   const nfl=LIB.find(function(s){return s.id==='nfl'&&s.data;}); /* v21.54 (Éric, voice, 8 Dec 2026, 23 h 50): American football, its own sport */
   const mlb=LIB.find(function(s){return s.id==='mlb'&&s.data;}); /* v21.55 (Éric, voice, 8 Dec 2026, 23 h 44: fill the empty environments): baseball, MLB */
+  const moma=LIB.find(function(s){return s.id==='moma'&&s.data;}); /* v21.60 (Éric, voice, 10 Dec 2026, 11 h 13): the Art floor exists; that is where the MoMA goes */
+  const cma=LIB.find(function(s){return s.id==='cleveland'&&s.data;}); /* v21.61 (Éric, voice, 10 Dec 2026, 11 h 15): the Cleveland Museum of Art goes in Art too */
   const sp=[];
   if(nhl){
     const rows=nhl.data.t||[];
@@ -89,21 +91,41 @@
     empty:true,
     data:{dates:['T₀','T₁'], t:[]}
   });
+  const artRows=[]; /* v21.60: Art carries every art floor (Musique · Spotify, MoMA); the music entry is unchanged */
   if(music){
     const rows=music.data.t||[];
     const pop=colMean(rows,0,0), dur=colMean(rows,0,1);
     if(pop>0){
       const vol=(dur>0)?dur:1;
+      artRows.push({
+          s:music.name, sec:'Art', ind:'[INCOMPLET] dérive — T₀ = T₁', cty:'Art', o:0,
+          c:[pop, pop], v:[vol, vol], floor:'music'
+        });
+    }
+  }
+  if(moma){
+    const rows=moma.data.t||[];
+    const w0=colMean(rows,0,0), w1=colMean(rows,1,0);
+    if(w0>0&&w1>0) artRows.push({
+          s:moma.name, sec:'Art', ind:'MoMA', cty:'Art', o:0,
+          c:[w0, w1], v:[rows.filter(function(t){return t.st&&t.st[0];}).length||1, rows.filter(function(t){return t.st&&t.st[1];}).length||1], floor:'moma'
+        });
+  }
+  if(cma){
+    const rows=cma.data.t||[];
+    const o0=colMean(rows,0,0), o1=colMean(rows,1,0);
+    if(o0>0&&o1>0) artRows.push({
+          s:cma.name, sec:'Art', ind:'Cleveland Museum of Art', cty:'Art', o:0,
+          c:[o0, o1], v:[rows.filter(function(t){return t.st&&t.st[0];}).length||1, rows.filter(function(t){return t.st&&t.st[1];}).length||1], floor:'cleveland'
+        });
+  }
+  if(artRows.length){
       LIB.push({
         id:'art',
         silo:'Art',
         name:'Art',
-        source:'Art — Classe 4 à côté de Finance. Étage : Musique · Spotify 2021. [INCOMPLET] un seul instantané, T₀ = T₁, donc aucune dérive. Hors de l\'agrégat finance.',
-        data:{dates:['T₀','T₁'], t:[{
-          s:music.name, sec:'Art', ind:'[INCOMPLET] dérive — T₀ = T₁', cty:'Art', o:0,
-          c:[pop, pop], v:[vol, vol], floor:'music'
-        }]}
+        source:'Art — Classe 4 à côté de Finance. Étages : '+[music?'Musique · Spotify 2021 ([INCOMPLET] un seul instantané, T₀ = T₁, donc aucune dérive)':'', moma?'MoMA (œuvres détenues moyennes par artiste et artistes présents, T₀ 2020 → T₁ 2026)':'', cma?'Cleveland Museum of Art (objets détenus moyens par collection et collections présentes, T₀ 2025 → T₁ 2026)':''].filter(Boolean).join(' ; ')+'. Hors de l\'agrégat finance.',
+        data:{dates:['T₀','T₁'], t:artRows}
       });
-    }
   }
 })();
