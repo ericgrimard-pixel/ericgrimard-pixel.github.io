@@ -1,6 +1,18 @@
-# MANIFESTATION ENGINE — Hub v21.58
+# MANIFESTATION ENGINE — Hub v21.61
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58`. Next free number: `v21.58`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61`. Next free number: `v21.62`.
+
+## Ce qui est nouveau en v21.61 (Éric, voix, 10 déc 2026, 11 h 15 : le Cleveland Museum of Art dans Art, sur v21.60)
+
+- data/lib-cleveland.js (construit par data/build_cleveland.py depuis cleveland-art_collections_2025-2026.csv, SHA-256 d112a6f3…6e65) : étage `cleveland` sous `art`. Classe 1 = collection (195) ; X objets, Y année médiane de création, Z % cités ; T₀ 2025 / T₁ 2026 ; Classe 2 department, clé `div` (couche que le moteur montre à l'ouverture ; engine.js inchangé). silos.js : Art porte Musique, MoMA, Cleveland. floors.js : enfant `cleveland`.
+
+## Ce qui est nouveau en v21.60 (Éric, voix, 10 déc 2026, 11 h 13 : le MoMA va dans l'étage Art, sur v21.59)
+
+- data/lib-moma.js (construit par data/build_moma.py depuis moma-art_artists_2020-2026.csv, SHA-256 5b0073fa…805d) : étage `moma` sous `art`, à côté de `music`. Classe 1 = artiste ; X œuvres détenues, Y hauteur médiane (cm), Z année médiane d'acquisition ; T₀ 2020 / T₁ 2026 ; Classe 2 Nationality (`cty`) et Gender (`gen`). [PROPOSITION] 1 677 artistes à au moins 15 œuvres à une prise. silos.js : la Classe 4 Art porte Musique et MoMA. floors.js : enfant `moma`. lib-country-birth.js : noms de nationalité MoMA rattachés aux pays ; étiquette prise de la colonne (Nationality / Birth country) ; un étage sans aucun pays rattaché ne reçoit rien. engine.js inchangé.
+
+## Ce qui est nouveau en v21.59 (Éric, voix, 9 déc 2026, 21 h 55 : toute la transversalité possible, sur v21.58)
+
+- Pays de naissance : data/lib-country-birth.js (écrit à la main : table de noms + boucle, aucune donnée propre). Tout étage à colonnes dont une Classe 2 est de type `cty` (MLB birthCountry) reçoit, préfixe `b_`, les lignes de window.UM_COUNTRY et window.UM_COUNTRY_WAGES à la valeur de 2024, aux deux prises. 1 756 / 1 798 joueurs ; [INCOMPLET] ABW, CUW, GUM, PRI, TWN ; [À VÉRIFIER] England → GBR. Jamais assignées : engine.js, floors.js et la géométrie inchangés. Chargé après lib-country-wages.js.
 
 ## Ce qui est nouveau en v21.58 (Éric, voix, 10 déc 2026, 0 h 24, sur v21.57)
 
