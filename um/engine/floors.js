@@ -249,13 +249,15 @@
     });
   });
   const nhl=sys('nhl'), music=sys('music');
-  addFloor({id:'art', name:'Art', level:'silo', parent:'world', children:music?['music']:[], n:1});
+  addFloor({id:'art', name:'Art', level:'silo', parent:'world', children:(music?['music']:[]).concat(sys('moma')?['moma']:[]).concat(sys('cleveland')?['cleveland']:[]), n:1}); /* v21.60: MoMA under Art; v21.61: Cleveland Museum of Art */
   const fbs=LIB.filter(x=>x.fbParent&&x.data); /* v20.85 SPORT 02: football floors, parent chain from the data */
   addFloor({id:'sports', name:'Sports', level:'silo', parent:'world', children:(nhl?['nhl']:[]).concat(sys('football')?['football']:[]).concat(sys('nfl')?['nfl']:[]).concat(sys('mlb')?['mlb']:[]), n:1}); /* v21.54: NFL; v21.55: MLB */
   const santeKids=['sante-pays','sante-villes','sante-provinces'].filter(id=>sys(id)&&sys(id).data); /* v21.57 (Éric, voice, 9 Dec 2026, 21 h 51): Santé · Countries, three analyses X / Y / Z, built like MLB */
   addFloor({id:'health', name:'Santé', level:'silo', parent:'world', children:santeKids.slice(), n:santeKids.length}); /* v21.06 : deux coupes Classe 2 sous Santé */
   santeKids.forEach(id=>{ const s=sys(id); addFloor({id:id, name:s.name, level:'index', parent:'health', children:[], n:(s.data.t&&s.data.t.length)||0, source:id}); });
   if(music) addFloor({id:'music', name:music.name, level:'index', parent:'art', children:[], n:music.data.t.length, source:'music'});
+  if(sys('moma')) addFloor({id:'moma', name:sys('moma').name, level:'index', parent:'art', children:[], n:sys('moma').data.t.length, source:'moma'}); /* v21.60 (Éric, voice, 10 Dec 2026, 11 h 13) */
+  if(sys('cleveland')) addFloor({id:'cleveland', name:sys('cleveland').name, level:'index', parent:'art', children:[], n:sys('cleveland').data.t.length, source:'cleveland'}); /* v21.61 (Éric, voice, 10 Dec 2026, 11 h 15) */
   if(nhl) addFloor({id:'nhl', name:nhl.name, level:'index', parent:'sports', children:[], n:nhl.data.t.length, source:'nhl'});
   fbs.forEach(s=>addFloor({id:s.id, name:s.name, level:'index', parent:s.fbParent, children:fbs.filter(c=>c.fbParent===s.id).map(c=>c.id), n:s.data.t.length, source:s.id}));
   if(by.world&&!by.world.children.includes('art')) by.world.children.push('art');
