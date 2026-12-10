@@ -252,7 +252,7 @@
   addFloor({id:'art', name:'Art', level:'silo', parent:'world', children:music?['music']:[], n:1});
   const fbs=LIB.filter(x=>x.fbParent&&x.data); /* v20.85 SPORT 02: football floors, parent chain from the data */
   addFloor({id:'sports', name:'Sports', level:'silo', parent:'world', children:(nhl?['nhl']:[]).concat(sys('football')?['football']:[]).concat(sys('nfl')?['nfl']:[]).concat(sys('mlb')?['mlb']:[]), n:1}); /* v21.54: NFL; v21.55: MLB */
-  const santeKids=['sante-villes','sante-provinces'].filter(id=>sys(id)&&sys(id).data);
+  const santeKids=['sante-pays','sante-villes','sante-provinces'].filter(id=>sys(id)&&sys(id).data); /* v21.57 (Éric, voice, 9 Dec 2026, 21 h 51): Santé · Countries, three analyses X / Y / Z, built like MLB */
   addFloor({id:'health', name:'Santé', level:'silo', parent:'world', children:santeKids.slice(), n:santeKids.length}); /* v21.06 : deux coupes Classe 2 sous Santé */
   santeKids.forEach(id=>{ const s=sys(id); addFloor({id:id, name:s.name, level:'index', parent:'health', children:[], n:(s.data.t&&s.data.t.length)||0, source:id}); });
   if(music) addFloor({id:'music', name:music.name, level:'index', parent:'art', children:[], n:music.data.t.length, source:'music'});
