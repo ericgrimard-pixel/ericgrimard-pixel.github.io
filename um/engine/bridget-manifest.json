@@ -1,7 +1,7 @@
 {
   "schema": "um.bridget.engine-manifest.v2",
-  "hub_version": "v21.58",
-  "next_free": "v21.59",
+  "hub_version": "v21.61",
+  "next_free": "v21.62",
   "base_lineage": [
     "v20.99",
     "v21.00",
@@ -108,11 +108,11 @@
     },
     {
       "path": "um/engine/rules.json",
-      "sha256": "89c90e0bb1aae7e22779c22a8a4da4ccfcc44ea1ec120028fdf621bf82ce0649"
+      "sha256": "1d78137c5fba6c0efe1504537ba2a8a8191700e20850c5dcea360dc1256c8031"
     },
     {
       "path": "um/engine/README.md",
-      "sha256": "1979864856a3c3629164c5b534f3d4c8cd99101c92cc8dfcd08f4cb2b6b763fd"
+      "sha256": "67eaebb5cb2b4338164d34e9589c90d5b8be5660219230017d9a016102016d1d"
     },
     {
       "path": "um/bridget/index.html",
