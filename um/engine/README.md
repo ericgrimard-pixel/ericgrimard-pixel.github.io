@@ -1,6 +1,10 @@
-# MANIFESTATION ENGINE — Hub v21.57
+# MANIFESTATION ENGINE — Hub v21.58
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57`. Next free number: `v21.58`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58`. Next free number: `v21.58`.
+
+## Ce qui est nouveau en v21.58 (Éric, voix, 10 déc 2026, 0 h 24, sur v21.57)
+
+- Salaire moyen par pays : data/lib-country-wages.js (construit par data/build_country_wages.py depuis ILOSTAT EAR_EMTA_SEX_CUR_NB_A, SHA-256 5d663565…d0e7), quatre lignes de Fiche (deux sexes $ PPA et $ US ; femmes, hommes $ PPA), années exactes 1990 / 2024, rien d'imputé (29 / 76 pays sur 191, [INCOMPLET] ailleurs). Ajoutées à `sante-pays` et, préfixe `x_`, à tout étage déjà marqué transversal `sante-pays` (Villes). Jamais assignées : engine.js, floors.js et la géométrie inchangés. Chargé après lib-sante-transversal.js.
 
 ## Ce qui est nouveau en v21.57 (Éric, voix, 9 déc 2026, 21 h 51, sur v21.56)
 
