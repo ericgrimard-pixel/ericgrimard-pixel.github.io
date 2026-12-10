@@ -1,0 +1,250 @@
+{
+  "format": "base64 (RFC 4648 standard alphabet, MIME-wrapped at 76 chars, LF line endings). Each part encodes a consecutive 3 MiB (3145728-byte) slice of the original file; the last part is shorter.",
+  "decode": "for each file: concatenate decode(part00), decode(part01), ... in order (e.g. `for p in <name>.b64.part*; do base64 -d \"$p\"; done > <name>`; or in JS: decode each part's text with atob after stripping newlines and concatenate the bytes). Then check sha256 of the result against `sha256`.",
+  "note": "Data only. Pushed as base64 text because the available GitHub tools are text-only (a raw UTF-8 push corrupts binaries). Wiring is Claude's v21.59 patch.",
+  "files": [
+    {
+      "collection": "moma",
+      "original_filename": "MoMA_Artworks_a546832_2020-01-01.csv.gz",
+      "bytes": 8906572,
+      "sha256": "bb041b729d0d33e9a296dfec9ddc877bd197d268b26e937477208c2c2081d171",
+      "gzip": true,
+      "echange_drive_id": "10pyuJaSx1nfsc1rmHDD7RDVjgosU-KVo",
+      "parts": [
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_a546832_2020-01-01.csv.gz.b64.part00",
+          "raw_bytes": 3145728,
+          "raw_sha256": "3a7fb8c8e713eb501621d11838a87db181d6441b15c308ac94eda1124418bd69",
+          "b64_bytes": 4249493,
+          "b64_sha256": "b00c79b1e4a00f68f3d5d59555096140e363e62c9b993dedfc4a03531c387f25"
+        },
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_a546832_2020-01-01.csv.gz.b64.part01",
+          "raw_bytes": 3145728,
+          "raw_sha256": "f384075c3545726d5354d49c351b2e5c01d429e18034c422570571fb92ddd405",
+          "b64_bytes": 4249493,
+          "b64_sha256": "ef152a9500eec5b1dbd40084e838c667d60623bd7aaa03d55a942a7f0e34519e"
+        },
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_a546832_2020-01-01.csv.gz.b64.part02",
+          "raw_bytes": 2615116,
+          "raw_sha256": "f0ed3150de92c12cef591bbab5bca0225926212f3ca02ab22742f92fb89df244",
+          "b64_bytes": 3532704,
+          "b64_sha256": "1bc44d9bde3d173bab7595aa42b424b86c5f994b93e6fd107f4bf43e287e3d96"
+        }
+      ]
+    },
+    {
+      "collection": "moma",
+      "original_filename": "MoMA_Artists_a546832_2020-01-01.csv",
+      "bytes": 1031213,
+      "sha256": "0a2e2e3aaf41e5822f36367c1df1781c43299d5a9eb50d0479cd067f7d67a136",
+      "gzip": false,
+      "echange_drive_id": "1L4CVtH6_pdh5li04neQ9j1yd6WQla_Fp",
+      "parts": [
+        {
+          "path": "um/data/art/moma/MoMA_Artists_a546832_2020-01-01.csv.b64.part00",
+          "raw_bytes": 1031213,
+          "raw_sha256": "0a2e2e3aaf41e5822f36367c1df1781c43299d5a9eb50d0479cd067f7d67a136",
+          "b64_bytes": 1393044,
+          "b64_sha256": "43cd244b76b9e205b19c37cc3e8c3e4342f3a0bfca5f2b19d7912b19fefd3b79"
+        }
+      ]
+    },
+    {
+      "collection": "moma",
+      "original_filename": "MoMA_Artworks_3cccf5d_2026-12-08.csv.gz",
+      "bytes": 10257345,
+      "sha256": "e3c50921a1788832c5988cf0f6086f5a357cb6f1e105036a014c8c2b122b8c5e",
+      "gzip": true,
+      "echange_drive_id": "1RbZkwIYsOQqZ8DThEiEa8E1PQKsfKFz1",
+      "parts": [
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_3cccf5d_2026-12-08.csv.gz.b64.part00",
+          "raw_bytes": 3145728,
+          "raw_sha256": "df6e1f9ece95391c1a39fc62bcf5e666643c646d47a691e873edd96e7533b747",
+          "b64_bytes": 4249493,
+          "b64_sha256": "75ca7431bf9bc0d85ab34de9d7412837f3caf38975c67667f56e5ec0c7f716eb"
+        },
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_3cccf5d_2026-12-08.csv.gz.b64.part01",
+          "raw_bytes": 3145728,
+          "raw_sha256": "d1f1e54f46c94fb4d2542f7f2114ee6456aaf1550439f5f2af575d4c0dd9840d",
+          "b64_bytes": 4249493,
+          "b64_sha256": "210a94011bc5341e21d9dccf884bde1829b2130c101f6f6d12b1c629fbbbb740"
+        },
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_3cccf5d_2026-12-08.csv.gz.b64.part02",
+          "raw_bytes": 3145728,
+          "raw_sha256": "7e4d421bb9179859ed173206f990e5143c895c5d949ac40f9b90b2f967cec737",
+          "b64_bytes": 4249493,
+          "b64_sha256": "e5a621467bd7e19e94bd02315825c8c9013e1c5036e40c3e8091042fe6bc9817"
+        },
+        {
+          "path": "um/data/art/moma/MoMA_Artworks_3cccf5d_2026-12-08.csv.gz.b64.part03",
+          "raw_bytes": 820161,
+          "raw_sha256": "4019fd4691fbf9f979a8857b833eec5372fd1f96ae34ef2da3cdb285ce931ef9",
+          "b64_bytes": 1107937,
+          "b64_sha256": "73236c3fc3a7e9df6528a69fe519cb214b5a8af7f27ba5167362425ca4ba6094"
+        }
+      ]
+    },
+    {
+      "collection": "moma",
+      "original_filename": "MoMA_Artists_3cccf5d_2026-12-08.csv",
+      "bytes": 1062844,
+      "sha256": "fbc2eaa2b1c3a6f1fac482d3a4bb14827e2860b0ff7409981da17c895779b4a1",
+      "gzip": false,
+      "echange_drive_id": "1fGtJMxp43e8trmbDrRzoj3GH8goW7UfX",
+      "parts": [
+        {
+          "path": "um/data/art/moma/MoMA_Artists_3cccf5d_2026-12-08.csv.b64.part00",
+          "raw_bytes": 1062844,
+          "raw_sha256": "fbc2eaa2b1c3a6f1fac482d3a4bb14827e2860b0ff7409981da17c895779b4a1",
+          "b64_bytes": 1435775,
+          "b64_sha256": "10ad13ef1b6a4074f14d3832a218e0f9c8d6ccca0162040e429119144dfa8dda"
+        }
+      ]
+    },
+    {
+      "collection": "cleveland",
+      "original_filename": "Cleveland_data_a06b182_2025-02-24.csv.gz",
+      "bytes": 18539989,
+      "sha256": "8db16f48801461c9868890bb6f1f469ef8f5a00d1950b1c6b37f996c711b3e1c",
+      "gzip": true,
+      "echange_drive_id": "1pWx_fma3PXg_wO48u4tlNsTw4ncsIDft",
+      "parts": [
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part00",
+          "raw_bytes": 3145728,
+          "raw_sha256": "8420c6ca3a096fdb1d72ba3141b1a47bfaf4d555b4bbbff61cdc7674deb3681d",
+          "b64_bytes": 4249493,
+          "b64_sha256": "24949a38d43bd74a1571dd46019b0d6c9df478f1a6e51def4a9082c576396130"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part01",
+          "raw_bytes": 3145728,
+          "raw_sha256": "af03599b0caa6025792c2b7a97389caff0f210e874ed76b786cc0fa68e446bd6",
+          "b64_bytes": 4249493,
+          "b64_sha256": "f03c6b3e80f0cbb001bdf03044a9292ebf08ffcff3bc4468a8cff80f0668fbc0"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part02",
+          "raw_bytes": 3145728,
+          "raw_sha256": "8aaa50c8bc7b069eaca0c3aa660e438543b5c95837ac6ab69801a82207921b0f",
+          "b64_bytes": 4249493,
+          "b64_sha256": "50303dfd565e2afa7be6f2355e84479912328296226f3f311cf10e74b4d3d4e3"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part03",
+          "raw_bytes": 3145728,
+          "raw_sha256": "85bd1df70ea4e0906b6b49556d3cd954fa536d8ae123c4cc81fecc73d5b1f9f1",
+          "b64_bytes": 4249493,
+          "b64_sha256": "6e327bb702fa5a1843735297442fb82b0c9aca0366f44608c2219e1873b0e190"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part04",
+          "raw_bytes": 3145728,
+          "raw_sha256": "30153b737ce5e4d05392768060e9a335275e958700f798651396c0d0370aa94d",
+          "b64_bytes": 4249493,
+          "b64_sha256": "22eba0542eef91c02d34115ba4a80db46531f5641c2d177863bb7875d15b5ce9"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_a06b182_2025-02-24.csv.gz.b64.part05",
+          "raw_bytes": 2811349,
+          "raw_sha256": "bec53b5c9a2c207994389a812310151d7220224cc1426dc073d5bb271dc10ee6",
+          "b64_bytes": 3797790,
+          "b64_sha256": "02018f77f54dc1d9f4d0a947ed13f325e328e21a0af3748817942c76139a1678"
+        }
+      ],
+      "echange_chunks_9MiB": [
+        {
+          "name": "Cleveland_data_a06b182_2025-02-24.csv.gz.part00",
+          "drive_id": "1OmCWPjhvrDljnn4G-DbLr48AMiaAolhv",
+          "sha256": "cb72e7ea6364c541dfde59424f472aca659f56081a781d407f8e7088b722d690"
+        },
+        {
+          "name": "Cleveland_data_a06b182_2025-02-24.csv.gz.part01",
+          "drive_id": "19fmMxdw0IvoXTMXmGfz6UxVwkMT-zhVm",
+          "sha256": "7ecf81796a3e3e318901b8eda1d971a0d03855273e72c764f318e23f470ef022"
+        }
+      ]
+    },
+    {
+      "collection": "cleveland",
+      "original_filename": "Cleveland_data_901764d_2026-12-09.csv.gz",
+      "bytes": 19707311,
+      "sha256": "9b317a93908f2f1da66d390d390736326952bdb702d57f361ef88c476747b247",
+      "gzip": true,
+      "echange_drive_id": "1YZObjlyBSQcOZGz-iVznpwdIuGx3QajR",
+      "parts": [
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part00",
+          "raw_bytes": 3145728,
+          "raw_sha256": "74a8ca9995e4f718508444e046988dc6c5d6eca1d0df881d188757edb3a9752d",
+          "b64_bytes": 4249493,
+          "b64_sha256": "e88be0178fcc9cc5ad80f80b500e000053f384dfc53693e6e39d46a52f3cea98"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part01",
+          "raw_bytes": 3145728,
+          "raw_sha256": "b4d48140ebd26d800840e937766fd74bd2515612c660b2dcaa943f2cc935f568",
+          "b64_bytes": 4249493,
+          "b64_sha256": "a87b6a317af40fea84e1d5b9af8ad3ff69ce753f45c211be7c45b2fbb72bf1a2"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part02",
+          "raw_bytes": 3145728,
+          "raw_sha256": "1347a42287c2dad53a86287afe07f6625a3558573aa95a43163234e976add797",
+          "b64_bytes": 4249493,
+          "b64_sha256": "f8d6b41dce3ef1be7baeee60783ff14a6462f972c4e01c0a9a710e2f0126c0fb"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part03",
+          "raw_bytes": 3145728,
+          "raw_sha256": "277f18cb35ddc1a30f19e9383583cc8ac06cfe90f14bddce76f543d9d2869890",
+          "b64_bytes": 4249493,
+          "b64_sha256": "f218d591d2ebf592fc896389a9f3a0bae502115422f1a61f3abbeb6c5767278a"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part04",
+          "raw_bytes": 3145728,
+          "raw_sha256": "77977daa4ae38725bad079f7bfa295046001b5eb6f4ed75e51eeb48c59e6145d",
+          "b64_bytes": 4249493,
+          "b64_sha256": "575a4265717ce4749c02a0bc0b661a8c1e84e5800daf381810f430b6d7118ed0"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part05",
+          "raw_bytes": 3145728,
+          "raw_sha256": "7fabc6d787bbcd910081383a53be7a5ebec6770607e7ec58486b43d3225a0a8f",
+          "b64_bytes": 4249493,
+          "b64_sha256": "6f89459ba86cebc610f3367c58811dee364fc742e5c66109bfd721c61012cf91"
+        },
+        {
+          "path": "um/data/art/cleveland/Cleveland_data_901764d_2026-12-09.csv.gz.b64.part06",
+          "raw_bytes": 832943,
+          "raw_sha256": "01b1bb1bf1afa5322258563982588721f0c31a1a1d4502b17c2960075ced860e",
+          "b64_bytes": 1125206,
+          "b64_sha256": "f3f442c2f5caf2369d98816d0f93e410d5808c60a21844be0c158f61e2e3618a"
+        }
+      ],
+      "echange_chunks_9MiB": [
+        {
+          "name": "Cleveland_data_901764d_2026-12-09.csv.gz.part00",
+          "drive_id": "1NVXYAskrGzuCC6pTKlUZKGhpI3lldda9",
+          "sha256": "e76cfe30ae54e90ed4b9212c2f6d7e910087c682088603091312908ea011a46a"
+        },
+        {
+          "name": "Cleveland_data_901764d_2026-12-09.csv.gz.part01",
+          "drive_id": "1ChgwB01xE96J91BlSwzT3KPVJnb5eKG-",
+          "sha256": "7b74f0991b5799cc093f576a6a58e7297b1439b30cf4b17231411f85161a0f84"
+        },
+        {
+          "name": "Cleveland_data_901764d_2026-12-09.csv.gz.part02",
+          "drive_id": "1Grg8K_rxTDLgG0Vlc_-KJkb0D2_cG03A",
+          "sha256": "01b1bb1bf1afa5322258563982588721f0c31a1a1d4502b17c2960075ced860e"
+        }
+      ]
+    }
+  ]
+}
