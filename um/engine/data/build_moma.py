@@ -1,9 +1,11 @@
 """build_moma.py — Hub v21.60 — Claude, 10 Dec 2026. Éric, voice, 10 Dec 2026, 11 h 13: the Art floor exists; that is where the MoMA goes.
 Input: moma-art_artists_2020-2026.csv (Drive 1j3f5Ws7…, SHA-256 5b0073fa…805d), built by Claude on 9 Dec 2026 from the MoMA collection
 (github.com/MuseumofModernArt/collection, Git LFS, deposited by Grok; T0 = edition 2020-01-01 a546832, T1 = edition 2026-12-08 3cccf5d).
-Usage: python3 -I build_moma.py artists.csv lib-moma.js"""
+Usage: python3 -I build_moma.py artists.csv lib-moma.js [moma-art_lines_2020-2026.csv]
+v21.62 (Éric, voice, 10 Dec 2026, 17 h 16): the optional third file (build_art_lines.py) adds Fiche lines about the works; never an axis."""
 import csv, json, sys, hashlib
 src, out = sys.argv[1], sys.argv[2]
+LX = sys.argv[3] if len(sys.argv) > 3 else None
 SHA = hashlib.sha256(open(src, 'rb').read()).hexdigest()
 R = list(csv.DictReader(open(src, encoding='utf-8')))
 AX = ['x_works', 'y_median_height_cm', 'z_median_acq_year']
@@ -17,6 +19,19 @@ def take(r, k):
     if '' in v: return False
     return [int(float(v[0])), float(v[1]), int(round(float(v[2])))]
 MIN_WORKS = 15  # [PROPOSITION] shown: artists holding at least 15 works at one take (a 13 056-artist floor takes minutes to open)
+EXTRA = [('creation_year', 'Median creation year of the works (first year written in Date)', 'int'), ('width_cm', 'Median width of the works (cm)', 'dec2'),
+         ('depth_cm', 'Median depth of the works (cm)', 'dec2'), ('pct_gift', 'Works acquired as gifts (%, CreditLine)', 'dec2'),
+         ('pct_purchase', 'Works acquired by purchase (%, CreditLine)', 'dec2'), ('pct_cataloged', 'Works cataloged (%)', 'dec2'),
+         ('pct_image', 'Works with an image online (%)', 'dec2'), ('pct_on_view', 'Works on view (%; the 2020 edition has no OnView column)', 'dec2'),
+         ('n_classifications', 'Classifications (number)', 'int'), ('n_mediums', 'Distinct mediums (number)', 'int'),
+         ('birth_year', 'Artist birth year (BeginDate)', 'int'), ('death_year', 'Artist death year (EndDate; empty = living or unknown)', 'int')] if LX else []
+LV = {}
+if LX:
+    SHA_L = hashlib.sha256(open(LX, 'rb').read()).hexdigest()
+    for r in csv.DictReader(open(LX, encoding='utf-8')):
+        LV[(r['constituent_id'], r['take'])] = [None if r[k] == '' else (int(float(r[k])) if f == 'int' else float(r[k])) for k, _, f in EXTRA]
+COLS += [k for k, _, _ in EXTRA]
+LINES += [{'id': k, 'label': l, 'fmt': f} for k, l, f in EXTRA]
 c2, IX, rows, left, below = [], {}, [], 0, 0
 def cid(ty, name):
     key = ty + ':' + name
@@ -26,6 +41,7 @@ for r in R:
     st = [take(r, 'T0'), take(r, 'T1')]
     if False in st or st == [None, None]: left += 1; continue
     if max(v[0] for v in st if v) < MIN_WORKS: below += 1; continue
+    if EXTRA: st = [(v + LV.get((r['constituent_id'], tk), [None] * len(EXTRA))) if v else v for v, tk in zip(st, ['T0', 'T1'])]
     mem = [cid('cty', r['nationality'])] if r['nationality'] else []
     if r['gender']: mem.append(cid('gen', r['gender']))
     rows.append({'s': r['display_name'] or ('[INCOMPLET] ' + r['constituent_id']), 'id': 'moma' + r['constituent_id'],
