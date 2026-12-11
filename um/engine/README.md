@@ -1,6 +1,11 @@
-# MANIFESTATION ENGINE — Hub v21.62
+# MANIFESTATION ENGINE — Hub v21.63
 
-Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62`. Next free number: `v21.63`.
+Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63`. Next free number: `v21.63`.
+
+## Ce qui est nouveau en v21.63 (YB1 → Claude, 10 déc 2026, 11 h 20 : salaire dans la liste d'analyses, pas sur la fiche pays ; sur v21.62)
+
+- engine.js : ficheLines(j0, j1) ajoute à la fiche de Classe 1 de tout étage à colonnes un bloc « Lignes de Fiche » (déplié) : chaque ligne de DATA.lines qui n'est pas sur un des dix attributs, T₀ → T₁, formatée par fmt(). Case vide = [INCOMPLET] (or), ligne vide aux deux prises atténuée. Rien d'imputé ; axes et géométrie inchangés. Vaut partout : Santé · Countries (PIB, GES, CO₂, énergie, universités, salaire), Villes (x_), MLB (b_), MoMA, Cleveland, Voyage.
+- Test : um/seed/hub-v2163.browser.test.cjs.
 
 ## Ce qui est nouveau en v21.62 (Éric, voix, 10 déc 2026, 17 h 16 : rien de santé sur les musées, de l'information sur les œuvres à la place ; sur v21.61)
 
