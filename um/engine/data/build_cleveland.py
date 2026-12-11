@@ -1,9 +1,11 @@
 """build_cleveland.py — Hub v21.61 — Claude, 10 Dec 2026. Éric, voice, 10 Dec 2026, 11 h 13 – 11 h 15: the Art floor exists; MoMA and the Cleveland Museum of Art go there, beside Spotify.
 Input: cleveland-art_collections_2025-2026.csv (Drive 12Of2cE3…, SHA-256 d112a6f3…6e65), built by Claude on 10 Dec 2026 from the Cleveland Museum of Art Open Access
 data.csv (github.com/ClevelandMuseumArt/openaccess, Git LFS, deposited by Grok; T0 = commit a06b182 of 2025-02-24, T1 = commit 901764d of 2026-12-09).
-Usage: python3 -I build_cleveland.py collections.csv lib-cleveland.js"""
+Usage: python3 -I build_cleveland.py collections.csv lib-cleveland.js [cleveland-art_lines_2025-2026.csv]
+v21.62 (Éric, voice, 10 Dec 2026, 17 h 16): the optional third file (build_art_lines.py) adds Fiche lines about the objects; never an axis."""
 import csv, json, sys, hashlib
 src, out = sys.argv[1], sys.argv[2]
+LX = sys.argv[3] if len(sys.argv) > 3 else None
 SHA = hashlib.sha256(open(src, 'rb').read()).hexdigest()
 R = list(csv.DictReader(open(src, encoding='utf-8')))
 AX = ['x_objects', 'y_median_year', 'z_pct_cited']
@@ -16,6 +18,18 @@ def take(r, k):
     if v[0] == '': return None
     if '' in v: return False
     return [int(float(v[0])), int(round(float(v[1]))), round(float(v[2]), 4)]
+EXTRA = [('creation_year_latest', 'Median latest creation year (creation_date_latest)', 'int'), ('pct_cc0', 'Objects in the public domain, CC0 (%)', 'dec2'),
+         ('pct_on_view', 'Objects on view (%, current_location)', 'dec2'), ('pct_image', 'Objects with an image online (%)', 'dec2'),
+         ('pct_exhibited', 'Objects with an exhibition history (%)', 'dec2'), ('pct_provenance', 'Objects with a provenance (%)', 'dec2'),
+         ('pct_known_creator', 'Objects with a named creator (%)', 'dec2'), ('pct_gift', 'Objects acquired as gifts (%, creditline)', 'dec2'),
+         ('n_types', 'Object types (number)', 'int'), ('n_cultures', 'Cultures (number)', 'int'), ('n_techniques', 'Techniques (number)', 'int')] if LX else []
+LV = {}
+if LX:
+    SHA_L = hashlib.sha256(open(LX, 'rb').read()).hexdigest()
+    for r in csv.DictReader(open(LX, encoding='utf-8')):
+        LV[(r['collection'], r['take'])] = [None if r[k] == '' else (int(float(r[k])) if f == 'int' else float(r[k])) for k, _, f in EXTRA]
+COLS += [k for k, _, _ in EXTRA]
+LINES += [{'id': k, 'label': l, 'fmt': f} for k, l, f in EXTRA]
 c2, IX, rows, left = [], {}, [], 0
 def cid(ty, name):
     key = ty + ':' + name
@@ -24,6 +38,7 @@ def cid(ty, name):
 for r in R:
     st = [take(r, 'T0'), take(r, 'T1')]
     if False in st or st == [None, None]: left += 1; continue
+    if EXTRA: st = [(v + LV.get((r['collection'], tk), [None] * len(EXTRA))) if v else v for v, tk in zip(st, ['T0', 'T1'])]
     mem = [cid('div', r['department'])] if r['department'] else []
     rows.append({'s': r['collection'], 'id': 'cma-' + r['collection'], 'sg': r['collection'][:3].upper().strip(' -'), 'a': r['department'] or '—',
                  'g': [r['department'] or '[INCOMPLET]'], 'st': st, 'c2': mem})

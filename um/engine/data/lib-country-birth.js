@@ -1,5 +1,5 @@
 /* um/engine/data/lib-country-birth.js — Hub v21.59 — Claude, 10 Dec 2026. Éric, voice, 9 Dec 2026, 21 h 55: data that fill a whole column for every country are good everywhere, with all the transversality possible. Hand-written (a name table and a loop; no data of its own).
-   Every column floor whose Class 2 has a country column (type "cty", e.g. MLB birthCountry from the Lahman People table) receives, for each Class 1 member, the Fiche lines of its country taken from window.UM_COUNTRY (lib-sante-transversal.js) and window.UM_COUNTRY_WAGES (lib-country-wages.js), prefix b_, label "<the Class 2 country column's own label> · … (2024)" (Birth country for MLB, Nationality for MoMA, v21.60).
+   Every column floor whose Class 2 has a country column (type "cty", e.g. MLB birthCountry from the Lahman People table) receives, for each Class 1 member, the Fiche lines of its country taken from window.UM_COUNTRY (lib-sante-transversal.js) and window.UM_COUNTRY_WAGES (lib-country-wages.js), prefix b_, label "<the Class 2 country column's own label> · … (2024)" (Birth country for MLB). v21.62: never on an Art floor (Éric, 10 Dec 2026, 17 h 16).
    The country tables have the takes 1990 and 2024; a floor whose takes are other years (MLB 2024 → 2025) receives the 2024 value, stated in the label, at both of its takes. Never assigned to an axis: the floor's geometry is unchanged. A Class 2 country card collapses its members like any card, so it shows its country's values.
    Names are the dataset's own spellings, kept as they are. [INCOMPLET] Aruba, Curaçao, Guam, Puerto Rico (P.R.), Taiwan: not among the 191 countries of the table, empty values. [À VÉRIFIER] England → GBR (United Kingdom). Load after lib-country-wages.js. */
 (function(){
@@ -18,6 +18,7 @@
   }
   L.forEach(function (s) {
     if (!s || s.kind !== 'cols' || !s.data || !Array.isArray(s.data.t) || !Array.isArray(s.data.c2)) return;
+    if (/^Art\b/.test(s.silo || '')) return; /* v21.62 (Éric, voice, 10 Dec 2026, 17 h 16): no health or country rows on the museum floors — they have nothing to do with art */
     var D = s.data; if (D.cols.indexOf('b_' + SRC[0].cols[0]) >= 0) return;
     var cty = {}; D.c2.forEach(function (c, i) { if (c && c.ty === 'cty') cty[i] = NAME[c.name] || null; });
     if (!Object.keys(cty).length) return;
