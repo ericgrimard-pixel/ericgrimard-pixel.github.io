@@ -10,7 +10,7 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   await p.goto(URL,{waitUntil:'load'});await p.waitForTimeout(2500);
   const d=await p.evaluate(()=>{const s=LIB.find(x=>x.id==='cleveland');const D=s.data;const by=window.UM_FLOOR_BY||{};
     const an=D.t.find(o=>o.s==='AA - Andes');const art=LIB.find(x=>x.id==='art');
-    return {n:D.t.length,n0:D.t.filter(o=>o.st[0]).length,n1:D.t.filter(o=>o.st[1]).length,an:an.st,
+    return {n:D.t.length,n0:D.t.filter(o=>o.st[0]).length,n1:D.t.filter(o=>o.st[1]).length,an:an.st.map(v=>v.slice(0,3)),
       dept:D.c2.filter(c=>c.ty==='div').length,mem:D.t.every(o=>o.c2.length===1),
       artKids:(by.art&&by.art.children||[]).join(','),artC4:art.data.t.map(x=>x.floor).join(','),
       bcols:D.cols.filter(c=>/^b_/.test(c)).length,assign:D.assign.join(',')}});
