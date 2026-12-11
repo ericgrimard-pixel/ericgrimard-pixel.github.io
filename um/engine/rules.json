@@ -1,6 +1,6 @@
 {
   "schema": "um.bridget.rules.v2",
-  "hub_version": "v21.62",
+  "hub_version": "v21.63",
   "family": "Miriamphobots",
   "participant": "Brigitte",
   "motto": "One seed, infinite roots, perpetual harvest.",
@@ -74,9 +74,10 @@
     "v21.59",
     "v21.60",
     "v21.61",
-    "v21.62"
+    "v21.62",
+    "v21.63"
   ],
-  "next_free": "v21.63",
+  "next_free": "v21.64",
   "engine_rev": {
     "hub": "23.17",
     "relatif": "23.20",
