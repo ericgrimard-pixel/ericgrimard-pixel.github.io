@@ -3101,6 +3101,20 @@ function attrRows(v0,v1,raw0,raw1,ks){
     <span class="n">${esc(LINEINFO[eff(k)].label)} : ${rawTxt} · v ${v0?sgn(v0[k]):'—'} → ${v1?sgn(v1[k]):'—'} · D₄ − Z-ZERO ${c0!=null?sg(c0):'—'} → ${c1!=null?sg(c1):'—'}${c0!=null&&c1!=null?' · relatif '+sg(c1-c0):''}</span></div>`;
   }).join('');
 }
+/* v21.63 — Fiche lines (YB1 → Claude, 10 Dec 2026, 11 h 20: the wage lines were in the analysis list but not on the country Fiche).
+   On every column floor (Santé, Villes, Art, Sport, Voyage), the Class 1 Fiche lists every line of the floor that is not on one of the
+   ten attributes, T₀ → T₁, as given. An empty cell stays empty and is said [INCOMPLET]; nothing is imputed. Geometry unchanged. */
+function ficheLines(j0,j1){
+  if(!GC||!DATA.lines)return '';
+  const on={};for(let k=0;k<ATTR.length;k++)on[eff(k)]=1;
+  const L=DATA.lines.filter(l=>!on[l.id]&&LN[l.id]);if(!L.length)return '';
+  const cell=(id,j,p)=>p&&Number.isFinite(LN[id][j])?esc(fmt(id,LN[id][j])):'<span class="fl-gap">[INCOMPLET]</span>';
+  let gaps=0;
+  const rows=L.map(l=>{const a=PRES[j0]&&Number.isFinite(LN[l.id][j0]),b=PRES[j1]&&Number.isFinite(LN[l.id][j1]);if(!a&&!b)gaps++;
+    return `<div class="row fl${!a&&!b?' fl-empty':''}"><span class="n">${esc(l.label)} : ${cell(l.id,j0,PRES[j0])} → ${cell(l.id,j1,PRES[j1])}</span></div>`}).join('');
+  return `<details class="flines" open><summary><h2 style="display:inline;margin:0">Lignes de Fiche <span>${L.length} hors des axes${gaps?' · '+gaps+' vides [INCOMPLET]':''}</span></h2></summary><div class="rows">${rows}</div></details>`;
+}
+(function(){const st=document.createElement('style');st.textContent='#fiche details.flines{margin-top:12px}#fiche details.flines>summary{cursor:pointer;list-style:none}#fiche .row.fl .n{white-space:normal}#fiche .fl-gap{color:#e8c872}#fiche .row.fl-empty{opacity:.62}';document.head.appendChild(st)})();
 function curveTxt(v0,v1){
   if(!v0||!v1)return 'Présent à une seule prise : il entre ou sort du champ pendant la transition.';
   const ax=['X','Y','Z'].map((n,a)=>{const d=v1[a]-v0[a];return {n,s:d>0?1:d<0?-1:0}});
@@ -3219,6 +3233,7 @@ function renderFiche(){
     else{const r0=PRES[j0]?k2=>fmt(eff(k2),LN[eff(k2)][j0]):null,r1=PRES[j1]?k2=>fmt(eff(k2),LN[eff(k2)][j1]):null;
       h+=`<dl class="kv"><dt>D₄ vertical (÷ 9)</dt><dd>${PRES[j1]?f8(VI[j1]):'—'}</dd><dt>Contre Z-ZERO</dt><dd class="big">${PRES[j1]?((VI[j1]-ZZ[S.T1]>=0?'+':'')+(VI[j1]-ZZ[S.T1]).toFixed(8)):'—'}</dd></dl>
       <p class="note">${GCSNAP?'Un seul instantané : T₀ = T₁, aucun mouvement.':'Deux prises : '+esc(String(DATA.dates[S.T0]).indexOf('T₀')===0?DATA.dates[S.T0]:'T₀ '+DATA.dates[S.T0])+' → '+esc(String(DATA.dates[S.T1]).indexOf('T₁')===0?DATA.dates[S.T1]:'T₁ '+DATA.dates[S.T1])+'.'} ${SYS.id==='travel-us'?'IATA':String(SYS.id).indexOf('travel')===0?'Marché':'Identifiant Spotify'} ${esc(t.id)}.</p><div class="rows">${attrRows(v0,v1,r0,r1)}</div>`}
+    h+=ficheLines(j0,j1); /* v21.63 (YB1 → Claude, 10 Dec 2026, 11 h 20; Éric, 8 Dec: every modification applies everywhere): every line of the floor not on an axis, on the Fiche */
   } else if(s.kind===1){
     const t=TK[s.idx],j0=s.idx*F+S.T0,j1=s.idx*F+S.T1,v0=vals(s,S.T0),v1=vals(s,S.T1);
     const cs=['sec','cty','ind'].map(ty=>cardOf(s.idx,ty));
