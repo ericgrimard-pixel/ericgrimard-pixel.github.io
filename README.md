@@ -1,6 +1,6 @@
 # ericgrimard-pixel.github.io
 
-Prototype **Universal Metaphor — HUB point de chute v21.63.1** (version sûre).
+Prototype **Universal Metaphor — HUB point de chute v21.63.2** (version sûre).
 
 Le site est servi ici : [https://ericgrimard-pixel.github.io/um/](https://ericgrimard-pixel.github.io/um/)
 
