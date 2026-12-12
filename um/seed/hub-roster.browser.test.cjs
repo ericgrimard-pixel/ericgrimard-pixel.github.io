@@ -6,6 +6,7 @@
 // it to the designated slot; (4) roster complete → Accept seals it: the Class 2 carrying the team name is created through the existing
 // creation path (um.myClass2.v1 → engine « mine » card) and manifests as the collapse of exactly the 20 players.
 // Usage: node hub-roster.browser.test.cjs URL [shot.png]   (URL = the /um/ page)
+// v21.63.2 (YB1, 11 Dec 2026, Dream Team multi-sport): same hockey assertions on the generic roster core; the other floors are in hub-roster-sports.browser.test.cjs.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
@@ -29,6 +30,25 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   ok(JSON.stringify(s1.n)===JSON.stringify({G:2,D:6,C:4,L:4,R:4})&&s1.open===20,tag+' (1) open count per position '+JSON.stringify(s1.n)+' total '+s1.open);
   ok(s1.inc,tag+' (1) the template origin (not in the data) is flagged [INCOMPLET]');
   ok(s1.after,tag+' placed right after « Mes créations · Classe 2 » (nothing moved)');
+  // v21.63.2 design audit (Éric, voice, 22 h 17): the Hub language of v21.50 – v21.63.1 — window header .um-u-h like « Mes créations »,
+  // the NAME selects without unfolding, the ROUND button (.um-unroll) unfolds; same window frame as #um-u-mine.
+  const au=await p.evaluate(()=>{const d=document.getElementById('um-roster'),m=document.getElementById('um-u-mine');const h=d.querySelector(':scope>.um-u-h'),hm=m.querySelector(':scope>.um-u-h');
+    const cs=(e,k)=>getComputedStyle(e).getPropertyValue(k);const u=d.querySelector(':scope>.um-unroll');
+    return {tag:d.tagName,summary:!!d.querySelector('summary'),h:!!h,font:h&&hm&&['font-size','font-weight','text-transform','color','letter-spacing'].every(k=>cs(h,k)===cs(hm,k)),
+      frame:['background-color','border-top-color','border-radius','padding-top','display'].every(k=>cs(d,k)===cs(m,k)),u:!!u,ur:u&&cs(u,'border-radius'),uref:(document.querySelector('#um-u-c2 .um-unroll')?cs(document.querySelector('#um-u-c2 .um-unroll'),'border-radius'):null)}});
+  ok(au.tag==='DIV'&&!au.summary&&au.h&&au.font,tag+' (design) header is the Hub .um-u-h of « Mes créations » (no <summary> title that unfolds on a click)');
+  ok(au.frame,tag+' (design) window frame = #um-u-mine (background, border, radius, padding, flex row)');
+  ok(au.u&&(au.uref==null||au.ur===au.uref),tag+' (design) a ROUND button (.um-unroll) folds the window, same frame as the Class 2 round button ('+au.ur+')');
+  const exp0=await p.evaluate(()=>[...document.querySelectorAll('[aria-expanded="true"],details[open]')].length);
+  await p.evaluate(()=>document.querySelector('#um-roster>.um-u-h').click());await p.waitForTimeout(150);
+  ok(await p.evaluate(()=>!document.querySelector('#um-roster .b').hidden&&document.getElementById('um-roster-unroll').getAttribute('aria-expanded')==='true'),tag+' (design) a click on the window name folds nothing');
+  await p.evaluate(()=>document.getElementById('um-roster-unroll').click());await p.waitForTimeout(150);
+  const fold=await p.evaluate(()=>({b:document.querySelector('#um-roster .b').hidden,e:document.getElementById('um-roster-unroll').getAttribute('aria-expanded'),t:document.getElementById('um-roster-unroll').textContent}));
+  await p.evaluate(()=>document.getElementById('um-roster-unroll').click());await p.waitForTimeout(150);
+  const unf=await p.evaluate(()=>({b:document.querySelector('#um-roster .b').hidden,e:document.getElementById('um-roster-unroll').getAttribute('aria-expanded'),t:document.getElementById('um-roster-unroll').textContent}));
+  ok(fold.b&&fold.e==='false'&&fold.t==='▸'&&!unf.b&&unf.e==='true'&&unf.t==='▾',tag+' (design) the round button rolls up (▸) and unrolls (▾) the window');
+  const c2n=await p.evaluate(()=>{const b=document.querySelector('#um-u-c2 .um-pick>button[data-c2]');if(!b)return null;const e=b.getAttribute('aria-expanded');b.click();const r={before:e,after:document.querySelector('#um-u-c2 .um-pick>button[data-c2="'+b.dataset.c2+'"]').getAttribute('aria-expanded'),nest:!!document.querySelector('#um-u-c2 .um-u-nest[data-c2="'+b.dataset.c2+'"]')};document.querySelector('#um-u-c2 .um-pick>button[data-c2="'+b.dataset.c2+'"]').click();return r});await p.waitForTimeout(300);
+  ok(c2n&&c2n.before==='false'&&c2n.after==='false'&&!c2n.nest,tag+' (design) reference: a Class 2 NAME in the right panel selects without unfolding (Hub rule v21.53)');
   // (2) click open slot G1 → goalies, 3 filters
   await p.evaluate(()=>document.querySelector('#um-roster .um-roster-slot[data-k="0"]').click());await p.waitForTimeout(200);
   const s2=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const rows=[...document.querySelectorAll('#um-roster-pool .um-roster-pl')].map(e=>+e.dataset.i);
@@ -61,6 +81,7 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   await p.evaluate(i=>document.querySelector('#um-roster-pool .um-roster-pl[data-i="'+i+'"]').click(),firstG);await p.waitForTimeout(400);
   const s3=await p.evaluate(i=>({slot:window.__umRoster.slots()[0].idx,picked:window.__umPicked({kind:1,idx:i}),name:window.__umAggregates().c1Items[i].name,data:window.LIB.find(l=>l.id==='nhl').data.t[i].s,
     nG:+document.querySelector('#um-roster .um-roster-n[data-pos="G"]').textContent,armed:window.__umRoster.armed(),gone:!document.querySelector('#um-roster-pool .um-roster-pl[data-i="'+i+'"]')}),firstG);
+  ok(await p.evaluate(()=>!document.querySelector('#um-roster .b').hidden&&!document.querySelector('#right .um-u-nest')&&!document.querySelector('#um-roster [aria-expanded="true"]:not(#um-roster-unroll)')),tag+' (design) a click on a player NAME assigns and selects, it unfolds nothing');
   ok(s3.slot===firstG,tag+' (3) list click assigns '+s3.data+' to G1');
   ok(s3.picked&&s3.name===s3.data,tag+' (3) purity: the same engine object (index '+firstG+', « '+s3.name+' ») is lit in the galaxy');
   ok(s3.nG===1&&s3.armed===1&&s3.gone,tag+' (3) G open count 2 → 1, G2 designated next, the player leaves the pool');
@@ -84,11 +105,16 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   const w=await p.evaluate(()=>({d1:window.__umRoster.slots()[2].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||''}));
   ok(w.d1==null&&/non assigné/.test(w.msg),tag+' (3) a centre clicked in the galaxy is not put in a D slot');
   // the name field: real typing when the field is on screen (ancestor panels opened, as a person would), else the same input/keydown events
-  let typedHow='';
-  const fillQ=async v=>{const pt=await p.evaluate(()=>{const q=document.getElementById('um-roster-q');for(let x=q;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;q.scrollIntoView({block:'center'});
+  let typedHow='',panelHow='';
+  const fillQ=async v=>{
+    // v21.63.2: the name field is not covered by anything; a Class 1 click in the galaxy closes both side panels (.app.noL.noR, Hub rule
+    // v21.27 / v21.53, attr-parity.test.mjs) and the roster window lives in the right panel. A person reopens it with the right-panel button.
+    if(await p.evaluate(()=>document.querySelector('.app').classList.contains('noR'))){const tg=await p.$('#tgR');if(tg&&await tg.isVisible()){await tg.click();await p.waitForTimeout(300);panelHow='right panel reopened with #tgR'}}
+    const pt=await p.evaluate(()=>{const q=document.getElementById('um-roster-q');for(let x=q;x;x=x.parentElement)if(x.tagName==='DETAILS')x.open=true;q.scrollIntoView({block:'center'});
       const r=q.getBoundingClientRect();const x=r.x+Math.min(40,r.width/2),y=r.y+r.height/2;return document.elementFromPoint(x,y)===q?{x,y}:null});
+    if(!pt)typedHow='input events (field hidden)';
     if(pt){await p.mouse.click(pt.x,pt.y);await p.keyboard.press('Control+A');await p.keyboard.press('Backspace');await p.keyboard.type(v,{delay:5});typedHow=typedHow||'real keyboard typing'}
-    else{typedHow='input events (field off screen)';await p.evaluate(v=>{const q=document.getElementById('um-roster-q');q.focus();q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}))},v)}};
+    else{await p.evaluate(v=>{const q=document.getElementById('um-roster-q');q.focus();q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}))},v)}};
   const enterQ=async()=>{const f=await p.evaluate(()=>document.activeElement&&document.activeElement.id==='um-roster-q');
     if(f)await p.keyboard.press('Enter');else await p.evaluate(()=>document.getElementById('um-roster-q').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})))};
   // typed name: accent- and case-blind, suggestions only for the designated position, Enter assigns
@@ -101,7 +127,7 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   ok(sg.n>0&&sg.allD&&sg.ids.includes(tgt.i),tag+' (4) typing « '+tgt.typed.slice(0,Math.max(4,tgt.typed.length-3))+' » suggests only defencemen ('+sg.n+'), '+tgt.name+' among them');
   await fillQ(tgt.typed);await enterQ();await p.waitForTimeout(400);
   const ty=await p.evaluate(i=>({slot:window.__umRoster.slots()[2].idx,picked:window.__umPicked({kind:1,idx:i}),armed:window.__umRoster.armed()}),tgt.i);
-  ok(ty.slot===tgt.i&&ty.picked&&ty.armed===3,tag+' (4) Enter on « '+tgt.typed+' » ['+typedHow+'] (accents and case ignored) assigns '+tgt.name+' to D1, the same object is lit in the galaxy, D2 designated next');
+  ok(ty.slot===tgt.i&&ty.picked&&ty.armed===3,tag+' (4) Enter on « '+tgt.typed+' » ['+typedHow+(panelHow?', '+panelHow:'')+'] (accents and case ignored) assigns '+tgt.name+' to D1, the same object is lit in the galaxy, D2 designated next');
   const wc=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const i=D.t.findIndex(t=>t.pos==='C'&&D.t.filter(u=>u.s===t.s).length===1);return {i,name:D.t[i].s}});
   await fillQ(wc.name.toLowerCase());await p.waitForTimeout(200);
   const ws=await p.evaluate(()=>document.getElementById('um-roster-sug').textContent);
