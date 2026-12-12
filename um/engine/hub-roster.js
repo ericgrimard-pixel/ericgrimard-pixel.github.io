@@ -87,25 +87,54 @@
   const fits=(c,code,r)=>r.codes.some(x=>P(c,code)[4].indexOf(x)>=0);
   const nm=r=>r.name||'[sans nom · INCOMPLET]';
 
-  function assign(i,from){
+  function assign(i,from,k){
     const c=cfg(), D=data(); if(!c||!D) return false; const S=st(c);
-    if(S.armed<0||!D.t[i]) return false;
+    if(k==null) k=S.armed;
+    if(k<0||!S.SLOTS[k]||!D.t[i]) return false;
+    const prev=S.armed; S.armed=k;
     const sl=S.SLOTS[S.armed], p=P(c,sl.pos);
     if(c.noPlayers){ S.msg=(D.t[i].s||'Cet objet')+' est un club (Classe 1 de cet étage), pas un joueur : non assigné. [INCOMPLET]'; render(); return false; }
     const r=c.row(D,i);
     if(!fits(c,sl.pos,r)){ S.msg=nm(r)+' joue '+(r.codes.length?r.codes.map(x=>c.codeName(x)+' ('+x+')').join(' / '):'— (aucune position dans la source)')+' ; le poste désigné est '+p[2]+' ('+sl.pos+') : non assigné.'; render(); return false; }
     const other=S.SLOTS.findIndex((x,k)=>k!==S.armed&&x.idx===i); if(other>=0){ S.msg=nm(r)+' est déjà au poste '+S.SLOTS[other].pos+S.SLOTS[other].n+'.'; render(); return false; }
-    sl.idx=i; S.q=''; S.msg=nm(r)+' → '+sl.pos+sl.n+(from==='scene'?' (clic dans la galaxie)':from==='type'?' (nom tapé)':' (liste)');
-    /* le poste ouvert suivant du même poste, s'il en reste un ; sinon plus rien n'est désigné */
-    S.armed=S.SLOTS.findIndex(x=>x.pos===sl.pos&&x.idx==null);
-    render(); return true;
+    sl.idx=i; S.q=''; S.msg=nm(r)+' → '+sl.pos+sl.n+(from==='scene'?' (double clic dans la galaxie)':from==='type'?' (nom tapé)':' (liste)');
+    /* v21.63.4 (Éric, voix, 12 déc 2026, 14 h 13) — avance automatique : le poste ouvert suivant du même rôle ; le rôle complet,
+       le rôle suivant encore à remplir (ordre du gabarit, en boucle), ses joueurs admissibles déjà allumés ; tout complet : l'équipe allumée. */
+    /* placé ailleurs que le poste désigné (sa propre place) : le poste désigné, encore ouvert, reste désigné */
+    const how=(prev>=0&&prev!==k&&S.SLOTS[prev]&&S.SLOTS[prev].idx==null)?(S.armed=prev,'kept'):advance(c,S,sl.pos);
+    if(how==='next') S.msg+=' — rôle '+sl.pos+' complet : '+S.SLOTS[S.armed].pos+S.SLOTS[S.armed].n+' désigné ('+P(c,S.SLOTS[S.armed].pos)[2]+').';
+    if(how==='full') S.msg+=' — alignement complet : nommez l’équipe, puis Accepter.';
+    render(); if(how==='next'||how==='full') hlRole();
+    if(how==='full'){ const n=$('um-roster-name'); if(n) try{ n.focus({preventScroll:true}); }catch(e){} }
+    return true;
+  }
+  function advance(c,S,pos){
+    const same=S.SLOTS.findIndex(x=>x.pos===pos&&x.idx==null); if(same>=0){ S.armed=same; return 'same'; }
+    const order=c.slots.map(p=>p[0]), k0=order.indexOf(pos);
+    for(let j=1;j<=order.length;j++){ const q=order[(k0+j)%order.length], f=S.SLOTS.findIndex(x=>x.pos===q&&x.idx==null); if(f>=0){ S.armed=f; return 'next'; } }
+    S.armed=-1; return 'full';
+  }
+  /* les joueurs admissibles du rôle désigné (pas encore placés) — ceux que la liste montre et que la galaxie allume */
+  function eligible(c,D,S,k){ const sl=S.SLOTS[k]; if(!sl||c.noPlayers) return []; const taken=assigned(S), out=[]; D.t.forEach((t,i)=>{ if(!taken.has(i)&&fits(c,sl.pos,c.row(D,i))) out.push(i); }); return out; }
+  function hlRole(){ const c=cfg(), D=data(); if(!c||!D||typeof window.__umSetHL!=='function') return; const S=st(c); if(S.sealed) return;
+    if(S.armed>=0) __umSetHL({c1:eligible(c,D,S,S.armed)}); else if(openCount(S)===0) __umSetHL({c1:[...assigned(S)]}); }
+  /* sa place : le poste désigné s'il lui va, sinon le premier poste ouvert de sa position */
+  function slotFor(c,D,S,i){ const r=c.row(D,i);
+    if(S.armed>=0&&fits(c,S.SLOTS[S.armed].pos,r)) return S.armed; /* un poste désigné, même rempli, reprend le nouveau (v21.63.1) */
+    return S.SLOTS.findIndex(x=>x.idx==null&&fits(c,x.pos,r)); }
+  function placeAt(i,from){
+    const c=cfg(), D=data(); if(!c||!D) return null; const S=st(c); if(S.sealed||!D.t[i]) return null;
+    if(c.noPlayers){ S.msg=(D.t[i].s||'Cet objet')+' est un club (Classe 1 de cet étage), pas un joueur : non assigné. [INCOMPLET]'; render(); return 'refused'; }
+    const r=c.row(D,i), other=S.SLOTS.findIndex(x=>x.idx===i);
+    if(other>=0){ S.msg=nm(r)+' est déjà au poste '+S.SLOTS[other].pos+S.SLOTS[other].n+'.'; render(); return 'already'; }
+    const k=slotFor(c,D,S,i);
+    if(k<0){ S.msg=nm(r)+' joue '+(r.codes.length?r.codes.map(x=>c.codeName(x)+' ('+x+')').join(' / '):'— (aucune position dans la source)')+' : aucun poste ouvert pour lui, non assigné.'; render(); return 'refused'; }
+    busy=true; try{ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); }catch(er){} busy=false;
+    S.prevPicked=picked1();
+    const sl=S.SLOTS[k]; return assign(i,from,k)?'placed:'+sl.pos+sl.n:'refused';
   }
   /* liste et saisie : même chemin que le clic dans la galaxie — la sélection du moteur, puis l'assignation */
-  function choose(i,from){
-    busy=true; try{ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); }catch(er){} busy=false;
-    const c=cfg(); if(c) st(c).prevPicked=picked1();
-    return assign(i,from);
-  }
+  function choose(i,from){ const r=placeAt(i,from); return typeof r==='string'&&r.indexOf('placed')===0; } /* liste, suggestion, nom tapé : même place */
   /* (3) un clic sur un objet dans la galaxie : le moteur l'ajoute à sa sélection (S.pickSet) et appelle __umPickSync */
   const prevSync=window.__umPickSync;
   window.__umPickSync=function(){
@@ -113,33 +142,40 @@
     const c=busy?null:cfg(); if(!c) return; const S=st(c);
     if(S.armed<0||S.sealed) return;
     const now=picked1(), fresh=[...now].filter(i=>!S.prevPicked.has(i)); S.prevPicked=now;
-    const p=probe(); const s=p&&p.sel;
-    if(s&&s.kind===1&&fresh.indexOf(s.idx)>=0) assign(s.idx,'scene');
+    /* v21.63.4 (Éric, voix, 12 déc 2026, 14 h 12) : un clic dans la galaxie ne place plus (il ouvre la fiche et allume) ; le double clic place */
   };
+  const prevPlace=window.__umPlace;
+  window.__umPlace=function(i){ const c=cfg(); if(!c||c.noPlayers||!data()||st(c).sealed) return typeof prevPlace==='function'?prevPlace(i):null; return placeAt(i,'scene'); };
   function arm(k){ const c=cfg(); if(!c) return; const S=st(c); if(S.sealed) return; S.armed=(S.armed===k)?-1:k; S.prevPicked=picked1(); S.msg=''; S.q=''; render();
+    if(S.armed>=0) hlRole(); else if(window.__umSetHL) __umSetHL(null);
     const i=$('um-roster-q'); if(i&&S.armed>=0) try{ i.focus({preventScroll:true}); }catch(e){} }
 
   /* saisie directe : suggestions du seul poste désigné ; un nom d'un autre poste suit la même règle de refus */
   function matches(D,s){ const n=norm(s); if(!n) return []; const out=[]; D.t.forEach((t,i)=>{ if(t.s&&norm(t.s).indexOf(n)>=0) out.push(i); }); return out; }
   function sugHtml(c,D,S){
+    if(!norm(S.q)) return '';
+    { const sl=S.SLOTS[S.armed], taken=assigned(S), m=matches(D,S.q).filter(i=>!taken.has(i));
+      const pre=sl?m.filter(i=>fits(c,sl.pos,c.row(D,i))):[], rest=m.filter(i=>pre.indexOf(i)<0), by=(a,b)=>D.t[a].s.localeCompare(D.t[b].s), L=pre.sort(by).concat(rest.sort(by));
+      if(!L.length) return '<span class="inc">Aucun joueur « '+esc(S.q)+' » sur cet étage (ou déjà placé).</span>';
+      return L.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(L.length>NSUG?'<span class="note">+'+(L.length-NSUG)+' autres : précisez le nom.</span>':''); }
     const sl=S.SLOTS[S.armed]; if(!sl||!norm(S.q)) return '';
     const taken=assigned(S), m=matches(D,S.q), mine=m.filter(i=>fits(c,sl.pos,c.row(D,i))&&!taken.has(i)).sort((a,b)=>D.t[a].s.localeCompare(D.t[b].s));
     if(!mine.length){ const o=m.find(i=>!fits(c,sl.pos,c.row(D,i))); const ro=o!=null?c.row(D,o):null;
       return '<span class="inc">'+(ro?esc(ro.name)+' joue '+esc(ro.codes.map(c.codeName).join(' / ')||'—')+' ('+esc(ro.codes.join('/')||'—')+') : pas au poste '+sl.pos+'.':'Aucun '+esc(P(c,sl.pos)[2])+' de ce nom.')+'</span>'; }
     return mine.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(mine.length>NSUG?'<span class="note">+'+(mine.length-NSUG)+' autres : précisez le nom.</span>':'');
   }
-  function typed(){
-    const c=cfg(), D=data(); if(!c||!D) return; const S=st(c), sl=S.SLOTS[S.armed]; if(!sl) return;
-    const n=norm(S.q); if(!n) return;
-    const taken=assigned(S), m=matches(D,S.q);
-    const exact=m.filter(i=>norm(D.t[i].s)===n);
-    const pick=exact.find(i=>fits(c,sl.pos,c.row(D,i))&&!taken.has(i));
-    if(pick!=null){ choose(pick,'type'); return; }
-    if(exact.length){ assign(exact[0],'type'); return; } /* autre poste ou déjà placé : même message de refus, rien n'est sélectionné */
-    const mine=m.filter(i=>fits(c,sl.pos,c.row(D,i))&&!taken.has(i));
-    if(mine.length===1){ choose(mine[0],'type'); return; }
-    if(!mine.length&&m.length){ assign(m[0],'type'); return; } /* un autre poste : refusé par la même règle */
-    S.msg=mine.length?mine.length+' joueurs correspondent : choisissez une suggestion.':'Aucun joueur de ce nom.'; render();
+  /* v21.63.4 (Éric, voix, 12 déc 2026, 14 h 14) : le nom tapé allume l'objet (et ses Classe 2) puis le place à sa place ;
+     plusieurs objets : les suggestions, rien n'est placé ; aucun : un avis, rien n'est placé. */
+  function typed(auto){
+    const c=cfg(), D=data(); if(!c||!D) return false; const S=st(c); if(S.sealed) return false;
+    const n=norm(S.q); if(!n) return false;
+    const taken=assigned(S), m=matches(D,S.q), ex=m.filter(i=>norm(D.t[i].s)===n), free=(ex.length?ex:m).filter(i=>!taken.has(i));
+    let cand=free; const sl=S.SLOTS[S.armed];
+    if(cand.length>1&&sl){ const f=cand.filter(i=>fits(c,sl.pos,c.row(D,i))); if(f.length===1&&ex.length) cand=f; }
+    if(auto&&!(ex.length&&cand.length===1)) return false;
+    if(cand.length===1){ placeAt(cand[0],'type'); return true; }
+    if(!cand.length&&(ex.length||m.length)){ const j=(ex.length?ex:m)[0]; const r=c.row(D,j); const o=S.SLOTS.find(x=>x.idx===j); S.msg=nm(r)+(o?' est déjà au poste '+o.pos+o.n+'.':' : non assigné.'); render(); return false; }
+    S.msg=cand.length?cand.length+' joueurs correspondent à « '+S.q+' » : choisissez une suggestion (rien n’est placé).':'Aucun joueur « '+S.q+' » sur cet étage : rien n’est placé. [INCOMPLET si le joueur manque aux données]'; render(); return false;
   }
 
   function pool(c,D,S){
@@ -160,7 +196,7 @@
       +'<label class="typ">Nom du joueur <input type="search" id="um-roster-q" autocomplete="off" spellcheck="false" placeholder="Tapez un nom ('+esc(p[2])+')" value="'+esc(S.q)+'"></label>'
       +'<div id="um-roster-sug">'+sugHtml(c,D,S)+'</div>'
       +'<div class="flt">'+c.filters.map((f,k)=>'<label>'+esc(f.label)+' <select id="um-roster-f-'+f.k+'">'+opt('',f.all,S.F[f.k]||'')+opts[k].map(v=>opt(v,f.name(D,v),S.F[f.k]||'')).join('')+'</select></label>').join('')+'</div>'
-      +'<div class="note">'+L.length+' joueur(s) disponible(s) sur '+all.length+' ('+esc(c.field)+' = '+esc(p[4].join(', '))+'). '+c.fnote+(nNo?' <span class="inc">'+nNo+' sans club [INCOMPLET]</span>':'')+' Un clic sur un joueur ici, ou sur son objet dans la galaxie, l\u2019assigne au poste désigné.</div>'
+      +'<div class="note">'+L.length+' joueur(s) disponible(s) sur '+all.length+' ('+esc(c.field)+' = '+esc(p[4].join(', '))+'). '+c.fnote+(nNo?' <span class="inc">'+nNo+' sans club [INCOMPLET]</span>':'')+' Un clic sur un joueur ici, ou un double clic sur son objet dans la galaxie, le place ; un nom tapé aussi.</div>'
       +'<div class="lst">'+(L.length?L.map(r=>'<button type="button" class="um-roster-pl" data-i="'+r.i+'"><b>'+esc(nm(r))+'</b> <span>'+esc(r.info)+'</span></button>').join(''):'<span class="inc">Aucun joueur pour ces filtres.</span>')+'</div>'
       +'</div>';
   }
@@ -183,6 +219,7 @@
       h+='</div>';
       if(S.armed>=0&&!S.sealed&&S.SLOTS[S.armed].pos===p[0]) h+=pool(c,D,S); /* la liste s'ouvre dans la fenêtre, sous le poste désigné */
       h+='</div>'; });
+    if(S.armed<0&&!S.sealed&&!full&&!c.noPlayers) h+='<div id="um-roster-typ"><label class="typ">Nom du joueur <input type="search" id="um-roster-q" autocomplete="off" spellcheck="false" placeholder="Tapez un nom : il va à sa place" value="'+esc(S.q)+'"></label><div id="um-roster-sug">'+sugHtml(c,D,S)+'</div></div>'; /* v21.63.4 : la saisie reste offerte sans poste désigné */
     if(S.msg) h+='<div id="um-roster-msg">'+esc(S.msg)+'</div>';
     if(S.sealed) h+='<div id="um-roster-sealed">Scellée : ✦ '+esc(S.sealed.name)+' — Classe 2 du système '+esc(c.title)+' ('+S.sealed.n+' membres). Voir « Mes créations · Classe 2 ».</div>';
     else h+='<div class="acc"><input type="text" id="um-roster-name" maxlength="60" placeholder="Nom de l\u2019équipe" value="'+esc(S.F.name||'')+'"><button type="button" id="um-roster-accept"'+(full&&(S.F.name||'').trim()?'':' disabled')+'>Accepter · sceller l\u2019équipe</button></div>'
@@ -204,7 +241,7 @@
       d.addEventListener('change',e=>{ const t=e.target, c=cfg(); if(!c||!t.id||t.id.indexOf('um-roster-f-')!==0) return; st(c).F[t.id.slice(12)]=t.value; render(); },KEEP);
       d.addEventListener('input',e=>{ const c=cfg(); if(!c) return; const S=st(c);
         if(e.target.id==='um-roster-name'){ S.F.name=e.target.value; const b=$('um-roster-accept'); if(b) b.disabled=!(openCount(S)===0&&S.F.name.trim()); }
-        else if(e.target.id==='um-roster-q'){ S.q=e.target.value; const D=data(), sg=$('um-roster-sug'); if(D&&sg) sg.innerHTML=sugHtml(c,D,S); }
+        else if(e.target.id==='um-roster-q'){ S.q=e.target.value; const D=data(), sg=$('um-roster-sug'); if(D&&sg) sg.innerHTML=sugHtml(c,D,S); if(D) typed(true); } /* v21.63.4 : nom complet et unique → placé */
       },KEEP);
       d.addEventListener('keydown',e=>{ if(e.target.id==='um-roster-q'&&e.key==='Enter'){ e.preventDefault(); const c=cfg(); if(!c) return; st(c).q=e.target.value; typed(); } },KEEP);
     }
@@ -234,7 +271,7 @@
       if(!cr) throw new Error('création non enregistrée');
       S.sealed={id:cr.id,name:cr.name,n:cr.parts.length}; S.msg='';
     }catch(err){ S.msg='Accepter : '+(err&&err.message||err)+' [INCOMPLET]'; }
-    busy=false; render();
+    busy=false; render(); if(S.sealed&&window.__umSetHL) __umSetHL(null);
   }
   /* crochet de test : l'alignement de l'étage affiché */
   window.__umRoster={sport:()=>{ const c=cfg(); return c?c.id:null; },
@@ -242,7 +279,9 @@
     armed:()=>{ const c=cfg(); return c?st(c).armed:-1; }, sealed:()=>{ const c=cfg(); return c?st(c).sealed:null; },
     positions:()=>{ const c=cfg(); return c?c.slots.map(p=>({pos:p[0],need:p[3],open:openCount(st(c),p[0]),accepts:p[4].slice()})):[]; },
     accepts:(code,i)=>{ const c=cfg(), D=data(); return !!(c&&D&&D.t[i]&&fits(c,code,c.row(D,i))); },
-    source:()=>{ const c=cfg(); return c?c.tpl:''; }};
+    source:()=>{ const c=cfg(); return c?c.tpl:''; },
+    place:i=>placeAt(i,'scene'), eligible:()=>{ const c=cfg(), D=data(); if(!c||!D) return []; const S=st(c); return eligible(c,D,S,S.armed); },
+    type:q=>{ const c=cfg(); if(!c) return false; st(c).q=q; return typed(); }, msg:()=>{ const c=cfg(); return c?st(c).msg:''; }};
   /* style du Hub : boutons, champs et listes gardent le relief de hub-v2151-design.css ; ici, seulement la mise en page et les variables --d-* */
   const css=document.createElement('style'); css.id='um-roster-css';
   css.textContent='#um-c2-pin #um-roster{flex:0 0 auto;background:#0a1019;padding-top:3px;gap:8px}#um-roster>.um-u-h{flex:1 1 0;min-width:0}'
@@ -258,6 +297,7 @@
     +'#um-roster-pool :is(.um-roster-pl,.um-roster-sug){justify-content:flex-start!important;text-align:left}'
     +'#um-roster-pool :is(.um-roster-pl,.um-roster-sug) span{color:var(--d-edge,#8FA3C2);font-weight:500}'
     +'#um-roster .acc{display:flex;gap:6px;flex-wrap:wrap}#um-roster-name{flex:1 1 140px}#um-roster-accept:disabled{opacity:.45;cursor:not-allowed}'
+    +'#um-roster-typ .typ{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--d-edge,#8FA3C2)}#um-roster-typ{display:flex;flex-direction:column;gap:3px}'
     +'#um-roster-msg{color:var(--d-gedge,#FFE9A8)}#um-roster-sealed{color:var(--d-g1,#F6DD94);font-weight:600}';
   document.head.appendChild(css);
   /* la fenêtre suit le niveau affiché (même cadence que #um-u-mine) */

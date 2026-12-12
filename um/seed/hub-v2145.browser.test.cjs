@@ -42,7 +42,9 @@ const lo=await p.evaluate(async()=>{const pr=window.__umProbe();const v=(pr.visi
  window.__umSetPick({kind:v[0].kind,idx:v[0].idx},true);await new Promise(r=>setTimeout(r,2000));
  const ds=[];for(let k of [1,2])for(let i=0;i<6000;i++){const d=window.__umDimOf(k,i);if(!d)break;if(d.shown)ds.push(d.dim)}
  window.__umSetPick({kind:v[0].kind,idx:v[0].idx},false);return ds.length?Math.min(...ds):null});
-if(lo!==null&&lo<0.99)ok(Math.abs(lo-1/1.3)<0.02,uni+' after a selection, the rest stands at 1 ÷ 1.3 ('+lo.toFixed(4)+'; 0.12 before v21.45 outside Voyage)');
+// v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 12): a selection lights its related objects at 100 % and puts the rest at the MINIMUM
+// (the OUT volume, default 0.06), replacing the 1 ÷ 1.3 rest of v21.45 for the click highlight.
+if(lo!==null&&lo<0.99){const vo=await p.evaluate(()=>window.__umHL?window.__umHL().vout:null);ok(vo!=null&&Math.abs(lo-vo)<0.005,uni+' after a selection, the rest stands at the minimum, the OUT volume ('+lo.toFixed(4)+' = '+vo+'; 1 ÷ 1.3 from v21.45 to v21.63.3)')}
 else console.log('note '+uni+' nothing dimmed after a pick ('+lo+')');
 ok(errs.length===0,uni+' no page error '+errs.join(';'));
 await ctx.close()}

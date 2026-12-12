@@ -3,6 +3,8 @@
 // football (FIFA) floors, same flow as hockey (hub-roster.browser.test.cjs): blank roster with open counts per position, click a slot,
 // assign by list, typed name or galaxy click, Accept seals the Class 2 named after the team through the existing Create path.
 // Football: the floor's Class 1 is the club, no player data → the roster shows the [INCOMPLET] gap, refuses clubs, Accept stays closed.
+// v21.63.4 (YB1, 12 Dec 2026, Éric 14 h 12 – 14 h 14): galaxy placement by DOUBLE click; a player of another position goes to his own
+// place; on the football floor (no players) double click keeps its meaning and the roster refuses clubs through its own path.
 // Usage: node hub-roster-sports.browser.test.cjs URL [shot.png]   (URL = the /um/ page)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -35,12 +37,12 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
     const pts=await p.evaluate(cands=>{const out=[];for(const i of cands){const pt=window.__umRingAt(1,i);if(!pt||pt.z>=1)continue;const e=document.elementFromPoint(pt.x,pt.y);if(e&&e.tagName==='CANVAS')out.push({i,x:pt.x,y:pt.y});if(out.length>=8)break}return out},cands.slice(0,400));
     for(const {i,x,y} of pts){const pt={x,y};
       if(!pt)continue;
-      await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(40);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(700);
-      if(await done(i))return {how:'real canvas click',i};
-      await p.mouse.click(5,5);await p.waitForTimeout(500);
+      await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(150);if(await p.evaluate(()=>window.__umHoverKey())!=='1:'+i)continue;
+      await p.mouse.dblclick(pt.x,pt.y);await p.waitForTimeout(800);
+      if(await done(i))return {how:'real mouse double click',i};
     }
-    const i=cands[cands.length-1];await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true}),i);await p.waitForTimeout(600);
-    return {how:'canvas dispatcher __umAct (none projected on the canvas)',i};
+    const i=cands[cands.length-1];await p.evaluate(i=>window.__umAct({clicks:2,ref:{kind:1,idx:i}}),i);await p.waitForTimeout(600);
+    return {how:'canvas dispatcher __umAct clicks:2 (none answering under the pointer)',i};
   };
   for(const sp of ['nfl','mlb']){
     const S=SPORTS[sp];const tag=sp+' '+vp.width+'px';panelHow='';
@@ -84,7 +86,7 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
     await p.evaluate(i=>document.querySelector('#um-roster-pool .um-roster-pl[data-i="'+i+'"]').click(),first);await p.waitForTimeout(400);
     const a0=await p.evaluate(i=>({slot:window.__umRoster.slots()[0].idx,picked:window.__umPicked({kind:1,idx:i}),name:window.__umAggregates().c1Items[i].name,data:window.LIB.find(l=>l.id===window.__umAggSys()).data.t[i].s,armed:window.__umRoster.armed()}),first);
     ok(await p.evaluate(()=>!document.querySelector('#um-roster .b').hidden&&!document.querySelector('#um-roster [aria-expanded="true"]:not(#um-roster-unroll)')),tag+' (design) a click on a player NAME assigns and selects, it unfolds nothing');
-    ok(a0.slot===first&&a0.picked&&a0.name===a0.data&&a0.armed===(S.n[code0]>1?1:-1),tag+' (3) list click assigns « '+a0.data+' » to '+code0+'1; purity: the same engine object (index '+first+') is lit in the galaxy; '+(S.n[code0]>1?code0+'2 designated next':'no '+code0+' left, nothing designated (same rule as hockey)'));
+    ok(a0.slot===first&&a0.picked&&a0.name===a0.data&&a0.armed===1,tag+' (3) list click assigns « '+a0.data+' » to '+code0+'1; purity: the same engine object (index '+first+') is lit in the galaxy; '+(S.n[code0]>1?code0+'2 designated next':code0+' complete → the next role designated by itself (v21.63.4 auto-advance)'));
     // (3b) real galaxy click for slot 1
     const k1=1,code1=await p.evaluate(()=>window.__umRoster.slots()[1].pos);
     await p.evaluate(()=>{if(window.__umRoster.armed()!==1)document.querySelector('#um-roster .um-roster-slot[data-k="1"]').click()});await p.waitForTimeout(150);
@@ -92,22 +94,24 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
       return D.t.map((t,i)=>i).filter(i=>!taken.has(i)&&(D.t[i].c2||[]).map(ci=>D.c2[ci]).some(x=>x&&x.ty==='pos'&&acc.indexOf(x.short||x.name)>=0))},S.acc[code1]);
     const g=await galaxyClick(c1,async()=>(await p.evaluate(()=>window.__umRoster.slots()[1].idx))!=null);
     const g1=await p.evaluate(()=>{const i=window.__umRoster.slots()[1].idx;return i==null?null:{i,picked:window.__umPicked({kind:1,idx:i})}});
-    ok(g1&&c1.includes(g1.i)&&g1.picked,tag+' (3) galaxy click assigns a '+code1+' player to '+code1+(code1===code0?'2':'1')+' ('+g.how+')');
+    ok(g1&&c1.includes(g1.i)&&g1.picked,tag+' (3) galaxy double click assigns a '+code1+' player to '+code1+(code1===code0?'2':'1')+' ('+g.how+')');
     // wrong position refused
-    await p.evaluate(()=>{const k=window.__umRoster.slots().findIndex(s=>s.idx==null);document.querySelector('#um-roster .um-roster-slot[data-k="'+k+'"]').click()});await p.waitForTimeout(150);
+    await p.evaluate(()=>{const k=window.__umRoster.slots().findIndex(s=>s.idx==null);if(window.__umRoster.armed()!==k)document.querySelector('#um-roster .um-roster-slot[data-k="'+k+'"]').click()});await p.waitForTimeout(150);
     const wk=await p.evaluate(()=>window.__umRoster.armed());const wpos=await p.evaluate(k=>window.__umRoster.slots()[k].pos,wk);
     const wrong=await p.evaluate(([acc])=>{const D=window.LIB.find(l=>l.id===window.__umAggSys()).data;const taken=new Set(window.__umRoster.slots().map(s=>s.idx));
       const i=D.t.findIndex((t,i)=>!taken.has(i)&&(t.c2||[]).map(ci=>D.c2[ci]).filter(x=>x&&x.ty==='pos').length>0&&!(t.c2||[]).map(ci=>D.c2[ci]).some(x=>x&&x.ty==='pos'&&acc.indexOf(x.short||x.name)>=0));
-      window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true});return i},[S.acc[wpos]]);await p.waitForTimeout(500);
-    const w=await p.evaluate(k=>({s:window.__umRoster.slots()[k].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||''}),wk);
-    ok(w.s==null&&/non assigné/.test(w.msg),tag+' (3) a player of another position clicked in the galaxy is refused for '+wpos+' (« '+w.msg.slice(0,90)+' »)');
+      window.__umAct({clicks:2,ref:{kind:1,idx:i}});return i},[S.acc[wpos]]);await p.waitForTimeout(500);
+    const w=await p.evaluate(([k,i])=>{const s=window.__umRoster.slots();const at=s.find(x=>x.idx===i);return {s:s[k].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||'',at:at?at.pos:null,fits:at?window.__umRoster.accepts(at.pos,i):null}},[wk,wrong]);
+    ok(w.s==null&&((w.at&&w.fits)||/non assigné/.test(w.msg)),tag+' (3) a player of another position double-clicked in the galaxy is not put in '+wpos+': '+(w.at?'he goes to his own place ('+w.at+')':'« '+w.msg.slice(0,90)+' »'));
     // typed name (accent- and case-blind), Enter assigns
     const tgt=await p.evaluate(acc=>{const D=window.LIB.find(l=>l.id===window.__umAggSys()).data;const taken=new Set(window.__umRoster.slots().map(s=>s.idx));
       const i=D.t.findIndex((t,i)=>!taken.has(i)&&t.s&&/e/.test(t.s)&&D.t.filter(u=>u.s===t.s).length===1&&(t.c2||[]).map(ci=>D.c2[ci]).some(x=>x&&x.ty==='pos'&&acc.indexOf(x.short||x.name)>=0));
       return {i,name:D.t[i].s,typed:D.t[i].s.toUpperCase().replace('E','É')}},S.acc[wpos]);
-    const how=await fillQ(tgt.typed);await p.waitForTimeout(200);
+    const how=await fillQ(tgt.typed.slice(0,-1));await p.waitForTimeout(200);
     const sg=await p.evaluate(i=>[...document.querySelectorAll('#um-roster-sug .um-roster-sug')].map(e=>+e.dataset.i).includes(i),tgt.i);
-    await p.keyboard.press('Enter');await p.waitForTimeout(400);
+    // v21.63.4: the last letter completes a unique name → placed by itself; Enter then finds an empty field
+    if(/real/.test(how))await p.keyboard.type(tgt.typed.slice(-1));else await p.evaluate(v=>{const q=document.getElementById('um-roster-q');q.value=v;q.dispatchEvent(new Event('input',{bubbles:true}))},tgt.typed);
+    await p.waitForTimeout(300);if(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='um-roster-q'))await p.keyboard.press('Enter');await p.waitForTimeout(400);
     ok(sg&&await p.evaluate(([k,i])=>window.__umRoster.slots()[k].idx===i,[wk,tgt.i])&&await p.evaluate(i=>window.__umPicked({kind:1,idx:i}),tgt.i),tag+' (4) typing « '+tgt.typed+' » ['+how+(panelHow?', '+panelHow:'')+'] suggests and assigns '+tgt.name+' to '+wpos+', the same object lit');
     // Accept closed while open
     ok(await p.evaluate(()=>{const n=document.getElementById('um-roster-name');n.value='x';n.dispatchEvent(new Event('input',{bubbles:true}));return document.getElementById('um-roster-accept').disabled}),tag+' (4) Accept is closed while slots are open');
@@ -151,9 +155,9 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
     ok(await p.evaluate(()=>!!document.getElementById('um-roster-gap')&&!document.querySelector('#um-roster-pool .um-roster-pl')),tag+' (2) slot GK1: no player list, the gap is shown');
     if(fb==='football'){
       const cands=await p.evaluate(()=>window.LIB.find(l=>l.id===window.__umAggSys()).data.t.map((t,i)=>i));
-      const g=await galaxyClick(cands,async()=>/est un club/.test(await p.evaluate(()=>(document.getElementById('um-roster-msg')||{}).textContent||'')));
+      const g={how:'roster place hook (double click keeps its meaning on this floor: no players to place)'};await p.evaluate(i=>window.__umRoster.place(i),cands[0]);await p.waitForTimeout(300);
       const m=await p.evaluate(()=>({msg:(document.getElementById('um-roster-msg')||{}).textContent||'',s:window.__umRoster.slots().every(x=>x.idx==null)}));
-      ok(/est un club/.test(m.msg)&&/non assigné/.test(m.msg)&&m.s,tag+' (3) a club clicked in the galaxy is refused ('+g.how+'): « '+m.msg.slice(0,80)+' »');
+      ok(/est un club/.test(m.msg)&&/non assigné/.test(m.msg)&&m.s,tag+' (3) a club is refused ('+g.how+'): « '+m.msg.slice(0,80)+' »');
     }
     ok(await p.evaluate(()=>{const n=document.getElementById('um-roster-name');if(!n)return true;n.value='x';n.dispatchEvent(new Event('input',{bubbles:true}));const a=document.getElementById('um-roster-accept');return !a||a.disabled}),tag+' (4) Accept stays closed (no players to seal)');
   }

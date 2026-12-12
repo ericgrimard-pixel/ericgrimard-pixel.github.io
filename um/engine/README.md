@@ -1,6 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.63.3
+# MANIFESTATION ENGINE — Hub v21.63.4
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
+
+
+## Ce qui est nouveau en v21.63.4 (Éric, voix, 12 déc 2026, 14 h 12 – 14 h 19 : interaction sans lignes ; sur v21.63.3)
+
+- engine.js (crochets seulement) : les liens de la chaîne ne sont plus tracés et leur case « Liens de la chaîne » est retirée de Couches (ordre 14 h 12) ; surbrillance par lumière : un clic → l'objet et ses objets liés à 100 % solides, le reste au minimum 6 % (__umHL, __umSetHL) ; deux volumes dans / hors sélection (__umHLVol, localStorage um.hlvol) ; double clic sur une Classe 1 → __umPlace (sinon sens d'avant) ; survol → __umHoverSync ; un clic sur une Classe 1 garde le panneau de droite (la fiche) ouvert (ordre 14 h 13) ; une Classe 2 « mine » porte ★ au lieu de son nom dans la galaxie (ordre 14 h 15) ; crochets de test __umLines, __umC2Label, __umHoverRef, __umHoverKey.
+- hub-roster.js : placement par double clic (plus par clic simple), place propre (poste désigné s'il convient, sinon premier poste ouvert de sa position), avance automatique au rôle suivant avec ses admissibles allumés, équipe allumée à la fin ; nom tapé allumé puis placé (nom complet unique : sans Entrée), ambigu → suggestions, inconnu → avis ; champ de saisie offert même sans poste désigné.
+- hub-portfolio.js : ajout par double clic dans la galaxie quand « ＋ Ajouter des titres » est désigné ; pas d'avance automatique (pas de rôles).
+- hub-interaction.js (nouveau) : survol → entrée de liste allumée et amenée à la vue ; les deux volumes en tête de la fiche.
+- Test : um/seed/hub-interaction.browser.test.cjs ; hub-roster, hub-roster-sports, hub-portfolio mis à jour (double clic ; place propre).
 
 ## Ce qui est nouveau en v21.63.3 (Éric, voix, 11 déc 2026, 22 h 14 : portefeuille idéal, Finance ; sur v21.63.2)
 

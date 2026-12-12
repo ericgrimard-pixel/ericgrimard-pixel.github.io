@@ -4,6 +4,7 @@
 // unfolding, the round button unfolds, ○/● and ghost buttons), adding by list / galaxy click / typed symbol, default equal weights
 // [INCOMPLET], manual weights and Σ = 100 %, the weighted return from the source closes, Accept through the existing Create path,
 // serpent closure (members = holdings) and the weights kept beside the creation (um.portfolio.v1).
+// v21.63.4 (YB1, 12 Dec 2026, Éric 14 h 12): a stock goes into the portfolio by a DOUBLE click in the galaxy (one click opens the Fiche and lights).
 // Usage: node hub-portfolio.browser.test.cjs URL   (URL = the /um/ page)
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -62,13 +63,13 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
     const cands=await p.evaluate(()=>{const held=new Set(window.__umPortfolio.holdings().map(h=>h.i));const D=window.LIB.find(l=>l.id===window.__umAggSys()).data;const out=[];
       for(let i=0;i<D.t.length&&out.length<8;i++){if(held.has(i))continue;const pt=window.__umRingAt(1,i);if(!pt||pt.z>=1)continue;const e=document.elementFromPoint(pt.x,pt.y);if(e&&e.tagName==='CANVAS')out.push({i,x:pt.x,y:pt.y})}return out});
     let how='',gi=null;
-    for(const c of cands){await p.mouse.move(c.x,c.y);await p.waitForTimeout(40);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(700);
-      const n=await p.evaluate(()=>window.__umPortfolio.holdings().length);if(n===2){gi=await p.evaluate(()=>window.__umPortfolio.holdings()[1].i);how='real canvas click';break}
-      await p.mouse.click(5,5);await p.waitForTimeout(500)}
+    for(const c of cands){await p.mouse.move(c.x,c.y);await p.waitForTimeout(150);if(await p.evaluate(()=>window.__umHoverKey())!=='1:'+c.i)continue;
+      await p.mouse.dblclick(c.x,c.y);await p.waitForTimeout(800);
+      const n=await p.evaluate(()=>window.__umPortfolio.holdings().length);if(n===2){gi=await p.evaluate(()=>window.__umPortfolio.holdings()[1].i);how='real mouse double click';break}}
     if(gi==null){const i=await p.evaluate(()=>{const held=new Set(window.__umPortfolio.holdings().map(h=>h.i));const D=window.LIB.find(l=>l.id===window.__umAggSys()).data;return D.t.findIndex((t,i)=>!held.has(i))});
-      await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true}),i);await p.waitForTimeout(600);gi=await p.evaluate(()=>{const h=window.__umPortfolio.holdings();return h.length===2?h[1].i:null});how='canvas dispatcher __umAct (none projected on the canvas)'}
+      await p.evaluate(i=>window.__umAct({clicks:2,ref:{kind:1,idx:i}}),i);await p.waitForTimeout(600);gi=await p.evaluate(()=>{const h=window.__umPortfolio.holdings();return h.length===2?h[1].i:null});how='canvas dispatcher __umAct clicks:2 (none answering under the pointer)'}
     const g=await p.evaluate(i=>i==null?null:{w:window.__umPortfolio.holdings().map(h=>h.w),picked:window.__umPicked({kind:1,idx:i})},gi);
-    ok(g&&g.picked&&g.w.every(w=>Math.abs(w-50)<1e-9),tag+' (galaxy) a stock clicked in the galaxy is added ('+how+'); equal weights 50 % / 50 %');
+    ok(g&&g.picked&&g.w.every(w=>Math.abs(w-50)<1e-9),tag+' (galaxy) a stock double-clicked in the galaxy is added ('+how+'); equal weights 50 % / 50 %');
     // (c) typed symbol (lower case), Enter
     const tgt=await p.evaluate(()=>{const held=new Set(window.__umPortfolio.holdings().map(h=>h.i));const D=window.LIB.find(l=>l.id===window.__umAggSys()).data;
       const i=D.t.findIndex((t,i)=>!held.has(i)&&t.s&&D.t.filter(u=>u.s.toLowerCase().indexOf(t.s.toLowerCase())>=0).length===1);return {i,s:D.t[i].s}});

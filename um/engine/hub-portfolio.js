@@ -43,7 +43,7 @@
     if(S.H.some(h=>h.i===i)){ S.msg=D.t[i].s+' est déjà dans le portefeuille.'; render(); return false; }
     S.H.push({i,w:0}); if(S.mode==='equal') equalize(S);
     const sec=D.t[i].sec||'[INCOMPLET] secteur absent'; S.open.add(sec); S.q='';
-    S.msg=D.t[i].s+' ajouté'+(from==='scene'?' (clic dans la galaxie)':from==='type'?' (symbole tapé)':' (liste)')+(S.mode==='manual'?' — poids 0 % : pondération manuelle, à fixer.':'.');
+    S.msg=D.t[i].s+' ajouté'+(from==='scene'?' (double clic dans la galaxie)':from==='type'?' (symbole tapé)':' (liste)')+(S.mode==='manual'?' — poids 0 % : pondération manuelle, à fixer.':'.');
     render(); return true;
   }
   function choose(i,from){ busy=true; try{ if(window.__umSelect) __umSelect({kind:1,idx:i}); }catch(e){} busy=false; const L=lib(); if(L) st(L.id).prev=picked1(); return add(i,from); }
@@ -53,8 +53,14 @@
     if(typeof prevSync==='function'){ try{ prevSync(); }catch(e){} }
     const L=busy?null:lib(); if(!L) return; const S=st(L.id); if(!S.arming||S.sealed) return;
     const now=picked1(), fresh=[...now].filter(i=>!S.prev.has(i)); S.prev=now;
-    const p=probe(), s=p&&p.sel; if(s&&s.kind===1&&fresh.indexOf(s.idx)>=0) add(s.idx,'scene');
+    /* v21.63.4 (Éric, voix, 12 déc 2026, 14 h 12) : un clic dans la galaxie ouvre la fiche et allume ; le double clic ajoute */
   };
+  const prevPlace=window.__umPlace;
+  window.__umPlace=function(i){ const L=lib(); const S=L?st(L.id):null;
+    if(!L||!S||!S.arming||S.sealed) return typeof prevPlace==='function'?prevPlace(i):null; /* « ＋ Ajouter des titres » non armé : le double clic garde son sens */
+    const D=L.data; if(!D.t[i]) return null; if(S.H.some(h=>h.i===i)){ S.msg=D.t[i].s+' est déjà dans le portefeuille.'; render(); return 'already'; }
+    busy=true; try{ if(window.__umSelect) __umSelect({kind:1,idx:i}); }catch(e){} busy=false; S.prev=picked1();
+    return add(i,'scene')?'added':'refused'; };
   function pool(D,S){ const held=new Set(S.H.map(h=>h.i)); return D.t.map((t,i)=>i).filter(i=>!held.has(i)&&(!S.F.sec||D.t[i].sec===S.F.sec)&&(!S.F.cty||D.t[i].cty===S.F.cty)); }
   function sugHtml(D,S){ const n=norm(S.q); if(!n) return ''; const m=pool(D,S).filter(i=>norm(D.t[i].s).indexOf(n)>=0).sort((a,b)=>D.t[a].s.localeCompare(D.t[b].s));
     if(!m.length) return '<span class="inc">Aucun titre « '+esc(S.q)+' » disponible sur cet étage (filtres compris).</span>';
@@ -67,7 +73,7 @@
   function opts(vals,cur,all){ return '<option value="">'+all+'</option>'+vals.map(v=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(v)+'</option>').join(''); }
   function poolHtml(D,S){
     const P=pool(D,S), uniq=k=>[...new Set(D.t.map(t=>t[k]).filter(Boolean))].sort();
-    let h='<div id="um-pf-pool"><div class="h">Ajouter : clic sur un titre ici ou dans la galaxie, ou symbole tapé</div>'
+    let h='<div id="um-pf-pool"><div class="h">Ajouter : clic sur un titre ici, double clic dans la galaxie, ou symbole tapé</div>'
       +'<label class="typ">Symbole <input type="search" id="um-pf-q" autocomplete="off" spellcheck="false" placeholder="Tapez un symbole" value="'+esc(S.q)+'"></label><div id="um-pf-sug">'+sugHtml(D,S)+'</div>'
       +'<div class="flt"><label>Secteur<select id="um-pf-f-sec">'+opts(uniq('sec'),S.F.sec,'Tous')+'</select></label><label>Pays<select id="um-pf-f-cty">'+opts(uniq('cty'),S.F.cty,'Tous')+'</select></label></div>'
       +'<div class="note">'+P.length+' titre(s) disponible(s) sur '+D.t.length+' (champs sec et cty de la source).</div><div class="lst">';
