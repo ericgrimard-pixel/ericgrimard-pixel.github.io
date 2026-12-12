@@ -100,7 +100,7 @@ const HKLINES=[
   {id:'so',label:'Blanchissages (gardiens)',fmt:'int'}
 ];
 const HKCTYPE={conf:{label:'Conférence'},div:{label:'Division'},club:{label:'Club'},nat:{label:'Nationalité'},pos:{label:'Position'},drnd:{label:'Ronde de repêchage'},dyr:{label:'Cohorte de repêchage'},age:{label:"Bande d'âge"},hand:{label:'Tir'}};
-const HKLAY=[['c1','Classe 1 · joueurs'],['conf','Classe 2 · conférences'],['div','Classe 2 · divisions'],['club','Classe 2 · clubs'],['nat','Classe 2 · nationalités'],['pos','Classe 2 · positions'],['drnd','Classe 2 · rondes de repêchage'],['dyr','Classe 2 · cohortes de repêchage'],['age',"Classe 2 · bandes d'âge"],['hand','Classe 2 · tir'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['xfer','Liens club ↔ club · mouvements T₀ → T₁'],['ptrail','Traînée du transfert (joueur qui change de club)'],['tlabels',"Logo du club dans l'objet (Classe 1)"],['links','Liens de la chaîne'],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
+const HKLAY=[['c1','Classe 1 · joueurs'],['conf','Classe 2 · conférences'],['div','Classe 2 · divisions'],['club','Classe 2 · clubs'],['nat','Classe 2 · nationalités'],['pos','Classe 2 · positions'],['drnd','Classe 2 · rondes de repêchage'],['dyr','Classe 2 · cohortes de repêchage'],['age',"Classe 2 · bandes d'âge"],['hand','Classe 2 · tir'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['xfer','Liens club ↔ club · mouvements T₀ → T₁'],['ptrail','Traînée du transfert (joueur qui change de club)'],['tlabels',"Logo du club dans l'objet (Classe 1)"],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
 const HKLEG=`<span class="brk"></span><span>logo dans l'objet : sigle du club, le dernier de la saison ; anneau bleu : Association de l'Est, ambre : de l'Ouest · liens club ↔ club : un trait par mouvement d'intersaison, de l'ancien club (ambre) au nouveau (bleu) · traînée du transfert : le joueur reste le même objet, seul son logo change, et sa traînée de T₀ reste visible</span>`;
 const HKCL=HK?DATA.clubs:{};
 const POSL={C:'centre',L:'ailier gauche',R:'ailier droit',D:'défenseur',G:'gardien'};
@@ -1275,8 +1275,10 @@ function makeObj(kind,idx){
   if(kind===2){
     const c=CARDS[idx];
     /* the identifier sits inside the object, not beside it (règle commune 1) */
-    const lb=label((HK||GC)?c.short:(c.ty==='sec'?'':c.ty==='cty'?'◇ ':'· ')+c.name,'#e6f2ff',.1,500),asp=lb.scale.x/lb.scale.y,hh=Math.min(R*.36,1.8*R/asp);
-    lb.scale.set(hh*asp,hh,1);lb.position.set(0,0,0);lb.material.depthTest=false;lb.renderOrder=8;o.label=lb;root.add(lb);
+    const star=c.ty==='mine'; /* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 15): a gathered Class 2 wears a five-point star, never its name */
+    const ltx=star?'★':(HK||GC)?c.short:(c.ty==='sec'?'':c.ty==='cty'?'◇ ':'· ')+c.name;
+    const lb=label(ltx,star?'#ffd54a':'#e6f2ff',.1,star?700:500),asp=lb.scale.x/lb.scale.y,hh=Math.min(R*.36,1.8*R/asp);
+    lb.scale.set(hh*asp,hh,1);lb.position.set(0,0,0);lb.material.depthTest=false;lb.renderOrder=8;lb.userData.txt=ltx;o.label=lb;root.add(lb);
   }
   WORLD.add(root);return o;
 }
@@ -1634,6 +1636,37 @@ function selLit(kind,idx){
   const c=S.obsC2!=null?CARDS[S.obsC2]:null;return !!(c&&c.mset&&c.mset.has(idx));
 }
 function restDim(){return Math.min(1,RESTDIM*(S.restI==null?1:S.restI))}
+/* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 12 – 14 h 19): no lines; the relation is shown by light only. One click on an object:
+   the object and its related objects (a Class 1 -> every Class 2 that holds it; a Class 2 -> its members) in the selection, all the rest
+   out of it. An outer module (the roster's armed role, the full team) may set an explicit set instead (__umSetHL).
+   Two volumes (14 h 19: volume = visual prominence): IN the selection (default 100 % solid) and OUT of it (default the minimum),
+   each one its own layer, kept in localStorage um.hlvol. */
+const HL={mode:null,c1:null,c2:null,key:'',rel:null};
+function hlMin(){return .06} /* v21.63.4: the minimum, on every floor (Éric, 14 h 12) — the OUT volume can move it, from 0 to 100 % */
+const HLV=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('um.hlvol')||'{}')||{}}catch(e){v={}}return {in:typeof v.in==='number'?v.in:null,out:typeof v.out==='number'?v.out:null}})();
+function hlIn(){return HLV.in==null?1:Math.max(.02,Math.min(1,HLV.in))}
+function hlRI(){return S.restI==null?1:S.restI}
+function hlOut(){const b=HLV.out==null?hlMin():HLV.out;return Math.max(0,Math.min(1,b*hlRI()))} /* the existing « Hors sélection − / + » (restI, v21.53) steps this same OUT volume */
+function hlNow(){
+  if(HL.mode==='set')return HL;
+  if(HL.mode!=='rel')return null;
+  const s=S.sel;if(!s||(s.kind!==1&&s.kind!==2)||s.side)return null;
+  const key=s.kind+':'+s.idx+'|'+(S.pickSet?[...S.pickSet].join(','):'');if(HL.key===key)return HL.rel;
+  const c1=new Set(),c2=new Set();
+  if(s.kind===1){c1.add(s.idx);CARDS.forEach((c,ci)=>{if(c.mset&&c.mset.has(s.idx))c2.add(ci)})}
+  else{c2.add(s.idx);const c=CARDS[s.idx];if(c&&c.members)c.members.forEach(i=>c1.add(i))}
+  /* what stays picked stays lit (v21.27): each picked object, and the members of a picked Class 2 */
+  if(S.pickSet)S.pickSet.forEach(k=>{const q=k.split(':'),kd=+q[0],ix=+q[1];if(kd===1)c1.add(ix);else if(kd===2){c2.add(ix);const c=CARDS[ix];if(c&&c.members)c.members.forEach(i=>c1.add(i))}});
+  HL.key=key;HL.rel={c1,c2};return HL.rel;
+}
+function hlLit(o){const H=hlNow();return !!(H&&(o.kind===1?H.c1:H.c2).has(o.idx))}
+window.__umSetHL=function(spec){if(!spec){HL.mode=null}else{HL.mode='set';HL.c1=new Set(spec.c1||[]);HL.c2=new Set(spec.c2||[])}HL.key='';dirty=true;return true};
+window.__umHL=function(){const H=hlNow();return {mode:H?HL.mode:null,c1:H?[...H.c1]:[],c2:H?[...H.c2]:[],min:+hlMin().toFixed(4),vin:+hlIn().toFixed(4),vout:+hlOut().toFixed(4)}};
+window.__umHLVol=function(v){
+  if(v==='reset'){HLV.in=null;HLV.out=null;S.restI=1}
+  else if(v){if(typeof v.in==='number')HLV.in=Math.max(.02,Math.min(1,v.in));if(typeof v.out==='number')HLV.out=Math.max(0,Math.min(1,v.out))/hlRI()}
+  try{if(HLV.in==null&&HLV.out==null)localStorage.removeItem('um.hlvol');else localStorage.setItem('um.hlvol',JSON.stringify({in:HLV.in,out:HLV.out}))}catch(e){}
+  dirty=true;return {in:+hlIn().toFixed(4),out:+hlOut().toFixed(4),defIn:1,defOut:+hlMin().toFixed(4),custom:HLV.in!=null||HLV.out!=null}};
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
@@ -1968,6 +2001,7 @@ window.__umNetApi=id=>{
   netUI();dirty=true;
 };
 function focusDim(o){
+  if(o.kind===1||o.kind===2){const H=hlNow();if(H)return (o.kind===1?H.c1:H.c2).has(o.idx)?hlIn():hlOut()} /* v21.63.4 */
   let d=focusDim0(o);
   if(o.kind===1){
     if(ACT.size)d=ACT.has(o.idx)?1:Math.min(d,restDim());
@@ -2050,7 +2084,7 @@ function applyObj(o,d0,d1,t,dt){
   if(bk<1)o.root.position.multiplyScalar(bk);
   const za=k=>zoneOf(VV[A+k]),zb=k=>zoneOf(VV[B+k]),zd=k=>t<.5?za(k):zb(k);
   setShape(o,zd(3));
-  if(isC){const show=selLitC2(o.idx); /* v21.54: the volume shows for every Class 2 of the selection, from the same state as the dimming */for(let ci=0;ci<o.body.children.length;ci++){const ch=o.body.children[ci];if(ch.isMesh)ch.visible=show}}
+  if(isC){const show=selLitC2(o.idx)||hlLit(o); /* v21.54: the volume shows for every Class 2 of the selection, from the same state as the dimming */for(let ci=0;ci<o.body.children.length;ci++){const ch=o.body.children[ci];if(ch.isMesh)ch.visible=show}}
   const L=(arr,k)=>CY(arr[za(k)],arr[zb(k)],t);
   const st=L(LV.stretch,4),pit=L(LV.pitch,6),om=L(LV.spin,7),rol=L(LV.roll,8);
   o.orient.rotation.set(pit,Math.PI/2-heading,-rol,'YXZ');
@@ -2062,8 +2096,8 @@ function applyObj(o,d0,d1,t,dt){
   if(S.km){let s=0;for(let k=0;k<9;k++)s+=(v(k)+1)*.5;kmOp=s/9}
   /* rev. 23.17 (Éric via Grok, 27 Nov.): the object of consideration and the system's objects must be evident — edges raised */
   if(o.kind===1){const fo=dim*pf*kmOp;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
-  else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=.45*dim*pf*kmOp}
-  if(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)){o.edgeMat.color.lerp(PICKGOLD,.55);o.edgeMat.opacity=1}
+  else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=(hlLit(o)?1:.45)*dim*pf*kmOp} /* v21.63.4: a lit Class 2 is solid */
+  if(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)){o.edgeMat.color.lerp(PICKGOLD,.55);o.edgeMat.opacity=hlNow()&&!hlLit(o)?Math.max(o.edgeMat.opacity,hlOut()):1} /* v21.63.4: out of the highlight, the OUT volume rules */
   if(!isC&&MOVE&&MOVE.has(o.idx)){o.edgeMat.color.lerp(MOVE.get(o.idx)>0?MOVE.col:MOVEOUT,.75);o.edgeMat.opacity=1} /* v21.50: entering / exiting the observed control */
   syncRings(o, .95*dim*pf*kmOp);
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
@@ -2190,7 +2224,7 @@ function applyTrails(){
 function applyLinks(){
   const s=S.sel,arr=linkGeo.attributes.position.array;let n=0;
   const push=(a,b)=>{if(n>=LCAP-2)return;arr[n*3]=a.x;arr[n*3+1]=a.y;arr[n*3+2]=a.z;n++;arr[n*3]=b.x;arr[n*3+1]=b.y;arr[n*3+2]=b.z;n++};
-  if(S.layers.links&&s){
+  if(false&&S.layers.links&&s){ /* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 12): no relation lines at all — the highlight carries the relation */
     if(s.kind===2&&O2[s.idx].root.visible){const c=O2[s.idx].root.position,cc=CARDS[s.idx],dn=curD();cc.members.forEach(i=>{if(O1[i].root.visible&&(!cc.tk||cc.tk[i*F+dn]))push(c,O1[i].root.position)})}
     if(s.kind===1&&O1[s.idx].root.visible){const p=O1[s.idx].root.position,dn=curD();O2.forEach((o,ci)=>{const cc=CARDS[ci];if(o.root.visible&&cc.mset.has(s.idx)&&(!cc.tk||cc.tk[s.idx*F+dn]))push(p,o.root.position)})}
   }
@@ -2658,7 +2692,7 @@ function syncControls(){
 }
 
 /* Layers */
-const FINLAY=[['c1','Classe 1 · titres'],['sec','Classe 2 · secteurs'],['cty','Classe 2 · pays'],['ind','Classe 2 · industries'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['ghost','Fantômes · copies de l\'objet'],['tlabels','Symbole dans l\'objet (Classe 1)'],['gpaths','Fantôme · lignes de trajectoire'],['links','Liens de la chaîne'],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
+const FINLAY=[['c1','Classe 1 · titres'],['sec','Classe 2 · secteurs'],['cty','Classe 2 · pays'],['ind','Classe 2 · industries'],['c3','Classe 3 · conteneurs'],['c4','Classe 4 · objet central'],['bounds','Bornes et cadran'],['trails','Traînées des cardinaux'],['ghost','Fantômes · copies de l\'objet'],['tlabels','Symbole dans l\'objet (Classe 1)'],['gpaths','Fantôme · lignes de trajectoire'],['labels','Étiquettes'],['spacing','Espacement (canon des tailles)'],['z0','Fil Z0 · moyenne de tout'],['z0c2','Z0 compte la Classe 2'],['z0c3','Z0 compte la Classe 3']];
 const LAY0=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[ty,'Classe 2 · '+CTYPE[ty].plural])].concat(FINLAY.filter(x=>!['c1','sec','cty','ind'].includes(x[0]))):(SYS.sportClass2?FINLAY.map(x=>x[0]==='ind'?['ind','Classe 2 · sports']:x):FINLAY); /* v21.49 */
 const LAY=(CTYPE.mine&&!LAY0.some(x=>x[0]==='mine'))?(()=>{const a=LAY0.slice();let k=-1;a.forEach((x,i)=>{if(/^Classe 2/.test(x[1]))k=i});a.splice(k+1,0,['mine','Classe 2 · mes créations ✦']);return a})():LAY0; /* v21.56 */
 if(!LAY.some(x=>x[0]==='c4v'))LAY.push(['c4v','Classe 4 · vecteurs depuis Z0(τ)']);
@@ -2726,8 +2760,12 @@ function pickAt(e){
     const o1=h.find(x=>x.object.userData.ref.kind===1&&x.object.getWorldPosition(new THREE.Vector3()).distanceTo(c)<=rr);if(o1)return o1.object.userData.ref}
   return f.object.userData.ref;
 }
+let hovKey='';
+function hoverSync(ref){const k=ref&&ref.kind!=null?ref.kind+':'+(ref.idx==null?0:ref.idx):'';if(k===hovKey)return;hovKey=k;if(window.__umHoverSync)try{window.__umHoverSync(ref&&(ref.kind===1||ref.kind===2)&&!ref.side?{kind:ref.kind,idx:ref.idx}:null)}catch(er){}}
+window.__umHoverRef=function(ref){hoverSync(ref);return hovKey}; /* v21.63.4 test hook: the same path as the pointer */
+window.__umHoverKey=function(){return hovKey};
 renderer.domElement.addEventListener('pointermove',e=>{
-  const ref=pickAt(e);hover=ref;
+  const ref=pickAt(e);hover=ref;hoverSync(ref); /* v21.63.4: hover lights the list entry */
   if(!ref){tip.style.display='none';renderer.domElement.style.cursor='';return}
   renderer.domElement.style.cursor='pointer';
   tip.innerHTML=tipHTML(ref);tip.style.display='block';
@@ -2735,7 +2773,7 @@ renderer.domElement.addEventListener('pointermove',e=>{
   if(x+310>r.width)x=Math.max(4,x-330);if(y+180>r.height)y=Math.max(4,y-190);
   tip.style.left=x+'px';tip.style.top=y+'px';
 });
-renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none'});
+renderer.domElement.addEventListener('pointerleave',()=>{tip.style.display='none';hoverSync(null)});
 /* The central object is painted after everything else, so a click on its
    picture is a click on it even when a title sits in front along the ray. */
 function class4OnTop(e){
@@ -2826,6 +2864,10 @@ function umAct(cmd){
     window.__umLastPair={ref:ref&&{kind:ref.kind,idx:ref.idx,side:ref.side||''},top:top,onC4:onC4,was:ACTWAS};
     if(top||(ref&&ref.kind===4&&!ref.side)){climbC4();return {action:'layer',kind:4,sys:SYS.id}}
     if(!ref)return {action:'none',sys:SYS.id};
+    /* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 12): two clicks on a Class 1 move it to its place in the open roster / portfolio
+       window; where no such window takes it (__umPlace answers null), two clicks keep their meaning (dive, focus). */
+    if(ref.kind===1&&!ref.side&&typeof window.__umPlace==='function'){let pr=null;try{pr=window.__umPlace(ref.idx)}catch(er){pr=null}
+      if(pr)return {action:'place',kind:1,idx:ref.idx,sys:SYS.id,result:pr}}
     if(ref.side){switchSys(ref.side);return {action:'plunge',id:ref.side,kind:ref.kind,sys:SYS.id}}
     if(ref.kind===2){const id=class2Floor(ref.idx);if(id){switchSys(id);return {action:'plunge',id:id,kind:2,idx:ref.idx,sys:SYS.id}}}
     if(ref.kind===1){const id=TK[ref.idx]&&TK[ref.idx].floor;if(id){switchSys(id);return {action:'plunge',id:id,kind:1,idx:ref.idx,sys:SYS.id}}}
@@ -2899,7 +2941,7 @@ function setCard(ref){
   else if(ref.kind===1&&GC){const t=TK[ref.idx];col='#a6dcff';lines=[t.s,t.a,t.g.join(' · ')]}
   else if(ref.kind===1){const t=TK[ref.idx],j=ref.idx*F+S.T1;col=secCol(t.sec);
     lines=[t.s,t.ind,PRES[j]?DATA.dates[S.T1]+' · '+fmt('lprice',LN.lprice[j])+' · '+(LN.ytd[j]>=0?'+':'')+(LN.ytd[j]*100).toFixed(1)+' %':t.sec]}
-  else{const c=CARDS[ref.idx];col='#a6dcff';lines=[c.name,'Classe 2 · '+CTYPE[c.ty].label.toLowerCase(),c.members.length+' membres']}
+  else{const c=CARDS[ref.idx];col=c.ty==='mine'?'#ffd54a':'#a6dcff';lines=[c.ty==='mine'?'★':c.name,'Classe 2 · '+CTYPE[c.ty].label.toLowerCase(),c.members.length+' membres']} /* v21.63.4: the star, not the name, in the galaxy */
   const sp=infoCard(lines,col),wv=1.9*o.R;sp.scale.set(wv,wv/sp.userData.asp,1);o.root.add(sp);o.card=sp;CARD={o,sp};
   if(o.label)o.label.visible=false;
 }
@@ -2908,7 +2950,7 @@ function pickHas(ref){return !!(ref&&ref.kind!=null&&S.pickSet&&S.pickSet.has(pk
 function pickAdd(ref){if(ref&&ref.kind!=null&&!ref.side)S.pickSet.add(pk(ref))}
 function pickDel(ref){if(ref&&ref.kind!=null)S.pickSet.delete(pk(ref))}
 function focusSel(ref){
-  const prev=CARD&&CARD.o;S.sel=ref;setCard(ref);
+  const prev=CARD&&CARD.o;S.sel=ref;setCard(ref);HL.mode='rel';HL.key='';
   if(prev&&prev.label&&prev.kind===2)prev.label.visible=S.layers.labels;
   buildTrail();if(S.ghost&&N1>150){buildReplicas();THR.d=-1}updThrSel();renderFiche();drawGauss();dirty=true;
   if(window.__umPickSync)window.__umPickSync();
@@ -3043,7 +3085,7 @@ function observedFull(ref){
   /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a click on a Class 2 (or a control object) shows its constituents in the right panel,
      as buttons that lead straight to them; the right panel stays open for it. A Class 1 keeps the full view (v21.27). */
   const vue=!!(window.__umVue&&window.__umVue.on&&window.__umVue.on()); /* in the Vue pleine nothing comes back by itself (v21.44, v21.45) */
-  const keepR=(ref.kind===2||ref.kind===3)&&!vue;
+  const keepR=(ref.kind===1||ref.kind===2||ref.kind===3)&&!vue; /* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 13): one click on an object opens its information window (Fiche, right panel); it stays open */
   /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 01): « panels have to be hideable and we click on them when we want to dispose of them »:
      a Class 2 or control-object click no longer hides the left panel; the person hides it with its own button ([). */
   if(!keepR) app.classList.add('noL'); app.classList.toggle('noR',!keepR);
@@ -3066,7 +3108,7 @@ function statusBlock(){
   <li><span class="st g">GOVERNANCE</span>Conteneurs actifs : α en (+1, +1, +1), la tête du serpent, en haut, à l'intérieur, à 11 h 59 ; Ω en (−1, −1, −1), la queue, en bas, à l'extérieur, à 12 h 01 ; Σ en (0, 0, 0), le ventre, à 6 h. Z : +1 à l'intérieur, −1 à l'extérieur. Chaque conteneur actif manifeste les attributs physiques et angulaires du collapse de ses contenus. Les objets de Classe 1 sont solides. Volume : les positions restent fixes ; seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie. Espacement selon le canon des tailles : 0,1 · 0,2 · 0,3 · 0,4, grille calibrée pour 1 234 objets, aucun chevauchement. Pièges λ⁻ (champ φ⁻, entre Ω et Σ) et λ⁺ (champ φ⁺, entre Σ et α) actifs, un λ par champ, même appartenance que α, Σ et Ω. D'autres λ peuvent s'ajouter au champ. +1 à 11 h 59, −1 à 12 h 01. Quatre classes ; cinq zones, quatre bornes 20 / 40 / 60 / 80, fixées à l'ouverture de la session ; chaîne H → V → T par prise ; saturation = 10ᵉ résultat, le collapse (G-4 ; nom fixé par Éric le 6 nov.) ; tout cardinal est Classe 2 (G-5).</li>
   <li><span class="st g">GOVERNANCE</span>Ordre fixe des dix attributs (Éric, 6 nov.) : X, Y, Z ; forme, étirement-écrasement, couleur ; avant-arrière, rotation, centre-extérieur (les trois moments triangulaires, sur X, Y, Z) ; saturation. Chaque case porte son icône : sept icônes Fleur de vie (UM Investor Deck v11, diapo 10) et trois dessins d'Éric (étirement-écrasement, avant-arrière, centre-extérieur), tels quels.</li>
   <li><span class="st g">GOVERNANCE</span>Objet central (Éric, 10 nov., 22 h 51 et 23 h 17 ; YB1 v20.21, « in the core, everywhere ») : la Classe 4 est un seul objet. Sa position dans l'espace n'est pas établie : il se tient dans son espace réservé, le centre creux de la chambre (rayon &lt; 1, où aucun objet de Classe 1, 2 ou 3 ne va), et ne fait que réagir. Son corps manifeste le collapse des attributs physiques et angulaires de tout le système, sur le même ensemble que Z0 (un seul ensemble, une seule moyenne). Il n'a pas d'enveloppe : ce corps est l'objet central, quatre fois la taille d'un objet de Classe 1, dessiné par-dessus tout (Éric, 11 nov., 5 h 32) ; il porte Z-ZERO. Le système est contenu dans sa borne ; les objets de Classe 2 y portent leur propre jeu de tensions. Les vecteurs or partent de Z0(τ), la moyenne de tout (marqueur or sur le fil), pas de lui. Rien ne le chevauche. Un seul chemin dans le cœur du moteur : toutes les ancres et tous les étages futurs le portent. Rév. 23.18 (Éric, 15 nov.) : dans son microcosme, la Classe 4 occupe désormais une place, le collapse du choc micro − macro ; dans la chambre extérieure, elle garde son espace réservé.</li>
-  <li><span class="st g">GOVERNANCE</span>Vue d'ouverture (Éric, 11 nov., 13 h 38) : seulement les objets et l'environnement, aucune ligne entre les objets. Vecteurs depuis Z0(τ), traînées des cardinaux, liens club ↔ club, traînée du transfert (LNH) et diagonale Ω–Σ–α attendent dans Couches ; les liens de la chaîne n'apparaissent qu'au choix d'un objet. Tous les liens de la page restent.</li>
+  <li><span class="st g">GOVERNANCE</span>Vue d'ouverture (Éric, 11 nov., 13 h 38) : seulement les objets et l'environnement, aucune ligne entre les objets. Vecteurs depuis Z0(τ), traînées des cardinaux, liens club ↔ club, traînée du transfert (LNH) et diagonale Ω–Σ–α attendent dans Couches ; les liens de la chaîne n'apparaissent qu'au choix d'un objet (v21.63.4 : retirés, sur ordre d'Éric ; la surbrillance montre la relation). Tous les liens de la page restent.</li>
   <li><span class="st g">GOVERNANCE</span>Panneaux déplaçables ou effaçables (Éric, 11 nov., 15 h 14) : rien ne doit cacher le moteur. La fenêtre gaussienne, seul panneau posé sur la chambre, se déplace par sa barre de titre (double clic : retour près de son icône) et s'efface par × ou Échap. La fiche s'efface par son ×, par Fiche ◨ ou la touche ] ; la colonne d'icônes par ◧ Attributs ou [ ; Vue pleine (\) efface les deux. Le HUB ne fait que relier le moteur réel ; chaque nouvel étage du HUB devient un nouvel objet du moteur.</li>
   <li><span class="st g">GOVERNANCE</span>Société · Musique (rév. 23.16, ancre #music ; Éric, 11 nov. : « as we build the hub, it's just gonna be another new object in the engine ») : le fichier Spotify 2021 de Gary Kivenko devient un système de Classe 4 du moteur, même squelette que la LNH. Un seul instantané (T₀ = T₁) : aucun mouvement, dérive [INCOMPLET]. Classe 1 montrée : 10 titres les plus populaires par genre (PROPOSED) ; Classe 2 : genres, tonalités, modes, contenu, mesures ; poids égal.</li>
   <li><span class="st g">GOVERNANCE</span>Z-ZERO relatif (Éric, 15 nov. 2026, vocal) : la référence est le point d'entrée du drill-down. Ouvert depuis World, tout se lit par rapport à World ; ouvert depuis Europe, Europe devient le zéro. Un système ouvert seul garde son propre Z-ZERO. La lecture du haut vers le bas ne vaut que si la même mesure court partout : sinon le sous-système se lit seul. La lecture relative est un ratio, Z-ZERO de l'élément lu avec la mesure du point d'entrée / Z-ZERO du point d'entrée, et les seuils la règlent. Le Z-ZERO absolu du système ne change pas.</li>
@@ -3388,6 +3430,8 @@ window.__umRefreshColumns=function(ids){ /* v21.39: the data of some columns cha
   rebuild();syncControls();drawGauss();renderFiche();
   if(window.__umBoardPaint)try{window.__umBoardPaint()}catch(e){}
   return true};
+window.__umC2Label=function(idx){const o=O2[idx];if(!o)return null;return {txt:o.label?o.label.userData.txt:null,shown:!!(o.label&&o.label.visible&&o.root.visible),card:o.card?(CARDS[idx].ty==='mine'?'★':CARDS[idx].name):null,ty:CARDS[idx].ty,name:CARDS[idx].name,mine:CARDS[idx].mine||null}}; /* v21.63.4 */
+window.__umLines=function(){const n=linkGeo.drawRange.count;return {links:(n===Infinity?0:n),linksLayer:!!document.getElementById('ly-links'),xfer:!!(xLines.visible||xHi.visible),ptrail:!!(ptLines.visible||ptHi.visible)}}; /* v21.63.4 */
 window.__umSelect=select; /* hook for the soul (CLAVIS) bridge and for tests */
 window.__umTogglePick=togglePick;
 window.__umSetPick=setPick;

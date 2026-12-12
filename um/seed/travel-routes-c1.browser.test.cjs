@@ -19,7 +19,9 @@ await p.evaluate(i=>window.__umSetPick({kind:2,idx:i},true),A.jfk);await p.waitF
 v=await vis();ok(v.c1>=80&&v.c1<=A.jfkN,'JFK selected: its routes are drawn ('+v.c1+' of '+A.jfkN+' members)');
 ok(v.sg>0,'their short ghost follows ('+v.sg+' copies)');
 let d=await p.evaluate(x=>({sel:window.__umDimOf(2,x.jfk).dim,route:window.__umDimOf(1,x.route).dim,rest:window.__umDimOf(2,x.den).dim}),A);
-ok(d.sel===1&&d.route===1&&Math.abs(d.rest-1/1.3)<1e-3,'the selection is 30 % more visible than the rest (selection '+d.sel+', JFK–LAX '+d.route+', DEN '+d.rest+')');
+// v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 12): the click highlight puts the rest at the MINIMUM (OUT volume, default 0.06), replacing 1 ÷ 1.3
+const VO=await p.evaluate(()=>window.__umHL().vout);
+ok(d.sel===1&&d.route===1&&Math.abs(d.rest-VO)<1e-3,'the selection at 100 %, the rest at the minimum (selection '+d.sel+', JFK–LAX '+d.route+', DEN '+d.rest+' = OUT volume '+VO+'; 1 ÷ 1.3 until v21.63.3)');
 // cumulative: add LAX
 await p.evaluate(i=>window.__umSetPick({kind:2,idx:i},true),A.lax);await p.waitForTimeout(2500);
 v=await vis();ok(v.c1>A.jfkN-20&&v.c1<=A.both,'LAX added: the routes of both airports ('+v.c1+' of '+A.both+')');
@@ -38,6 +40,6 @@ if(hit){v=await vis();ok(v.c1>0,'a click on an airport in the scene calls its ro
 await p.evaluate(()=>switchSys('sp500'));await p.waitForTimeout(4000);
 const f=await p.evaluate(()=>{const a=window.__umAggregates();window.__umSetPick({kind:2,idx:0},true);const o=a.c2.findIndex((c,i)=>i>0&&c.members.length&&!c.members.some(m=>a.c2[0].members.includes(m)));return {o,lazy:window.__umDimOf(2,0).lazy}});
 await p.waitForTimeout(800);const fr=await p.evaluate(o=>window.__umDimOf(2,o).dim,f.o);
-ok(Math.abs(fr-1/1.3)<1e-3&&f.lazy===false,'Finance: rest at 1 ÷ 1.3 like Voyage (v21.45), no lazy Class 1 ('+fr+')');
+ok(Math.abs(fr-(await p.evaluate(()=>window.__umHL().vout)))<1e-3&&f.lazy===false,'Finance: rest at the minimum like Voyage (v21.63.4; 1 ÷ 1.3 from v21.45), no lazy Class 1 ('+fr+')');
 ok(errs.length===0,'no page error '+errs.join(';'));
 await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})();

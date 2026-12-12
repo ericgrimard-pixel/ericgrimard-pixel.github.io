@@ -6,6 +6,8 @@
 // it to the designated slot; (4) roster complete → Accept seals it: the Class 2 carrying the team name is created through the existing
 // creation path (um.myClass2.v1 → engine « mine » card) and manifests as the collapse of exactly the 20 players.
 // Usage: node hub-roster.browser.test.cjs URL [shot.png]   (URL = the /um/ page)
+// v21.63.4 (YB1, 12 Dec 2026, Éric 14 h 12 – 14 h 14): the galaxy places by DOUBLE click (one click opens the Fiche and lights); auto-advance to the
+// next role; a typed name / a double-clicked object goes to its own place (no longer refused when another position is designated).
 // v21.63.2 (YB1, 11 Dec 2026, Dream Team multi-sport): same hockey assertions on the generic roster core; the other floors are in hub-roster-sports.browser.test.cjs.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch({args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
@@ -85,25 +87,26 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   ok(s3.slot===firstG,tag+' (3) list click assigns '+s3.data+' to G1');
   ok(s3.picked&&s3.name===s3.data,tag+' (3) purity: the same engine object (index '+firstG+', « '+s3.name+' ») is lit in the galaxy');
   ok(s3.nG===1&&s3.armed===1&&s3.gone,tag+' (3) G open count 2 → 1, G2 designated next, the player leaves the pool');
-  // (3b) a click on a player object in the galaxy (real canvas click when one projects onto the canvas; else the canvas dispatcher)
+  // (3b) a DOUBLE click on a player object in the galaxy (real mouse double click where that goalie answers under the pointer; else the canvas dispatcher)
   const g3=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const taken=new Set(window.__umRoster.slots().map(s=>s.idx));
     return D.t.map((t,i)=>t.pos==='G'&&!taken.has(i)?i:-1).filter(i=>i>=0)});
   let how='',got=null;
   for(const i of g3.slice(0,60)){
     const pt=await p.evaluate(i=>{const pt=window.__umRingAt(1,i);if(!pt||pt.z>=1)return null;const e=document.elementFromPoint(pt.x,pt.y);return e&&e.tagName==='CANVAS'?{x:pt.x,y:pt.y}:null},i);
     if(!pt)continue;
-    await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(40);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(700);
-    const s=await p.evaluate(()=>window.__umRoster.slots()[1].idx);if(s!=null){got=s;how='real canvas click';break}
-    await p.mouse.click(5,5);await p.waitForTimeout(600);
+    await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(150);if(await p.evaluate(()=>window.__umHoverKey())!=='1:'+i)continue;
+    await p.mouse.dblclick(pt.x,pt.y);await p.waitForTimeout(800);
+    const s=await p.evaluate(()=>window.__umRoster.slots()[1].idx);if(s!=null){got=s;how='real mouse double click';break}
   }
-  if(got==null){const i=g3[g3.length-1];await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true}),i);await p.waitForTimeout(600);got=await p.evaluate(()=>window.__umRoster.slots()[1].idx);how='canvas dispatcher __umAct (no goalie projected on the canvas)'}
+  if(got==null){const i=g3[g3.length-1];await p.evaluate(i=>window.__umAct({clicks:2,ref:{kind:1,idx:i}}),i);await p.waitForTimeout(600);got=await p.evaluate(()=>window.__umRoster.slots()[1].idx);how='canvas dispatcher __umAct clicks:2 (no goalie answering under the pointer)'}
   const gp=await p.evaluate(i=>i==null?null:{pos:window.LIB.find(l=>l.id==='nhl').data.t[i].pos,picked:window.__umPicked({kind:1,idx:i})},got);
-  ok(got!=null&&gp.pos==='G'&&gp.picked,tag+' (3) galaxy click assigns a goalie to G2 ('+how+')');
-  // a wrong position from the galaxy is refused
-  await p.evaluate(()=>document.querySelector('#um-roster .um-roster-slot[data-k="2"]').click());await p.waitForTimeout(150);
-  const wrong=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const i=D.t.findIndex(t=>t.pos==='C');window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true});return i});await p.waitForTimeout(500);
-  const w=await p.evaluate(()=>({d1:window.__umRoster.slots()[2].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||''}));
-  ok(w.d1==null&&/non assigné/.test(w.msg),tag+' (3) a centre clicked in the galaxy is not put in a D slot');
+  ok(got!=null&&gp.pos==='G'&&gp.picked,tag+' (3) galaxy double click assigns a goalie to G2 ('+how+')');
+  ok(await p.evaluate(()=>window.__umRoster.armed()===2),tag+' (auto-advance) G complete → D1 designated by itself');
+  // a centre double-clicked while D1 is designated goes to its own place (C), never to D (v21.63.4)
+  await p.evaluate(()=>{if(window.__umRoster.armed()!==2)document.querySelector('#um-roster .um-roster-slot[data-k="2"]').click()});await p.waitForTimeout(150);
+  const wrong=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const i=D.t.findIndex(t=>t.pos==='C');window.__umAct({clicks:2,ref:{kind:1,idx:i}});return i});await p.waitForTimeout(500);
+  const w=await p.evaluate(i=>({d1:window.__umRoster.slots()[2].idx,c:window.__umRoster.slots().find(s=>s.idx===i),armed:window.__umRoster.armed()}),wrong);
+  ok(w.d1==null&&w.c&&w.c.pos==='C'&&w.armed===2,tag+' (3) a centre double-clicked in the galaxy is not put in a D slot: it goes to its own place ('+(w.c&&w.c.pos+w.c.n)+'), D1 stays designated');
   // the name field: real typing when the field is on screen (ancestor panels opened, as a person would), else the same input/keydown events
   let typedHow='',panelHow='';
   const fillQ=async v=>{
@@ -123,17 +126,17 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   const tgt=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const taken=new Set(window.__umRoster.slots().map(s=>s.idx));
     const i=D.t.findIndex((t,i)=>t.pos==='D'&&!taken.has(i)&&/e/.test(t.s)&&D.t.filter(u=>u.s===t.s).length===1);return {i,name:D.t[i].s,typed:D.t[i].s.toUpperCase().replace('E','É')}});
   await fillQ(tgt.typed.slice(0,Math.max(4,tgt.typed.length-3)));await p.waitForTimeout(200);
-  const sg=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const b=[...document.querySelectorAll('#um-roster-sug .um-roster-sug')].map(e=>+e.dataset.i);return {n:b.length,allD:b.every(i=>D.t[i].pos==='D'),ids:b}});
-  ok(sg.n>0&&sg.allD&&sg.ids.includes(tgt.i),tag+' (4) typing « '+tgt.typed.slice(0,Math.max(4,tgt.typed.length-3))+' » suggests only defencemen ('+sg.n+'), '+tgt.name+' among them');
+  const sg=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const b=[...document.querySelectorAll('#um-roster-sug .um-roster-sug')].map(e=>+e.dataset.i);const pos=b.map(i=>D.t[i].pos);const k=pos.findIndex(x=>x!=='D');return {n:b.length,dFirst:k<0||pos.slice(k).every(x=>x!=='D'),ids:b}});
+  ok(sg.n>0&&sg.dFirst&&sg.ids.includes(tgt.i),tag+' (4) typing « '+tgt.typed.slice(0,Math.max(4,tgt.typed.length-3))+' » suggests the defencemen first ('+sg.n+'), '+tgt.name+' among them (v21.63.4: other positions follow, each goes to its own place)');
   await fillQ(tgt.typed);await enterQ();await p.waitForTimeout(400);
   const ty=await p.evaluate(i=>({slot:window.__umRoster.slots()[2].idx,picked:window.__umPicked({kind:1,idx:i}),armed:window.__umRoster.armed()}),tgt.i);
   ok(ty.slot===tgt.i&&ty.picked&&ty.armed===3,tag+' (4) Enter on « '+tgt.typed+' » ['+typedHow+(panelHow?', '+panelHow:'')+'] (accents and case ignored) assigns '+tgt.name+' to D1, the same object is lit in the galaxy, D2 designated next');
-  const wc=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const i=D.t.findIndex(t=>t.pos==='C'&&D.t.filter(u=>u.s===t.s).length===1);return {i,name:D.t[i].s}});
+  const wc=await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;const taken=new Set(window.__umRoster.slots().map(s=>s.idx));const i=D.t.findIndex((t,k)=>t.pos==='C'&&!taken.has(k)&&D.t.filter(u=>u.s===t.s).length===1);return {i,name:D.t[i].s}});
   await fillQ(wc.name.toLowerCase());await p.waitForTimeout(200);
   const ws=await p.evaluate(()=>document.getElementById('um-roster-sug').textContent);
   await enterQ();await p.waitForTimeout(300);
-  const wr=await p.evaluate(i=>({d2:window.__umRoster.slots()[3].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||'',picked:window.__umPicked({kind:1,idx:i})}),wc.i);
-  ok(wr.d2==null&&/non assigné/.test(wr.msg)&&/pas au poste D/.test(ws),tag+' (4) typing a centre (« '+wc.name.toLowerCase()+' ») for D2 is refused with the message, no suggestion for D');
+  const wr=await p.evaluate(i=>({d2:window.__umRoster.slots()[3].idx,msg:(document.getElementById('um-roster-msg')||{}).textContent||'',picked:window.__umPicked({kind:1,idx:i}),c:window.__umRoster.slots().find(s=>s.idx===i),armed:window.__umRoster.armed()}),wc.i);
+  ok(wr.d2==null&&wr.c&&wr.c.pos==='C'&&wr.picked&&wr.armed===3,tag+' (4) typing a centre (« '+wc.name.toLowerCase()+' ») while D2 is designated: not put in D, it goes to its own place ('+(wr.c&&wr.c.pos+wr.c.n)+'), lit in the galaxy; D2 stays designated (v21.63.4)');
   await fillQ(tgt.typed.slice(0,3));await p.waitForTimeout(200);
   const si=await p.evaluate(()=>{const b=document.querySelector('#um-roster-sug .um-roster-sug');const i=+b.dataset.i;b.click();return i});await p.waitForTimeout(300);
   ok(await p.evaluate(i=>window.__umRoster.slots()[3].idx===i,si),tag+' (4) a click on a suggestion assigns it to D2');
