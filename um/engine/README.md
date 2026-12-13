@@ -1,7 +1,17 @@
-# MANIFESTATION ENGINE — Hub v21.63.4
+# MANIFESTATION ENGINE — Hub v21.66
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
 
+
+## Ce qui est nouveau en v21.66 (Éric, voix, 12 déc 2026, 18 h 23 – 18 h 56 : carte hockey au survol + correction du piège λ ; sur v21.63.4)
+
+- engine.js : carte au survol (`cardHTML`, `showCard`, `placeCard`, `pinCard`, `unpinCard`) dans #tip ; joueur : patinoire (`hkRink`, déplacée de la Fiche), dix attributs (icône, analyse `eff(k)`/`LINEINFO`, force = round((v+1)/2×100) %, couleur de zone `ZCOL`), catégorie ; Classe 2 : idem + membres ; conteneur de Classe 3 : contenu dynamique (`boxMembers`/`memberOf`, Classe 2 visibles par `boxOf`), Classe 2 d’abord, ordre alphabétique, 10 premiers + « + N autres » ; clic = sélection + épinglage ; « + N autres » ouvre toute la liste ; clic ailleurs / Échap = libère. Les lignes de l’ancienne bulle suivent sous la carte (rien retiré).
+- engine.js, piège λ : drapeau de présence (PRES) séparé de l’inclusion dans la renormalisation (`RN`) ; les prises capturées restent présentes et visibles, exclues des réservoirs/coupes/bornes, de Z-ZERO (`collapse`), de Z0, de `c4live` et de la population relative (`relCompute`). Textes : « Piège λ armé : N contenus à T₀, M à T₁ — présents dans le piège, exclus de la renormalisation ; λ compte pour un élément de la renormalisation. »
+- engine.js, λ non armé (18 h 55) : `C3T` [−1, −0,4, 0, 0,4, 1] → [−1, −0,5, 0, 0,5, 1] ; `memberOf` : un λ non armé est vide ; `z0Compute`/`c4live` : il compte pour un élément par sa place (X, Y, Z) ; aucune autre valeur inventée.
+- engine.js : le curseur « Volume du fantôme » de chaque titre est retiré de la Fiche (ordre d’Éric) ; `__umGvolI` porte `S.gvolI` pour le curseur unique.
+- hub-interaction.js : un seul curseur de volume en tête de la colonne droite, au-dessus de la liste des Classe 2, avec son mot (« Volume : fantôme de X / sélection / hors sélection ») et « ↺ Défauts » ; fine poignée `#um-r-tab` au bord droit.
+- hub-v2141.js : la Fiche ne s’ouvre plus d’elle-même au clic d’une Classe 1.
+- index.html : styles de la carte (texte ≥ 14 px).
 
 ## Ce qui est nouveau en v21.63.4 (Éric, voix, 12 déc 2026, 14 h 12 – 14 h 19 : interaction sans lignes ; sur v21.63.3)
 
