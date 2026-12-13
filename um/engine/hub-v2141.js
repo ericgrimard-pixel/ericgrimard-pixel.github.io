@@ -150,8 +150,12 @@
        in the Vue pleine nothing opens by itself, so the system stays visible while buttons are pushed. */
     /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 (or a control object, Class 3) clicked shows its constituents in the right
        panel as buttons; the Fiche no longer opens for it, and an open Fiche steps aside (Fiche ▣ still brings it back on demand). */
-    var k23 = /^[23]:/.test(s || '') || (/^1:/.test(s || '') && !/^travel/.test((s || '').split('@')[1] || '')); /* v21.66 (Éric, voix, 12 déc. 2026, 18 h 41): a Class 1 click pins the hover card; the Fiche no longer opens by itself (Fiche ▣ brings it back). Voyage untouched: its floors keep their Fiche (journeys table) */
+    var k23 = /^[23]:/.test(s || '');
+    /* v21.66 (Éric, voix, 12 déc. 2026, 18 h 41): a Class 1 click pins the hover card; the Fiche no longer opens by itself (Fiche ▣ brings it back). Voyage untouched: its floors keep their Fiche.
+       v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): and an open Fiche stays open at that click (v21.66 stepped it aside by mistake), so the hover card works beside it, in the Vue pleine too. */
+    var k1 = /^1:/.test(s || '') && !/^travel/.test((s || '').split('@')[1] || '');
     if (s && s !== lastSel && k23 && !trip) { win.hidden = true; }
+    else if (s && s !== lastSel && k1 && !trip) { /* v21.66: nothing opens, nothing closes */ }
     else if (((s && s !== lastSel) || (trip && trip !== lastTrip)) && !CLOSED['um-fiche-win'] && !vue()) { place(); win.hidden = false; }
     lastSel = s; lastTrip = trip;
     var w = $('um-fiche-what'); if (w) w.textContent = trip ? '· trajet + objet' : '';

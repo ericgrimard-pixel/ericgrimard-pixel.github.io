@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.66">
+<meta name="um-build" content="v21.67">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -212,6 +212,8 @@ img.ico{image-rendering:auto}
 #tip .k{font:10.5px var(--f-mono);color:var(--muted)}
 /* v21.66 — carte au survol (Éric, voix, 12 déc. 2026, 18 h 23 – 18 h 41) : texte ≥ 14 px pour une lecture à 150 % */
 #tip.um-card{width:360px;max-width:calc(100% - 8px);font-size:14px;line-height:1.35;overflow:auto;overscroll-behavior:contain;padding:8px 10px}
+/* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): in the Vue pleine the hub-v2144 rule hides every [data-um-float]; the hover card (shown by the engine, display:block) stays visible there */
+body.um-vue #tip.um-card[data-um-float][style*="display: block"]{display:block!important}
 #tip.um-card.pinned{pointer-events:auto;border-color:#e8c872;box-shadow:0 0 0 1px #e8c872,0 6px 24px rgba(0,0,0,.55)}
 #tip.um-card .t{font-size:18px}
 #tip.um-card .k,#tip.um-card .ck{font:14px/1.35 var(--f-mono);color:#b9c4d4}
@@ -612,7 +614,7 @@ body.um-menu #hub-up{display:none!important}
 <script src="seed/seed-adapter.js?v=21.09"></script>
 <script src="seed/c4-ghost-motion.js?v=21.20"></script>
 <script src="seed/model-panel.js?v=21.09"></script>
-<script src="engine/engine.js?v=21.66"></script>
+<script src="engine/engine.js?v=21.67"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
 <script src="engine/hub-nav.js?v=21.56"></script>
 <script src="engine/hub-v2129.js?v=21.32"></script>
@@ -622,7 +624,7 @@ body.um-menu #hub-up{display:none!important}
 <script src="engine/travel-days.js?v=21.37"></script>
 <script src="engine/travel-fares.js?v=21.43"></script>
 <script src="engine/travel-route.js?v=21.43"></script>
-<script src="engine/hub-v2141.js?v=21.66"></script>
+<script src="engine/hub-v2141.js?v=21.67"></script>
 <script src="engine/hub-v2143.js?v=21.51"></script>
 <script src="engine/hub-v2144.js?v=21.44"></script>
 <script src="engine/hub-v2145.js?v=21.45"></script>

@@ -9,7 +9,7 @@ const shown=p=>p.evaluate(()=>{const out=[];const st=document.getElementById('st
  const cands=[...st.children].filter(c=>c.tagName!=='CANVAS');
  [document.body,document.querySelector('.app'),document.querySelector('header'),document.getElementById('right')].forEach(h=>[...h.children].forEach(c=>{if(/SCRIPT|STYLE|LINK|CANVAS/.test(c.tagName)||c.tagName==='HEADER'||c.id==='stage')return;const ps=getComputedStyle(c).position;if(ps==='fixed'||ps==='absolute'||c.id==='left'||c.id==='right')cands.push(c)}));
  ['seed-badge'].forEach(id=>{const e=document.getElementById(id);if(e)cands.push(e)});
- cands.forEach(c=>{if(c.getClientRects().length&&getComputedStyle(c).display!=='none'&&getComputedStyle(c).visibility!=='hidden'){const r=c.getBoundingClientRect();if(r.width>=30&&r.height>=14)out.push(c.id||c.tagName)}});return [...new Set(out)]});
+ cands.forEach(c=>{if(c.id==='tip'&&c.classList.contains('um-card'))return; /* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): the hover card is meant to stay usable in the Vue pleine */ if(c.getClientRects().length&&getComputedStyle(c).display!=='none'&&getComputedStyle(c).visibility!=='hidden'){const r=c.getBoundingClientRect();if(r.width>=30&&r.height>=14)out.push(c.id||c.tagName)}});return [...new Set(out)]});
 // v21.45: in the minimal Vue pleine these buttons are hidden; the v21.44 mechanism is still checked by a DOM click
 const jc=(p,sel)=>p.evaluate(s=>document.querySelector(s).click(),sel);
 const stage=p=>p.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}});

@@ -2823,6 +2823,18 @@ function placeCard(cx,cy){
   let y=py-Math.min(40,h/2);
   if(x<4){x=Math.max(4,Math.min(W-w-4,px-w/2));y=py+G;if(y+h>r.height-4)y=py-G-h} /* too narrow: above or below */
   y=Math.max(4,Math.min(y,r.height-h-4));
+  /* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): in the Vue pleine with the Fiche open, the card sits beside the cursor but never under the Fiche
+     (the card lives inside the scene, the Fiche floats above it: a card under it would be hidden). Only when both are on screen; elsewhere unchanged. */
+  const fw=document.body.classList.contains('um-vue')?document.getElementById('um-fiche-win'):null;
+  if(fw&&!fw.hidden&&fw.getClientRects().length){
+    const q=fw.getBoundingClientRect(),F={l:q.left-r.left,t:q.top-r.top,r:q.right-r.left,b:q.bottom-r.top};
+    const hit=(a,b)=>a<F.r&&a+w>F.l&&b<F.b&&b+h>F.t,cl=v=>Math.max(4,Math.min(v,r.height-h-4));
+    if(hit(x,y)){
+      const C=[[px+G,cl(py-Math.min(40,h/2))],[px-G-w,cl(py-Math.min(40,h/2))],[Math.max(4,Math.min(W-w-4,px-w/2)),py-G-h],[Math.max(4,Math.min(W-w-4,px-w/2)),py+G]];
+      const c=C.find(([a,b])=>a>=4&&a+w<=W-4+.5&&b>=3.5&&b+h<=r.height-3.5&&!hit(a,b)&&!(px>=a&&px<=a+w&&py>=b&&py<=b+h));
+      if(c){x=c[0];y=c[1]}
+    }
+  }
   tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';
 }
 function showCard(ref,pinned,cx,cy){
