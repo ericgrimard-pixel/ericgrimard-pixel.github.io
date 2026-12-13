@@ -79,7 +79,7 @@
     var body = document.body, win = $('um-fiche-win'), dr = $('um-drawer'), g = gaussPanel(), rt = $('right');
     var winOn = vis(win), drOn = !!(dr && !dr.hidden && vis(dr));
     if (innerWidth <= 980) {                                       /* phone: bottom sheets */
-      st.style.marginLeft = ''; st.style.marginRight = ''; st.style.marginBottom = ''; body.classList.remove('um-rw', 'um-gd');
+      st.style.marginLeft = ''; st.style.marginRight = ''; body.classList.remove('um-rw', 'um-gd');
       var wh = winOn ? Math.round(win.getBoundingClientRect().height) + 16 : 0, dh = drOn ? Math.round(dr.getBoundingClientRect().height) + 16 : 0;
       if (drOn && winOn) dr.style.setProperty('bottom', (wh + 8) + 'px', 'important'); else if (dr) dr.style.removeProperty('bottom');
       document.documentElement.style.setProperty('--um-dockh', (wh + dh) + 'px');
@@ -88,10 +88,7 @@
     }
     document.documentElement.style.setProperty('--um-dockh', '0px');
     if (dr) dr.style.removeProperty('bottom');
-    st.style.marginLeft = '0px'; st.style.marginRight = '0px'; st.style.marginBottom = '0px'; body.classList.remove('um-rw');
-    /* v21.68 (Éric, voix, 13 déc. 2026): the Fiche is a horizontal rink (hub-v2168.js). It no longer takes a column beside the scene:
-       it lies as a band under the scene, as wide as the scene, and the scene gives up that height instead. Without hub-v2168: as before. */
-    var RK = !!(window.__umRink && window.__umRink.on());
+    st.style.marginLeft = '0px'; st.style.marginRight = '0px'; body.classList.remove('um-rw');
     var moved = !!(win && win.dataset.moved);
     var gMoved = !!(g && g.style.left);                              /* the engine sets left only when the person moved it */
     var gOn = !!(app.classList.contains('gOpen') && g && vis(g) && !gMoved);
@@ -107,7 +104,7 @@
       var Lr = rtOn ? rt.getBoundingClientRect().left : innerWidth - 16;
       var dl = drOn ? dr.getBoundingClientRect().left : Infinity;
       dockL = Math.min(Lr, dl);
-      var reserve = winOn && !moved && !RK ? fw + 8 : 0;
+      var reserve = winOn && !moved ? fw + 8 : 0;
       mr = Math.max(0, sr.right - (dockL - 10 - reserve));
       ml = gOn ? Math.max(0, (g ? Math.round(g.getBoundingClientRect().left) : 86) + gw + 10 - sr.left) : 0; /* v21.51: the window's own left edge (the icon column is wider) */
       var w = sr.width - ml - mr;
@@ -118,12 +115,7 @@
     }
     st.style.marginLeft = ml + 'px'; st.style.marginRight = mr + 'px';
     sr = st.getBoundingClientRect();
-    if (RK && winOn && !moved) {
-      var vueOn = body.classList.contains('um-vue');
-      var area = vueOn ? { left: 8, width: innerWidth - 16, bottom: innerHeight - 8, height: innerHeight - 16 } : { left: sr.left, width: sr.width, bottom: sr.bottom - 4, height: sr.height };
-      var rkH = window.__umRink.place(win, area, vueOn);
-      if (!vueOn && rkH) { st.style.marginBottom = (rkH + 8) + 'px'; sr = st.getBoundingClientRect(); }
-    } else if (winOn && !moved) {
+    if (winOn && !moved) {
       win.style.width = fw + 'px'; win.style.left = 'auto'; win.style.right = Math.round(innerWidth - (dockL - 8)) + 'px';
       win.style.top = Math.round(sr.top) + 'px'; win.style.maxHeight = Math.max(160, Math.round(sr.height)) + 'px';
     }

@@ -1,7 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.68
+# MANIFESTATION ENGINE — Hub v21.69
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
 
+
+## Ce qui est nouveau en v21.69 (Éric, voix, 13 déc 2026, 17 h 04 : la patinoire sur la carte au survol ; v21.68 retirée de la Fiche ; sur v21.68)
+
+- Retour de la Fiche à v21.67 (eb3ee1a) : engine.js, hub-v2143.js et index.html repris de v21.67 (placeCard v21.67 : à côté du curseur, jamais sous la Fiche en Vue pleine ; layout de la Fiche en colonne) ; hub-v2168.js, sa balise script et seed/hub-v2168.browser.test.cjs retirés. Le correctif Voyage de v21.68 n'existait que pour la patinoire de la Fiche : il part avec elle.
+- engine.js, cardHTML : la carte (Classe 1, 2 et 3) est rangée en deux moitiés (cardRink) : .crk-l = nom, catégorie / classe, mini-patinoire de position (hockey), listes Membres / Classe 2 / Classe 1 ; .crk-r = les dix attributs (icône, nom de l'analyse, résultat ou [INCOMPLET]) puis les lignes T₀ → T₁ de l'ancienne info-bulle. Mêmes données, même ordre dans chaque moitié.
+- index.html : #tip.um-card est une patinoire de 460 × 196 au plus (bandes arrondies 14 % / 33 %, ligne rouge centrale, deux lignes bleues, deux lignes de but, creases, cercles, en SVG de fond) ; chaque moitié défile en elle-même, rien ne dépasse les bandes ; icônes entre la ligne centrale et la ligne bleue ; texte ≥ 14 px (étiquette d'analyse 12 px sous le nom) ; bordure or quand la carte est épinglée ; z-index 40 pour passer devant les petites fenêtres de la scène.
+- seed/hub-v2169.browser.test.cjs (nouveau). Aucun test existant modifié.
+- Rien d'ajouté ni de retiré (données, boutons, champs). v21.64 et v21.65 restent réservés au paquet art.
 
 ## Ce qui est nouveau en v21.68 (Éric, voix, 13 déc 2026 : la Fiche en patinoire horizontale ; sur v21.67)
 
