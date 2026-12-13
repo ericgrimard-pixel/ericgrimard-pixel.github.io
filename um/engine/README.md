@@ -1,7 +1,15 @@
-# MANIFESTATION ENGINE — Hub v21.67
+# MANIFESTATION ENGINE — Hub v21.68
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
 
+
+## Ce qui est nouveau en v21.68 (Éric, voix, 13 déc 2026 : la Fiche en patinoire horizontale ; sur v21.67)
+
+- hub-v2168.js (nouveau) : la fenêtre Fiche (#um-fiche-win) est une patinoire (bandes arrondies, ligne centrale rouge, deux lignes bleues, deux lignes de but, creases, cercles) ; le moteur écrit #fiche comme avant (renderFiche inchangé) ; le fichier range ce qu’il écrit en deux moitiés (.um-rk-L personne : gauche → ligne centrale ; .um-rk-R analyses : icônes entre la ligne centrale et la ligne bleue droite, noms et résultats entre la ligne bleue droite et la ligne de but droite). Les nœuds sont déplacés, pas copiés : leurs écouteurs restent. Une zone trop pleine défile à l’intérieur.
+- hub-v2143.js, layout : avec la patinoire, la Fiche ne prend plus une colonne à côté de la scène ; elle se pose en bande sous la scène, aussi large qu’elle (Vue pleine : bande au bas de l’écran). Sans hub-v2168.js : comme avant.
+- engine.js, placeCard : la carte au survol n’utilise que la scène au-dessus de la patinoire quand celle-ci la recouvre (Vue pleine) ; hauteur max comptant aussi le remplissage et la bordure de la carte.
+- seed/hub-v2168.browser.test.cjs (nouveau) ; aucun test existant modifié.
+- Rien d’ajouté ni de retiré (données, boutons, champs). v21.64 et v21.65 restent réservés au paquet art.
 
 ## Ce qui est nouveau en v21.67 (Éric, voix, 12 déc 2026, 21 h 07 : la carte au survol reste accessible en ⛶ Vue pleine avec la Fiche ouverte ; sur v21.66)
 

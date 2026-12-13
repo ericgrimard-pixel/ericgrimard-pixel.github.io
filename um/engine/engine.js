@@ -2816,22 +2816,32 @@ function cardHTML(ref,pinned){
   const cat='Classe 2 · '+CTYPE[c.ty].label.toLowerCase()+(zb!=null?' · '+ZNL[zb]:'');
   return `<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>${cardAttrs(v)}`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`;
 }
+/* v21.68 (Éric, voix, 13 déc. 2026): the Fiche is a horizontal rink (hub-v2168.js). When it lies over the scene (Vue pleine: a band at the
+   bottom) and the pointer is above it, the card uses only the scene above the rink, so it is never under it. Under the scene (normal view)
+   the rink is outside the scene: nothing changes. The card's max height also counts its own padding and border (it overflowed by them). */
+function rinkFree(r,cy){
+  const w=document.getElementById('um-fiche-win');
+  if(!w||w.hidden||!w.classList.contains('um-rink')||!w.getClientRects().length)return r.height;
+  const q=w.getBoundingClientRect();
+  return q.top>r.top+40&&q.top<r.bottom&&cy<q.top&&q.left<r.right&&q.right>r.left?q.top-r.top-4:r.height;
+}
 function placeCard(cx,cy){
-  const r=stage.getBoundingClientRect(),G=26;tip.style.maxHeight=Math.max(160,Math.min(r.height,innerHeight-r.top)-8)+'px';
+  const r=stage.getBoundingClientRect(),G=26,HS=rinkFree(r,cy),tcs=getComputedStyle(tip),PB=(parseFloat(tcs.paddingTop)||0)+(parseFloat(tcs.paddingBottom)||0)+(parseFloat(tcs.borderTopWidth)||0)+(parseFloat(tcs.borderBottomWidth)||0);
+  tip.style.maxHeight=Math.max(160,Math.min(HS,innerHeight-r.top)-8-PB)+'px';
   const w=tip.offsetWidth,h=tip.offsetHeight,px=cx-r.left,py=cy-r.top,W=Math.min(r.width,innerWidth-r.left);
   let x=px+G;if(x+w>W-4)x=px-G-w; /* beside the cursor, right or left: never over the object */
   let y=py-Math.min(40,h/2);
-  if(x<4){x=Math.max(4,Math.min(W-w-4,px-w/2));y=py+G;if(y+h>r.height-4)y=py-G-h} /* too narrow: above or below */
-  y=Math.max(4,Math.min(y,r.height-h-4));
+  if(x<4){x=Math.max(4,Math.min(W-w-4,px-w/2));y=py+G;if(y+h>HS-4)y=py-G-h} /* too narrow: above or below */
+  y=Math.max(4,Math.min(y,HS-h-4));
   /* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): in the Vue pleine with the Fiche open, the card sits beside the cursor but never under the Fiche
      (the card lives inside the scene, the Fiche floats above it: a card under it would be hidden). Only when both are on screen; elsewhere unchanged. */
   const fw=document.body.classList.contains('um-vue')?document.getElementById('um-fiche-win'):null;
   if(fw&&!fw.hidden&&fw.getClientRects().length){
     const q=fw.getBoundingClientRect(),F={l:q.left-r.left,t:q.top-r.top,r:q.right-r.left,b:q.bottom-r.top};
-    const hit=(a,b)=>a<F.r&&a+w>F.l&&b<F.b&&b+h>F.t,cl=v=>Math.max(4,Math.min(v,r.height-h-4));
+    const hit=(a,b)=>a<F.r&&a+w>F.l&&b<F.b&&b+h>F.t,cl=v=>Math.max(4,Math.min(v,HS-h-4));
     if(hit(x,y)){
       const C=[[px+G,cl(py-Math.min(40,h/2))],[px-G-w,cl(py-Math.min(40,h/2))],[Math.max(4,Math.min(W-w-4,px-w/2)),py-G-h],[Math.max(4,Math.min(W-w-4,px-w/2)),py+G]];
-      const c=C.find(([a,b])=>a>=4&&a+w<=W-4+.5&&b>=3.5&&b+h<=r.height-3.5&&!hit(a,b)&&!(px>=a&&px<=a+w&&py>=b&&py<=b+h));
+      const c=C.find(([a,b])=>a>=4&&a+w<=W-4+.5&&b>=3.5&&b+h<=HS-3.5&&!hit(a,b)&&!(px>=a&&px<=a+w&&py>=b&&py<=b+h));
       if(c){x=c[0];y=c[1]}
     }
   }

@@ -1,4 +1,4 @@
-# Universal Metaphor — HUB v21.67 (version sûre)
+# Universal Metaphor — HUB v21.68 (version sûre)
 
 Prototype privé de démonstration. **Non affilié à la Ligue nationale de hockey.**
 
