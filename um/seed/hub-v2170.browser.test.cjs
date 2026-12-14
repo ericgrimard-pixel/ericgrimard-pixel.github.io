@@ -39,7 +39,7 @@ const openLists=p=>p.evaluate(()=>{const R=document.getElementById('right');if(!
 for(const vp of [{width:1280,height:800}]){
   const c=await b.newContext({viewport:vp});const p=await c.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL+'#nhl',{waitUntil:'load'});await p.waitForTimeout(9000);
-  ok(await p.evaluate(()=>document.querySelector('meta[name=um-build]').content==='v21.70'),'build v21.70');
+  ok(await p.evaluate(()=>/^v21\.(70|7[1-9])$/.test(document.querySelector('meta[name=um-build]').content)),'build v21.70 or later');
   if(D)await shot(p,'00-fenetre-droite-apres-1280.png');
   for(const h of ['nhl','nfl','mlb','football']){
     if(h!=='nhl')await go(p,h);else await go(p,'nhl');

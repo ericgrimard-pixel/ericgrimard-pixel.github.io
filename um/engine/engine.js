@@ -2820,7 +2820,10 @@ function c2In(z,d){ /* the Class 2 shown now whose place falls in the container'
 /* v21.69 (Éric, voix, 13 déc. 2026, 17 h 04): the hover card is a small horizontal ice rink. Left half: who / what it is and its classes
    (name, category, position rink, members or contents); right half: the icons, the analysis names and the results (the ten attributes,
    then the former tip lines). Same data, same order inside each half; nothing removed; each half scrolls inside itself. */
-function cardRink(L,R){return '<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
+/* v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the rink is one instance of the « terrain » template (terrain.js): one shared renderer for
+   every sport and field, same two halves; the terrain of the current floor (and, on the Sports floor, of the sport) is set on the card. */
+function cardRink(L,R){return window.UM_TERRAIN?window.UM_TERRAIN.render(L,R):'<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
+function cardTerrain(ref){try{return window.UM_TERRAIN?window.UM_TERRAIN.of(SYS.id,{kind:ref.kind,name:ref.kind===2&&CARDS[ref.idx]?CARDS[ref.idx].name:''}):''}catch(er){return ''}}
 function cardHTML(ref,pinned){
   if(!ref||ref.side||!(ref.kind===1||ref.kind===2||ref.kind===3))return tipHTML(ref);
   const d=curD(),body=h=>h.replace(/^<div class="t">[\s\S]*?<\/div>/,'');
@@ -2860,6 +2863,7 @@ function placeCard(cx,cy){
 function showCard(ref,pinned,cx,cy){
   let h;try{h=cardHTML(ref,pinned)}catch(er){h=tipHTML(ref)}
   const card=!!(ref&&!ref.side&&(ref.kind===1||ref.kind===2||ref.kind===3));
+  const tk=card?cardTerrain(ref):'';if(tk)tip.dataset.terrain=tk;else delete tip.dataset.terrain;
   tip.classList.toggle('um-card',card);tip.classList.toggle('pinned',!!pinned);tip.innerHTML=h;tip.style.display='block';placeCard(cx,cy);
 }
 function pinCard(ref,cx,cy){PIN={ref:{kind:ref.kind,idx:ref.idx},x:cx,y:cy};CEXP={};showCard(PIN.ref,true,cx,cy);tip.scrollTop=0}

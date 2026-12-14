@@ -1,7 +1,17 @@
-# MANIFESTATION ENGINE — Hub v21.70
+# MANIFESTATION ENGINE — Hub v21.71
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
 
+
+## Ce qui est nouveau en v21.71 (Éric, voix, 13 déc 2026, 18 h 47 : le gabarit « terrain » de la carte au survol)
+
+- engine/terrain.js (nouveau) : window.UM_TERRAIN = { registry, of(sysId, {kind, name}), render(L, R), css(), keys }. Registre : clé → { label, svg (viewBox 200 × 85), bg, border, radius, zones { top, bottom, L { left, right }, R { left, right } }, icol, base }. Le CSS de chaque terrain est généré dans <style id="um-terrain-css"> ; la patinoire (base: true) garde le CSS de v21.69 dans index.html, sans règle générée.
+- Terrains : rink (patinoire), pitch (soccer), gridiron (football américain), diamond (baseball), court (basketball), rugby, oval (cricket), galerie (art), piste (voyage), neutre.
+- Câblage (of) : nhl → rink ; nfl → gridiron ; mlb → diamond ; football et fb-* → pitch ; sports → le sport de la Classe 2 (LNH, FIFA, NFL, MLB), sinon neutre ; art, music, moma, cleveland → galerie ; health et sante-* → neutre ; travel* → piste ; Finance et le reste → rink (repli).
+- engine.js : cardRink appelle UM_TERRAIN.render ; showCard pose data-terrain sur #tip (cardTerrain). index.html : la balise de terrain.js, um-build v21.71.
+- seed/hub-v2171.browser.test.cjs (nouveau). seed/hub-v2169.browser.test.cjs : seule la vérification du numéro de version accepte v21.69 ou plus récent.
+- hub-v2170.js (correctif, rien de retiré) : une règle CSS ajoutée, .app.noR #right #um-v70-ctx{display:none!important}. Fenêtre de droite fermée (#right en display:contents), les fentes de contexte de v21.70 (display:flex!important en couche) battaient la règle .app.noR #right>:not(#um-drawer){display:none!important} et devenaient une rangée de la grille .app qui faisait glisser la scène (hub-v2143 : « × Données de ciblage », clic non stable). Les fentes reviennent avec la fenêtre de droite.
+- Rien de retiré.
 
 ## Ce qui est nouveau en v21.70 (Éric, voix, 13 déc 2026, 18 h 43 – 18 h 49 : sélection roster et planches contractées ; sur v21.69)
 

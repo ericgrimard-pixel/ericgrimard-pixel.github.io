@@ -88,6 +88,7 @@
     +'#right #um-v70-ctx .um-v70-s.on{border-color:#e8c872;background:rgba(232,200,114,.08)}'
     +'#right #um-v70-ctx .l{font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#8FA3C2}'
     +'#right #um-v70-ctx .v{font-size:13px;line-height:1.3;color:#e6edf7;overflow-wrap:anywhere;max-height:52px;overflow:auto}#um-v70-ctx .v[data-empty="1"]{color:#55627a}'
+    +'.app.noR #right #um-v70-ctx{display:none!important}' /* v21.71: right window closed (noR: #right is display:contents): the context slots go with it, like every other right-column child; the layered display:flex!important above beat the unlayered noR rule and made the slots a grid row that pushed the scene down */
     +'#right #um-v70-ctx .um-v70-c,#um-v70-c2row .um-v70-c{font-style:normal}'
     +'#right #um-v70-ctx .um-v70-c:not(:last-child)::after{content:" ·";color:#8FA3C2}'
     +'#um-c2-pin #um-v70-c2row{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:3px!important;padding:4px 6px!important}'
