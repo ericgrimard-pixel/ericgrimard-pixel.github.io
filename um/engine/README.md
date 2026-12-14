@@ -1,7 +1,14 @@
-# MANIFESTATION ENGINE — Hub v21.69
+# MANIFESTATION ENGINE — Hub v21.70
 
 Canonical lineage: `v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -> v21.53 -> v21.54 -> v21.55 -> v21.56 -> v21.57 -> v21.58 -> v21.59 -> v21.60 -> v21.61 -> v21.62 -> v21.63 -> v21.63.1 -> v21.63.2 -> v21.63.3`. Next free number: `v21.64` (already used by Claude's unpushed v21.64 + v21.65 package, to be rebased on v21.63.3).
 
+
+## Ce qui est nouveau en v21.70 (Éric, voix, 13 déc 2026, 18 h 43 – 18 h 49 : sélection roster et planches contractées ; sur v21.69)
+
+- engine.js : c2PickSet — les Classe 2 prises sont groupées par dimension ; union à l’intérieur d’une dimension, intersection entre dimensions (inSelObs, hlNow, repAllow). Crochets __umRelC2, __umC2All, __umC2Filter.
+- hub-roster.js : main en toutes lettres sur chaque entrée (.um-hand) ; tous les postes inclus d’office ; fente « Sélection » (#um-v70-sel) et fente « Déroulé » (#um-v70-unr) côte à côte sous le gabarit ; sous-groupes repliés (nom seul, bouton .um-v70-gh) ; filtres empilés qui s’intersectent ; la liste du poste désigné s’ouvre dans la fente Déroulé.
+- hub-v2170.js (nouveau) : fentes de contexte fixes (#um-v70-ctx), rangée de référence Classe 2 (#um-v70-c2row), repli de « Classe 2 · objets », « Agrégats » et « Couches » (Couches repliée par content-visibility, pas display:none).
+- seed/hub-v2170.browser.test.cjs (nouveau). v21.64 et v21.65 restent réservés au paquet art.
 
 ## Ce qui est nouveau en v21.69 (Éric, voix, 13 déc 2026, 17 h 04 : la patinoire sur la carte au survol ; v21.68 retirée de la Fiche ; sur v21.68)
 

@@ -25,6 +25,7 @@ if(c2!=null){
   return {noR:app.classList.contains('noR'),fiche:!!(fw&&!fw.hidden),btn:n?n.querySelectorAll('button[data-c1]').length:-1,want:c?(c.members||[]).filter(m=>vis.has(m)).length:-2,
    sel:n?n.querySelectorAll('.um-sel').length:0,gh:n?n.querySelectorAll('.um-gh').length:0}},c2);
  ok(!s.noR,tag+' Class 2 click: right panel open');
+ await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.waitForTimeout(500); /* v21.70: « Classe 2 · objets » is folded by default; the on-screen check is made with it open */
  const top=await p.evaluate(i=>{const r=document.getElementById('um-u-c2');const f=r&&r.querySelector('button[data-c2]');const n=r&&r.querySelector('.um-u-nest[data-c2="'+i+'"]');
   const vis=e=>{if(!e)return false;const b=e.getBoundingClientRect();return b.top>=0&&b.top<innerHeight&&b.height>0};
   return {first:f?+f.dataset.c2:-1,nestAfter:!!(n&&f&&f.closest('.um-pick')&&f.closest('.um-pick').nextElementSibling===n),seen:innerWidth<=980||vis(f)}},c2);

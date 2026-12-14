@@ -95,7 +95,7 @@ for(const vp of [{width:1280,height:800},{width:1920,height:1080}]){
   const tv=vp.width+'×'+vp.height,small=vp.width===1280;
   const ctx=await b.newContext({viewport:vp});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
   await p.goto(URL+'#nhl',{waitUntil:'load'});await p.waitForTimeout(9000);
-  ok(await p.evaluate(()=>document.querySelector('meta[name=um-build]').content==='v21.69'),tv+' build v21.69');
+  ok(await p.evaluate(()=>/^v21\.(69|70)$/.test(document.querySelector('meta[name=um-build]').content)),tv+' build v21.69');
   // normal view, Fiche closed
   await hoverCycle(p,tv+' normal view:',small?'01-carte-vue-normale-1280.png':'',small?'03-carte-epinglee-1280.png':'');
   // Class 2 and Class 3 cards through the v21.66 hook (same function as the pointer)

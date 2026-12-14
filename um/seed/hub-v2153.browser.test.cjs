@@ -36,19 +36,19 @@ if(vp.width>500){
  let s=await st();
  if(!s){ok(true,tag+' no Class 2 row at entry (nothing to click)');}
  else{
-  if(s.open){await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(400);s=await st();}
+  if(s.open){await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(400);s=await st();}
   ok(JSON.stringify(s.order)==='["name","um-unroll","um-sel","um-gh"]'&&Math.abs(s.rw-s.sw)<0.6,tag+' row order: name, round ▸, ○, ◌ (the ▸ is a round button of the same size)');
-  await p.click('#um-u-c2 .um-pick>button[data-c2="'+s.i+'"]');await p.waitForTimeout(1500);s=await st();
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+s.i+'"]');await p.waitForTimeout(1500);s=await st();
   ok(s.picked&&!s.open,tag+' the big name button selects everything the group holds, without unrolling it');
-  await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(800);s=await st();
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(800);s=await st();
   ok(s.open,tag+' the first round button unrolls the list ('+s.members.length+' shown)');
-  await p.click('#um-u-c2 .um-pick>button[data-c2="'+s.i+'"]');await p.waitForTimeout(900);s=await st();
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+s.i+'"]');await p.waitForTimeout(900);s=await st();
   ok(!s.picked&&s.open,tag+' another click on the name releases the group; the list stays unrolled');
   if(s.members.length>=2){const [a,c]=s.members;
-   await p.click('#um-u-c2 .um-u-nest button[data-c1="'+a+'"]');await p.waitForTimeout(600);
-   await p.click('#um-u-c2 .um-u-nest button[data-c1="'+c+'"]');await p.waitForTimeout(600);
+   await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-u-nest button[data-c1="'+a+'"]');await p.waitForTimeout(600);
+   await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-u-nest button[data-c1="'+c+'"]');await p.waitForTimeout(600);
    ok(await p.evaluate(([a,c])=>window.__umPicked({kind:1,idx:a})&&window.__umPicked({kind:1,idx:c}),[a,c]),tag+' multiple sub-selection inside the unrolled group');}
-  await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(500);
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button.um-unroll[data-unroll="'+s.i+'"]');await p.waitForTimeout(500);
   ok(!(await st()).open,tag+' the round button rolls the list back up');
  }
 }

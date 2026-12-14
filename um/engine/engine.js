@@ -1595,8 +1595,22 @@ function selC2On(){if(!S.pickSet)return false;for(const k of S.pickSet)if(k.char
 function inSelObs(kind,idx){
   if(!selC2On())return false;
   if(S.pickSet.has(kind+':'+idx))return true;
-  if(kind===1)for(const k of S.pickSet){if(k.charAt(0)!=='2')continue;const c=CARDS[+k.slice(2)];if(c&&c.mset&&c.mset.has(idx))return true}
+  if(kind===1){const f=c2PickSet();if(f&&f.has(idx))return true} /* v21.70: the picked Class 2 intersect across types (was: any picked Class 2) */
   return false;
+}
+/* v21.70 (Éric, voix, 13 déc. 2026, 18 h 48): filters stack by INTERSECTION, never by replacement or union. The picked Class 2 are grouped by
+   their dimension (type: club, division, position, nationality, hand, cohort, league…); inside one type the picked values are a union
+   (two positions = either one); across types an intersection (Russia, then Defence = the Russian defencemen only). extra = a Class 2 in
+   focus that is not picked (it counts as one more value of its type). Returns null when no Class 2 is picked. */
+const C2F={key:null,set:null};
+function c2PickSet(extra){
+  const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});
+  if(extra!=null&&ids.indexOf(extra)<0)ids.push(extra);
+  if(!ids.length)return null;
+  const key=ids.join(',')+'|'+CARDS.length;if(C2F.key===key)return C2F.set;
+  const by=new Map();ids.forEach(ci=>{const c=CARDS[ci];if(!c||!c.mset)return;const t=c.ty||'?';if(!by.has(t))by.set(t,[]);by.get(t).push(c)});
+  let out=null;by.forEach(cs=>{const u=new Set();cs.forEach(c=>c.mset.forEach(i=>u.add(i)));if(out==null){out=u;return}const n=new Set();out.forEach(i=>{if(u.has(i))n.add(i)});out=n});
+  C2F.key=key;C2F.set=out||new Set();return C2F.set;
 }
 /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 47): « the routes … our basic Class 1 object … only called and made obvious once the
    selection is done, because this extra layer is too heavy to be constantly displayed. » A floor marked lazyC1 (Voyage · routes)
@@ -1659,9 +1673,11 @@ function hlNow(){
   const key=s.kind+':'+s.idx+'|'+(S.pickSet?[...S.pickSet].join(','):'');if(HL.key===key)return HL.rel;
   const c1=new Set(),c2=new Set();
   if(s.kind===1){c1.add(s.idx);CARDS.forEach((c,ci)=>{if(c.mset&&c.mset.has(s.idx))c2.add(ci)})}
-  else{c2.add(s.idx);const c=CARDS[s.idx];if(c&&c.members)c.members.forEach(i=>c1.add(i))}
-  /* what stays picked stays lit (v21.27): each picked object, and the members of a picked Class 2 */
-  if(S.pickSet)S.pickSet.forEach(k=>{const q=k.split(':'),kd=+q[0],ix=+q[1];if(kd===1)c1.add(ix);else if(kd===2){c2.add(ix);const c=CARDS[ix];if(c&&c.members)c.members.forEach(i=>c1.add(i))}});
+  else c2.add(s.idx);
+  /* what stays picked stays lit (v21.27): each picked object, and the members of the picked Class 2 — v21.70: those members are the
+     INTERSECTION across types of the picked Class 2 (c2PickSet), no longer the union of every picked Class 2 */
+  if(S.pickSet)S.pickSet.forEach(k=>{const q=k.split(':'),kd=+q[0],ix=+q[1];if(kd===1)c1.add(ix);else if(kd===2)c2.add(ix)});
+  {const f=c2PickSet(s.kind===2?s.idx:null);if(f)f.forEach(i=>c1.add(i))}
   HL.key=key;HL.rel={c1,c2};return HL.rel;
 }
 function hlLit(o){const H=hlNow();return !!(H&&(o.kind===1?H.c1:H.c2).has(o.idx))}
@@ -1674,7 +1690,7 @@ window.__umHLVol=function(v){
   dirty=true;return {in:+hlIn().toFixed(4),out:+hlOut().toFixed(4),defIn:1,defOut:+hlMin().toFixed(4),custom:HLV.in!=null||HLV.out!=null}};
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
-function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx);else if(kind===2&&CARDS[idx]&&CARDS[idx].members)CARDS[idx].members.forEach(i=>ids.add(i))})}if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
+function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx)});const f=c2PickSet();if(f)f.forEach(i=>ids.add(i))} /* v21.70: picked Class 2 intersect across types */if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
 /* Ghost size factor, same scopes as the objects. Classe 2 keeps the extra gC2 on every Class 1
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
 function ghostFactor(kind,idx){
@@ -2851,6 +2867,12 @@ function unpinCard(){if(!PIN)return;PIN=null;CEXP={};tip.classList.remove('pinne
 tip.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m&&PIN){CEXP[m.dataset.more]=1;showCard(PIN.ref,true,PIN.x,PIN.y)}e.stopPropagation()});
 addEventListener('pointerdown',e=>{if(!PIN)return;const t=e.target;if(t===renderer.domElement||(t.closest&&(t.closest('#tip')||t.closest('#um-ix-vol'))))return;unpinCard()},true);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PIN)unpinCard()});
+/* v21.70 test and outer-layer hooks: the Class 2 a reference lights (same rule as hlNow: a Class 1 → every Class 2 that holds it; a Class 2 → itself),
+   every Class 2 of the floor, and the intersected filter of the picked Class 2 */
+window.__umRelC2=function(ref){if(!ref)return [];const out=[];const one=ci=>{const c=CARDS[ci];if(c)out.push({idx:ci,ty:c.ty,tyl:CTYPE[c.ty]?CTYPE[c.ty].label:c.ty,name:c.ty==='mine'?'★ '+c.name:c.name})};
+  if(ref.kind===1)CARDS.forEach((c,ci)=>{if(c.mset&&c.mset.has(ref.idx))one(ci)});else if(ref.kind===2)one(ref.idx);return out};
+window.__umC2All=function(){return CARDS.map((c,ci)=>({idx:ci,ty:c.ty,tyl:CTYPE[c.ty]?CTYPE[c.ty].label:c.ty,name:c.ty==='mine'?'★ '+c.name:c.name,n:c.members?c.members.length:0}))};
+window.__umC2Filter=function(){const f=c2PickSet();return f?[...f]:null};
 window.__umCardPin=function(){if(!PIN)return null;const r=PIN.ref;return {kind:r.kind,idx:r.idx,name:r.kind===1?TK[r.idx].s:r.kind===2?CARDS[r.idx].name:C3SYM[r.idx]}};
 window.__umCardUnpin=unpinCard;
 window.__umCard=function(ref,pin,x,y){const r=stage.getBoundingClientRect();x=x==null?r.left+r.width/2:x;y=y==null?r.top+r.height/2:y;if(pin)pinCard(ref,x,y);else{PIN=null;showCard(ref,false,x,y)}const b=tip.getBoundingClientRect();return {html:tip.innerHTML,rect:{x:b.left,y:b.top,w:b.width,h:b.height},pinned:!!PIN}}; /* v21.66 test hook: the same card as the pointer */

@@ -41,7 +41,7 @@ if(fl==='travel-us-fares'){
  ok(errs.length===0,'no page error after clicks '+errs.join(';'));
 
  await p.evaluate(()=>{const s=document.getElementById('asel');s.value='pmiles';s.dispatchEvent(new Event('change',{bubbles:true}))});await p.waitForTimeout(1200);
- await p.locator('#um-u-c2 button:has-text("Northeast")').first().click();await p.waitForTimeout(1500);
+ await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.locator('#um-u-c2 button:has-text("Northeast")').first().click();await p.waitForTimeout(1500);
  const fi=await p.evaluate(()=>{let t='';document.querySelectorAll('h2').forEach(h=>{if(/Ratio pondéré/.test(h.textContent))t+=h.nextElementSibling.innerText});return t});
  const fz=fi.replace(/[\s\u00a0\u202f]/g,'');ok(/Passenger-milesperday[^0-9]*377529655317933428/.test(fz),'Northeast fiche: weighted passenger-miles 377 529 655 -> 317 933 428');
 }

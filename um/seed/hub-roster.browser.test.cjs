@@ -60,9 +60,9 @@ for(const vp of [{width:1440,height:900},{width:390,height:844}]){
   ok(s2.f[0]&&s2.f[1],tag+' (2) the division and club filters are there');
   ok(!s2.f[2]&&!(await p.evaluate(()=>/pays d.origine/i.test(document.getElementById('um-roster-pool').textContent))),tag+' (2) the country-of-origin filter is gone (Éric, 19 h 35)');
   const win=await p.evaluate(()=>{const d=document.getElementById('um-roster');const pool=document.getElementById('um-roster-pool');const blk=d.querySelector('.pos[data-pos="G"]');
-    return {slots:[...document.querySelectorAll('.um-roster-slot')].every(b=>d.contains(b)),pool:!!pool&&blk.contains(pool),q:!!document.getElementById('um-roster-q')&&d.contains(document.getElementById('um-roster-q')),
+    return {slots:[...document.querySelectorAll('.um-roster-slot')].every(b=>d.contains(b)),pool:!!pool&&(blk.contains(pool)||!!pool.closest('#um-v70-unr')),q:!!document.getElementById('um-roster-q')&&d.contains(document.getElementById('um-roster-q')),
       gold:(()=>{const a=getComputedStyle(d.querySelector('.um-roster-slot[data-k="0"]')).backgroundImage,b=getComputedStyle(d.querySelector('.um-roster-slot[data-k="1"]')).backgroundImage;return a.indexOf('gradient')>=0&&b.indexOf('gradient')>=0&&a!==b})()}});
-  ok(win.slots&&win.pool&&win.q,tag+' (5) the slot buttons, the pool and the name field are inside the roster window, the pool under the designated position');
+  ok(win.slots&&win.pool&&win.q,tag+' (5) the slot buttons, the pool and the name field are inside the roster window, the pool under the designated position (v21.70, Éric 18 h 49: the pool now opens in the right-hand unroll slot, inside the same window)');
   ok(win.gold,tag+' (6) Hub style: slots wear the Hub relief and the designated one the Hub gold (hub-v2151-design.css, aria-pressed)');
   const filt=async(id,val)=>{await p.selectOption('#'+id,val);await p.waitForTimeout(150)};
   const rowsNow=()=>p.evaluate(()=>[...document.querySelectorAll('#um-roster-pool .um-roster-pl')].map(e=>+e.dataset.i));

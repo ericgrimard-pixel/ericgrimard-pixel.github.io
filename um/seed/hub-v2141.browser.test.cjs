@@ -18,7 +18,7 @@ ok(!s.invInLeft&&s.invBar==='um-universes'&&s.invFirst&&!s.ghostAll&&!s.hideAll&
 // select first class-2 object
 /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): the name selects the whole group without unrolling; the round ▸ beside it unrolls. Up to
    v21.52 this line clicked the name that started with ▸, which both selected and unrolled. */
-await p.locator('#um-u-c2 .um-pick>button[data-c2]').first().click();await p.waitForTimeout(1500);
+await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.locator('#um-u-c2 .um-pick>button[data-c2]').first().click();await p.waitForTimeout(1500);
 await p.evaluate(()=>{const f=document.querySelector('#um-u-c2 .um-pick>button[data-c2]');const u=f&&f.parentNode.querySelector('.um-unroll');if(u&&u.getAttribute('aria-expanded')!=='true')u.click();});await p.waitForTimeout(800);
 s=await g();
 /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 selected shows its constituents in the right panel; the Fiche window no longer

@@ -71,10 +71,44 @@
       gap:'Aucun joueur dans les données de cet étage : la Classe 1 du football est le club (279 clubs, 13 ligues) ; les effectifs des clubs ne sont pas branchés (source silos.js). Rien ne peut être assigné sans inventer de joueurs.',
       field:'—', codeName:c=>c, row:(D,i)=>({i,name:D.t[i].s,codes:[],take:null,f:{},info:'club',short:'club'}), filters:[], fnote:'' }
   ];
+  /* v21.70 (Éric, voix, 13 déc. 2026, 18 h 43 – 18 h 49) — mode sélection. Par sport : la main (lancer / frappe, lancer) en toutes lettres,
+     les dimensions déjà présentes dans les données (filtres empilés : intersection entre dimensions, union à l'intérieur des postes),
+     et l'arbre des sous-groupes (noms seulement, repliés). Rien n'est inventé : une valeur absente est [INCOMPLET]. */
+  const HANDN={L:'Gauche',R:'Droite',B:'Ambidextre'};
+  const c2n=(D,id,v)=>{ const c=(D.c2||[]).find(x=>x.id===id); return c?c.name:String(v); };
+  const arr=v=>Array.isArray(v)?v:v==null?[]:[v];
+  const SEL={
+    nhl:{ tree:['conf','div','club'],
+      hand:(D,i)=>{ const h=D.t[i].sh; return [{lab:'Lancer',v:HANDN[h]?h:null}]; },
+      dims:[
+        {k:'conf',label:'Association',v:(D,i)=>{ const c=hkClub(D.t[i]); return c.ab&&D.clubs[c.ab]?D.clubs[c.ab].conf:null; },name:(D,v)=>c2n(D,'conf:'+v,v)},
+        {k:'div',label:'Division',v:(D,i)=>{ const c=hkClub(D.t[i]); return c.ab&&D.clubs[c.ab]?D.clubs[c.ab].div:null; },name:(D,v)=>hkDiv(D,v)},
+        {k:'club',label:'Club',v:(D,i)=>hkClub(D.t[i]).ab,name:(D,c)=>c+' · '+(D.clubs[c]?D.clubs[c].name:'')},
+        {k:'nat',label:'Nationalité',v:(D,i)=>D.t[i].nat||null,name:(D,v)=>c2n(D,'nat:'+v,v)},
+        {k:'hand',label:'Lancer',v:(D,i)=>HANDN[D.t[i].sh]?D.t[i].sh:null,name:(D,v)=>HANDN[v]||v},
+        {k:'coh',label:'Cohorte (repêchage)',v:(D,i)=>D.t[i].dy==null?null:String(D.t[i].dy),name:(D,v)=>v}]},
+    mlb:{ tree:['lg','team'],
+      hand:(D,i)=>{ const o=c2of(D,i); return [{lab:'Frappe',v:(o.bats||[]).find(x=>HANDN[x])||null},{lab:'Lance',v:(o.throws||[]).find(x=>HANDN[x])||null}]; },
+      dims:[
+        {k:'lg',label:'Ligue',v:(D,i)=>c2of(D,i).lg||[],name:(D,v)=>v},
+        {k:'team',label:'Équipe',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
+        {k:'cty',label:'Pays',v:(D,i)=>c2of(D,i).cty||[],name:(D,v)=>v},
+        {k:'bats',label:'Frappe',v:(D,i)=>(c2of(D,i).bats||[]).filter(x=>HANDN[x]),name:(D,v)=>HANDN[v]||v},
+        {k:'throws',label:'Lance',v:(D,i)=>(c2of(D,i).throws||[]).filter(x=>HANDN[x]),name:(D,v)=>HANDN[v]||v}]},
+    nfl:{ tree:['team'],
+      hand:()=>[{lab:'Main',v:null}],
+      dims:[
+        {k:'team',label:'Équipe',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
+        {k:'pg',label:'Groupe de postes',v:(D,i)=>c2of(D,i).pg||[],name:(D,v)=>v}]},
+    football:{ tree:[], hand:()=>[], dims:[] } };
+  /* la main en toutes lettres, sur chaque entrée de joueur : « Gauche » / « Droite » (ou Ambidextre), [INCOMPLET] si la source ne l'a pas */
+  function handHtml(c,D,i){ const h=(SEL[c.id]||SEL.football).hand(D,i); if(!h.length) return '';
+    return h.map(x=>'<span class="um-hand" data-hand="'+(x.v||'')+'">'+esc(x.lab)+' : '+(x.v?'<b>'+HANDN[x.v]+'</b>':'<span class="inc">[INCOMPLET]</span>')+'</span>').join(' '); }
   /* état propre à chaque étage (un alignement par sport) */
   const ST={};
   function st(c){ if(!ST[c.id]){ const S=[]; c.slots.forEach(p=>{ for(let k=1;k<=p[3];k++) S.push({pos:p[0],n:k,idx:null}); });
-    ST[c.id]={SLOTS:S,armed:-1,sealed:null,msg:'',q:'',F:{name:''},prevPicked:new Set()}; } return ST[c.id]; }
+    ST[c.id]={SLOTS:S,armed:-1,sealed:null,msg:'',q:'',F:{name:''},prevPicked:new Set(),
+      inc:new Set(c.slots.map(p=>p[0]).concat(['_autre'])),SF:{},open:new Set()}; } return ST[c.id]; } /* v21.70 : tous les postes inclus d'office */
   let busy=false, rolled=false; /* rolled : fenêtre enroulée par son bouton rond (v21.53 : le nom n'enroule ni ne déroule) */
   function sysId(){ try{ return window.__umAggSys?__umAggSys():''; }catch(e){ return ''; } }
   function cfg(){ const s=sysId(); return CFG.find(c=>c.floor(s))||null; }
@@ -157,12 +191,12 @@
     { const sl=S.SLOTS[S.armed], taken=assigned(S), m=matches(D,S.q).filter(i=>!taken.has(i));
       const pre=sl?m.filter(i=>fits(c,sl.pos,c.row(D,i))):[], rest=m.filter(i=>pre.indexOf(i)<0), by=(a,b)=>D.t[a].s.localeCompare(D.t[b].s), L=pre.sort(by).concat(rest.sort(by));
       if(!L.length) return '<span class="inc">Aucun joueur « '+esc(S.q)+' » sur cet étage (ou déjà placé).</span>';
-      return L.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(L.length>NSUG?'<span class="note">+'+(L.length-NSUG)+' autres : précisez le nom.</span>':''); }
+      return L.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' '+handHtml(c,D,i)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(L.length>NSUG?'<span class="note">+'+(L.length-NSUG)+' autres : précisez le nom.</span>':''); }
     const sl=S.SLOTS[S.armed]; if(!sl||!norm(S.q)) return '';
     const taken=assigned(S), m=matches(D,S.q), mine=m.filter(i=>fits(c,sl.pos,c.row(D,i))&&!taken.has(i)).sort((a,b)=>D.t[a].s.localeCompare(D.t[b].s));
     if(!mine.length){ const o=m.find(i=>!fits(c,sl.pos,c.row(D,i))); const ro=o!=null?c.row(D,o):null;
       return '<span class="inc">'+(ro?esc(ro.name)+' joue '+esc(ro.codes.map(c.codeName).join(' / ')||'—')+' ('+esc(ro.codes.join('/')||'—')+') : pas au poste '+sl.pos+'.':'Aucun '+esc(P(c,sl.pos)[2])+' de ce nom.')+'</span>'; }
-    return mine.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(mine.length>NSUG?'<span class="note">+'+(mine.length-NSUG)+' autres : précisez le nom.</span>':'');
+    return mine.slice(0,NSUG).map(i=>{ const r=c.row(D,i); return '<button type="button" class="um-roster-sug" data-i="'+i+'">'+esc(r.name)+' '+handHtml(c,D,i)+' <span>'+esc(r.short)+'</span></button>'; }).join('')+(mine.length>NSUG?'<span class="note">+'+(mine.length-NSUG)+' autres : précisez le nom.</span>':'');
   }
   /* v21.63.4 (Éric, voix, 12 déc 2026, 14 h 14) : le nom tapé allume l'objet (et ses Classe 2) puis le place à sa place ;
      plusieurs objets : les suggestions, rien n'est placé ; aucun : un avis, rien n'est placé. */
@@ -187,7 +221,7 @@
     const vals=v=>Array.isArray(v)?v:v==null?[]:[v];
     const ok=(r,skip)=>c.filters.every(f=>f.k===skip||!S.F[f.k]||vals(r.f[f.k]).indexOf(S.F[f.k])>=0);
     const opts=c.filters.map(f=>{ const base=f.dep?all.filter(r=>!S.F[f.dep]||vals(r.f[f.dep]).indexOf(S.F[f.dep])>=0):all;
-      const vs=[...new Set([].concat(...base.map(r=>vals(r.f[f.k]))).filter(Boolean))].sort(); if(S.F[f.k]&&vs.indexOf(S.F[f.k])<0) S.F[f.k]=''; return vs; });
+      const vs=[...new Set([].concat(...base.map(r=>vals(r.f[f.k]))).filter(Boolean))].sort(); if(S.F[f.k]&&vs.indexOf(S.F[f.k])<0) vs.push(S.F[f.k]); return vs; }); /* v21.70 : intersection — le choix reste (0 joueur) au lieu d'être effacé */
     const L=all.filter(r=>!taken.has(r.i)&&ok(r)).sort((a,b)=>nm(a).localeCompare(nm(b)));
     const nNo=all.filter(r=>r.noTeam).length;
     const opt=(v,lab,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(lab)+'</option>';
@@ -197,9 +231,49 @@
       +'<div id="um-roster-sug">'+sugHtml(c,D,S)+'</div>'
       +'<div class="flt">'+c.filters.map((f,k)=>'<label>'+esc(f.label)+' <select id="um-roster-f-'+f.k+'">'+opt('',f.all,S.F[f.k]||'')+opts[k].map(v=>opt(v,f.name(D,v),S.F[f.k]||'')).join('')+'</select></label>').join('')+'</div>'
       +'<div class="note">'+L.length+' joueur(s) disponible(s) sur '+all.length+' ('+esc(c.field)+' = '+esc(p[4].join(', '))+'). '+c.fnote+(nNo?' <span class="inc">'+nNo+' sans club [INCOMPLET]</span>':'')+' Un clic sur un joueur ici, ou un double clic sur son objet dans la galaxie, le place ; un nom tapé aussi.</div>'
-      +'<div class="lst">'+(L.length?L.map(r=>'<button type="button" class="um-roster-pl" data-i="'+r.i+'"><b>'+esc(nm(r))+'</b> <span>'+esc(r.info)+'</span></button>').join(''):'<span class="inc">Aucun joueur pour ces filtres.</span>')+'</div>'
+      +'<div class="lst">'+(L.length?L.map(r=>'<button type="button" class="um-roster-pl" data-i="'+r.i+'"><b>'+esc(nm(r))+'</b> '+handHtml(c,D,r.i)+' <span>'+esc(r.info)+'</span></button>').join(''):'<span class="inc">Aucun joueur pour ces filtres.</span>')+'</div>'
       +'</div>';
   }
+  /* ---------- v21.70 : la sélection (fente gauche) et son déroulé (fente droite) ---------- */
+  const RC=new WeakMap();
+  function selRows(c,D){ let m=RC.get(D); if(m&&m.id===c.id) return m.rows; const sc=SEL[c.id]||SEL.football;
+    const rows=c.noPlayers?[]:D.t.map((t,i)=>{ const r=c.row(D,i), v={}; sc.dims.forEach(d=>{ v[d.k]=arr(d.v(D,i)).filter(x=>x!=null&&x!==''); });
+      const pos=c.slots.filter(p=>fits(c,p[0],r)).map(p=>p[0]); return {i,r,v,pos:pos.length?pos:['_autre']}; });
+    RC.set(D,{id:c.id,rows}); return rows; }
+  /* un joueur passe si l'un de ses postes est inclus (union dans la dimension poste) ET s'il porte la valeur choisie de chaque autre dimension (intersection) */
+  function selPass(S,sc,x,skip){ if(skip!=='pos'&&!x.pos.some(p=>S.inc.has(p))) return false;
+    return sc.dims.every(d=>d.k===skip||!S.SF[d.k]||x.v[d.k].indexOf(S.SF[d.k])>=0); }
+  function selList(c,D,S){ const sc=SEL[c.id]||SEL.football; return selRows(c,D).filter(x=>selPass(S,sc,x)); }
+  function selHtml(c,D,S){ const sc=SEL[c.id]||SEL.football, rows=selRows(c,D), L=rows.filter(x=>selPass(S,sc,x));
+    const other=rows.some(x=>x.pos[0]==='_autre');
+    let h='<div class="um-v70-h">Sélection</div>';
+    h+='<div class="um-v70-pos" role="group" aria-label="Postes inclus">'+c.slots.map(p=>'<label class="um-v70-pc"><input type="checkbox" data-pos="'+p[0]+'"'+(S.inc.has(p[0])?' checked':'')+'> '+p[0]+'</label>').join('')
+      +(other?'<label class="um-v70-pc" title="Postes de la source hors gabarit"><input type="checkbox" data-pos="_autre"'+(S.inc.has('_autre')?' checked':'')+'> autres</label>':'')+'</div>';
+    sc.dims.forEach(d=>{ const base=rows.filter(x=>selPass(S,sc,x,d.k)); let vs=[...new Set([].concat(...base.map(x=>x.v[d.k])))].sort();
+      if(S.SF[d.k]&&vs.indexOf(S.SF[d.k])<0) vs.push(S.SF[d.k]);
+      const cnt=v=>base.filter(x=>x.v[d.k].indexOf(v)>=0).length, nIn=base.filter(x=>!x.v[d.k].length).length;
+      h+='<label class="um-v70-f">'+esc(d.label)+' <select data-dim="'+d.k+'" id="um-v70-f-'+d.k+'"><option value="">Tous ('+base.length+')</option>'
+        +vs.map(v=>'<option value="'+esc(v)+'"'+(S.SF[d.k]===v?' selected':'')+'>'+esc(d.name(D,v))+' ('+cnt(v)+')</option>').join('')+'</select>'
+        +(nIn?'<span class="inc">'+nIn+' [INCOMPLET]</span>':'')+'</label>'; });
+    const any=Object.keys(S.SF).some(k=>S.SF[k])||c.slots.some(p=>!S.inc.has(p[0]))||(other&&!S.inc.has('_autre'));
+    h+='<div class="note" id="um-v70-count" data-n="'+L.length+'" data-total="'+rows.length+'">'+L.length+' / '+rows.length+' joueur(s) inclus</div>';
+    h+='<button type="button" id="um-v70-clear"'+(any?'':' disabled')+'>Tout réinclure</button>';
+    if(c.noPlayers) h+='<div class="inc">[INCOMPLET] '+esc(c.gap)+'</div>';
+    return h; }
+  function unrHtml(c,D,S){
+    if(S.armed>=0&&!S.sealed) return '<div class="um-v70-h">Déroulé · poste désigné</div>'+pool(c,D,S);
+    const sc=SEL[c.id]||SEL.football, L=selList(c,D,S);
+    let h='<div class="um-v70-h">Déroulé · '+L.length+' joueur(s)</div>';
+    if(c.noPlayers) return h+'<div class="inc">[INCOMPLET] '+esc(c.gap)+'</div>';
+    if(!L.length) return h+'<span class="inc">Aucun joueur pour ces filtres.</span>';
+    const dim=k=>sc.dims.find(d=>d.k===k);
+    const lvl=(rows,depth,path)=>{ const k=sc.tree[depth];
+      if(k==null){ return rows.slice().sort((a,b)=>nm(a.r).localeCompare(nm(b.r))).map(x=>'<button type="button" class="um-roster-pl um-v70-pl" data-i="'+x.i+'"><b>'+esc(nm(x.r))+'</b> '+handHtml(c,D,x.i)+' <span>'+esc(x.r.short)+'</span></button>').join(''); }
+      const g=new Map(); rows.forEach(x=>{ const vs=x.v[k].length?x.v[k]:['']; vs.forEach(v=>{ if(!g.has(v)) g.set(v,[]); g.get(v).push(x); }); });
+      const d=dim(k); return [...g.keys()].sort((a,b)=>(a===''?1:0)-(b===''?1:0)||String(d.name(D,a)).localeCompare(String(d.name(D,b)))).map(v=>{ const p=path+'/'+k+':'+v, op=S.open.has(p);
+        return '<div class="um-v70-g'+(op?' open':'')+'" data-path="'+esc(p)+'"><button type="button" class="um-v70-gh" aria-expanded="'+op+'">'+(op?'▾ ':'▸ ')+(v===''?'<span class="inc">[INCOMPLET]</span>':esc(d.name(D,v)))+' <span class="n">'+g.get(v).length+'</span></button>'
+          +(op?'<div class="um-v70-in">'+lvl(g.get(v),depth+1,p)+'</div>':'')+'</div>'; }).join(''); }; /* v21.70 : bouton + div (pas de <summary> : le style du Hub) */
+    return h+'<div class="um-v70-tree">'+lvl(L,0,'')+'</div>'; }
   function render(){
     const box=place(); if(!box) return;
     const c=cfg(); box.style.display=c?'':'none'; if(!c){ box.dataset.sport=''; return; }
@@ -212,14 +286,17 @@
       +'<div class="b"'+(rolled?' hidden':'')+'>';
     h+='<div class="note"><span class="inc">[INCOMPLET]</span> '+esc(c.tpl)+'</div>';
     if(c.noPlayers) h+='<div class="note"><span class="inc">[INCOMPLET]</span> '+esc(c.gap)+'</div>';
+    h+='<div class="um-v70-tpl" id="um-v70-tpl">'; /* v21.70 : le gabarit à remplir, en tête, tous postes compris */
     c.slots.forEach(p=>{ const o=openCount(S,p[0]);
       h+='<div class="pos" data-pos="'+p[0]+'"><div class="um-roster-ph">'+esc(p[1])+' ('+p[0]+') · <b class="um-roster-n" data-pos="'+p[0]+'">'+o+'</b> ouvert(s) / '+p[3]+'</div><div class="sl">';
       S.SLOTS.forEach((x,k)=>{ if(x.pos!==p[0]) return; const r=x.idx!=null?c.row(D,x.idx):null;
         h+='<button type="button" class="um-roster-slot'+(r?' f':'')+'" data-k="'+k+'" aria-pressed="'+(k===S.armed)+'"'+(S.sealed?' disabled':'')+'>'+p[0]+x.n+' · '+(r?'✓ '+esc(nm(r)):'ouvert')+'</button>'; });
       h+='</div>';
-      if(S.armed>=0&&!S.sealed&&S.SLOTS[S.armed].pos===p[0]) h+=pool(c,D,S); /* la liste s'ouvre dans la fenêtre, sous le poste désigné */
+      /* v21.70 : la liste du poste désigné s'ouvre dans la fente de droite (déroulé), plus sous le poste */
       h+='</div>'; });
+    h+='</div>'; /* fin du gabarit */
     if(S.armed<0&&!S.sealed&&!full&&!c.noPlayers) h+='<div id="um-roster-typ"><label class="typ">Nom du joueur <input type="search" id="um-roster-q" autocomplete="off" spellcheck="false" placeholder="Tapez un nom : il va à sa place" value="'+esc(S.q)+'"></label><div id="um-roster-sug">'+sugHtml(c,D,S)+'</div></div>'; /* v21.63.4 : la saisie reste offerte sans poste désigné */
+    h+='<div class="um-v70-pair" id="um-v70-pair"><div class="um-v70-slot" id="um-v70-sel">'+selHtml(c,D,S)+'</div><div class="um-v70-slot" id="um-v70-unr">'+unrHtml(c,D,S)+'</div></div>';
     if(S.msg) h+='<div id="um-roster-msg">'+esc(S.msg)+'</div>';
     if(S.sealed) h+='<div id="um-roster-sealed">Scellée : ✦ '+esc(S.sealed.name)+' — Classe 2 du système '+esc(c.title)+' ('+S.sealed.n+' membres). Voir « Mes créations · Classe 2 ».</div>';
     else h+='<div class="acc"><input type="text" id="um-roster-name" maxlength="60" placeholder="Nom de l\u2019équipe" value="'+esc(S.F.name||'')+'"><button type="button" id="um-roster-accept"'+(full&&(S.F.name||'').trim()?'':' disabled')+'>Accepter · sceller l\u2019équipe</button></div>'
@@ -233,12 +310,19 @@
     let d=$('um-roster');
     if(!d){ d=document.createElement('div'); d.id='um-roster'; d.className='um-u-row';
       d.addEventListener('click',e=>{
+        { const sm=e.target.closest('.um-v70-g>.um-v70-gh'); if(sm){ e.preventDefault(); const c=cfg(); if(!c) return; const S=st(c), pth=sm.parentNode.dataset.path; /* v21.70 : un clic sur le nom ouvre / ferme le sous-groupe */
+          if(S.open.has(pth)) S.open.delete(pth); else S.open.add(pth); render(); return; } }
         if(e.target.closest('#um-roster-unroll')){ e.preventDefault(); e.stopPropagation(); rolled=!rolled; render(); return; } /* le bouton rond déroule / enroule */
         const s=e.target.closest('.um-roster-slot'); if(s){ arm(+s.dataset.k); return; }
         const pl=e.target.closest('.um-roster-pl,.um-roster-sug'); if(pl){ choose(+pl.dataset.i,pl.classList.contains('um-roster-sug')?'type':'list'); return; }
         if(e.target.closest('#um-roster-accept')) accept();
+        if(e.target.closest('#um-v70-clear')){ const c=cfg(); if(!c) return; const S=st(c); S.SF={}; S.inc=new Set(c.slots.map(p=>p[0]).concat(['_autre'])); render(); }
       },KEEP);
-      d.addEventListener('change',e=>{ const t=e.target, c=cfg(); if(!c||!t.id||t.id.indexOf('um-roster-f-')!==0) return; st(c).F[t.id.slice(12)]=t.value; render(); },KEEP);
+      d.addEventListener('change',e=>{ const t=e.target, c=cfg(); if(!c) return;
+        if(t.dataset&&t.dataset.dim){ st(c).SF[t.dataset.dim]=t.value; render(); return; } /* v21.70 : un filtre de plus resserre ce qui est déjà resserré */
+        if(t.dataset&&t.dataset.pos&&t.type==='checkbox'){ const S=st(c); if(t.checked) S.inc.add(t.dataset.pos); else S.inc.delete(t.dataset.pos); render(); return; }
+        if(!t.id||t.id.indexOf('um-roster-f-')!==0) return; st(c).F[t.id.slice(12)]=t.value; render(); },KEEP);
+
       d.addEventListener('input',e=>{ const c=cfg(); if(!c) return; const S=st(c);
         if(e.target.id==='um-roster-name'){ S.F.name=e.target.value; const b=$('um-roster-accept'); if(b) b.disabled=!(openCount(S)===0&&S.F.name.trim()); }
         else if(e.target.id==='um-roster-q'){ S.q=e.target.value; const D=data(), sg=$('um-roster-sug'); if(D&&sg) sg.innerHTML=sugHtml(c,D,S); if(D) typed(true); } /* v21.63.4 : nom complet et unique → placé */
@@ -281,7 +365,14 @@
     accepts:(code,i)=>{ const c=cfg(), D=data(); return !!(c&&D&&D.t[i]&&fits(c,code,c.row(D,i))); },
     source:()=>{ const c=cfg(); return c?c.tpl:''; },
     place:i=>placeAt(i,'scene'), eligible:()=>{ const c=cfg(), D=data(); if(!c||!D) return []; const S=st(c); return eligible(c,D,S,S.armed); },
-    type:q=>{ const c=cfg(); if(!c) return false; st(c).q=q; return typed(); }, msg:()=>{ const c=cfg(); return c?st(c).msg:''; }};
+    type:q=>{ const c=cfg(); if(!c) return false; st(c).q=q; return typed(); }, msg:()=>{ const c=cfg(); return c?st(c).msg:''; },
+    /* v21.70 : la sélection (postes inclus, filtres empilés) et ce qu'elle retient */
+    sel:()=>{ const c=cfg(), D=data(); if(!c||!D) return null; const S=st(c), sc=SEL[c.id]||SEL.football;
+      return {inc:[...S.inc],all:c.slots.map(p=>p[0]),dims:sc.dims.map(d=>d.k),tree:sc.tree.slice(),f:Object.assign({},S.SF),ids:selList(c,D,S).map(x=>x.i),total:selRows(c,D).length}; },
+    selVals:(i)=>{ const c=cfg(), D=data(); if(!c||!D) return null; const x=selRows(c,D).find(y=>y.i===i); return x?{v:x.v,pos:x.pos}:null; },
+    setF:(k,v)=>{ const c=cfg(); if(!c) return false; st(c).SF[k]=v||''; render(); return true; },
+    setPos:(p,on)=>{ const c=cfg(); if(!c) return false; const S=st(c); if(on) S.inc.add(p); else S.inc.delete(p); render(); return true; },
+    clearSel:()=>{ const c=cfg(); if(!c) return false; const S=st(c); S.SF={}; S.inc=new Set(c.slots.map(p=>p[0]).concat(['_autre'])); render(); return true; }};
   /* style du Hub : boutons, champs et listes gardent le relief de hub-v2151-design.css ; ici, seulement la mise en page et les variables --d-* */
   const css=document.createElement('style'); css.id='um-roster-css';
   css.textContent='#um-c2-pin #um-roster{flex:0 0 auto;background:#0a1019;padding-top:3px;gap:8px}#um-roster>.um-u-h{flex:1 1 0;min-width:0}'
@@ -298,7 +389,18 @@
     +'#um-roster-pool :is(.um-roster-pl,.um-roster-sug) span{color:var(--d-edge,#8FA3C2);font-weight:500}'
     +'#um-roster .acc{display:flex;gap:6px;flex-wrap:wrap}#um-roster-name{flex:1 1 140px}#um-roster-accept:disabled{opacity:.45;cursor:not-allowed}'
     +'#um-roster-typ .typ{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--d-edge,#8FA3C2)}#um-roster-typ{display:flex;flex-direction:column;gap:3px}'
-    +'#um-roster-msg{color:var(--d-gedge,#FFE9A8)}#um-roster-sealed{color:var(--d-g1,#F6DD94);font-weight:600}';
+    +'#um-roster-msg{color:var(--d-gedge,#FFE9A8)}#um-roster-sealed{color:var(--d-g1,#F6DD94);font-weight:600}'
+    /* v21.70 : gabarit compact en tête ; deux fentes côte à côte (sélection | déroulé) ; la main en toutes lettres */
+    +'#um-roster .um-v70-tpl{display:flex;flex-wrap:wrap;gap:4px 10px}#um-roster .um-v70-tpl>.pos{flex:0 1 auto}'
+    +'#um-roster .um-v70-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:start}'
+    +'#um-roster .um-v70-slot{border:1px solid var(--d-edge,#8FA3C2);border-radius:var(--d-r,10px);padding:5px;min-width:0;display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}'
+    +'#um-roster .um-v70-h{font:700 12px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
+    +'#um-roster .um-v70-pos{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px}#um-roster .um-v70-f{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--d-edge,#8FA3C2)}'
+    +'#um-roster .um-v70-f select{max-width:100%;width:100%}#um-roster #um-roster-pool{margin-top:0}#um-roster #um-roster-pool .lst{max-height:300px}'
+    +'#um-roster .um-v70-gh{justify-content:flex-start!important;text-align:left;width:100%;cursor:pointer}#um-roster .um-v70-g .n{color:var(--d-edge,#8FA3C2);font-size:12px}'
+    +'#um-roster .um-v70-in{display:flex;flex-direction:column;gap:3px;padding-left:10px}'
+    +'#um-roster .um-v70-pl{justify-content:flex-start!important;text-align:left;flex-wrap:wrap}'
+    +'#um-roster .um-hand{font-size:12px;color:#c9d6e6;white-space:nowrap}#um-roster .um-hand b{color:#ffe9a8}';
   document.head.appendChild(css);
   /* la fenêtre suit le niveau affiché (même cadence que #um-u-mine) */
   let last='';

@@ -22,7 +22,7 @@ for(const uni of ['finance','art','sante','sport','travel']){
  const same=(s,m)=>ok(s.c2.every(x=>x.vol===x.lit),tag+' '+m+': volume and lighting from the same state (every shown Class 2: volume ⇔ selected)');
  let s=await st([]);
  ok(s.c2.every(x=>!x.vol)&&s.c2.every(x=>x.dim===1),tag+' before any selection: no Class 2 volume, nothing dimmed');
- await p.click('#um-u-c2 .um-pick>button[data-c2="'+a+'"]');await p.waitForTimeout(1500);
+ await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+a+'"]');await p.waitForTimeout(1500);
  s=await st([a]);const A=s.c2.find(x=>x.i===a),others=s.c2.filter(x=>x.i!==a);
  ok(!!A&&A.vol&&A.dim===1,tag+' the selected Class 2 shows its volume and is not dimmed ('+JSON.stringify(A)+')');
  ok(s.c1in.every(d=>d===1),tag+' its Class 1 members stay fully lit ('+s.c1in.length+')');
@@ -35,16 +35,16 @@ for(const uni of ['finance','art','sante','sport','travel']){
  ok(A2&&A2.vol&&A2.dim===1&&(before==null||after<before),tag+' « Hors sélection − » dims the rest further ('+before+' → '+after+'); the selection keeps its volume, fully lit');
  await p.evaluate(()=>{window.__umRestI(1.25);window.__umRestI(1.25)});await p.waitForTimeout(300);
  if(c!=null){
-  await p.click('#um-u-c2 .um-pick>button[data-c2="'+c+'"]');await p.waitForTimeout(1500);
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+c+'"]');await p.waitForTimeout(1500);
   s=await st([a,c]);const sa=s.c2.find(x=>x.i===a),sc=s.c2.find(x=>x.i===c);
   ok(sa&&sc&&sa.vol&&sc.vol&&sa.dim===1&&sc.dim===1,tag+' two Class 2 selected: both show their volume, both fully lit (not only the last observed)');
   same(s,'two selected');
-  await p.click('#um-u-c2 .um-pick>button[data-c2="'+c+'"]');await p.waitForTimeout(1200);
+  await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+c+'"]');await p.waitForTimeout(1200);
   s=await st([a]);const ra=s.c2.find(x=>x.i===a),rc=s.c2.find(x=>x.i===c);
   ok(ra&&ra.vol&&ra.dim===1&&rc&&!rc.vol&&rc.dim<1,tag+' the second released: it loses its volume and dims together; the first keeps both');
   same(s,'second released');
  }
- await p.click('#um-u-c2 .um-pick>button[data-c2="'+a+'"]');await p.waitForTimeout(1500);
+ await p.evaluate(()=>window.__umV70&&window.__umV70.c2Open(true));await p.click('#um-u-c2 .um-pick>button[data-c2="'+a+'"]');await p.waitForTimeout(1500);
  s=await st([]);
  ok(s.pick.length===0&&s.c2.every(x=>!x.vol)&&s.c2.every(x=>x.dim===1)&&s.c1out.concat(s.c1in).every(d=>d===1),tag+' everything released: no volume left and nothing dimmed (both removed together)');
  ok(errs.length===0,tag+' no page error '+(errs[0]||''));
