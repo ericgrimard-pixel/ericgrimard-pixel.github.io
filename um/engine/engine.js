@@ -2952,6 +2952,8 @@ function hitInfo(e){
   const onC4=ray.intersectObjects(vis,false).some(h=>h.object.userData.ref&&h.object.userData.ref.kind===4);
   return {ref,top,onC4,t:performance.now()};
 }
+/* v21.79 : lecture seule, rien ne change : vrai si le point n’est ni sur un objet ni sur l’objet central (le fond de la galaxie). Lu par hub-v2179.js. */
+window.__umBgAt=function(e){try{return !pickAt(e)&&!class4OnTop(e)}catch(er){return false}};
 /* The first click of a pair focuses and the camera starts to fly, so the pair is read where the first click landed. */
 let FIRST=null;
 function umAct(cmd){
