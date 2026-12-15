@@ -113,7 +113,9 @@
   function render(L,R,X){return (X||'')+'<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
   function enc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
   /* v21.72: the card grows with its content; the corners keep the size they had on the 460 × 196 card (percent → px), so no text falls outside the boards */
-  function rad(v){var h=String(v).split('/'),x=h[0].trim().split(/\s+/),y=(h[1]||h[0]).trim().split(/\s+/);var px=function(a,full){return /%$/.test(a)?Math.round(parseFloat(a)/100*full)+'px':a};
+  /* v21.73: the card is back to 460 × 196 (Éric, 14 déc. 19 h 33); corners return to percent so they shrink with the card on a phone, as in v21.71 */
+  function rad(v){return v}
+  function radPx(v){var h=String(v).split('/'),x=h[0].trim().split(/\s+/),y=(h[1]||h[0]).trim().split(/\s+/);var px=function(a,full){return /%$/.test(a)?Math.round(parseFloat(a)/100*full)+'px':a};
     return x.map(function(a){return px(a,460)}).join(' ')+' / '+y.map(function(a){return px(a,196)}).join(' ')}
   function css(){var o=[];Object.keys(T).forEach(function(k){var t=T[k];if(t.base)return;var s='#tip.um-card[data-terrain="'+k+'"]',z=t.zones;
       /* v21.72 (Éric, voix, 14 déc. 2026): transparent frame (the lines only; t.bg stays in the registry, unpainted) ; seul le tableau noir de Finance (t.paint) peint son fond translucide (Éric, 14 déc. 17 h 11) ; the halves sit in the flow */

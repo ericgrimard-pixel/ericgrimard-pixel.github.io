@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.74">
+<meta name="um-build" content="v21.75">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -252,7 +252,7 @@ body.um-vue #tip.um-card[data-um-float][style*="display: block"]{display:block!i
 /* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 30): the frame IS the hover window, and it is transparent. No inner box (the small rink drawn inside
    the card is gone, its position stays in the text line), no half that scrolls on its own: the two halves sit directly on the full frame, in the
    flow, and the window takes the height of its content (zero internal scrolling, nothing clipped). The terrain lines stay; the fill goes. */
-#tip.um-card{position:fixed;width:680px;max-width:calc(100vw - 8px);border-radius:64px/65px;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 85' preserveAspectRatio='none'><line x1='100' y1='0' x2='100' y2='85' stroke='%23d3333f' stroke-width='1.6' stroke-opacity='.85'/><line x1='75' y1='0' x2='75' y2='85' stroke='%232f6fd6' stroke-width='1.8' stroke-opacity='.85'/><line x1='125' y1='0' x2='125' y2='85' stroke='%232f6fd6' stroke-width='1.8' stroke-opacity='.85'/><line x1='11' y1='3' x2='11' y2='82' stroke='%23d3333f' stroke-width='.7' stroke-opacity='.8'/><line x1='189' y1='3' x2='189' y2='82' stroke='%23d3333f' stroke-width='.7' stroke-opacity='.8'/><path d='M11 36.5a6 6 0 0 1 0 12z' fill='%232f6fd6' fill-opacity='.28' stroke='%23d3333f' stroke-width='.5'/><path d='M189 36.5a6 6 0 0 0 0 12z' fill='%232f6fd6' fill-opacity='.28' stroke='%23d3333f' stroke-width='.5'/><circle cx='100' cy='42.5' r='11' fill='none' stroke='%232f6fd6' stroke-width='.6' stroke-opacity='.6'/><circle cx='100' cy='42.5' r='1.2' fill='%232f6fd6'/><circle cx='31' cy='22' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='31' cy='63' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='169' cy='22' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='169' cy='63' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/></svg>") center/100% 100% no-repeat;text-shadow:0 1px 2px #000,0 0 3px #000}
+#tip.um-card{position:fixed;width:680px;max-width:calc(100vw - 8px);border-radius:14%/33%;height:auto!important;max-height:none!important;overflow:visible!important;padding:14px 0;background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 85' preserveAspectRatio='none'><line x1='100' y1='0' x2='100' y2='85' stroke='%23d3333f' stroke-width='1.6' stroke-opacity='.85'/><line x1='75' y1='0' x2='75' y2='85' stroke='%232f6fd6' stroke-width='1.8' stroke-opacity='.85'/><line x1='125' y1='0' x2='125' y2='85' stroke='%232f6fd6' stroke-width='1.8' stroke-opacity='.85'/><line x1='11' y1='3' x2='11' y2='82' stroke='%23d3333f' stroke-width='.7' stroke-opacity='.8'/><line x1='189' y1='3' x2='189' y2='82' stroke='%23d3333f' stroke-width='.7' stroke-opacity='.8'/><path d='M11 36.5a6 6 0 0 1 0 12z' fill='%232f6fd6' fill-opacity='.28' stroke='%23d3333f' stroke-width='.5'/><path d='M189 36.5a6 6 0 0 0 0 12z' fill='%232f6fd6' fill-opacity='.28' stroke='%23d3333f' stroke-width='.5'/><circle cx='100' cy='42.5' r='11' fill='none' stroke='%232f6fd6' stroke-width='.6' stroke-opacity='.6'/><circle cx='100' cy='42.5' r='1.2' fill='%232f6fd6'/><circle cx='31' cy='22' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='31' cy='63' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='169' cy='22' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/><circle cx='169' cy='63' r='11' fill='none' stroke='%23d3333f' stroke-width='.4' stroke-opacity='.35'/></svg>") center/100% 100% no-repeat;text-shadow:0 1px 2px #000,0 0 3px #000}
 #tip.um-card .cm.cfull{max-height:calc(100vh - 300px);overflow:auto;overscroll-behavior:contain} /* v21.72: only the explicitly unrolled full member list (▸, can run to thousands of names) keeps its own scroll, so the card stays inside the window */
 #tip.um-card:not([data-terrain="rink"]){background:none;border-color:#9fb3c8;border-radius:28px/27px}
 #tip.um-card .crk-l,#tip.um-card .crk-r{position:static;display:inline-block;vertical-align:top;overflow:visible;top:auto;bottom:auto;left:auto;right:auto}
@@ -642,7 +642,7 @@ body.um-menu #right #hub-nav [data-down="nhl"]{display:inline-block!important;ma
 <script src="seed/seed-adapter.js?v=21.09"></script>
 <script src="seed/c4-ghost-motion.js?v=21.20"></script>
 <script src="seed/model-panel.js?v=21.09"></script>
-<script src="engine/terrain.js?v=21.72"></script> <!-- v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the « terrain » template of the hover card -->
+<script src="engine/terrain.js?v=21.75"></script> <!-- v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the « terrain » template of the hover card -->
 <script src="engine/engine.js?v=21.73"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
 <script src="engine/hub-nav.js?v=21.74"></script>
@@ -659,7 +659,7 @@ body.um-menu #right #hub-nav [data-down="nhl"]{display:inline-block!important;ma
 <script src="engine/hub-v2145.js?v=21.45"></script>
 <script src="engine/bazaar-build.js?v=21.25"></script>
 <script src="engine/hub-roster.js?v=21.70"></script>
-<script src="engine/hub-v2170.js?v=21.73"></script>
+<script src="engine/hub-v2170.js?v=21.75"></script>
 <script src="engine/hub-v2172-c2.js?v=21.72"></script>
 <script src="engine/hub-portfolio.js?v=21.63.4"></script>
 <script src="engine/hub-interaction.js?v=21.72"></script>

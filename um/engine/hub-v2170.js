@@ -44,7 +44,7 @@
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
       b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
     const sig=slots().map(x=>x[0]).join(','); if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; }
-    if(b.parentNode!==right||right.firstElementChild!==b) right.insertBefore(b,right.firstChild); /* v21.73: back at the head of the right column, as in v21.71 */
+    if(b.parentNode!==right) right.insertBefore(b,right.firstChild); /* v21.73: in the right column; its place at the head is held by CSS order (no tug of war with the scripts that reorder the column) */
     b.classList.toggle('um-v72-open',ctxOpen); const h=$('um-v72-ctxh'); if(h) h.setAttribute('aria-expanded',String(ctxOpen));
     return b; }
   function paintCtx(){ const b=ctxBox(); if(!b) return;
@@ -107,6 +107,7 @@
     cur:()=>({src:cur.src,ref:cur.ref,set:cur.set.map(c=>c.idx)}), update:()=>update(true), c2Open:v=>{ if(v!=null){ c2Open=!!v; quiet(); } return c2Open; }, ctxOpen:v=>{ if(v!=null){ ctxOpen=!!v; ctxBox(); } return ctxOpen; }};
   const css=document.createElement('style'); css.id='um-v70-css';
   css.textContent='@layer hubdesign{'
+    +'#right>#um-v70-ctx{order:-1000!important}' /* v21.73.1 (Éric, 14 déc. 19 h 50): the Contexte panel stays first in the right column, whatever else reorders it */
     +'#right #um-v70-ctx{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:4px!important;border:1px solid #e8c872!important;border-radius:8px!important;background:#0a1019!important;padding:5px 6px!important;margin:4px 0!important}'
     +'#right #um-v70-ctx>.um-u-h,#um-c2-pin #um-v70-c2row>.um-u-h{flex:0 0 auto!important}'
     +'#right #um-v70-ctx .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px}'

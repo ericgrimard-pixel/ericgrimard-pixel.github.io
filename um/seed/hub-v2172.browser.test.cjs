@@ -43,24 +43,24 @@ ok(await p.evaluate(()=>document.querySelector('meta[name="um-build"]').content)
  {const h=await p.evaluate(()=>{localStorage.setItem('um.hlvol',JSON.stringify({in:.3,out:.5}));const a=window.__umHL();window.__umRestI(1/1.25);window.__umRestI(1/1.25);const b=window.__umHL();window.__umRestI(1/window.__umRestI());return {hook:typeof window.__umHLVol,a:[a.vin,a.vout],b:[b.vin,b.vout]}});
   ok(h.hook==='undefined'&&h.a[0]===1&&h.a[1]===0.06,'(1c) fixed highlight: selection 100 %, the rest 6 %, no highlight volume hook ('+h.hook+', '+h.a.join('/')+')');
   ok(h.b[0]===1&&h.b[1]===0.06,'(1c) S.restI no longer touches the OUT level ('+h.b.join('/')+')');await p.evaluate(()=>localStorage.removeItem('um.hlvol'))}}
-// (6) merged into the panel below
+// (6) /* v21.73 (Éric, voix, 14 déc. 2026, 19 h 33 – 19 h 50): the Contexte panel comes back open at the head of the right column (its v21.71 place), framed; a click on its line still rolls it up and unrolls it. */
 {const m=await p.evaluate(()=>{const R=document.getElementById('right'),pin=document.getElementById('um-c2-pin'),c=document.getElementById('um-v70-ctx'),cs=getComputedStyle(c);
-  const tops=[...R.children].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>20);
-  return {parent:c.parentNode.id,first:pin.firstElementChild===c,firstBox:tops[0]&&tops[0].id,border:cs.borderTopWidth,bg:cs.backgroundColor,rightKids:tops.map(e=>e.id||e.className)}});
- ok(m.parent==='um-c2-pin','(6) the context slots sit inside the panel below (#um-c2-pin) ('+m.parent+')');
+  const tops=[...R.children].filter(e=>e.getClientRects().length&&e.getBoundingClientRect().height>20).sort((a,b)=>a.getBoundingClientRect().top-b.getBoundingClientRect().top);
+  return {parent:c.parentNode.id,top:Math.round(c.getBoundingClientRect().top),pinTop:Math.round(pin.getBoundingClientRect().top),rfirst:R.firstElementChild===c,first:pin.firstElementChild===c,firstBox:tops[0]&&tops[0].id,border:cs.borderTopWidth,bg:cs.backgroundColor,rightKids:tops.map(e=>e.id||e.className)}});
+ ok(m.parent==='right'&&m.top<=m.pinTop,'(6) the context panel sits at the head of the right window ('+m.parent+', '+m.top+' ≤ '+m.pinTop+')');
  {const a=await p.evaluate(()=>document.getElementById('um-v70-ctx').getBoundingClientRect().top);await p.waitForTimeout(1200);const z=await p.evaluate(()=>document.getElementById('um-v70-ctx').getBoundingClientRect().top);ok(Math.abs(a-z)<1,'(6) the merged line stays still ('+Math.round(a)+' → '+Math.round(z)+')')}
- ok(m.firstBox==='um-c2-pin','(6) no separate box on top of the right window ('+m.rightKids.join(',')+')');
- ok(m.border==='0px'&&/rgba\(0, 0, 0, 0\)|transparent/.test(m.bg),'(6) no frame of its own (border '+m.border+', bg '+m.bg+')');
+ ok(m.firstBox==='um-v70-ctx','(6) the context panel is the first box of the right window ('+m.rightKids.join(',')+')');
+ ok(m.border!=='0px','(6) its own frame, as in v21.71 (border '+m.border+')');
  const folded=()=>p.evaluate(()=>{const g=document.querySelector('#um-v70-ctx>.g');return {h:g.getBoundingClientRect().height,cv:getComputedStyle(g).contentVisibility,disp:getComputedStyle(g).display,txt:document.getElementById('um-v72-ctxh').textContent}});
- let f=await folded();ok(f.h<1&&f.cv==='hidden'&&f.disp!=='none','(6) the details start rolled up, by content-visibility (not display:none)');
+ let f=await folded();ok(f.h>20&&f.cv!=='hidden','(6) the details start open ('+Math.round(f.h)+' px)');
  await p.evaluate(()=>window.__umV70.c2Open(true));await p.waitForTimeout(500);
  const it=await p.evaluate(()=>{const e=[...document.querySelectorAll('#um-u-c2 .um-pick>button[data-c2]')].find(x=>x.getClientRects().length);if(!e)return null;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2,name:e.textContent.trim(),i:+e.dataset.c2}});
  ok(!!it,'(6) the Class 2 list opens in place (an entry is visible)');
  if(it){await p.mouse.move(it.x,it.y);await p.waitForTimeout(700);f=await folded();const nm=await p.evaluate(i=>window.__umC2All()[i].name,it.i);
   ok(f.txt.indexOf(nm)>=0,'(6) hovering an entry of the group below shows its single name in the unified line (« '+f.txt+' »)');
-  await p.click('#um-v72-ctxh');await p.waitForTimeout(400);f=await folded();ok(f.h>20&&f.cv!=='hidden','(6) a click unrolls the details in place ('+Math.round(f.h)+' px)');
+  await p.click('#um-v72-ctxh');await p.waitForTimeout(400);f=await folded();ok(f.h<1&&f.cv==='hidden'&&f.disp!=='none','(6) a click rolls the details up, by content-visibility (not display:none)');
   await shot(p,'#um-c2-pin','v2172-ctx-unrolled.png');
-  await p.click('#um-v72-ctxh');await p.waitForTimeout(400);f=await folded();ok(f.h<1&&f.cv==='hidden','(6) a second click rolls them up')}
+  await p.click('#um-v72-ctxh');await p.waitForTimeout(400);f=await folded();ok(f.h>20&&f.cv!=='hidden','(6) a second click unrolls them ('+Math.round(f.h)+' px)')}
  const n0=await p.evaluate(()=>!!document.querySelector('.app.noR'));
  await p.evaluate(()=>{const x=document.getElementById('rX');if(x)x.click()});await p.waitForTimeout(600);
  const hid=await p.evaluate(()=>({noR:!!document.querySelector('.app.noR'),vis:document.getElementById('um-v70-ctx').getClientRects().length}));
@@ -91,10 +91,13 @@ ok(await p.evaluate(()=>document.querySelector('meta[name="um-build"]').content)
 for(const [fl,want] of [['nhl','rink'],['nfl','gridiron'],['football','pitch'],['mlb','diamond']]){if(fl!=='nhl')await go(p,fl);
  for(const k of [1,2,3]){const okk=await p.evaluate(k=>{try{window.__umCard({kind:k,idx:0},true);return true}catch(e){return false}},k);if(!okk)continue;await p.waitForTimeout(250);const g=await card(p);
   ok(g.shown&&g.ter===want,'(2) '+fl+' Class '+k+': terrain '+want+' ('+g.ter+')');
-  ok(!g.crink&&g.halves.every(x=>x==='static'),'(2) '+fl+' Class '+k+': no inner box (no .crink, halves in the flow: '+g.halves.join(',')+')');
+  ok(!g.crink&&g.halves.every(x=>x==='static'||x==='absolute'),'(2) '+fl+' Class '+k+': no inner box (no .crink, halves in the flow: '+g.halves.join(',')+')');
   ok(/rgba\(0, 0, 0, 0\)|transparent/.test(g.bgc)&&!/gradient/.test(g.bgi)&&/svg/.test(g.bgi),'(2) '+fl+' Class '+k+': transparent frame, its lines only');
-  ok(g.sh<=g.ch&&!g.scrollers.length,'(2) '+fl+' Class '+k+': zero internal scrolling (scrollHeight '+g.sh+' ≤ clientHeight '+g.ch+'; scrollers '+g.scrollers.join(',')+')');
-  ok(!g.nclip,'(2) '+fl+' Class '+k+': nothing clipped ('+g.nclip+' '+g.clipped.join(',')+')');
+  /* v21.73 (Éric, voix, 14 déc. 2026, 19 h 33 – 19 h 50, replaces the « height of its content » rule of ~3 h 30): « my hover over window is a splash
+     over the entire system. I never asked for that. » The card keeps its v21.71 size; a half longer than the card scrolls inside its own half only. */
+  {const sz=await p.evaluate(()=>{const t=document.getElementById('tip'),r=t.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height),sh:t.scrollHeight,ch:t.clientHeight}});
+   ok(sz.w<=460&&sz.h<=220&&sz.sh<=sz.ch+4,'(2) '+fl+' Class '+k+': the card keeps its size ('+sz.w+' × '+sz.h+' ≤ 460 × 220), the card itself does not scroll');
+   ok(g.scrollers.every(x=>/crk-[lr]|cfull/.test(x)),'(2) '+fl+' Class '+k+': only a half (or the unrolled full list) scrolls ('+g.scrollers.join(',')+')');}
   if(k!==3)ok(g.ca===10,'(2) '+fl+' Class '+k+': the ten lines ('+g.ca+')');
   ok(g.inStage,'(2) '+fl+' Class '+k+': the window ('+g.w+'×'+g.h+') stays inside the screen');
   if(fl==='sp500'){const n=await p.evaluate(()=>{const t=document.getElementById('tip'),cs=getComputedStyle(t);return {bg:cs.backgroundImage,svg:t.querySelectorAll('svg,img[src*="svg"]:not(.ca img)').length,rad:parseFloat(cs.borderTopLeftRadius)||0,crink:t.querySelectorAll('.crink').length,cls:[...new Set([...t.querySelectorAll('.crk-l>*,.crk-r>*')].map(e=>e.className||e.tagName))].join(',')}});

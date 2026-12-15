@@ -124,7 +124,10 @@ for(const vp of [{width:1280,height:800},{width:1920,height:1080}]){
      return {ter:t.dataset.terrain,svg:/t-tableau/.test(cs.backgroundImage),alpha:/rgba\([^)]*0\.8/.test(cs.backgroundImage),blur:/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter||''),
        c2:L?[...L.querySelectorAll('.cc2>div')].map(d=>d.textContent):[],ca:R?R.querySelectorAll('.ca').length:0,dup:L?/Classe 1 · /.test((L.querySelector('.cold')||{}).textContent||''):true}});
    ok(fg.ter==='tableau'&&fg.svg&&fg.alpha&&fg.blur,tv+' Finance, stock card: translucent blackboard, no ice rink '+JSON.stringify({ter:fg.ter,svg:fg.svg,alpha:fg.alpha,blur:fg.blur}));
-   ok(fg.c2.length===3&&/^Secteur/.test(fg.c2[0])&&/^Industrie/.test(fg.c2[1])&&/^Pays/.test(fg.c2[2]),tv+' Finance, stock card: its Class 2 at the top (sector, industry, country) '+JSON.stringify(fg.c2));
+   /* v21.73 (Éric, voix, 14 déc. 2026, 19 h 33 – 19 h 50): the Class 2 families go to the Contexte panel at the top right, not the card */
+   ok(fg.c2.length===0,tv+' Finance, stock card: no Class 2 line on the card (it lives in the Contexte panel) '+JSON.stringify(fg.c2));
+   {const cx=await p.evaluate(()=>{const b=document.getElementById('um-v70-ctx');return b?[...b.querySelectorAll('.um-v70-s .l')].map(e=>e.textContent):[]});
+    ok(cx[0]==='Secteur'&&cx[1]==='Industrie'&&cx[2]==='Pays',tv+' Finance: the Contexte panel offers sector, industry, country '+JSON.stringify(cx));}
    ok(fg.ca===10&&!fg.dup,tv+' Finance, stock card: right half: the 10 icons with analysis and result; the « Classe 1 » line not repeated in the left half ('+fg.ca+')');}
   await ctx.close();
 }
@@ -132,6 +135,6 @@ for(const vp of [{width:1280,height:800},{width:1920,height:1080}]){
 {const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
  await p.goto(URL+'#nhl',{waitUntil:'load'});await p.waitForTimeout(9000);
  await p.evaluate(()=>window.__umCard({kind:1,idx:0},true));const g=await cardGeo(p);
- ok(g.shown&&g.inVp&&!g.outN&&!g.zoneOut.length,'phone 390×844: the card stays inside the screen, nothing outside the frame '+JSON.stringify(g.box));
+ ok(g.shown&&g.inVp&&!g.outN&&!g.zoneOut.length,'phone 390×844: the card stays inside the screen, nothing outside the frame '+JSON.stringify({box:g.box,outN:g.outN,out:g.out,zoneOut:g.zoneOut}));
  await ctx.close();}
 await b.close();console.log(fails?'FAILED '+fails:'ALL OK');process.exit(fails?1:0)})().catch(e=>{console.error(e);process.exit(1)});

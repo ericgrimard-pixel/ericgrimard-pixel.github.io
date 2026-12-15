@@ -92,7 +92,7 @@ ok(await p.evaluate(()=>!/data-terrain="rink"/.test(document.getElementById('um-
 // hockey exactly as v21.69 (pointer cycle + Class 2 + Class 3)
 await pinCycle(p,'LNH (hockey) Class 1:','rink',null,true);
 {await p.evaluate(()=>window.__umCard({kind:1,idx:0},true));const w=await p.evaluate(()=>{const t=document.getElementById('tip'),c=getComputedStyle(t);return {h:t.offsetHeight,r:c.borderTopLeftRadius,inl:t.getAttribute('style')}});
- ok(w.h>0&&/64px/.test(w.r)&&/65px/.test(w.r),'LNH (v21.72): the rink card takes the height of its content ('+w.h+' px), boards 64 / 65 px, the v21.69 corners ('+w.r+')');await p.evaluate(()=>window.__umCardUnpin())}
+ ok(w.h>0&&w.h<=220&&/14%/.test(w.r)&&/33%/.test(w.r),'LNH (v21.73, Éric 14 déc. 19 h 33): the rink card keeps its v21.71 size ('+w.h+' px ≤ 220), the v21.69 corners 14% / 33% ('+w.r+')');await p.evaluate(()=>window.__umCardUnpin())}
 for(const k of [2,3]){await p.evaluate(k=>window.__umCard({kind:k,idx:0},true),k);card(await geo(p),'LNH Class '+k+':','rink',k);await p.evaluate(()=>window.__umCardUnpin())}
 // every other wired floor
 const FLOORS=[['nfl','gridiron'],['mlb','diamond'],['football','pitch'],['fb-eng1','pitch'],['music','galerie'],['moma','galerie'],['cleveland','galerie'],['sante-pays','neutre'],['travel-us','piste'],['sp500','tableau']] /* v21.72: Finance (sp500) is the translucent blackboard (Éric, 14 déc. 17 h 11; replaces « no frame », 4 h 35) */;
