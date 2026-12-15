@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.75">
+<meta name="um-build" content="v21.76">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -422,11 +422,22 @@ body.um-menu #hub-up{display:none!important}
 /* v21.74 (Éric, voix, 14 déc. 2026, 21 h 35 – 21 h 51) : au menu de départ, la fenêtre de droite montre sa seule entrée LNH
    (le même bouton de la navigation des Couches, pas une copie) ; tout le reste du panneau de droite reste caché. */
 @layer hubdesign{ /* même couche que le design du panneau de droite : ses !important de couche l’emportent sinon */
-body.um-menu #right,body.um-menu #right :has([data-down="nhl"]){display:contents!important}
+/* v21.76 (Éric, voix, 15 déc. 2026, 13 h 54) : le bouton LNH du menu de départ tombait À GAUCHE de la page, parce que « display:contents » sur la fenêtre de droite
+   aplatissait son contenu dans le flux de la page. La fenêtre de droite reste maintenant une vraie fenêtre, à droite, et le même bouton y est dedans : plus rien à gauche. */
+body.um-menu #right{display:block!important;position:fixed!important;top:64px;right:16px;left:auto;width:min(340px,calc(100vw - 32px));height:auto!important;max-height:none!important;overflow:visible!important;padding:10px 12px;box-sizing:border-box}
+body.um-menu #right :has([data-down="nhl"]){display:contents!important}
 body.um-menu #right#right#right *:not(:has([data-down="nhl"])):not([data-down="nhl"]){display:none!important}
 body.um-menu #right #um-rg-couches::details-content{content-visibility:visible!important;display:contents!important}
 body.um-menu #right #um-rg-couches>*{content-visibility:visible!important;height:auto!important;overflow:visible!important}
-body.um-menu #right #hub-nav [data-down="nhl"]{display:inline-block!important;margin-top:14px}
+body.um-menu #right #hub-nav [data-down="nhl"]{display:inline-block!important;margin-top:0}
+/* v21.76 (Éric, voix, 15 déc. 2026, 13 h 54) : sur Finance (et partout où la navigation liste LNH), l’entrée LNH était enterrée dans « Couches » replié, ~1 000 px plus bas dans la fenêtre :
+   un seul clic ne l’atteignait pas. Le même bouton (pas une copie, même data-down, même switchSys) se montre sous la ligne « Couches » repliée ; tout le reste de la navigation reste dans Couches. */
+body:not(.um-menu) #right #um-rg-couches:not([open])::details-content{content-visibility:visible!important;display:contents!important}
+body:not(.um-menu) #right #um-rg-couches:not([open])>*:not(summary):not(#um-u-sys){display:none!important}
+body:not(.um-menu) #right #um-rg-couches:not([open]) #um-u-sys>*:not(#hub-nav){display:none!important}
+body:not(.um-menu) #right #um-rg-couches:not([open]) #hub-nav>*:not([data-down="nhl"]){display:none!important}
+body:not(.um-menu) #right #um-rg-couches:not([open]) #um-u-sys{content-visibility:visible!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:4px 10px 8px!important;margin:0!important}
+/* (la règle de v21.70 qui replie Couches met sa hauteur à 0 : cette ligne rend sa hauteur au seul bloc qui porte le bouton LNH) */
 }
 
 </style>
