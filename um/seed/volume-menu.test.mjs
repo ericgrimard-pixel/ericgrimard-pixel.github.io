@@ -61,7 +61,7 @@ function census() {
     selChipHidden: !!selBtn && selBtn.hidden,
     aggC2Rows: document.querySelectorAll('#um-agg [data-agg^="2:"]').length,
     loose: !!document.querySelector('#um-agg .um-loose'),
-    strip: !document.getElementById('selStrip').hidden,
+    strip: !!document.getElementById('selStrip'), /* v21.72: the strip is deleted */
     chips: document.querySelectorAll('#selChips .selchip').length,
     obs: window.__umObservedC2 ? __umObservedC2() : null,
     sel: window.__umSelObs ? __umSelObs() : null
@@ -74,6 +74,9 @@ async function target(list) {
     btns.forEach(b => { if (want.indexOf(b.dataset.vt) < 0 && b.getAttribute('aria-pressed') === 'true') b.click(); });
   }, list);
 }
+/* v21.72: the Class 2 list is folded by default since v21.70 (▸ Classe 2 · objets); open it through its own toggle before clicking a name */
+await page.evaluate(() => { const t = document.getElementById('um-v70-c2tg'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); });
+await page.waitForFunction(() => { const e = document.querySelector('#um-u-c2 [data-c2]'); return e && e.getBoundingClientRect().width > 0; }, { timeout: 5000 });
 const before = await page.evaluate(census);
 await page.click('#um-u-c2 [data-c2]');
 /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): the name selects the whole group without unrolling it; the round ▸ beside it unrolls. */
@@ -82,7 +85,7 @@ await page.click('#um-u-c2 > .um-pick > .um-unroll');
 await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
 const one = await page.evaluate(census);
 await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
-await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2 && !document.getElementById('selStrip').hidden, { timeout: 5000 });
+await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2, { timeout: 5000 }); /* v21.72: no strip */
 const two = await page.evaluate(census);
 /* v21.31: ghost state on every pickable item and on the selection (same states as Agrégats). */
 const ghState = (kind, idx) => page.evaluate((k, i) => window.__umAgg.of(k, i), kind, idx);
@@ -106,28 +109,29 @@ await page.click('#um-u-mine .gh');
 const gMine1 = await mineState();
 await page.click('#um-u-mine .gh');
 const gMine2 = await mineState();
-await page.click('#selGhostBtn');
-const gSel1 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
-await page.click('#selGhostBtn');
-const gSel2 = await page.evaluate(() => ({ states: __umSelObs().c2.map(i => __umAgg.of(2, i)), pressed: document.getElementById('selGhostBtn').getAttribute('aria-pressed') }));
+/* v21.72 (Éric, voix, 14 déc. 2026): « Fantôme de la sélection » went with the strip; the per-item ◌ (checked above) stays. */
+const gSel1 = { gone: await page.evaluate(() => !document.getElementById('selGhostBtn')) };
+const gSel2 = gSel1;
 /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32): the top bar holds the system only; the selection's volume sits on the Variations bar, in the selection strip. */
-const selChipShown = await page.evaluate(() => { const s = document.getElementById('selStrip'); return !!s && s.parentNode.id === 'um-varbar' && !s.hidden && !!document.getElementById('selVolPlus') && getComputedStyle(document.querySelector('#volSel [data-vt=sel]')).display === 'none'; });
+/* v21.72: the strip is deleted; the selection's volume is the header's « Sélection » target, visible while a selection exists */
+const selChipShown = await page.evaluate(() => { const b = document.querySelector('#volSel [data-vt=sel]'); return !document.getElementById('selStrip') && !!b && !b.hidden && getComputedStyle(b).display !== 'none'; });
 /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12): the selection's volume no longer sizes (erases) the selection; − lowers the
    intensity of everything not selected. Up to v21.52 this clicked + twice and checked the selection grew × 1.5625. */
-for (let k = 0; k < 2; k++) await page.click('#selVolMinus');
+for (let k = 0; k < 2; k++) await page.evaluate(() => window.__umRestI(1 / 1.25)); /* v21.72: the strip's − is gone; the engine hook stays */
 const sized = await page.evaluate(() => {
   const s = __umSelObs(), p = __umProbe();
   const other = p.visible.filter(v => v.kind === 2).map(v => v.idx).find(i => s.c2.indexOf(i) < 0);
   return { vol: s.vol, a: __umObjScale(2, s.c2[0]), b: __umObjScale(2, s.c2[1]), other: other == null ? null : __umObjScale(2, other), rest: __umRestI() };
 });
-await page.click('#selReset');
+await page.evaluate(() => window.__umRestI(1 / window.__umRestI())); /* v21.72: Réinitialiser went with the strip */
 const reset = await page.evaluate(() => { const s = __umSelObs(); return { vol: s.vol, ghost: s.ghost, a: __umObjScale(2, s.c2[0]), rest: __umRestI() }; });
 await target(['c2']);
 await page.click('#volPlus');
 const bar = await page.evaluate(() => ({ c2: window.__umVol.c2, f: document.getElementById('volScopeFactor').textContent, all: window.__umVol.all }));
 await target(['all']);
-fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
-await page.screenshot({ path: '/opt/cursor/artifacts/volume-menu-sante.png' });
+const ART = process.env.UM_ARTIFACTS || '/tmp/um-artifacts'; /* v21.72: /opt/cursor/artifacts is not writable on every box (EACCES) */
+fs.mkdirSync(ART, { recursive: true });
+await page.screenshot({ path: path.join(ART, 'volume-menu-sante.png') });
 await browser.close();
 server.close();
 const report = { before, one, two, gItem1, gItem2, gMember, gMine1, gMine2, gSel1, gSel2, selChipShown, sized, reset, bar, errors };
@@ -139,14 +143,13 @@ const ok = !errors.length
   && before.row.join(',') === before.vis2.join(',')
   && !before.strip
   && one.obs === one.row[0] && one.nest.length > 0 && one.nestVisible
-  && two.strip && two.chips === 2 && selChipShown
+  && !two.strip && two.chips === 0 && selChipShown
   && gItem1.st === 'ghost' && gItem1.pressed === 'true' && gItem2.st === 'on' && gItem2.pressed === 'false'
   && gMine1.st === 'ghost' && gMine1.pressed === 'true' && gMine2.st === 'on' && gMine2.pressed === 'false'
   && gMember.present && gMember.on === 'ghost' && gMember.off === 'on'
-  && gSel1.states.length === 2 && gSel1.states.every(x => x === 'ghost') && gSel1.pressed === 'true'
-  && gSel2.states.every(x => x === 'on') && gSel2.pressed === 'false'
+  && gSel1.gone
   && near(sized.vol, 1) && near(sized.a, 1) && near(sized.b, 1) && (sized.other == null || near(sized.other, 1)) && near(sized.rest, 0.64)
-  && near(reset.vol, 1) && near(reset.ghost, 1) && near(reset.a, 1) && near(reset.rest, 1)
+  && near(reset.a, 1) && near(reset.rest, 1)
   && near(bar.c2, 1.25) && bar.f === '×1.25' && near(bar.all, 1);
 if (!ok) process.exit(1);
 console.log('volume menu checks passed');

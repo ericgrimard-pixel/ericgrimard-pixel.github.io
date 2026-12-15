@@ -717,7 +717,6 @@
   window.__umGhostBtn=ghBtn;
   window.__umGhostSync=function(){
     document.querySelectorAll('.um-gh[data-gh]').forEach(function(b){ b.setAttribute('aria-pressed',ghState(b.dataset.gh)==='ghost'?'true':'false'); });
-    if(window.__umSelGhostSync) window.__umSelGhostSync();
   };
   const c2seen=new Map(), c1seen=new Map();
   function c2(){
@@ -1059,10 +1058,6 @@
     +'#um-agg .um-c2-exp{flex:1 1 auto;min-width:0;text-align:left;font:700 13px/1.25 system-ui,sans-serif;color:#dbe3ee;background:transparent;border:1px solid #334;border-radius:6px;padding:4px 8px;cursor:pointer}'
     +'#um-agg .um-nest{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;margin:0 0 6px 14px;padding-left:8px;border-left:2px solid #e8c872}'
     +'#um-agg .um-loose{flex:1 1 100%}'
-    +'#um-agg .um-v{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}'
-    +'#um-agg .um-v input[type=range]{width:52px;margin:0;accent-color:#e8c872}'
-    +'#um-agg .um-v[data-w=gv] input{accent-color:#b388ff}'
-    +'#um-agg .um-v b{font:600 10px/1 ui-monospace,monospace;min-width:38px}'
     +'#layers .um-dup{display:none!important}' /* v21.40: the Couches copy of a switch kept on Variations / Agrégats */
     +'@media (max-width:980px){#um-c2-pin{position:static;left:auto;right:auto;bottom:auto;width:auto;height:auto;max-height:none;box-shadow:none}#bridget-panel{position:static;left:auto;right:auto;width:auto;max-height:none;z-index:auto}}';
   document.head.appendChild(css);
@@ -1097,25 +1092,7 @@
   }
   let openedFor='';
   function observedC2(){ return window.__umObservedC2?__umObservedC2():null; }
-  function volControls(parent,key,whichList){
-    (whichList||['ov','gv']).forEach(function(which){
-      const wrap=document.createElement('span'); wrap.className='um-v'; wrap.dataset.w=which;
-      wrap.title=which==='ov'?'Volume':'Volume du fantôme';
-      const range=document.createElement('input'); range.type='range'; range.min='-200'; range.max='200'; range.step='1';
-      const cur=volOwn(key,which);
-      range.value=String(Math.round(Math.log(cur)/Math.LN2*100));
-      range.dataset.vol=which; range.dataset.key=key;
-      range.setAttribute('aria-label',(which==='ov'?'Volume':'Volume du fantôme')+', '+key);
-      const b=document.createElement('b'); b.textContent='×'+cur.toFixed(2);
-      range.addEventListener('input',function(){ b.textContent='×'+Math.pow(2,+range.value/100).toFixed(2); });
-      range.addEventListener('change',function(){
-        volSet(key,which,Math.pow(2,+range.value/100));
-        b.textContent='×'+volOwn(key,which).toFixed(2);
-        if(window.__umVolApply) window.__umVolApply();
-      });
-      wrap.appendChild(range); wrap.appendChild(b); parent.appendChild(wrap);
-    });
-  }
+  /* v21.72 (Éric, voix, 14 déc. 2026 : un seul volume) : volControls (curseurs .um-v par objet, jamais appelés depuis v21.30) retiré ; le volume unique est celui de l'en-tête (#volSel, #vol). */
   function row(parent,key,label,withVol){
     const hold=withVol?document.createElement('div'):null;
     if(hold){ hold.className='um-row'; if(key==='1') hold.classList.add('um-c1head'); parent.appendChild(hold); }
@@ -1177,7 +1154,6 @@
     let box=document.getElementById('um-agg');
     if(!box){ box=document.createElement('div'); box.id='um-agg'; box.setAttribute('aria-label','Agrégats, trois états : visible, fantôme, masqué'); }
     if(box.parentNode!==host) host.insertBefore(box, host.firstChild);
-    const keepSS=document.getElementById('selStrip'); /* v21.41: kept across the bar's redraw */
     box.textContent=''; if(bar) bar.textContent='';
     const B=bar||box; /* v21.30: Classe 1 / 2 / 4, « toute la Classe 2 » and the ghost toggles live on the top bar */
     /* v21.29: Agrégats, compact. Collapsed by default under « Classe 2 · objets »; one click on this line opens everything it held
@@ -1268,7 +1244,6 @@
     });
     row(B,'4','Classe 4 · '+(data.c4||'objet central'));
     /* v21.41: in selection mode the selection's visibility (chips, fantôme, masquer, volume, réinitialiser) sits on this bar */
-    if(bar&&keepSS) bar.appendChild(keepSS);
     /* v21.30: the panel keeps only what is chosen among several (types, creations); empty, the block is not drawn. */
     box.classList.toggle('um-agg-empty',box.children.length<=1);
     if(window.__umPickSync) window.__umPickSync();

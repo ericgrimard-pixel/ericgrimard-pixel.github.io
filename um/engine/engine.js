@@ -200,17 +200,6 @@ function hkCardLines(i){
   return [[t.s,[t.n!=null?'#'+t.n:null,POSL[t.pos],ab].filter(Boolean).join(' · '),l3],col];
 }
 function hkSortMembers(m){const p=i=>{const a=stv(i,1,'pts'),b=stv(i,0,'pts');return a!=null?a+1e4:(b!=null?b:0)};return m.slice().sort((x,y)=>p(y)-p(x))}
-function hkRink(pos){
-  const spots={L:[100,21],C:[100,42.5],R:[100,64],D:[66,42.5],G:[16,42.5]};
-  const dots=Object.keys(spots).map(k=>{const [x,y]=spots[k];return k===pos?`<circle cx="${x}" cy="${y}" r="8" fill="#a6dcff" opacity=".22"/><circle cx="${x}" cy="${y}" r="3.8" fill="#eaf6ff"/>`:`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="#5c6a82" stroke-width=".9"/>`}).join('');
-  return `<svg viewBox="0 0 200 85" class="rink" role="img" aria-label="Patinoire schématique, position nominale : ${esc(POSL[pos]||'')}">
-<rect x="1" y="1" width="198" height="83" rx="26" fill="#0b1420" stroke="#5c6a82" stroke-width="1"/>
-<line x1="100" y1="1" x2="100" y2="84" stroke="#ff5c5c" stroke-width="1.4" opacity=".65"/>
-<line x1="75" y1="1" x2="75" y2="84" stroke="#4fa7ff" stroke-width="1.4" opacity=".65"/><line x1="125" y1="1" x2="125" y2="84" stroke="#4fa7ff" stroke-width="1.4" opacity=".65"/>
-<line x1="11" y1="6" x2="11" y2="79" stroke="#ff5c5c" stroke-width=".7" opacity=".55"/><line x1="189" y1="6" x2="189" y2="79" stroke="#ff5c5c" stroke-width=".7" opacity=".55"/>
-<path d="M11 36 a6.5 6.5 0 0 1 0 13" fill="#4fa7ff" fill-opacity=".16" stroke="#4fa7ff" stroke-width=".6"/><path d="M189 36 a6.5 6.5 0 0 0 0 13" fill="#4fa7ff" fill-opacity=".16" stroke="#4fa7ff" stroke-width=".6"/>
-<circle cx="100" cy="42.5" r="11" fill="none" stroke="#4fa7ff" stroke-width=".7" opacity=".55"/>${dots}</svg>`;
-}
 const FWHY={single_season:'une seule saison dans les données',low_gp:'moins de 10 matchs dans une des deux saisons',goalie_no_ppg:'gardien : pas de points par match'};
 const FLV=f=>f===1?'+1 · forte hausse':f===.5?'+0,5 · hausse':f===0?'0 · stable':f===-.5?'−0,5 · baisse':f===-1?'−1 · forte baisse':'—';
 function hkFiche1(s){
@@ -1661,11 +1650,13 @@ function restDim(){return Math.min(1,RESTDIM*(S.restI==null?1:S.restI))}
    Two volumes (14 h 19: volume = visual prominence): IN the selection (default 100 % solid) and OUT of it (default the minimum),
    each one its own layer, kept in localStorage um.hlvol. */
 const HL={mode:null,c1:null,c2:null,key:'',rel:null};
-function hlMin(){return .06} /* v21.63.4: the minimum, on every floor (Éric, 14 h 12) — the OUT volume can move it, from 0 to 100 % */
-const HLV=(()=>{let v={};try{v=JSON.parse(localStorage.getItem('um.hlvol')||'{}')||{}}catch(e){v={}}return {in:typeof v.in==='number'?v.in:null,out:typeof v.out==='number'?v.out:null}})();
-function hlIn(){return HLV.in==null?1:Math.max(.02,Math.min(1,HLV.in))}
-function hlRI(){return S.restI==null?1:S.restI}
-function hlOut(){const b=HLV.out==null?hlMin():HLV.out;return Math.max(0,Math.min(1,b*hlRI()))} /* the existing « Hors sélection − / + » (restI, v21.53) steps this same OUT volume */
+function hlMin(){return .06} /* v21.63.4: the minimum, on every floor (Éric, 14 h 12); v21.72: fixed, no OUT volume */
+/* v21.72 (Éric, voix, 14 déc. 2026, 15 h 12 – 15 h 13, note de Claude 15 h 15): the highlight is standard, with no volume of its own —
+   the selection at 100 %, all the rest at 6 %. The IN / OUT volumes, the stored um.hlvol and their hook are removed; a value a visitor stored no longer changes anything.
+   S.restI no longer touches the OUT level (it still dims the ghost replicas, uRest, and restDim()). */
+try{localStorage.removeItem('um.hlvol')}catch(e){}
+function hlIn(){return 1}
+function hlOut(){return hlMin()}
 function hlNow(){
   if(HL.mode==='set')return HL;
   if(HL.mode!=='rel')return null;
@@ -1683,11 +1674,7 @@ function hlNow(){
 function hlLit(o){const H=hlNow();return !!(H&&(o.kind===1?H.c1:H.c2).has(o.idx))}
 window.__umSetHL=function(spec){if(!spec){HL.mode=null}else{HL.mode='set';HL.c1=new Set(spec.c1||[]);HL.c2=new Set(spec.c2||[])}HL.key='';dirty=true;return true};
 window.__umHL=function(){const H=hlNow();return {mode:H?HL.mode:null,c1:H?[...H.c1]:[],c2:H?[...H.c2]:[],min:+hlMin().toFixed(4),vin:+hlIn().toFixed(4),vout:+hlOut().toFixed(4)}};
-window.__umHLVol=function(v){
-  if(v==='reset'){HLV.in=null;HLV.out=null;S.restI=1}
-  else if(v){if(typeof v.in==='number')HLV.in=Math.max(.02,Math.min(1,v.in));if(typeof v.out==='number')HLV.out=Math.max(0,Math.min(1,v.out))/hlRI()}
-  try{if(HLV.in==null&&HLV.out==null)localStorage.removeItem('um.hlvol');else localStorage.setItem('um.hlvol',JSON.stringify({in:HLV.in,out:HLV.out}))}catch(e){}
-  dirty=true;return {in:+hlIn().toFixed(4),out:+hlOut().toFixed(4),defIn:1,defOut:+hlMin().toFixed(4),custom:HLV.in!=null||HLV.out!=null}};
+/* v21.72: the IN / OUT highlight volume hook removed */
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx)});const f=c2PickSet();if(f)f.forEach(i=>ids.add(i))} /* v21.70: picked Class 2 intersect across types */if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
@@ -2671,26 +2658,16 @@ const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S
    Volume de la sélection, Fantôme de la sélection, Réinitialiser. Same step (× 1.25) and limits as the top bar. */
 const SELF=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
 function selRefresh(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildReplicas();dirty=true}
+let SELSIG; /* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 35): the brown selection strip (#selStrip) is deleted from the Hub; only the engine state follows the selection */
 function paintSel(force){
-  const el=$('selStrip');if(!el)return;
   const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});
   const sig=SYS.id+'|'+ids.join(',');
-  if(force!==true&&el.dataset.sig===sig)return;
-  const was=el.dataset.sig;el.dataset.sig=sig;
-  if(!ids.length){el.hidden=true;if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
-  el.hidden=false;
-  const t=$('selStripT');if(t)t.textContent='Sélection · '+ids.length+(ids.length>1?' objets':' objet')+' de Classe 2';
-  const box=$('selChips');
-  if(box){box.textContent='';ids.forEach(i=>{const c=CARDS[i];if(!c)return;const b=document.createElement('button');b.type='button';b.className='selchip';
-    b.textContent=c.name+' ×';b.title='Retirer de la sélection';b.addEventListener('click',()=>{setPick({kind:2,idx:i},false);paintSel()});box.appendChild(b)})}
-  paintVol();if(window.__umSelGhostSync)window.__umSelGhostSync();
+  if(force!==true&&SELSIG===sig)return;
+  const was=SELSIG;SELSIG=sig;
+  if(!ids.length){if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
+  paintVol();
   if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
 }
-/* v21.31 (Éric, voice, 2 Dec 2026): ghost for the selection — the chosen Class 2 objects go to the ghost state together (same states as Agrégats), a second click brings them back. */
-function selGhostIds(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return ids}
-window.__umSelGhostSync=function(){const b=$('selGhostBtn');if(!b||!window.__umAggState)return;const ids=selGhostIds();b.setAttribute('aria-pressed',ids.length>0&&ids.every(i=>window.__umAggState.get('2:'+i)==='ghost')?'true':'false')};
-{const b=$('selGhostBtn');if(b)b.addEventListener('click',()=>{if(!window.__umAggState)return;const ids=selGhostIds();if(!ids.length)return;const all=ids.every(i=>window.__umAggState.get('2:'+i)==='ghost');ids.forEach(i=>window.__umAggState.set('2:'+i,all?'on':'ghost'))})}
-{const r=$('selReset');if(r)r.addEventListener('click',()=>{S.selVol=1;S.selGhost=1;S.restI=1;selRefresh();paintSel(true);paintVol()})}
 /* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32: in selection mode the visibility layer sits on the Variations bar): the selection's own volume, stepped from there (same × 1.25 and limits). */
 window.__umRestI=function(r){if(r!=null){const top=1/RESTDIM;S.restI=Math.max(.05,Math.min(top,(S.restI==null?1:S.restI)*r));dirty=true}return S.restI==null?1:S.restI}; /* v21.53 */
 window.__umRestDim=restDim;
@@ -2743,7 +2720,7 @@ function syncGhostUI(){
   if(gBtn)gBtn.title=TWO&&!GCSNAP?'Fantôme court : environ 8 copies proches derrière chaque objet, direction générale de T₀ vers T₁, même règle de condensation pour tous ; ce système n\'a que T₀ et T₁ (touche F)':TWO?(HK?"Le fantôme demande la saison match par match ; ce système n'a que T₀ et T₁, deux saisons.":GC?"Le fantôme demande une suite de prises ; ce système n'a qu'un instantané (T₀ = T₁).":"Le fantôme demande toutes les séances ; ce système n'a que T₀ et T₁."):'Fantôme : chaque titre laisse ses fantômes de T₀ à T₁ ; la colonne d\'horloge en règle seulement l\'espacement (touche F)';
   const ghostOn=TWO?!!S.sghost:!!S.ghost;
   const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
-  ['gwBox','gtauBox','thrBox','gContact'].forEach(id=>{const el=$(id);if(el)el.hidden=!(ghostOn||aggGhost)});
+  ['gwBox','gtauBox','thrBox'].forEach(id=>{const el=$(id);if(el)el.hidden=!(ghostOn||aggGhost)});
   if($('gvol'))$('gvol').value=String(Math.round(Math.log2(S.gvol)*100));
   if($('gvolN'))$('gvolN').textContent='×'+fmtGV(S.gvol);
   if($('gclk'))$('gclk').value=S.gclk;if($('gtau'))$('gtau').value=String(S.gtau);if($('thr'))$('thr').value=String(S.thr);if($('thrW'))$('thrW').value=S.thrW;
@@ -2762,7 +2739,7 @@ onEl('gclk','change',e=>{S.gclk=e.target.value;window.__umGclk=S.gclk;buildGhost
 onEl('gtau','change',e=>{S.gtau=+e.target.value;window.__umGtau=S.gtau;dirty=true});
 onEl('gvol','input',e=>{if($('gvolN'))$('gvolN').textContent='×'+fmtGV(Math.pow(2,+e.target.value/100))});
 onEl('gvol','change',e=>{S.gvol=Math.pow(2,+e.target.value/100);window.__umGvol=S.gvol;buildGhost();if(TWO&&S.sghost)buildShortGhost();renderFiche();dirty=true});
-onEl('gContact','click',()=>{if(GHOST.ruler&&GHOST.ruler.dg>0)setExp(Math.min(1000,Math.max(.05,2*.1*DENS/GHOST.ruler.dg)))});
+/* v21.72 (Éric, voix, 14 déc. 2026 : un seul volume) : « Volume au contact » (#gContact), second chemin vers le volume, retiré. */
 onEl('thr','change',e=>{S.thr=+e.target.value;window.__umThr=S.thr;buildThrowWin();THR.d=-1;syncGhostUI();dirty=true});
 onEl('thrW','change',e=>{S.thrW=e.target.value;window.__umThrW=S.thrW;buildThrowWin();THR.d=-1;dirty=true});
 
@@ -2822,8 +2799,21 @@ function c2In(z,d){ /* the Class 2 shown now whose place falls in the container'
    then the former tip lines). Same data, same order inside each half; nothing removed; each half scrolls inside itself. */
 /* v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the rink is one instance of the « terrain » template (terrain.js): one shared renderer for
    every sport and field, same two halves; the terrain of the current floor (and, on the Sports floor, of the sport) is set on the card. */
-function cardRink(L,R){return window.UM_TERRAIN?window.UM_TERRAIN.render(L,R):'<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
+function cardRink(L,R,X){return window.UM_TERRAIN?window.UM_TERRAIN.render(L,R,X):'<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
 function cardTerrain(ref){try{return window.UM_TERRAIN?window.UM_TERRAIN.of(SYS.id,{kind:ref.kind,name:ref.kind===2&&CARDS[ref.idx]?CARDS[ref.idx].name:''}):''}catch(er){return ''}}
+/* v21.72-fields (Éric, voix, 14 déc. 2026, 15 h 12): the sport's own field with the object's nominal position lit, as hkRink does for hockey.
+   Position = the object's own Class 2 « pos » card from the dataset; nothing added. Empty when the floor has no field or no position. */
+function FSC(){try{return !!(window.UM_TERRAIN&&UM_TERRAIN.fs&&UM_TERRAIN.fs(SYS.id))}catch(er){return false}} /* Finance and sports only (Éric: art and health parked, zero changes) */
+function cardField(ref,t){try{if(!window.UM_TERRAIN||!t||!FSC())return '';let code='';
+  if(HK)code=t.pos;else if(GC&&t.c2)t.c2.forEach(ci=>{const c=CARDS[ci];if(c&&c.ty==='pos'&&!code)code=c.name});
+  return code?window.UM_TERRAIN.field(cardTerrain(ref),code):''}catch(er){return ''}}
+/* v21.72 (Éric, voix, 14 déc. 2026, 17 h 11): outside hockey, the top of the card gives the Class 2 categories the hovered object belongs to
+   (Finance: sector, industry, country; other fields: the dataset's own Class 2 columns); the right half keeps the icons, analysis and results.
+   The same Class 2 line is no longer repeated lower in the right half. Hockey: unchanged (« perfect for hockey »). */
+function cardC2(t){try{if(HK||!t||!FSC())return '';let rows=[];
+  if(GC&&t.c2)rows=t.c2.map(ci=>CARDS[ci]).filter(c=>c&&CTYPE[c.ty]).map(c=>[CTYPE[c.ty].label,c.name]);
+  else ['sec','ind','cty'].forEach(ty=>{if(CTYPE[ty]&&t[CTYPE[ty].key]!=null&&t[CTYPE[ty].key]!=='')rows.push([CTYPE[ty].label,t[CTYPE[ty].key]])});
+  return rows.length?'<div class="cc2">'+rows.map(r=>`<div><em>${esc(r[0])}</em> · ${esc(String(r[1]))}</div>`).join('')+'</div>':''}catch(er){return ''}}
 function cardHTML(ref,pinned){
   if(!ref||ref.side||!(ref.kind===1||ref.kind===2||ref.kind===3))return tipHTML(ref);
   const d=curD(),body=h=>h.replace(/^<div class="t">[\s\S]*?<\/div>/,'');
@@ -2834,13 +2824,17 @@ function cardHTML(ref,pinned){
   const v=vals(ref,d);
   if(ref.kind===1){const i=ref.idx,j=i*F+d,t=TK[i],zb=v?boxOf(v[0],v[1],v[2]):null,tz=TRAPZ[j];
     const cat='Classe 1 · '+(HK?'joueur':GC?'objet':'titre')+(zb!=null?' · '+ZNL[zb]:'')+(tz>=0?' · dans le piège '+C3SYM[tz]:'');
-    return cardRink(`<div class="t">${esc(t.s)}</div><div class="ck">${esc(cat)}</div>${HK?`<div class="crink">${hkRink(t.pos)}</div>`:''}`,`${cardAttrs(v)}<div class="cold">${body(tipHTML(ref))}</div>`);}
+    return cardRink(`<div class="t">${esc(t.s)}</div><div class="ck">${esc(cat)}</div>${cardC2(t)}<div class="cold">${HK||!FSC()?body(tipHTML(ref)):body(tipHTML(ref)).replace(/^<div class="k">Classe 1 · [\s\S]*?<\/div>/,"")}</div>`,cardAttrs(v),cardField(ref,t));} /* v21.72: the basic information (former tip lines) sits on the left half, under the Class 2 line (outside hockey; the repeated « Classe 1 » line is dropped in Finance and sports); the ten lines alone on the right; the sport field frame carries the position (Claude patch 13ZamAIW) */
   const c=CARDS[ref.idx],zb=v?boxOf(v[0],v[1],v[2]):null;
   const cat='Classe 2 · '+CTYPE[c.ty].label.toLowerCase()+(zb!=null?' · '+ZNL[zb]:'');
-  return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned),cardAttrs(v)+`<div class="cold">${body(tipHTML(ref))}</div>`);
+  return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`,cardAttrs(v)); /* v21.72: basic information left, the ten lines right */
 }
 function placeCard(cx,cy){
-  const r=stage.getBoundingClientRect(),G=26;tip.style.maxHeight=Math.max(160,Math.min(r.height,innerHeight-r.top)-8)+'px';
+  const CARD=tip.classList.contains('um-card'); /* v21.72: the card takes the height of its content (no inner scroll) and is position:fixed — across the scene's width, down the whole window's height */
+  const sr=stage.getBoundingClientRect(),G=26;let r=sr;tip.style.maxHeight=CARD?'':Math.max(160,Math.min(r.height,innerHeight-r.top)-8)+'px';
+  if(CARD){tip.style.maxWidth=Math.max(300,Math.round(sr.width)-8)+'px';r={left:sr.left,top:sr.top,width:sr.width,height:innerHeight-sr.top}; /* below the top bar, down to the window's bottom */
+    if(tip.offsetHeight>r.height-8){tip.style.maxWidth=Math.min(680,innerWidth-8)+'px';r={left:0,top:sr.top,width:innerWidth,height:innerHeight-sr.top}} /* too tall in a narrow scene (phone): widen over the window */
+    if(tip.offsetHeight>r.height-8)r={left:r.left,top:0,width:r.width,height:innerHeight}} /* still too tall: the whole window's height */
   const w=tip.offsetWidth,h=tip.offsetHeight,px=cx-r.left,py=cy-r.top,W=Math.min(r.width,innerWidth-r.left);
   let x=px+G;if(x+w>W-4)x=px-G-w; /* beside the cursor, right or left: never over the object */
   let y=py-Math.min(40,h/2);
@@ -2848,28 +2842,37 @@ function placeCard(cx,cy){
   y=Math.max(4,Math.min(y,r.height-h-4));
   /* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): in the Vue pleine with the Fiche open, the card sits beside the cursor but never under the Fiche
      (the card lives inside the scene, the Fiche floats above it: a card under it would be hidden). Only when both are on screen; elsewhere unchanged. */
-  const fw=document.body.classList.contains('um-vue')?document.getElementById('um-fiche-win'):null;
+  const fw=(CARD||document.body.classList.contains('um-vue'))?document.getElementById('um-fiche-win'):null; /* v21.72: the fixed card can reach the Fiche in the normal view too */
   if(fw&&!fw.hidden&&fw.getClientRects().length){
     const q=fw.getBoundingClientRect(),F={l:q.left-r.left,t:q.top-r.top,r:q.right-r.left,b:q.bottom-r.top};
     const hit=(a,b)=>a<F.r&&a+w>F.l&&b<F.b&&b+h>F.t,cl=v=>Math.max(4,Math.min(v,r.height-h-4));
     if(hit(x,y)){
-      const C=[[px+G,cl(py-Math.min(40,h/2))],[px-G-w,cl(py-Math.min(40,h/2))],[Math.max(4,Math.min(W-w-4,px-w/2)),py-G-h],[Math.max(4,Math.min(W-w-4,px-w/2)),py+G]];
+      const C=[[px+G,cl(py-Math.min(40,h/2))],[px-G-w,cl(py-Math.min(40,h/2))],[Math.max(4,Math.min(W-w-4,px-w/2)),py-G-h],[Math.max(4,Math.min(W-w-4,px-w/2)),py+G],[F.l-w-4,cl(py-Math.min(40,h/2))],[F.r+4,cl(py-Math.min(40,h/2))],[F.l-w-4,4],[F.r+4,4],[4,cl(F.b+4)],[4,cl(F.t-h-4)]]; /* v21.72: beside the Fiche as a last resort */
       const c=C.find(([a,b])=>a>=4&&a+w<=W-4+.5&&b>=3.5&&b+h<=r.height-3.5&&!hit(a,b)&&!(px>=a&&px<=a+w&&py>=b&&py<=b+h));
       if(c){x=c[0];y=c[1]}
+      else if(CARD){ /* v21.72: the card is wider now; if the scene leaves no room beside the Fiche, look across the whole window (below the top bar) */
+        const VW=innerWidth,VT=sr.top,VH=innerHeight,hitV=(a,b)=>a<q.right&&a+w>q.left&&b<q.bottom&&b+h>q.top;
+        const C2=[[q.left-w-4,VT+4],[q.right+4,VT+4],[q.left-w-4,VH-h-4],[q.right+4,VH-h-4],[4,q.bottom+4],[VW-w-4,q.bottom+4],[4,q.top-h-4],[VW-w-4,q.top-h-4],[4,VT+4],[VW-w-4,VT+4]];
+        const c2=C2.find(([a,b])=>a>=4&&a+w<=VW-4&&b>=Math.min(VT,4)&&b+h<=VH-3.5&&!hitV(a,b));if(c2){x=c2[0]-r.left;y=c2[1]-r.top}
+        else for(const side of [q.left-12,VW-q.right-12]){if(side<300)continue; /* still no room: narrow the card to the free side of the Fiche (it grows taller) */
+          tip.style.maxWidth=Math.round(side)+'px';const w2=tip.offsetWidth,h2=tip.offsetHeight,a=side===q.left-12?4:q.right+4,b=Math.max(VT+4<VH-h2-4?VT+4:4,Math.min(py+r.top-Math.min(40,h2/2),VH-h2-4));
+          if(b>=4&&b+h2<=VH-3.5&&!(a<q.right&&a+w2>q.left&&b<q.bottom&&b+h2>q.top)){x=a-r.left;y=b-r.top;break}}}
     }
   }
-  tip.style.left=Math.round(x)+'px';tip.style.top=Math.round(y)+'px';
+  tip.style.left=Math.round(x+(CARD?r.left:0))+'px';tip.style.top=Math.round(y+(CARD?r.top:0))+'px';
 }
 function showCard(ref,pinned,cx,cy){
   let h;try{h=cardHTML(ref,pinned)}catch(er){h=tipHTML(ref)}
   const card=!!(ref&&!ref.side&&(ref.kind===1||ref.kind===2||ref.kind===3));
   const tk=card?cardTerrain(ref):'';if(tk)tip.dataset.terrain=tk;else delete tip.dataset.terrain;
-  tip.classList.toggle('um-card',card);tip.classList.toggle('pinned',!!pinned);tip.innerHTML=h;tip.style.display='block';placeCard(cx,cy);
+  tip.classList.toggle('um-card',card);tip.classList.toggle('pinned',!!pinned);tip.innerHTML=h;
+  tip.style.display='block';placeCard(cx,cy); /* v21.72: the position is a layer (.cpos) inside the card's own frame, built in cardHTML (Claude patch 13ZamAIW): one mechanism */
+  return
 }
 function pinCard(ref,cx,cy){PIN={ref:{kind:ref.kind,idx:ref.idx},x:cx,y:cy};CEXP={};showCard(PIN.ref,true,cx,cy);tip.scrollTop=0}
 function unpinCard(){if(!PIN)return;PIN=null;CEXP={};tip.classList.remove('pinned');tip.style.display='none'}
 tip.addEventListener('click',e=>{const m=e.target.closest('[data-more]');if(m&&PIN){CEXP[m.dataset.more]=1;showCard(PIN.ref,true,PIN.x,PIN.y)}e.stopPropagation()});
-addEventListener('pointerdown',e=>{if(!PIN)return;const t=e.target;if(t===renderer.domElement||(t.closest&&(t.closest('#tip')||t.closest('#um-ix-vol'))))return;unpinCard()},true);
+addEventListener('pointerdown',e=>{if(!PIN)return;const t=e.target;if(t===renderer.domElement||(t.closest&&t.closest('#tip')))return;unpinCard()},true); /* v21.72: the #um-ix-vol exception went with the slider */
 addEventListener('keydown',e=>{if(e.key==='Escape'&&PIN)unpinCard()});
 /* v21.70 test and outer-layer hooks: the Class 2 a reference lights (same rule as hlNow: a Class 1 → every Class 2 that holds it; a Class 2 → itself),
    every Class 2 of the floor, and the intersected filter of the picked Class 2 */

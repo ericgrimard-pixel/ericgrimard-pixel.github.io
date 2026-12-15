@@ -1,4 +1,4 @@
-// Browser test, v21.71 — the « terrain » template of the hover card (Éric, voix, 13 déc. 2026, 18 h 47). YB1.
+// Browser test, v21.71 (adjusted in v21.72: card width 680, height = its content, no inner rink box, Finance = no frame, checked in hub-v2172) — the « terrain » template of the hover card (Éric, voix, 13 déc. 2026, 18 h 47). YB1.
 // Usage: node hub-v2171.browser.test.cjs URL [shots dir]   (URL = the /um/ page)
 // The v21.69 rink becomes one instance of a terrain frame (um/engine/terrain.js, window.UM_TERRAIN). For every wired sport or field:
 // the right terrain frame (data-terrain + its own markings in the background), the two halves and their contents (left: name, category
@@ -11,12 +11,12 @@ const {chromium}=require('playwright');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const URL=process.argv[2];if(!URL){console.error('usage: URL [shots]');process.exit(2)}
 const D=process.argv[3]||'';if(D)require('fs').mkdirSync(D,{recursive:true});
-const MAXW=460,MAXH=220,GOLD='rgb(232, 200, 114)';
+const MAXW=680,MAXH=900,GOLD='rgb(232, 200, 114)';
 const MARKS={rink:["x1='100'","x1='75'","x1='125'","M11 36.5","M189 36.5"],pitch:["id='t-pitch'","id='halfway'","id='centre'","id='box-l'","id='box-r'","id='goal-l'","id='goal-r'"],
   gridiron:["id='t-gridiron'","id='endzone-l'","id='endzone-r'","id='goal-l'","id='goal-r'","id='midfield'"],diamond:["id='t-diamond'","id='infield'","id='foul-lines'","id='mound'","id='warning-track'"],
   court:["id='t-court'","id='halfway'","id='key-l'","id='key-r'","id='three-l'","id='three-r'"],rugby:["id='t-rugby'","id='try-l'","id='try-r'","id='l22-l'","id='halfway'","id='posts'"],
   oval:["id='t-oval'","id='boundary'","id='inner-circle'","id='strip'","id='creases'"],galerie:["id='t-galerie'","id='canvas-l'","id='canvas-r'"],
-  piste:["id='t-piste'","id='edges'","id='centreline'","id='threshold-l'","id='threshold-r'"],neutre:["id='t-neutre'","id='divider'"]};
+  piste:["id='t-piste'","id='edges'","id='centreline'","id='threshold-l'","id='threshold-r'"],neutre:["id='t-neutre'","id='divider'"],tableau:["id='t-tableau'","id='divider'","id='chalk-tray'"]};
 const geo=p=>p.evaluate(()=>{const t=document.getElementById('tip');const E=1.5;
   if(!t||t.style.display!=='block'||!t.classList.contains('um-card'))return {shown:false};
   const r=t.getBoundingClientRect(),cs=getComputedStyle(t),L=t.querySelector(':scope>.crk-l'),R=t.querySelector(':scope>.crk-r');
@@ -31,7 +31,7 @@ const geo=p=>p.evaluate(()=>{const t=document.getElementById('tip');const E=1.5;
   const zones=[L,R].filter(Boolean);
   const zoneOut=zones.filter(z=>{const q=z.getBoundingClientRect();return !(inF(q.left,q.top)&&inF(q.right,q.top)&&inF(q.left,q.bottom)&&inF(q.right,q.bottom))}).map(z=>z.className);
   const spill=zones.filter(z=>(z.scrollWidth>z.clientWidth+1&&!/auto|scroll|hidden/.test(getComputedStyle(z).overflowX))||(z.scrollHeight>z.clientHeight+1&&!/auto|scroll/.test(getComputedStyle(z).overflowY))).map(z=>z.className);
-  const stray=[...t.children].filter(e=>e!==L&&e!==R&&vis(e)).map(e=>e.tagName+'.'+e.className);
+  const stray=[...t.children].filter(e=>e!==L&&e!==R&&!e.classList.contains('cpos')&&vis(e)).map(e=>e.tagName+'.'+e.className);
   const out=[];zones.forEach(z=>{const s=z.getBoundingClientRect();[...z.querySelectorAll('*')].filter(vis).forEach(e=>{const q=e.getBoundingClientRect(),c={l:Math.max(q.left,s.left),r:Math.min(q.right,s.right),t:Math.max(q.top,s.top),b:Math.min(q.bottom,s.bottom)};
     if(c.r<=c.l||c.b<=c.t)return;if(!(inF(c.l,c.t)&&inF(c.r,c.t)&&inF(c.l,c.b)&&inF(c.r,c.b)))out.push(e.tagName+'.'+e.className)})});
   const lr=L&&L.getBoundingClientRect(),rr=R&&R.getBoundingClientRect();
@@ -41,8 +41,8 @@ const geo=p=>p.evaluate(()=>{const t=document.getElementById('tip');const E=1.5;
   const fs=[...t.querySelectorAll('.ca,.ck,.ch,.cm')].map(e=>parseFloat(getComputedStyle(e).fontSize));
   return {shown:true,ter:t.dataset.terrain||'',bg,inline:t.getAttribute('style')||'',box:[r.left,r.top,r.width,r.height].map(Math.round),inVp:r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight,
     zones:zones.length,halves:lr&&rr?lr.right<=rr.left+6&&lr.left<r.left+r.width/2&&rr.right>r.left+r.width/2:false,zoneOut,spill,stray,outN:out.length,out:out.slice(0,4),
-    left:L?{t:!!L.querySelector('.t'),name:(L.querySelector('.t')||{}).textContent||'',ck:!!L.querySelector('.ck'),cls:/Classe [123]/.test((L.querySelector('.ck')||{}).textContent||''),crink:!!L.querySelector('.crink svg'),cg:L.querySelectorAll('.cg').length,cattr:!!L.querySelector('.cattr')}:null,
-    right:{ca:cas.length,cattr:!!(R&&R.querySelector('.cattr')),cold:!!(R&&R.querySelector('.cold')),order,bad:res.filter(s=>!/%$/.test(s)&&s!=='[INCOMPLET]').length,incompl:res.filter(s=>s==='[INCOMPLET]').length},
+    left:L?{t:!!L.querySelector('.t'),name:(L.querySelector('.t')||{}).textContent||'',ck:!!L.querySelector('.ck'),cls:/Classe [123]/.test((L.querySelector('.ck')||{}).textContent||''),crink:!!(L.querySelector('.crink svg')||(L.parentElement&&L.parentElement.querySelector(':scope>.cpos svg'))),cg:L.querySelectorAll('.cg').length,cattr:!!L.querySelector('.cattr')}:null,
+    right:{ca:cas.length,cattr:!!(R&&R.querySelector('.cattr')),cold:!!t.querySelector('.cold'),order,bad:res.filter(s=>!/%$/.test(s)&&s!=='[INCOMPLET]').length,incompl:res.filter(s=>s==='[INCOMPLET]').length},
     minFs:fs.length?Math.min(...fs):0,pinned:t.classList.contains('pinned'),border:cs.borderTopColor}});
 const card=(g,tag,want,kind)=>{
   ok(g.shown,tag+' the card is shown');if(!g.shown)return;
@@ -53,10 +53,10 @@ const card=(g,tag,want,kind)=>{
   ok(g.zones===2&&g.halves&&!g.stray.length,tag+' two halves (left · right), nothing else '+g.stray.join(','));
   ok(!g.zoneOut.length&&!g.spill.length&&!g.outN,tag+' nothing outside the frame (zones '+g.zoneOut.join(',')+' · spill '+g.spill.join(',')+' · boxes '+g.outN+' '+g.out.join(',')+')');
   if(kind==='frame')return;
-  ok(g.left&&g.left.t&&g.left.ck&&g.left.cls&&!g.left.cattr&&(kind!=='hk'||g.left.crink)&&(kind!==2||g.left.cg>=1),tag+' left: name « '+(g.left&&g.left.name.slice(0,30))+' », category and class'+(kind===2?', members ('+(g.left&&g.left.cg)+')':'')+(kind==='hk'?', position rink':''));
+  ok(g.left&&g.left.t&&g.left.ck&&g.left.cls&&!g.left.cattr&&/* v21.72: the inner rink box (.crink) is dropped */(kind!==2||g.left.cg>=1),tag+' left: name « '+(g.left&&g.left.name.slice(0,30))+' », category and class'+(kind===2?', members ('+(g.left&&g.left.cg)+')':''));
   if(kind!==3){const _k=0;ok(g.right.ca===10&&g.right.cattr&&!g.right.order,tag+' right: the 10 attributes, icon then analysis then result ('+g.right.ca+', out of order '+g.right.order+')');
     ok(!g.right.bad,tag+' every result is a % or [INCOMPLET] ('+g.right.incompl+' [INCOMPLET])')}
-  ok(g.right.cold,tag+' right: the former tip lines are kept');
+  ok(g.right.cold,tag+' the former tip lines are kept (v21.72: on the left half, with the basic information)');
   ok(g.minFs>=14,tag+' text ≥ 14 px (min '+g.minFs+')');
 };
 const go=async(p,fl)=>{await p.goto(URL+'#'+fl,{waitUntil:'load'});await p.waitForTimeout(7500);await p.waitForFunction(f=>document.getElementById('sys')&&document.getElementById('sys').value===f,fl,{timeout:15000}).catch(()=>{})};
@@ -64,7 +64,7 @@ const pause=p=>p.evaluate(()=>{const b=document.getElementById('play');if(b&&!/�
 const findObj=async p=>{for(let i=0;i<400;i++){const pt=await p.evaluate(i=>{const r=window.__umRingAt&&window.__umRingAt(1,i);if(!r||r.z>=1)return null;const e=document.elementFromPoint(r.x,r.y);return e&&e.tagName==='CANVAS'?r:null},i);if(!pt)continue;
   await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(200);const hk=await p.evaluate(()=>window.__umHoverKey());if(/^1:/.test(hk))return {pt,hk}}return null};
 const emptySpot=async p=>{const pts=await p.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect(),out=[];for(let y=r.top+50;y<r.bottom-40;y+=23)for(let x=r.left+20;x<r.right-20;x+=37){const e=document.elementFromPoint(x,y);if(e&&e.tagName==='CANVAS')out.push({x,y})}return out.slice(0,150)});
-  for(const pt of pts){await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(110);if(!(await p.evaluate(()=>window.__umHoverKey())))return pt}return pts[0]};
+  for(const pt of pts){await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(110);if(!(await p.evaluate(()=>window.__umHoverKey())))return pt}return {x:5,y:5}}; /* v21.72: the card is taller (its content height); with no empty spot left in the scene, click outside it */
 const pinned=p=>p.evaluate(()=>!!window.__umCardPin());
 const shotCard=async(p,n)=>{if(!D)return;const t=await p.$('#tip');if(t)await t.screenshot({path:D.replace(/\/?$/,'/')+n}).catch(()=>{})};
 const shotDone={};
@@ -80,7 +80,8 @@ const pinCycle=async(p,tag,want,ref,hk)=>{
   await p.keyboard.press('Escape');await p.waitForTimeout(300);ok(!(await pinned(p)),tag+' Échap releases the card');
   if(h){const e0=await emptySpot(p);if(e0){await p.mouse.click(e0.x,e0.y);await p.waitForTimeout(500)}const h2=await findObj(p)||h;await p.mouse.click(h2.pt.x,h2.pt.y);await p.waitForTimeout(700)}else{await p.evaluate(r=>window.__umCard(r,true),ref||{kind:1,idx:0})}
   ok(await pinned(p),tag+' pinned again');
-  const e=await emptySpot(p);if(e){await p.mouse.click(e.x,e.y);await p.waitForTimeout(600)}
+  /* v21.72: the card is taller and covers more of the scene, so an « empty » canvas point can land on an object (flaky); click elsewhere = the left rail's bare background */
+  await p.mouse.click(5,5);await p.waitForTimeout(600);
   ok(!(await pinned(p)),tag+' a click elsewhere releases the card');
 };
 const ctx=await b.newContext({viewport:{width:1280,height:800}});const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -91,10 +92,10 @@ ok(await p.evaluate(()=>!/data-terrain="rink"/.test(document.getElementById('um-
 // hockey exactly as v21.69 (pointer cycle + Class 2 + Class 3)
 await pinCycle(p,'LNH (hockey) Class 1:','rink',null,true);
 {await p.evaluate(()=>window.__umCard({kind:1,idx:0},true));const w=await p.evaluate(()=>{const t=document.getElementById('tip'),c=getComputedStyle(t);return {h:t.offsetHeight,r:c.borderTopLeftRadius,inl:t.getAttribute('style')}});
- ok(w.h===196&&/14%/.test(w.r)&&/33%/.test(w.r),'LNH: the v21.69 rink card, 196 px high, boards 14 % / 33 % ('+w.h+' · '+w.r+')');await p.evaluate(()=>window.__umCardUnpin())}
+ ok(w.h>0&&/64px/.test(w.r)&&/65px/.test(w.r),'LNH (v21.72): the rink card takes the height of its content ('+w.h+' px), boards 64 / 65 px, the v21.69 corners ('+w.r+')');await p.evaluate(()=>window.__umCardUnpin())}
 for(const k of [2,3]){await p.evaluate(k=>window.__umCard({kind:k,idx:0},true),k);card(await geo(p),'LNH Class '+k+':','rink',k);await p.evaluate(()=>window.__umCardUnpin())}
 // every other wired floor
-const FLOORS=[['nfl','gridiron'],['mlb','diamond'],['football','pitch'],['fb-eng1','pitch'],['music','galerie'],['moma','galerie'],['cleveland','galerie'],['sante-pays','neutre'],['travel-us','piste'],['sp500','rink']];
+const FLOORS=[['nfl','gridiron'],['mlb','diamond'],['football','pitch'],['fb-eng1','pitch'],['music','galerie'],['moma','galerie'],['cleveland','galerie'],['sante-pays','neutre'],['travel-us','piste'],['sp500','tableau']] /* v21.72: Finance (sp500) is the translucent blackboard (Éric, 14 déc. 17 h 11; replaces « no frame », 4 h 35) */;
 for(const [fl,want] of FLOORS){await go(p,fl);const sys=await p.evaluate(()=>document.getElementById('sys').value);ok(sys===fl,fl+': floor open ('+sys+')');
   await pinCycle(p,fl+' Class 1:',want);
   const k3=await p.evaluate(()=>{try{window.__umCard({kind:3,idx:0},true);return true}catch(e){return false}});if(k3){card(await geo(p),fl+' Class 3:',want,3);await p.evaluate(()=>window.__umCardUnpin())}}

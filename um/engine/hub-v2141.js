@@ -31,7 +31,7 @@
 
   var css = document.createElement('style'); css.id = 'um-v2141-css';
   css.textContent = '.um-closed{display:none!important}.um-dup{display:none!important}'
-    + '#volSel [data-vt="sel"]{display:none!important}' /* the selection's volume lives on the Variations bar */
+    /* v21.72: the rule hiding the header's « Sélection » target is lifted: the selection strip is deleted, the one header volume is the kept path */
     + '.um-wx{position:absolute;top:2px;right:2px;z-index:3;width:20px;height:20px;line-height:16px;padding:0;border-radius:5px;border:1px solid #3a4560;background:#1b2131;color:#e9edf5;font:700 13px system-ui,sans-serif;cursor:pointer}'
     + '.um-wx:hover{background:#e0533f;border-color:#e0533f}.um-hasx{position:relative;padding-right:26px!important}'
     + '#seed-badge.um-hasx{display:inline-block}'
@@ -42,8 +42,6 @@
     + '#um-fiche-win .fw-b{overflow:auto;padding:6px 10px 10px}#um-fiche-win #fiche{border:0;margin:0;padding:0;background:transparent}'
     + '#um-fiche-win #tr-card{border-top:0;margin:0 0 8px;max-height:none}'
     + '#um-reopen,#um-fiche-tg{margin-left:4px}#um-reopen[hidden]{display:none!important}'
-    + '#selStrip{order:99}#selStrip .um-selv{display:inline-flex;align-items:center;gap:3px}#selStrip .um-selv b{min-width:42px;text-align:center;font:600 11px ui-monospace,monospace}'
-    + '#selHideBtn{border:1px solid #f08a7a;border-radius:4px;background:transparent;color:#ffd2ca}#selHideBtn[aria-pressed="true"]{background:#f08a7a;color:#1b0b07}'
     + 'body.um-fc-on #hub-up{left:330px!important}' /* the ↑ way back up was under the Départ → Arrivée window */
     + '@media (max-width:980px){#um-fiche-win{right:8px;left:8px;width:auto;top:auto!important;bottom:96px;max-height:45vh}}';
   document.head.appendChild(css);
@@ -164,39 +162,15 @@
 
   /* ---------- 2. selection visibility on the Variations bar ---------- */
   function selIds() { var o = null; try { o = window.__umSelObs ? window.__umSelObs() : null; } catch (e) {} return o && o.c2 ? o.c2 : []; }
-  function selControls() {
-    var ss = $('selStrip'); if (!ss || $('selHideBtn')) return;
-    var g = $('selGhostBtn'), r = $('selReset');
-    var hide = document.createElement('button'); hide.type = 'button'; hide.id = 'selHideBtn'; hide.setAttribute('aria-pressed', 'false');
-    hide.textContent = '✕ Masquer la sélection'; hide.title = 'Masquer les objets choisis ; un second clic les ramène';
-    hide.addEventListener('click', function () {
-      var A = window.__umAggState, ids = selIds(); if (!A || !ids.length) return;
-      var all = ids.every(function (i) { return A.get('2:' + i) === 'off'; });
-      ids.forEach(function (i) { A.set('2:' + i, all ? 'on' : 'off'); }); paintSelV();
-    }, KEEP);
-    /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12, everywhere): this volume no longer shrinks the selection (it erased it); it
-       lowers / raises the intensity of everything that is NOT selected, × 1,25 per step. The selection keeps its size and its light. */
-    var v = document.createElement('span'); v.className = 'um-selv'; v.title = 'Intensité de tout ce qui n\u2019est pas sélectionné (× 1,25 par pas) ; la sélection ne change pas';
-    v.innerHTML = '<span>Hors sélection</span><button type="button" id="selVolMinus" aria-label="Baisser l\u2019intensité de ce qui n\u2019est pas sélectionné">−</button><b id="selVolNum">100 %</b><button type="button" id="selVolPlus" aria-label="Monter l\u2019intensité de ce qui n\u2019est pas sélectionné">+</button>';
-    v.querySelector('#selVolMinus').addEventListener('click', function () { if (window.__umRestI) window.__umRestI(1 / 1.25); paintSelV(); }, KEEP);
-    v.querySelector('#selVolPlus').addEventListener('click', function () { if (window.__umRestI) window.__umRestI(1.25); paintSelV(); }, KEEP);
-    (g || r).insertAdjacentElement('afterend', hide);
-    hide.insertAdjacentElement('afterend', v);
-    if (r) r.addEventListener('click', function () { setTimeout(paintSelV, 0); }, KEEP);
-  }
-  function paintSelV() {
-    var n = $('selVolNum'); if (n && window.__umRestDim) { n.textContent = Math.round(window.__umRestDim() * 100) + ' %'; } /* v21.53: the intensity of what is not selected */
-    var h = $('selHideBtn'), A = window.__umAggState, ids = selIds();
-    if (h && A) h.setAttribute('aria-pressed', ids.length && ids.every(function (i) { return A.get('2:' + i) === 'off'; }) ? 'true' : 'false');
-  }
+  /* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 35): the selection controls are deleted with the brown selection strip (#selStrip) */
 
   /* ---------- 4. route: one close per window ---------- */
   function routeLabel() { var x = $('tr-x'); if (x && !x.dataset.u2141) { x.dataset.u2141 = '1'; x.textContent = 'Relâcher'; x.title = 'Relâcher le trajet (la fenêtre se ferme par ×)'; } }
 
   function tick() {
-    buildWin(); buttons(); adopt(); selControls(); routeLabel();
+    buildWin(); buttons(); adopt(); routeLabel();
     WINS.forEach(function (id) { var el = $(id); if (!el) return; if (id !== 'um-fiche-win') addX(el, id); if (CLOSED[id]) el.classList.add('um-closed'); });
-    autoOpen(); paintSelV(); paintReopen();
+    autoOpen(); paintReopen();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tick, KEEP); else tick();
   setInterval(tick, 600);

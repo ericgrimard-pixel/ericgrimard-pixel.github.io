@@ -65,12 +65,16 @@
         +"<path id='threshold-l' d='M4 10h9M4 17h9M4 24h9M4 61h9M4 68h9M4 75h9' stroke-opacity='.45' stroke-width='2.4'/><path id='threshold-r' d='M187 10h9M187 17h9M187 24h9M187 61h9M187 68h9M187 75h9' stroke-opacity='.45' stroke-width='2.4'/>"
         +"<path id='aiming' d='M40 30h12M40 55h12M148 30h12M148 55h12' stroke-opacity='.2' stroke-width='3'/></g>"),
       bg:'radial-gradient(ellipse at 50% 50%,#262b31 0%,#1c2025 62%,#14171b 100%)'},
+    tableau:{paint:1,label:'Tableau noir (translucide)',border:'#8fa197',radius:'2%/5%',icol:'14%',extra:'-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)',
+      zones:{top:12,bottom:12,L:{left:'calc(4% + 4px)',right:'calc(50% + 5px)'},R:{left:'50%',right:'4%'}},
+      svg:SV("<g id='t-tableau' fill='none' stroke='#e9efe9'><line id='divider' x1='100' y1='7' x2='100' y2='78' stroke-opacity='.22' stroke-width='.5'/><path id='chalk-tray' d='M3 82.2h194' stroke-opacity='.18' stroke-width='.9'/><path id='smudge' d='M14 20c18-3 30 2 44-1M126 64c20 2 36-2 54 1' stroke-opacity='.05' stroke-width='5' stroke-linecap='round'/></g>"),
+      bg:'radial-gradient(ellipse at 30% 35%,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(34,50,43,.80) 0%,rgba(26,40,34,.80) 60%,rgba(20,32,27,.82) 100%)'},
     neutre:{label:'Cadre neutre',border:'#9fb3c8',radius:'6%/14%',icol:'14%',
       zones:{top:12,bottom:12,L:{left:'calc(4% + 4px)',right:'calc(50% + 5px)'},R:{left:'50%',right:'4%'}},
       svg:SV("<g id='t-neutre' fill='none' stroke='#9fb3c8'><line id='divider' x1='100' y1='6' x2='100' y2='79' stroke-opacity='.35' stroke-width='.6'/><rect id='inset' x='5' y='4' width='190' height='77' rx='9' ry='9' stroke-opacity='.18' stroke-width='.5'/></g>"),
       bg:'radial-gradient(ellipse at 50% 50%,#17222f 0%,#111a25 62%,#0b121b 100%)'}
   };
-  /* étage → terrain (sports : le sport ; champs : un cadre thématique ou neutre ; Finance : la patinoire, comme en v21.69) */
+  /* étage → terrain (sports : le sport ; champs : un cadre thématique ou neutre ; Finance : aucun cadre (nu) depuis v21.72) */
   var FLOOR={nhl:'rink',nfl:'gridiron',mlb:'diamond',football:'pitch'};
   function root(id){var by=window.UM_FLOOR_BY||{},x=id,n=0;while(x&&n++<40){if(x==='art'||x==='music'||x==='moma'||x==='cleveland')return 'art';if(x==='health'||String(x).indexOf('sante')===0)return 'health';if(String(x).indexOf('travel')===0)return 'travel';if(x==='sports')return 'sports';if(x==='world')return 'world';var f=by[x];if(!f||!f.parent)break;x=f.parent}return ''}
   function sportByName(n){n=String(n||'');
@@ -79,19 +83,50 @@
   function of(sysId,ref){sysId=String(sysId||'');
     if(FLOOR[sysId])return FLOOR[sysId];if(sysId.indexOf('fb-')===0)return 'pitch';
     var r=root(sysId);
+    if(r==='world')return 'tableau'; /* v21.72 (Éric, voix, 14 déc. 2026, 17 h 11, remplace l'ordre de 4 h 35 « Finance sans cadre ») : Finance = tableau noir translucide */
     if(r==='sports'){return (ref&&ref.kind===2&&sportByName(ref.name))||'neutre'}
     if(r==='art')return 'galerie';if(r==='health')return 'neutre';if(r==='travel')return 'piste';
-    return 'rink'} /* Finance et tout le reste : la patinoire (repli, identique à v21.69) */
-  function render(L,R){return '<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
+    return 'neutre'} /* v21.72 (Éric, voix, 14 déc. 2026, 17 h 11) : « in finance, we have a blackboard, like translucent blackboard. We don't have an ice rink. » Finance : le tableau noir translucide ; la patinoire reste au hockey seul. Tout le reste (hors art, santé, voyage, sports, déjà nommés plus haut) : inchangé, cadre neutre. */
+
+  /* v21.72-fields (Éric, voix, 14 déc. 2026, 15 h 12) : « find and prepare the hovering window for the football American and soccer European …
+     a basketball field with the positions ». Comme la patinoire (hkRink) : le terrain du sport, chaque position nominale marquée, celle de
+     l'objet allumée. Positions = les seules valeurs déjà dans les données du Hub (NFL : colonne position de nflverse ; MLB : POS de Lahman).
+     Soccer et basket : positions préparées, aucune donnée de joueurs dans le Hub [INCOMPLET]. Schéma nominal, pas un suivi en match.
+     Sens : propre but / panier / marbre à gauche. */
+  var POS={
+    rink:{spots:{L:[100,21,'ailier gauche'],C:[100,42.5,'centre'],R:[100,64,'ailier droit'],D:[66,42.5,'défenseur'],G:[16,42.5,'gardien']},alias:{LW:'L',RW:'R',F:'C'}},
+    gridiron:{spots:{QB:[86,42.5,'quart-arrière'],RB:[75,42.5,'demi offensif'],FB:[80.5,49,'arrière'],C:[96.5,42.5,'centre'],G:[96.5,35.5,'garde'],OT:[96.5,28.5,'bloqueur'],TE:[96.5,20,'ailier rapproché'],WR:[96.5,7,'receveur éloigné'],
+      DT:[103.5,38.5,'plaqueur'],NT:[103.5,45,'plaqueur nez'],DE:[103.5,27,'ailier défensif'],LB:[114,42.5,'secondeur'],OLB:[114,26,'secondeur extérieur'],CB:[105,7,'demi de coin'],S:[132,42.5,'maraudeur'],DB:[124,20,'demi défensif'],
+      K:[78,66,'botteur'],P:[66,62,'dégageur'],LS:[96.5,56,'centre-arrière']},
+      alias:{OL:'C',DL:'DT',ILB:'LB',MLB:'LB',SAF:'S',FS:'S',SS:'S'}},
+    diamond:{spots:{P:[38,42.5,'lanceur'],C:[8,42.5,'receveur'],'1B':[42,66,'premier but'],'2B':[61,53,'deuxième but'],SS:[61,32,'arrêt-court'],'3B':[42,19,'troisième but'],OF:[128,42.5,'voltigeur'],DH:[16,52,'frappeur désigné']},alias:{LF:'OF',CF:'OF',RF:'OF'}},
+    pitch:{spots:{GK:[6,42.5,'gardien'],DF:[30,42.5,'défenseur'],MF:[60,42.5,'milieu'],FW:[86,42.5,'attaquant']},alias:{G:'GK',D:'DF',M:'MF',F:'FW',GOA:'GK',DEF:'DF',MID:'MF',FWD:'FW'}},
+    court:{spots:{PG:[64,42.5,'meneur'],SG:[46,14,'arrière'],SF:[46,71,'ailier'],PF:[28,62,'ailier fort'],C:[18,42.5,'pivot']},alias:{G:'SG',F:'SF'}}
+  };
+  function posKey(key,code){var P=POS[key];if(!P||!code)return '';code=String(code).toUpperCase();return P.spots[code]?code:(P.alias[code]||'')}
+  /* 14 déc. 2026, 15 h 15 – 15 h 22 (Éric, carte de choix) : le point de position va « on the rink frame itself », pas dans une boîte.
+     Même règle partout : une couche posée sur le cadre de la carte (même viewBox 200 × 85 que le fond, preserveAspectRatio none), sous le texte. */
+  function field(key,code){var P=POS[key],t=T[key];if(!P||!t)return '';var k=posKey(key,code);if(!k)return '';var lab=P.spots[k][2];
+    var dots=Object.keys(P.spots).map(function(c){var p=P.spots[c];return c===k?"<circle cx='"+p[0]+"' cy='"+p[1]+"' r='7' fill='#a6dcff' opacity='.25'/><circle cx='"+p[0]+"' cy='"+p[1]+"' r='3.2' fill='#eaf6ff'/>":"<circle cx='"+p[0]+"' cy='"+p[1]+"' r='2.2' fill='none' stroke='#c9d6e6' stroke-opacity='.5' stroke-width='.6'/>"}).join('');
+    return "<div class='cpos' data-pos='"+k+"'><svg viewBox='0 0 200 85' preserveAspectRatio='none' role='img' aria-label='"+t.label+" : position nominale, "+lab+"'>"+dots+"</svg></div>"}
+  function label(key,code){var k=posKey(key,code);return k?POS[key].spots[k][2]:''}
+  function render(L,R,X){return (X||'')+'<div class="crk-l">'+L+'</div><div class="crk-r">'+R+'</div>'}
   function enc(s){return encodeURIComponent(s).replace(/'/g,'%27')}
+  /* v21.72: the card grows with its content; the corners keep the size they had on the 460 × 196 card (percent → px), so no text falls outside the boards */
+  function rad(v){var h=String(v).split('/'),x=h[0].trim().split(/\s+/),y=(h[1]||h[0]).trim().split(/\s+/);var px=function(a,full){return /%$/.test(a)?Math.round(parseFloat(a)/100*full)+'px':a};
+    return x.map(function(a){return px(a,460)}).join(' ')+' / '+y.map(function(a){return px(a,196)}).join(' ')}
   function css(){var o=[];Object.keys(T).forEach(function(k){var t=T[k];if(t.base)return;var s='#tip.um-card[data-terrain="'+k+'"]',z=t.zones;
-      o.push(s+'{border-color:'+t.border+';border-radius:'+t.radius+';background:url("data:image/svg+xml,'+enc(t.svg)+'") center/100% 100% no-repeat,'+t.bg+'}');
-      o.push(s+' .crk-l{left:'+z.L.left+';right:'+z.L.right+';top:'+z.top+'px;bottom:'+z.bottom+'px}');
-      o.push(s+' .crk-r{left:'+z.R.left+';right:'+z.R.right+';top:'+z.top+'px;bottom:'+z.bottom+'px}');
+      /* v21.72 (Éric, voix, 14 déc. 2026): transparent frame (the lines only; t.bg stays in the registry, unpainted) ; seul le tableau noir de Finance (t.paint) peint son fond translucide (Éric, 14 déc. 17 h 11) ; the halves sit in the flow */
+      o.push(s+'{border-color:'+t.border+';border-radius:'+rad(t.radius)+';background:url("data:image/svg+xml,'+enc(t.svg)+'") center/100% 100% no-repeat'+(t.paint?','+t.bg+(t.extra?';'+t.extra:''):'')+';padding:'+z.top+'px 0 '+z.bottom+'px}');
+      o.push(s+' .crk-l{margin-left:'+z.L.left+';width:calc(100% - ('+z.L.left+') - ('+z.L.right+'))}');
+      o.push(s+' .crk-r{margin-left:calc(('+z.R.left+') + ('+z.L.right+') - 100%);width:calc(100% - ('+z.R.left+') - ('+z.R.right+'))}');
       o.push(s+' .crk-r .ca{grid-template-columns:'+t.icol+' minmax(0,1fr) auto}');
       o.push(s+' .crk-r>.ck,'+s+' .crk-r>.cold{margin-left:'+t.icol+'}')});
+    o.push('#tip.um-card .cpos{position:absolute;inset:0;pointer-events:none;z-index:-1}#tip.um-card .cpos svg{display:block;width:100%;height:100%}#tip.um-card .cc2{font:14px/1.3 var(--f-mono);color:#dbe3ee}#tip.um-card .cc2 em{font-style:normal;color:#9aa3b8}');
     o.push('#tip.um-card[data-terrain].pinned{border-color:#e8c872;box-shadow:0 0 0 1px #e8c872,0 6px 24px rgba(0,0,0,.55)}');return o.join('\n')}
   function install(){if(document.getElementById('um-terrain-css'))return;var st=document.createElement('style');st.id='um-terrain-css';st.textContent=css();(document.head||document.documentElement).appendChild(st)}
   install();
-  window.UM_TERRAIN={registry:T,of:of,render:render,css:css,keys:Object.keys(T)};
+  /* fs : Finance et sports seulement (ordre d'Éric : art et santé parqués, zéro changement) */
+  function fs(sysId){sysId=String(sysId||'');if(FLOOR[sysId]||sysId.indexOf('fb-')===0)return true;var r=root(sysId);return r==='world'||r==='sports'}
+  window.UM_TERRAIN={registry:T,of:of,render:render,css:css,keys:Object.keys(T),positions:POS,field:field,posLabel:label,fs:fs};
 })();

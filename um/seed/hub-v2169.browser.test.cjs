@@ -12,7 +12,7 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const URL=process.argv[2];if(!URL){console.error('usage: URL [shots]');process.exit(2)}
 const D=process.argv[3]||'';if(D)require('fs').mkdirSync(D,{recursive:true});
 const shot=async(p,n)=>{if(D)await p.screenshot({path:D.replace(/\/?$/,'/')+n})};
-const MAXW=460,MAXH=220;
+const MAXW=680,MAXH=900; /* v21.72: the card is 680 wide and as high as its content */
 // the card, read in the page: rink markings, zones, contents, and every visible box clipped by its zone inside the rounded boards
 const cardGeo=p=>p.evaluate(()=>{const t=document.getElementById('tip');const E=1.5;
   if(!t||t.style.display!=='block'||!t.classList.contains('um-card'))return {shown:false};
@@ -30,13 +30,13 @@ const cardGeo=p=>p.evaluate(()=>{const t=document.getElementById('tip');const E=
   const zones=[L,R].filter(Boolean);
   const zoneOut=zones.filter(z=>{const q=z.getBoundingClientRect();return !(inRound(q.left,q.top)&&inRound(q.right,q.top)&&inRound(q.left,q.bottom)&&inRound(q.right,q.bottom))}).map(z=>z.className);
   const spill=zones.filter(z=>(z.scrollWidth>z.clientWidth+1&&!/auto|scroll|hidden/.test(getComputedStyle(z).overflowX))||(z.scrollHeight>z.clientHeight+1&&!/auto|scroll/.test(getComputedStyle(z).overflowY))).map(z=>z.className);
-  const stray=[...t.children].filter(e=>e!==L&&e!==R&&vis(e)).map(e=>e.tagName+'.'+e.className);
+  const stray=[...t.children].filter(e=>e!==L&&e!==R&&!e.classList.contains('cpos')&&vis(e)).map(e=>e.tagName+'.'+e.className);
   let out=[];zones.forEach(z=>[...z.querySelectorAll('*')].filter(vis).forEach(e=>{const c=clip(e,z);if(c.r<=c.l||c.b<=c.t)return;if(!(inRound(c.l,c.t)&&inRound(c.r,c.t)&&inRound(c.l,c.b)&&inRound(c.r,c.b)))out.push(e.tagName+'.'+e.className)}));
   const W=r.width,X=f=>r.left+W*f;const lines={goalL:X(11/200),blueL:X(75/200),centre:X(.5),blueR:X(125/200),goalR:X(189/200)};
   const inX=(e,a,b)=>{const q=e.getBoundingClientRect();return q.left>=a-E&&q.right<=b+E};
-  const left=L?{t:!!L.querySelector('.t'),ck:!!L.querySelector('.ck'),crink:!!L.querySelector('.crink svg'),cg:L.querySelectorAll('.cg').length,cattr:!!L.querySelector('.cattr'),bad:[...L.children].filter(vis).filter(e=>!inX(e,lines.goalL,lines.centre)).map(e=>e.className)}:null;
+  const left=L?{t:!!L.querySelector('.t'),ck:!!L.querySelector('.ck'),crink:!!(L.querySelector('.crink svg')||(L.parentElement&&L.parentElement.querySelector(':scope>.cpos svg'))),cg:L.querySelectorAll('.cg').length,cattr:!!L.querySelector('.cattr'),bad:[...L.children].filter(vis).filter(e=>!inX(e,lines.goalL,lines.centre)).map(e=>e.className)}:null;
   const icons=R?[...R.querySelectorAll('.ca img')]:[],names=R?[...R.querySelectorAll('.ca .cn,.ca b')]:[];
-  const right={ca:icons.length,cold:!!(R&&R.querySelector('.cold')),cattr:!!(R&&R.querySelector('.cattr')),t:!!(R&&R.querySelector(':scope>.t')),
+  const right={ca:icons.length,cold:!!t.querySelector('.cold'),cattr:!!(R&&R.querySelector('.cattr')),t:!!(R&&R.querySelector(':scope>.t')),
     iconBad:icons.filter(e=>!inX(e,lines.centre,lines.blueR)).length,nameBad:names.filter(e=>!inX(e,lines.blueR,lines.goalR)).length,
     empty:R?[...R.querySelectorAll('.ca b')].filter(e=>!e.textContent.trim()).length:0,incompl:R?[...R.querySelectorAll('.ca b')].filter(e=>/INCOMPLET/.test(e.textContent)).length:0,
     pct:R?[...R.querySelectorAll('.ca b')].filter(e=>/%/.test(e.textContent)).length:0};
@@ -53,18 +53,18 @@ const findPlayer=async(p,avoid)=>{for(let i=0;i<500;i++){const pt=await p.evalua
     await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(220);const hk=await p.evaluate(()=>window.__umHoverKey());if(/^1:/.test(hk))return {pt,hk}}return null};
 const emptySpot=async p=>{const pts=await p.evaluate(()=>{const r=document.getElementById('stage').getBoundingClientRect(),out=[];
     for(let y=r.top+50;y<r.bottom-40;y+=23)for(let x=r.left+20;x<r.right-20;x+=37){const e=document.elementFromPoint(x,y);if(e&&e.tagName==='CANVAS')out.push({x,y})}return out.slice(0,150)});
-  for(const pt of pts){await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(120);if(!(await p.evaluate(()=>window.__umHoverKey())))return pt}return pts[0]};
+  for(const pt of pts){await p.mouse.move(pt.x,pt.y);await p.waitForTimeout(120);if(!(await p.evaluate(()=>window.__umHoverKey())))return pt}return pts[0]||{x:5,y:5}}; /* v21.72: a large card may cover the scene; then a click outside it */
 const rinkCard=(g,tag,kind)=>{
   ok(g.shown,tag+' the card is shown');if(!g.shown)return;
-  ok(g.svg&&g.marks.centre&&g.marks.blue&&g.marks.goal&&g.marks.crease&&g.rad.x>=20&&g.rad.y>=20&&g.box[2]>g.box[3]*1.8,tag+' rink frame: rounded boards ('+g.radius+'), red centre line, two blue lines, two goal lines, two creases ('+g.box[2]+'×'+g.box[3]+(g.svg?'':' no svg')+' '+JSON.stringify(g.marks)+')');
+  ok(g.svg&&g.marks.centre&&g.marks.blue&&g.marks.goal&&g.marks.crease&&g.rad.x>=20&&g.rad.y>=20,/* v21.72: the card takes the height of its content; the 1.8 ratio of v21.69 no longer holds */tag+' rink frame: rounded boards ('+g.radius+'), red centre line, two blue lines, two goal lines, two creases ('+g.box[2]+'×'+g.box[3]+(g.svg?'':' no svg')+' '+JSON.stringify(g.marks)+')');
   ok(g.box[2]<=MAXW+.5&&g.box[3]<=MAXH+.5,tag+' the card stays small: '+g.box[2]+'×'+g.box[3]+' ≤ '+MAXW+'×'+MAXH);
   ok(g.inVp,tag+' the card stays inside the viewport '+JSON.stringify([g.box,g.vp]));
   ok(g.zones===2&&!g.stray.length,tag+' two halves, nothing else in the card '+g.stray.join(','));
   ok(!g.zoneOut.length&&!g.spill.length&&!g.outN,tag+' nothing outside the rink frame (zones '+g.zoneOut.join(',')+' · spill '+g.spill.join(',')+' · boxes '+g.outN+' '+g.out.join(',')+')');
-  ok(g.left&&g.left.t&&g.left.ck&&!g.left.cattr&&!g.left.bad.length&&(kind!==1||g.left.crink)&&(kind!==2&&kind!==3||g.left.cg>=1),tag+' left half: name, category'+(kind===1?', position rink':kind?', class lists ('+(g.left&&g.left.cg)+')':'')+(g.left&&g.left.bad.length?' · outside: '+g.left.bad.join(','):''));
+  ok(g.left&&g.left.t&&g.left.ck&&!g.left.cattr&&!g.left.bad.length&&/* v21.72: no inner rink box */(kind!==2&&kind!==3||g.left.cg>=1),tag+' left half: name, category'+(kind===1?', position rink':kind?', class lists ('+(g.left&&g.left.cg)+')':'')+(g.left&&g.left.bad.length?' · outside: '+g.left.bad.join(','):''));
   if(kind!==3){ok(g.right.ca===10&&g.right.cattr&&!g.right.iconBad&&!g.right.nameBad,tag+' right half: 10 icons between the centre line and the blue line, names and results from the blue line to the goal line (bad '+g.right.iconBad+'/'+g.right.nameBad+')');
     ok(g.right.empty===0&&g.right.pct+g.right.incompl===10,tag+' every result is a % or [INCOMPLET] ('+g.right.pct+' % · '+g.right.incompl+' [INCOMPLET])')}
-  ok(g.right.cold,tag+' right half: the T₀ → T₁ result lines (former tip) are kept');
+  ok(g.right.cold,tag+' the T₀ → T₁ result lines (former tip) are kept (v21.72: left half, with the basic information)');
   ok(g.minFs>=14,tag+' text ≥ 14 px for reading at 150 % (min '+g.minFs+')');
 };
 const ficheLayout=async(p,tag)=>{const f=await p.evaluate(()=>{const w=document.getElementById('um-fiche-win'),s=document.getElementById('stage').getBoundingClientRect(),q=w.getBoundingClientRect();
@@ -76,8 +76,8 @@ const hoverCycle=async(p,tag,shotName,pinName)=>{
   await pause(p);await p.waitForTimeout(300);
   const h=await findPlayer(p,true);ok(!!h,tag+' a player answers under the pointer '+(h&&h.hk));if(!h)return;
   let g=await cardGeo(p);rinkCard(g,tag+' hover:',1);
-  const under=await p.evaluate(()=>{const w=document.getElementById('um-fiche-win'),t=document.getElementById('tip');if(!w||w.hidden||!w.getClientRects().length)return false;const a=w.getBoundingClientRect(),b=t.getBoundingClientRect();return !(b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom)});
-  ok(!under,tag+' the card is not under the Fiche');
+  const under=await p.evaluate(()=>{const w=document.getElementById('um-fiche-win'),t=document.getElementById('tip');if(!w||w.hidden||!w.getClientRects().length)return false;const a=w.getBoundingClientRect(),b=t.getBoundingClientRect();return !(b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom)?[a.left,a.top,a.right,a.bottom,b.left,b.top,b.right,b.bottom,innerWidth,innerHeight].map(Math.round).join(','):false});
+  ok(!under,tag+' the card is not under the Fiche'+(under?' (fiche l,t,r,b · card l,t,r,b · vw,vh: '+under+')':''));
   if(shotName)await shot(p,shotName);
   await p.mouse.click(h.pt.x,h.pt.y);await p.waitForTimeout(900);g=await cardGeo(p);
   const pin=await p.evaluate(()=>!!window.__umCardPin());ok(pin&&g.shown&&g.pinned,tag+' a click pins the card (gold boards)');
@@ -103,7 +103,7 @@ for(const vp of [{width:1280,height:800},{width:1920,height:1080}]){
     const c=await p.evaluate(ref=>window.__umCard(ref,true),ref);ok(c&&/crk-l/.test(c.html),tv+' Class '+k+' card built in two halves');
     rinkCard(await cardGeo(p),tv+' Class '+k+' card:',k);
     if(k===2){const more=await p.evaluate(()=>{const m=document.querySelector('#tip .cmore');if(!m)return 'none';window.__umCardMore(m.dataset.more);return 'ok'});
-      if(more==='ok'){const g=await cardGeo(p);ok(g.shown&&!g.outN&&!g.zoneOut.length&&!g.spill.length&&g.box[3]<=MAXH,tv+' Class 2 card, list unrolled: it scrolls inside the left half, nothing outside the frame')}}
+      if(more==='ok'){const g=await cardGeo(p);ok(g.shown&&!g.outN&&!g.zoneOut.length&&!g.spill.length&&g.inVp,tv+' Class 2 card, list unrolled: inside the window, nothing outside the frame (v21.72: only the unrolled full list scrolls, in its own box; '+JSON.stringify({box:g.box,outN:g.outN,zoneOut:g.zoneOut,spill:g.spill})+')')}}
     await p.evaluate(()=>window.__umCardUnpin())}
   // Fiche open, normal view
   await p.evaluate(()=>{const D=window.LIB.find(l=>l.id==='nhl').data;window.__umSelect({kind:1,idx:D.t.findIndex(t=>t.s.indexOf('McDavid')>=0)})});await p.waitForTimeout(1200);
@@ -118,7 +118,14 @@ for(const vp of [{width:1280,height:800},{width:1920,height:1080}]){
   // Finance: a stock card
   await p.goto(URL+'#sp500',{waitUntil:'load'});await p.waitForTimeout(8000);
   const c=await p.evaluate(()=>window.__umCard({kind:1,idx:0},false));ok(c&&/crk-l/.test(c.html),tv+' Finance card built in two halves');
-  rinkCard(await cardGeo(p),tv+' Finance, stock card:',0);
+  /* v21.72 (Éric, voix, 14 déc. 2026, 17 h 11): « in finance, we have a blackboard, like translucent blackboard. We don't have an ice rink. »
+     The rink checks stay on hockey; the Finance card is the translucent blackboard, with the stock's Class 2 (sector, industry, country) at the top. */
+  {const fg=await p.evaluate(()=>{const t=document.getElementById('tip'),L=t.querySelector('.crk-l'),R=t.querySelector('.crk-r'),cs=getComputedStyle(t);
+     return {ter:t.dataset.terrain,svg:/t-tableau/.test(cs.backgroundImage),alpha:/rgba\([^)]*0\.8/.test(cs.backgroundImage),blur:/blur/.test(cs.backdropFilter||cs.webkitBackdropFilter||''),
+       c2:L?[...L.querySelectorAll('.cc2>div')].map(d=>d.textContent):[],ca:R?R.querySelectorAll('.ca').length:0,dup:L?/Classe 1 · /.test((L.querySelector('.cold')||{}).textContent||''):true}});
+   ok(fg.ter==='tableau'&&fg.svg&&fg.alpha&&fg.blur,tv+' Finance, stock card: translucent blackboard, no ice rink '+JSON.stringify({ter:fg.ter,svg:fg.svg,alpha:fg.alpha,blur:fg.blur}));
+   ok(fg.c2.length===3&&/^Secteur/.test(fg.c2[0])&&/^Industrie/.test(fg.c2[1])&&/^Pays/.test(fg.c2[2]),tv+' Finance, stock card: its Class 2 at the top (sector, industry, country) '+JSON.stringify(fg.c2));
+   ok(fg.ca===10&&!fg.dup,tv+' Finance, stock card: right half: the 10 icons with analysis and result; the « Classe 1 » line not repeated in the left half ('+fg.ca+')');}
   await ctx.close();
 }
 // phone: the card shrinks with the screen and stays inside it

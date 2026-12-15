@@ -38,7 +38,7 @@ html body :where(button,.tile,#um-universes a,summary):not(:disabled):not([id="b
 html body :is(button,select,input,summary,a,.tile,[tabindex]):focus-visible{outline:3px solid #FFFFFF!important;outline-offset:2px!important}
 html body option{background:var(--d-bot)!important;color:var(--d-fg)!important;font:500 15px system-ui,sans-serif!important}
 html body select{padding-right:28px!important}
-html body :is(#um-universes,header,.readouts,.modes,.transport,#selStrip,#um-varbar,.um-tools,#volSel,.vol) a:not([hidden]){display:inline-flex;align-items:center!important}
+html body :is(#um-universes,header,.readouts,.modes,.transport,#um-varbar,.um-tools,#volSel,.vol) a:not([hidden]){display:inline-flex;align-items:center!important}
 html body :is(#um-universes a,a#um-invite-left):not([hidden]){display:inline-flex;align-items:center!important;text-decoration:none!important}
 html body button:not([id="bridget-open"]):not([hidden]):not(.um-dup){align-items:center!important;justify-content:center!important;gap:4px!important}
 html body button[hidden],html body .tile[hidden]{display:none!important}
@@ -92,12 +92,10 @@ html body label.chk,html body #layers label{
 html body #layers label.chk:not(.um-dup):not([hidden]){display:flex}
 
 /* ---------- 5. Panels: one radius, one edge, one spacing ---------- */
-html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge){
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge){
   border-radius:var(--d-pr)!important}
 html body .panel{padding:12px!important;border:1px solid var(--d-top)!important}
 html body :is(.vol,.um-tools,#um-varbar){padding:4px 8px!important;gap:8px!important;border-color:var(--d-top)!important}
-html body #selStrip{padding:8px 12px!important;gap:8px!important;font:600 14px/1.3 system-ui,sans-serif!important}
-html body #selStrip :is(b,span){font-size:14px!important}
 html body :is(.transport,.modes,.readouts,#um-universes){gap:8px!important}
 html body .seg{border:0!important;gap:4px!important;overflow:visible!important}
 html body .seg button{border-radius:var(--d-r)!important}
@@ -107,7 +105,7 @@ html body :is(.panel h2,.um-u-h,#um-varbar .um-u-h,#right h2,#right h3){
   font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important;color:var(--d-fg)!important}
 html body :is(.um-u-h span,.panel h2 span){font:500 14px/1.3 system-ui,sans-serif!important;color:var(--d-edge)!important}
 html body :is(.take,.ro,.ro b,#date,.vol,.vol b,.um-tools b,#modes label,.modes label,.um-u-empty,.um-u-empty span,.inc,.um-move,.um-c3h b,.um-c3h span,.hint,p.hint,#bannerTxt,#banner,#seed-badge,#seed-badge span,.um-gap-badge,.gep,.tn,.attr .nm small,.attr select,.zz i,#volScopeFactor,#selVolNum,#zzNow,#zzRel,#zzRelRo,#um-mine-new span,
-  .asel>span,#gline,#gPol,#left>.panel:last-child :is(th,td),#lockmsg,.gfoot span,.fw-h>span,#fiche .cls,#fiche .meta,.chip em,.kv dt,.kv dd,#fiche p.note,.note,.row span.a,.row .a span,.zz span.z,.row span.n,.vcl-l,#volC1F,#volC2F,#selVolF,#selGhF,#gvolScopeFactor,.hklogo,.hklogo i){
+  .asel>span,#gline,#gPol,#left>.panel:last-child :is(th,td),#lockmsg,.gfoot span,.fw-h>span,#fiche .cls,#fiche .meta,.chip em,.kv dt,.kv dd,#fiche p.note,.note,.row span.a,.row .a span,.zz span.z,.row span.n,.vcl-l,#volC1F,#volC2F,#gvolScopeFactor,.hklogo,.hklogo i){
   font-size:14px!important;letter-spacing:0!important}
 html body :is(.take,.ro,.vol,.um-tools b,.modes label){color:var(--d-edge)!important;font-weight:500!important}
 html body :is(.ro b,.vol b,#date){color:var(--d-fg)!important}
@@ -146,7 +144,7 @@ html body .asel>span{text-transform:none!important;color:var(--d-edge)!important
 html body #right #um-rg-couches>summary{padding-right:calc(var(--d-ic) + 12px)!important}
 
 /* ---------- 11. Phone: every strip wraps inside the column ---------- */
-html body :is(header,[id=um-varbar],.vol,.modes,.transport,.readouts,[id=selStrip],.um-tools,[id=seed-badge],.brand,[id=volSel],.seg,.take){max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;box-sizing:border-box!important}
+html body :is(header,[id=um-varbar],.vol,.modes,.transport,.readouts,.um-tools,[id=seed-badge],.brand,[id=volSel],.seg,.take){max-width:100%!important;min-width:0!important;flex-wrap:wrap!important;box-sizing:border-box!important}
 @media (max-width:980px){html body select{max-width:100%!important}}
 html body #volNum{width:72px!important;padding:4px 8px!important;font:600 15px/1.2 ui-monospace,Menlo,Consolas,monospace!important}
 html body .um-hasx.um-hasx:not([hidden]){padding-right:calc(var(--d-ic) + 8px)!important;min-height:calc(var(--d-ic) + 4px)!important;box-sizing:border-box!important}
@@ -159,7 +157,7 @@ html body :is(button,.tile,summary):is([aria-pressed=true],[aria-current=true],[
 
 /* ---------- 13. Titles: T1 20/700 for panel titles, T2 16/700 for block heads and the selected name ---------- */
 html body :is(.panel>h2,#right details>summary,#um-rg-couches>summary){font:700 20px/1.25 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important}
-html body :is(.um-c3h b,#selStripT,#um-varbar .um-u-h){font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important}
+html body :is(.um-c3h b,#um-varbar .um-u-h){font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important}
 html body #gPol{color:var(--d-fg)!important}
 /* Variations and Couches: box and words 4 px apart, so a strip holds its row */
 html body :is(#um-varbar,.um-row,.um-gset,.um-agg,#layers) label.chk{gap:4px!important;padding:0!important}
@@ -293,27 +291,26 @@ html body header .vol:not(.um-tools){order:20!important}
 html body header #um-varbar{order:21!important;flex:1 1 100%!important}
 html body header .readouts>button{order:22!important}
 html body header .readouts>.ro,html body header .readouts>.gep{order:23!important}
-html body header #selStrip{order:40!important}
 html body header #sys{width:200px!important;max-width:200px!important}
 html body header #scrub{flex:0 1 120px!important;width:120px!important}
 }
 @media (max-width:980px){
 html body header>*:not(.um-wx){box-sizing:border-box}
-html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol:not(.um-tools),#um-varbar,.readouts,#selStrip){
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol:not(.um-tools),#um-varbar,.readouts){
   flex:0 0 100%!important;width:100%!important;max-width:100%!important;min-width:0!important;
   flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:thin;scrollbar-color:var(--d-edge) transparent;
   display:flex!important;align-items:center!important;justify-content:flex-start!important;-webkit-overflow-scrolling:touch}
-html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip)>*{flex:0 0 auto!important}
-html body header .mstrip[hidden],html body header #selStrip[hidden]{display:none!important}
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts)>*{flex:0 0 auto!important}
+html body header .mstrip[hidden]{display:none!important}
 html body header #scrub{flex:0 0 120px!important;width:120px!important;min-width:120px!important}
 html body header #sys{width:200px!important;max-width:none!important}
 html body header #um-invite-left{margin-left:0!important}
 html body header :is(.seg,#volSel,.take){flex-wrap:nowrap!important;max-width:none!important}
 html body header #seed-badge{flex:0 0 100%!important;display:block!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;height:var(--d-hh)!important;padding:0 8px!important;line-height:calc(var(--d-hh) - 2px)!important;scrollbar-width:none}
 html body header #seed-badge.um-closed{display:none!important}
-html body header #seed-badge::-webkit-scrollbar,html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip)::-webkit-scrollbar{display:none}
+html body header #seed-badge::-webkit-scrollbar,html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts)::-webkit-scrollbar{display:none}
 html body header #seed-badge .um-wx{position:sticky!important;display:inline-block!important;top:auto!important;right:0!important;transform:none!important;margin-left:12px!important;vertical-align:middle!important}
-html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts,#selStrip){scrollbar-width:none!important}
+html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts){scrollbar-width:none!important}
 }
 }
 

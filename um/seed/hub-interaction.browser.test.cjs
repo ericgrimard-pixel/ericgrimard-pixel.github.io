@@ -55,30 +55,13 @@ ok(s2.self===1&&s2.relD.every(d=>d===1),'(2) the object and its related Class 2 
 ok(s2.oth1.every(d=>d===s2.min)&&s2.oth2.every(d=>d===s2.min)&&s2.min===0.06,'(2) everything else at the minimum ('+s2.min+')');
 ok(s2.lines===0,'(2) still no line after the selection');
 ok(!s2.noR&&s2.fiche.indexOf(s2.name)>=0,'(clar. 1) one click opens the information window (Fiche, right panel) on '+s2.name);
-// volumes
+// volumes — v21.72 (Éric, voix, 14 déc. 2026, ~3 h 30): the volume slider of the right column (#um-ix-vol, v21.66) is removed on order;
+// v21.72 (15 h 12, note de Claude): the highlight volumes (__umHLVol, um.hlvol) are removed too: selection 100 %, the rest 6 %, fixed.
 await p.waitForTimeout(600);
-const v0=await p.evaluate(()=>{const b=document.getElementById('um-ix-vol'),R=document.getElementById('right');return {shown:!!b&&!b.hidden&&b.getBoundingClientRect().height>0,inR:!!b&&b.parentNode===R&&!!document.getElementById('um-c2-pin')&&b.getBoundingClientRect().bottom<=document.getElementById('um-c2-pin').getBoundingClientRect().top+1,one:document.querySelectorAll('#um-ix-vol input[type=range]').length,old:['um-ix-vin','um-ix-vout','gvolI'].some(id=>!!document.getElementById(id)),fs:parseFloat(getComputedStyle(b.querySelector('.um-ixv')).fontSize)}});
-const setV=(which,v)=>p.evaluate(([which,v])=>{if(window.__umCardUnpin)window.__umCardUnpin();const h=window.__umHL();let ref=null;
-  if(which==='in')ref=h.c1.length?{kind:1,idx:h.c1[0]}:{kind:2,idx:h.c2[0]};else{const s=new Set(h.c1);let i=0;while(s.has(i))i++;ref={kind:1,idx:i}}
-  window.__umHoverRef(null);window.__umHoverRef(ref);const t=window.__umIxVolPaint();if(v==null)return t;const r=document.getElementById('um-ix-v');r.value=String(v);r.dispatchEvent(new Event('input',{bubbles:true}));return t},[which,v]);
-const tin=await setV('in',null),tout=await setV('out',null);
-v0.vin=tin.value;v0.vout=tout.value;
-ok(v0.shown&&v0.inR&&v0.one===1&&!v0.old&&tin.label==='Volume : sélection'&&tout.label==='Volume : hors sélection','(volume, v21.66) ONE volume slider at the top of the right column, above the Class 2 list; its word says what it adjusts (« '+tin.label+' » / « '+tout.label+' »)');
-ok(v0.vin===100&&v0.vout===6,'(volume) defaults: in the selection 100 %, out of it 6 % (minimum)');
-ok(v0.fs>=15,'(volume) readable text ('+v0.fs+' px)');
+const v0=await p.evaluate(()=>({gone:!document.getElementById('um-ix-vol')&&!window.__umIxVolPaint,eng:typeof window.__umHLVol==='undefined'&&localStorage.getItem('um.hlvol')===null,head:!!document.getElementById('volSel')}));
+ok(v0.gone&&v0.eng&&v0.head,'(volume, v21.72) the right-column slider and the highlight volumes (__umHLVol, um.hlvol) are gone; the header volume remains');
 const rel0=s2.rel[0];
-const setR=(id,v)=>setV(id==='um-ix-vin'?'in':'out',v); /* v21.66: the two sliders became one; the same IN / OUT volumes behind it */
 const other1=await p.evaluate(i=>i===0?1:0,g0);
-await setR('um-ix-vin',50);await p.waitForTimeout(150);
-let a=[await dim(1,g0),await dim(2,rel0),await dim(1,other1)];
-ok(a[0]===0.5&&a[1]===0.5&&a[2]===0.06,'(volume) IN at 50 %: the selection at 0.5, the rest untouched at 0.06 '+JSON.stringify(a));
-await setR('um-ix-vout',30);await p.waitForTimeout(150);
-a=[await dim(1,g0),await dim(2,rel0),await dim(1,other1)];
-ok(a[0]===0.5&&a[1]===0.5&&a[2]===0.3,'(volume) OUT at 30 %: the rest at 0.3, the selection untouched at 0.5 '+JSON.stringify(a));
-ok(await p.evaluate(()=>JSON.stringify(JSON.parse(localStorage.getItem('um.hlvol'))))==='{"in":0.5,"out":0.3}','(volume) kept as UI state in localStorage um.hlvol');
-await p.evaluate(()=>document.getElementById('um-ix-vreset').click());await p.waitForTimeout(150);
-a=[await dim(1,g0),await dim(1,other1)];
-ok(a[0]===1&&a[1]===0.06&&await p.evaluate(()=>localStorage.getItem('um.hlvol')===null&&window.__umHL().vin===1),'(volume) reset: back to 100 % / 6 %, storage cleared');
 // (3) double click places; the Fiche stays open; auto-advance
 const h1=await dbl(g0);
 let r3=await p.evaluate(()=>({s:window.__umRoster.slots(),armed:window.__umRoster.armed(),noR:document.querySelector('.app').classList.contains('noR')}));
@@ -88,7 +71,7 @@ await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true}),g1
 const h2=await dbl(g1);
 const r4=await p.evaluate(()=>{const s=window.__umRoster.slots(),k=window.__umRoster.armed(),h=window.__umHL(),el=window.__umRoster.eligible();
   return {g2:s[1].idx,armed:k,pos:k>=0?s[k].pos:null,mode:h.mode,hl:h.c1.slice().sort((a,b)=>a-b),el:el.slice().sort((a,b)=>a-b),pool:document.getElementById('um-roster-pool').dataset.pos,
-    rows:document.querySelectorAll('#um-roster-pool .um-roster-pl').length,noR:document.querySelector('.app').classList.contains('noR'),msg:window.__umRoster.msg(),vol:!document.getElementById('um-ix-vol').hidden}});
+    rows:document.querySelectorAll('#um-roster-pool .um-roster-pl').length,noR:document.querySelector('.app').classList.contains('noR'),msg:window.__umRoster.msg(),vol:!document.getElementById('um-ix-vol')}}); /* v21.72: the slider is removed */
 ok(r4.g2===g1&&!r4.noR,'(3)+(clar. 3) a second double click ['+h2+'] fills G2; the information window is still open');
 ok(r4.pos==='D'&&r4.pool==='D'&&/rôle G complet/.test(r4.msg),'(auto-advance) G 2/2 → D1 designated by itself (« '+r4.msg.slice(-60)+' »)');
 ok(r4.mode==='set'&&JSON.stringify(r4.hl)===JSON.stringify(r4.el)&&r4.el.length>0,'(auto-advance) the '+r4.el.length+' eligible defencemen are lit');
@@ -96,9 +79,9 @@ const elD=r4.el[0];const notD=await p.evaluate(()=>{const D=window.LIB.find(l=>l
 ok(await dim(1,elD)===1&&await dim(1,notD)===0.06,'(auto-advance) an eligible D at 100 %, a centre at the minimum');
 ok(r4.rows===r4.el.length,'(5) the list is shortened to the role: '+r4.rows+' entries = the eligible defencemen (filters reset)');
 ok(r4.vol,'(volume) the single slider stays at the top of the right column during the auto-advance highlight');
-await setR('um-ix-vout',20);await p.waitForTimeout(150);
-ok(await dim(1,notD)===0.2&&await dim(1,elD)===1,'(volume) OUT volume works on the auto-advance highlight');
-await p.evaluate(()=>document.getElementById('um-ix-vreset').click());
+await p.evaluate(()=>{window.__umRestI(1/1.25);window.__umRestI(1/1.25)});await p.waitForTimeout(150);
+ok(await dim(1,notD)===0.06&&await dim(1,elD)===1,'(v21.72) fixed highlight: S.restI no longer moves the rest (6 %), the selection stays 100 %');
+await p.evaluate(()=>window.__umRestI(1/window.__umRestI()));
 // subgroup change: one click on a centre → the Fiche follows it, still open
 await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:1,idx:i},toggle:true}),notD);await p.waitForTimeout(500);
 const sg=await p.evaluate(i=>({f:document.getElementById('fiche').textContent,n:window.__umAggregates().c1Items[i].name,noR:document.querySelector('.app').classList.contains('noR')}),notD);
@@ -160,12 +143,11 @@ ok(st&&st.l.txt.indexOf('Étoiles')<0,'(star) no name / title label for it in th
 ok(st&&st.mine&&/Étoiles YB/.test(st.l.name),'(star) the name stays for reference (Mes créations, engine card)');
 if(st){for(let t=0;t<2;t++){await p.evaluate(i=>window.__umAct({clicks:1,ref:{kind:2,idx:i},toggle:true}),st.idx);await p.waitForTimeout(500);if(await p.evaluate(i=>{const s=window.__umProbe().sel;return s&&s.kind===2&&s.idx===i},st.idx))break} // a click on an already-picked object releases it (Hub rule); the next one selects
   await p.waitForTimeout(500);
-  const s5=await p.evaluate(i=>{const h=window.__umHL(),c=window.__umAggregates().c2[i];return {f:document.getElementById('fiche').textContent.indexOf('Étoiles YB')>=0,card:window.__umC2Label(i).card,c1:h.c1.slice().sort((a,b)=>a-b),mem:c.members.slice().sort((a,b)=>a-b),vol:!document.getElementById('um-ix-vol').hidden}},st.idx);
+  const s5=await p.evaluate(i=>{const h=window.__umHL(),c=window.__umAggregates().c2[i];return {f:document.getElementById('fiche').textContent.indexOf('Étoiles YB')>=0,card:window.__umC2Label(i).card,c1:h.c1.slice().sort((a,b)=>a-b),mem:c.members.slice().sort((a,b)=>a-b),vol:!document.getElementById('um-ix-vol')}},st.idx);
   ok(s5.f&&s5.card==='★','(star) one click: its name in the information window, ★ on its card in the galaxy');
   ok(JSON.stringify(s5.c1)===JSON.stringify(s5.mem)&&await dim(2,st.idx)===1&&await dim(1,s5.mem[0])===1,'(star) the starred Class 2 and its '+s5.mem.length+' members at 100 %');
-  await setR('um-ix-vin',40);await p.waitForTimeout(150);
-  ok(s5.vol&&await dim(2,st.idx)===0.4,'(volume) works on a starred Class 2');
-  await p.evaluate(()=>document.getElementById('um-ix-vreset').click());}
+  ok(s5.vol&&await dim(2,st.idx)===1,'(v21.72) a starred Class 2 stays at 100 % (no highlight volume)');
+  }
 if(SHOT){await p.evaluate(()=>window.__umAct({clicks:1,ref:{kind:1,idx:0},toggle:true}));await p.waitForTimeout(1500);await p.screenshot({path:SHOT});}
 
 // ===== NFL / MLB =====

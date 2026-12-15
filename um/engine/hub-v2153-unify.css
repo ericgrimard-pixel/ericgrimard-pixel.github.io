@@ -20,10 +20,10 @@ html body :where(button,select,summary,input[type=number],input[type=text],input
   box-shadow:inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.28),var(--d-sh)!important}
 
 /* ---- 3. frames: four-sided edge (light top / left / right, dark bottom), ring, relief ---- */
-html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge,#um-fiche-win,#hub-up){
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,.vol,.um-tools,#banner,#hub-up,.um-skel,.um-sante-real,#um-travel-cible,#um-creer .box,.um-days-card,#seed-badge,#um-fiche-win,#hub-up){
   box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
 /* frames that already have a 1 px border: light edge on three sides, dark edge at the bottom, read as 3 px through an inner shade */
-html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,#selStrip,.vol,.um-tools,#um-creer .box,.um-days-card){
+html body :is(.panel,#right>section,#right>details,#right>div:not(#um-drawer),#um-varbar,.vol,.um-tools,#um-creer .box,.um-days-card){
   border-top-color:var(--d-edge)!important;border-left-color:var(--d-edge)!important;border-right-color:var(--d-edge)!important;border-bottom-color:var(--d-bg)!important;
   box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -2px 0 var(--d-bg),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
 html body :is(.vol,.um-tools,#um-varbar){border-color:var(--d-edge) var(--d-edge) var(--d-bg)!important}

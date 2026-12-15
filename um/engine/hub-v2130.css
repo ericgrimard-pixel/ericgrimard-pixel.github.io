@@ -9,7 +9,7 @@
   --b3-gold-top:#f3d98f;--b3-gold-bot:#b8913e;--b3-gold-edge:#fff3c4;
 }
 
-#right :where(button:not(.x):not(.um-agg-tg)),#selStrip :where(button){
+#right :where(button:not(.x):not(.um-agg-tg)){
   background:linear-gradient(180deg,var(--b3-top) 0%,var(--b3-bot) 100%)!important;
   border:1px solid var(--b3-edge)!important;border-bottom-color:#0a0f17!important;
   color:#e6ecf5!important;border-radius:7px!important;
@@ -17,8 +17,8 @@
   text-shadow:0 1px 0 rgba(0,0,0,.6);
   transform:translateY(0);transition:transform .07s ease,box-shadow .07s ease,filter .12s ease!important;
 }
-#right :where(button:not(.x):not(.um-agg-tg)):hover,#selStrip :where(button):hover{filter:brightness(1.18)}
-#right :where(button:not(.x):not(.um-agg-tg)):active,#selStrip :where(button):active{
+#right :where(button:not(.x):not(.um-agg-tg)):hover:hover{filter:brightness(1.18)}
+#right :where(button:not(.x):not(.um-agg-tg)):active:active{
   transform:translateY(3px)!important;
   box-shadow:inset 0 2px 3px rgba(0,0,0,.55),inset 0 -1px 0 var(--b3-hi),0 0 0 #070b11,0 1px 2px var(--b3-sh)!important;
 }

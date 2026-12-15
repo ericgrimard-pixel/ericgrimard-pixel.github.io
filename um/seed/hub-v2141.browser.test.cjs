@@ -24,14 +24,11 @@ s=await g();
 /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): a Class 2 selected shows its constituents in the right panel; the Fiche window no longer
    opens over the environment for it (Fiche ▣ brings it back on demand). This line read « selection opens the fiche » up to v21.47. */
 {const nest=await p.evaluate(()=>{const b=document.querySelector('#um-u-c2 button[aria-expanded="true"][data-c2]');return b?!!document.querySelector('#um-u-c2 .um-u-nest[data-c2="'+b.dataset.c2+'"]'):false});
- ok(nest&&!s.fw,fl+' Class 2 selection: its constituents open in the right panel, no Fiche window over the environment');}ok(s.ss&&s.ssIn==='um-varbar',fl+' selection visibility on the Variations bar');
-/* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12): the selection's volume lowers the intensity of what is NOT selected; the selection
-   keeps its size. Up to v21.52 this line checked that + grew the selection × 1.25. */
-const v0=await p.evaluate(()=>({r:window.__umRestI(),s:window.__umSelVol()}));await p.click('#selVolMinus');await p.waitForTimeout(300);const v1=await p.evaluate(()=>({r:window.__umRestI(),s:window.__umSelVol()}));
-ok(Math.abs(v1.r/v0.r-1/1.25)<1e-6&&v1.s===v0.s,fl+' selection volume −: what is not selected × 1/1.25 in intensity, the selection keeps its size');
-await p.click('#selVolPlus');await p.waitForTimeout(300);
-await p.click('#selHideBtn');await p.waitForTimeout(500);let h=await p.evaluate(()=>document.getElementById('selHideBtn').getAttribute('aria-pressed'));ok(h==='true',fl+' Masquer la sélection');
-await p.click('#selHideBtn');await p.waitForTimeout(500);
+ ok(nest&&!s.fw,fl+' Class 2 selection: its constituents open in the right panel, no Fiche window over the environment');}ok(!s.ss,fl+' v21.72: the brown selection strip is deleted (Éric, voix, 14 déc. 2026); the selection is no longer shown on the Variations bar');
+/* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 35): the strip's « Hors sélection » − / + and « Masquer la sélection » are deleted with the strip;
+   up to v21.71 these lines clicked #selVolMinus, #selVolPlus and #selHideBtn. The selection volume stays reachable through the one header volume. */
+{const z=await p.evaluate(()=>({gone:!document.getElementById('selVolMinus')&&!document.getElementById('selHideBtn')&&!document.getElementById('selStrip'),sel:(()=>{const b=document.querySelector('#volSel [data-vt="sel"]');return !!b&&!b.hidden})()}));
+ ok(z.gone&&z.sel,fl+' v21.72: no strip controls; the header volume offers « Sélection »')}
 // close every window with ×, then reopen all
 const n=await p.evaluate(()=>{const xs=[...document.querySelectorAll('.um-wx')].filter(x=>x.getClientRects().length>0);xs.forEach(x=>x.click());return xs.length});
 await p.waitForTimeout(800);s=await g();ok(n>=2&&s.reopen&&!s.fw,fl+' '+n+' windows closed by ×, ↺ Fenêtres shown');
