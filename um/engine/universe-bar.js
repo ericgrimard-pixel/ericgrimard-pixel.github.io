@@ -51,7 +51,7 @@
     document.body.classList.toggle('um-menu', menu);
     var key = menu ? '' : universeKey(currentSys());
     document.querySelectorAll('#um-universes [data-universe]').forEach(function (b) {
-      if (key && b.getAttribute('data-universe') === key) b.setAttribute('aria-current', 'true');
+      if (key && (b.getAttribute('data-universe') === key || b.getAttribute('data-universe') === currentSys())) b.setAttribute('aria-current', 'true'); /* v21.73: the Hockey entry is lit on its own floor too */
       else b.removeAttribute('aria-current');
     });
     showGap(!menu && emptySys(currentSys()));
