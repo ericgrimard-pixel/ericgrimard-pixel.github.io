@@ -30,17 +30,26 @@
   /* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 42) : les fentes ne sont plus une boîte à part en tête de la colonne : elles fondent dans le panneau
      du dessous (#um-c2-pin), en tête. Une seule ligne (la zone unifiée) dit le nom survolé — dans la galaxie ou dans le groupe du dessous ;
      un clic sur cette ligne déroule sur place le détail (les huit fentes), un second clic l'enroule (content-visibility, pas display:none). */
-  let ctxOpen=false;
+  /* v21.73 (Éric, voix, 14 déc. 2026, 19 h 33 – 19 h 50): « the window where I could see all my associations … contextually adjusted … for all
+     of my environments » comes back: open, at the head of the right column (its v21.71 place), and its fields follow the environment.
+     Hockey / sports: the eight v21.70 fields, unchanged. Finance (the blackboard): the Class 2 families of the hovered object (sector,
+     industry, country), then any other Class 2, then the analysis line. */
+  let ctxOpen=true;
+  const FIN_SLOTS=[['sec','Secteur'],['ind','Industrie'],['cty','Pays'],['c2','Autres Classe 2'],['ana','Analyse']];
+  const FIN_MAP={sec:'sec',ind:'ind',cty:'cty'};
+  function isFin(){ try{ const T=window.UM_TERRAIN,s=$('sys'); return !!(T&&s&&T.of(s.value,{kind:1})==='tableau'); }catch(e){ return false; } }
+  function slots(){ return isFin()?FIN_SLOTS:SLOTS; }
+  function slotFor(ty){ return isFin()?(FIN_MAP[ty]||'c2'):slotOf(ty); }
   function ctxBox(){ const right=$('right'), pin=$('um-c2-pin'); if(!right) return null;
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
-      b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="false">Contexte · survol ou carte épinglée</span><div class="g">'+SLOTS.map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
-    const host=pin&&pin.parentNode===right?pin:right;
-    if(b.parentNode!==host) host.insertBefore(b,host.firstChild); /* once, at the head; never moved again (no tug of war with the column) */
+      b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
+    const sig=slots().map(x=>x[0]).join(','); if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; }
+    if(b.parentNode!==right||right.firstElementChild!==b) right.insertBefore(b,right.firstChild); /* v21.73: back at the head of the right column, as in v21.71 */
     b.classList.toggle('um-v72-open',ctxOpen); const h=$('um-v72-ctxh'); if(h) h.setAttribute('aria-expanded',String(ctxOpen));
     return b; }
   function paintCtx(){ const b=ctxBox(); if(!b) return;
-    const by={}; cur.set.forEach(c=>{ const k=slotOf(c.ty); (by[k]=by[k]||[]).push(c); });
-    SLOTS.forEach(([k])=>{ const v=b.querySelector('.um-v70-s[data-slot="'+k+'"] .v'); if(!v) return; let h='';
+    const by={}; cur.set.forEach(c=>{ const k=slotFor(c.ty); (by[k]=by[k]||[]).push(c); });
+    slots().forEach(([k])=>{ const v=b.querySelector('.um-v70-s[data-slot="'+k+'"] .v'); if(!v) return; let h='';
       if(k==='ana'){ if(cur.ref) h='<i>'+esc(cur.ref.name||safe(()=>window.__umCard&&'',''))+'</i> · Classe '+cur.ref.kind+' · '+cur.set.length+' Classe 2 liée(s) · '+esc(cur.src); }
       else if(by[k]) h=by[k].map(c=>'<i class="um-v70-c" data-c2="'+c.idx+'" title="'+esc(c.tyl)+'">'+esc(c.name)+'</i>').join(' ');
       v.innerHTML=h||'—'; v.dataset.empty=h?'0':'1'; v.closest('.um-v70-s').classList.toggle('on',!!h); });
