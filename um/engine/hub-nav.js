@@ -145,6 +145,10 @@
       const head=special.filter(k=>kids.includes(k));
       const rest=kids.filter(k=>!special.includes(k));
       kids=head.concat(rest);
+      /* v21.74 (Éric, voix, 14 déc. 2026, 21 h 35 – 21 h 51) : la fenêtre de droite. L'entrée LNH existante de la navigation
+         des Couches (la même que sur l'étage Sports, même bouton data-down, même switchSys) est listée aussi sur Finance,
+         juste après Sports : un clic ouvre l'étage hockey. Un seul élément, un seul chemin (la barre n'a plus de bouton Hockey). */
+      if(floor('nhl')&&!kids.includes('nhl')){ const at=kids.indexOf('sports'); kids.splice(at<0?kids.length:at+1,0,'nhl'); }
     }
     const blooming=id==='world'&&bloomNow()>0;
     const bits=['<button type="button" id="hub-center" data-up="'+(parent||'')+'">'+esc(shown(id,name))+'</button>'];
