@@ -68,7 +68,7 @@
     tableau:{paint:1,label:'Tableau noir (translucide)',border:'#8fa197',radius:'2%/5%',icol:'14%',extra:'-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)',
       zones:{top:12,bottom:12,L:{left:'calc(4% + 4px)',right:'calc(50% + 5px)'},R:{left:'50%',right:'4%'}},
       svg:SV("<g id='t-tableau' fill='none' stroke='#e9efe9'><line id='divider' x1='100' y1='7' x2='100' y2='78' stroke-opacity='.22' stroke-width='.5'/><path id='chalk-tray' d='M3 82.2h194' stroke-opacity='.18' stroke-width='.9'/><path id='smudge' d='M14 20c18-3 30 2 44-1M126 64c20 2 36-2 54 1' stroke-opacity='.05' stroke-width='5' stroke-linecap='round'/></g>"),
-      bg:'radial-gradient(ellipse at 30% 35%,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(34,50,43,.85) 0%,rgba(26,40,34,.85) 60%,rgba(20,32,27,.87) 100%)'},
+      bg:'radial-gradient(ellipse at 30% 35%,rgba(255,255,255,.05) 0%,rgba(255,255,255,0) 55%),linear-gradient(160deg,rgba(34,50,43,.95) 0%,rgba(26,40,34,.95) 60%,rgba(20,32,27,.97) 100%)'},
     neutre:{label:'Cadre neutre',border:'#9fb3c8',radius:'6%/14%',icol:'14%',
       zones:{top:12,bottom:12,L:{left:'calc(4% + 4px)',right:'calc(50% + 5px)'},R:{left:'50%',right:'4%'}},
       svg:SV("<g id='t-neutre' fill='none' stroke='#9fb3c8'><line id='divider' x1='100' y1='6' x2='100' y2='79' stroke-opacity='.35' stroke-width='.6'/><rect id='inset' x='5' y='4' width='190' height='77' rx='9' ry='9' stroke-opacity='.18' stroke-width='.5'/></g>"),
@@ -121,7 +121,7 @@
   var SPORT={pitch:1,gridiron:1,diamond:1,court:1,rugby:1,oval:1};
   function css(){var o=[];Object.keys(T).forEach(function(k){var t=T[k];if(t.base)return;var s='#tip.um-card[data-terrain="'+k+'"]',z=t.zones;
       /* v21.72 (Éric, voix, 14 déc. 2026): transparent frame (the lines only; t.bg stays in the registry, unpainted) ; seul le tableau noir de Finance (t.paint) peint son fond translucide (Éric, 14 déc. 17 h 11) ; the halves sit in the flow */
-      o.push(s+'{border-color:'+t.border+';border-radius:'+rad(t.radius)+';background:url("data:image/svg+xml,'+enc(t.svg)+'") center/100% 100% no-repeat'+(t.paint?','+t.bg+(t.extra?';'+t.extra:''):'')+(SPORT[k]?';background-color:rgba(9,14,22,.05)':'')+';padding:'+z.top+'px 0 '+z.bottom+'px}');
+      o.push(s+'{border-color:'+t.border+';border-radius:'+rad(t.radius)+';background:url("data:image/svg+xml,'+enc(t.svg)+'") center/100% 100% no-repeat'+(t.paint?','+t.bg+(t.extra?';'+t.extra:''):'')+(SPORT[k]?';background-color:rgba(9,14,22,.15)':'')+';padding:'+z.top+'px 0 '+z.bottom+'px}');
       o.push(s+' .crk-l{margin-left:'+z.L.left+';width:calc(100% - ('+z.L.left+') - ('+z.L.right+'))}');
       o.push(s+' .crk-r{margin-left:calc(('+z.R.left+') + ('+z.L.right+') - 100%);width:calc(100% - ('+z.R.left+') - ('+z.R.right+'))}');
       o.push(s+' .crk-r .ca{grid-template-columns:'+t.icol+' minmax(0,1fr) auto}');
