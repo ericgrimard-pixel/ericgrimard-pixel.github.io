@@ -1,0 +1,49 @@
+{
+ "v": 1,
+ "built_by": "build_art_works.py (Hub v21.83, Claude, 15 Dec 2026)",
+ "rule": "Éric, voice, 15 Dec 2026: one address per artwork; the object window shows the artwork itself, linked from the museum, as soon as it is selected; no location.",
+ "format": {
+  "work": "[id, title, date, address, image] (+ year of the earlier take when the work is only there)",
+  "moma": {
+   "bucket": "int(ConstituentID) mod 64",
+   "address": "1 = https://www.moma.org/collection/works/{id}; 0 = [INCOMPLET]; text = as given",
+   "image": "[file, sha] = https://www.moma.org/media/{base64url('[[\"f\",\"file\"],[\"p\",\"convert\",\"-resize 1024x1024\\u003e\"]]')}.jpg?sha={sha}; [file, sha, 1] = same with 500x500; 0 = [INCOMPLET]; text = as given"
+  },
+  "cleveland": {
+   "bucket": "crc32(collection, UTF-8) mod 16",
+   "address": "1 = https://clevelandart.org/art/{accession}; 0 = [INCOMPLET]; text = as given",
+   "image": "1 = https://openaccess-cdn.clevelandart.org/{accession}/{accession}_web.jpg; 0 = [INCOMPLET]; text = as given"
+  },
+  "order": "works with an image first, then the year written in the date, then id (presentation only)"
+ },
+ "sources": {
+  "MoMA_Artworks_3cccf5d_2026-12-08.csv.gz": "e3c50921a1788832c5988cf0f6086f5a357cb6f1e105036a014c8c2b122b8c5e",
+  "MoMA_Artworks_a546832_2020-01-01.csv.gz": "bb041b729d0d33e9a296dfec9ddc877bd197d268b26e937477208c2c2081d171",
+  "Cleveland_data_901764d_2026-12-09.csv.gz": "9b317a93908f2f1da66d390d390736326952bdb702d57f361ef88c476747b247",
+  "Cleveland_data_a06b182_2025-02-24.csv.gz": "8db16f48801461c9868890bb6f1f469ef8f5a00d1950b1c6b37f996c711b3e1c"
+ },
+ "counts": {
+  "moma": {
+   "works_T1": 161040,
+   "works_T0_only": 3714,
+   "credits_T0_only": 939,
+   "address": 105976,
+   "image": 96980,
+   "kept_as_given_url": 1453,
+   "kept_as_given_img": 840,
+   "no_constituent": 1382,
+   "artists": 15782
+  },
+  "cleveland": {
+   "objects_T1": 68832,
+   "objects_T0_only": 12,
+   "moved_T0_only": 1357,
+   "address": 68844,
+   "image": 41875,
+   "kept_as_given_url": 0,
+   "kept_as_given_img": 0,
+   "no_collection": 0,
+   "collections": 195
+  }
+ }
+}
