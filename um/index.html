@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v21.79">
+<meta name="um-build" content="v21.80">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -420,8 +420,7 @@ body.um-menu #left,
 body.um-menu #stage,
 body.um-menu #bridget-panel,
 body.um-menu #bridget-live,
-body.um-menu #bridget-cursor,
-body.um-menu #hub-up{display:none!important}
+body.um-menu #bridget-cursor{display:none!important}
 /* v21.74 (Éric, voix, 14 déc. 2026, 21 h 35 – 21 h 51) : au menu de départ, la fenêtre de droite montre sa seule entrée LNH
    (le même bouton de la navigation des Couches, pas une copie) ; tout le reste du panneau de droite reste caché. */
 @layer hubdesign{ /* même couche que le design du panneau de droite : ses !important de couche l’emportent sinon */
@@ -455,6 +454,25 @@ html body.um-bar-off .app>header{display:none!important}
   html body.um-bar-off .app>:is(#left,#stage,#right){grid-row:1!important}
 }
 html body.um-menu.um-bar-off #right{top:12px}
+/* v21.80 (Éric, voix, 15 déc. 2026) — UN SEUL gabarit de bouton, tiré du style dominant (§1 de hub-v2151-design.css, jeton --d-h) : hauteur 44 px (48 px ≤ 980 px), 32 px seulement dans les rangées de la barre du haut ;
+   rayon 10 px ; relief dégradé + bord 1 px / pied 3 px ; étiquette 15 px / 600, sans majuscules ; icône = glyphe 20 px / 700 dans un carré ; or = enfoncé ; bord or 2 px = appel à l’action ; survol ×1,14 ; appui 1 px ; anneau de focus blanc 3 px ; inactif .45.
+   Restylage seulement : aucun gestionnaire changé, aucun bouton ajouté ou retiré par cette règle. */
+html body #um-universes :is(button,a){font:600 15px/1.2 system-ui,"Segoe UI",sans-serif!important}
+html body header :is(button,a#um-invite-left,#um-universes a):not(.um-sel):not(.um-gh):not(.um-wx):not(#play):not(#volMinus):not(#volPlus):not(#bridget-open){padding-left:12px!important;padding-right:12px!important}
+html body header select:not(#bridget-open):not(#um-v2180):not(.um-sel):not(.um-gh){padding-left:12px!important}
+html body :is(#right,#um-drawer) button:is(.um-u-h,.um-agg-tg,.um-v70-gh,.um-c2-exp){font:600 15px/1.2 system-ui,"Segoe UI",sans-serif!important;letter-spacing:0!important;text-transform:none!important;padding:4px 12px!important;min-height:var(--d-h)!important}
+html body :is(#right,#um-drawer) select{font:600 15px/1.2 system-ui,"Segoe UI",sans-serif!important;padding:4px 28px 4px 12px!important;min-height:var(--d-h)!important}
+html body #right #um-roster .um-v70-f select{font:600 15px/1.2 system-ui,"Segoe UI",sans-serif!important;padding:4px 28px 4px 12px!important;min-height:var(--d-h)!important}
+html body #right button.um-unroll{font:700 20px/1 system-ui,"Segoe UI",sans-serif!important;border-radius:var(--d-r)!important;width:var(--d-ic)!important;min-width:var(--d-ic)!important;height:var(--d-ic)!important;padding:0!important}
+html body :is(button,select,summary):disabled{opacity:.45!important;cursor:not-allowed!important}
+/* v21.80 : la fenêtre de droite s’agrandit / se réduit (largeur 280 – 720 px, poignée #um-rsz sur son bord gauche, double-clic = largeur d’origine) ; écran large seulement */
+@media (min-width:981px){
+  html body .app:not(.noL):not(.noR){grid-template-columns:auto minmax(0,1fr) var(--um-rw,minmax(280px,340px))!important}
+  html body .app.noL:not(.noR){grid-template-columns:0 minmax(0,1fr) var(--um-rw,minmax(280px,340px))!important}
+}
+html body #um-rsz{position:fixed;z-index:35;width:10px;cursor:col-resize;touch-action:none;background:transparent;border-left:3px solid transparent}
+html body #um-rsz:hover,html body #um-rsz.on{border-left-color:var(--d-g2)}
+html body #um-rsz[hidden]{display:none!important}
 }
 
 </style>
@@ -674,7 +692,7 @@ html body.um-menu.um-bar-off #right{top:12px}
 <script src="engine/terrain.js?v=21.78"></script> <!-- v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the « terrain » template of the hover card -->
 <script src="engine/engine.js?v=21.79"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
-<script src="engine/hub-nav.js?v=21.74"></script>
+<script src="engine/hub-nav.js?v=21.80"></script>
 <script src="engine/hub-v2129.js?v=21.32"></script>
 <script src="engine/more-text.js?v=21.41"></script>
 <script src="engine/universe-bar.js?v=21.74"></script>
@@ -682,8 +700,8 @@ html body.um-menu.um-bar-off #right{top:12px}
 <script src="engine/travel-days.js?v=21.37"></script>
 <script src="engine/travel-fares.js?v=21.43"></script>
 <script src="engine/travel-route.js?v=21.43"></script>
-<script src="engine/hub-v2141.js?v=21.72"></script>
-<script src="engine/hub-v2143.js?v=21.69"></script>
+<script src="engine/hub-v2141.js?v=21.80"></script>
+<script src="engine/hub-v2143.js?v=21.80"></script>
 <script src="engine/hub-v2144.js?v=21.44"></script>
 <script src="engine/hub-v2145.js?v=21.45"></script>
 <script src="engine/bazaar-build.js?v=21.25"></script>
@@ -692,7 +710,8 @@ html body.um-menu.um-bar-off #right{top:12px}
 <script src="engine/hub-v2172-c2.js?v=21.72"></script>
 <script src="engine/hub-portfolio.js?v=21.63.4"></script>
 <script src="engine/hub-interaction.js?v=21.72"></script>
-<script src="engine/hub-v2179.js?v=21.79"></script> <!-- v21.79 : barre du haut masquable (#um-bar-x) ; un clic sur le fond la ramène -->
+<script src="engine/hub-v2179.js?v=21.79"></script>
+<script src="engine/hub-v2180.js?v=21.80"></script> <!-- v21.80 : la fenêtre de droite s’agrandit et se réduit (poignée sur son bord gauche) --> <!-- v21.79 : barre du haut masquable (#um-bar-x) ; un clic sur le fond la ramène -->
 <!-- SHELVED v21.28 (Éric, voice, 1 Dec 2026): Bridget is unplugged from the interface until she knows her name. Her code stays on the shelf; remove this comment wrapper to plug her back.
 <script src="bridget/bridget-hub.js?v=21.07"></script>
 <script src="engine/bridget-demo.js?v=21.25"></script>

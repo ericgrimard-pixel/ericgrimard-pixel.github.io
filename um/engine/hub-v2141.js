@@ -25,8 +25,8 @@
   /* v21.44 (Éric, voice, 5 Dec 2026, 14 h 39): a window closed by × stays closed until ↺ Fenêtres or its own button (for the visit;
      a new page opens as before, so the Fiche's first opening on a Voyage floor, v21.43, is kept). */
   function vue() { return !!(window.__umVue && window.__umVue.on()); }
-  var WINS = ['seed-badge', 'um-travel-cible', 'hub-up', 'um-fiche-win']; /* v21.43: « Départ → Arrivée » and « Variation T₀ → T₁ » now live at the top of the Fiche window; the window's × closes them */
-  var LABEL = { 'seed-badge': 'État de la graine', 'um-travel-cible': 'Données de ciblage', 'hub-up': 'Aide de navigation',
+  var WINS = ['seed-badge', 'um-travel-cible', 'um-fiche-win']; /* v21.43: « Départ → Arrivée » and « Variation T₀ → T₁ » now live at the top of the Fiche window; the window's × closes them */
+  var LABEL = { 'seed-badge': 'État de la graine', 'um-travel-cible': 'Données de ciblage',
     'um-fare-change': 'Variation T₀ → T₁', 'um-travel-route': 'Départ → Arrivée', 'um-fiche-win': 'Fiche' };
 
   var css = document.createElement('style'); css.id = 'um-v2141-css';
@@ -42,7 +42,6 @@
     + '#um-fiche-win .fw-b{overflow:auto;padding:6px 10px 10px}#um-fiche-win #fiche{border:0;margin:0;padding:0;background:transparent}'
     + '#um-fiche-win #tr-card{border-top:0;margin:0 0 8px;max-height:none}'
     + '#um-reopen,#um-fiche-tg{margin-left:4px}#um-reopen[hidden]{display:none!important}'
-    + 'body.um-fc-on #hub-up{left:330px!important}' /* the ↑ way back up was under the Départ → Arrivée window */
     + '@media (max-width:980px){#um-fiche-win{right:8px;left:8px;width:auto;top:auto!important;bottom:96px;max-height:45vh}}';
   document.head.appendChild(css);
 

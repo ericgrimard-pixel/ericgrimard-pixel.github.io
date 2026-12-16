@@ -44,7 +44,6 @@
     + '#um-fiche-win #um-travel-route input{flex:1 1 5.5em;min-width:0;width:auto}'
     + '#um-fiche-win #um-fare-change{position:static!important;left:auto;bottom:auto;margin:0 0 6px;padding:0 0 6px;background:transparent;border:0;border-bottom:1px solid #2c3448;border-radius:0}'
     + '#um-fiche-win #um-fare-change[hidden]{display:none!important}#um-fiche-win #um-fare-change>.um-wx{display:none!important}'
-    + 'body.um-fc-on #hub-up{left:10px!important}' /* the « ↑ Voyage » return is no longer under a bottom-left window */
     /* entries of the Fiche that point at an object of the scene */
     + '#um-fiche-win [data-ap]{cursor:pointer;text-decoration:underline dotted #9aa3b8;text-underline-offset:2px;border-radius:3px}'
     + '#um-fiche-win [data-ap]:hover,#um-fiche-win [data-ap]:focus-visible{background:#2a3247;outline:none}'

@@ -7,10 +7,8 @@
     +'#hub-center{background:#1a160b;border-color:#4a3f22;color:#e8c872}'
     +'#hub-nav .hub-c2{background:#101826}'
     +'#hub-gap{flex:1 1 100%;color:#e8c872;font:600 12px/1.35 system-ui,sans-serif}'
-    +'#hub-up{position:absolute;left:10px;bottom:10px;z-index:5;display:flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:min(460px,calc(100% - 20px));pointer-events:none}'
-    +'#hub-up button{pointer-events:auto;font:600 15px/1.2 system-ui,sans-serif;background:#1a160b;color:#e8c872;border:1px solid #4a3f22;border-radius:6px;padding:8px 12px;text-align:left}'
-    +'#hub-up button:disabled{opacity:.85}'
-    +'#hub-up .hint{margin:0;font:11px/1.35 ui-monospace,monospace;color:#c5d4e4;text-shadow:0 1px 2px #000}';
+    +'#hub-nav .hint{flex:1 1 100%;margin:2px 0 0;font:500 13px/1.4 system-ui,sans-serif;color:#c5d4e4}';
+    /* v21.80: the stage window #hub-up (↑ parent + click help) is gone: its button duplicated #hub-center (same handler); its help text now lives in the right window, under the navigation (#hub-hint). */
   document.head.appendChild(css);
   const selCss=document.createElement('style'); selCss.id='um-sel-css';
   selCss.textContent='#right .um-sel,#um-u-c2 .um-sel,#um-u-mine .um-sel,#hub-nav .um-sel{flex:0 0 auto;min-width:36px;min-height:36px;padding:4px 8px;font:700 18px/1 system-ui,sans-serif;border-radius:8px;border:2px solid #8b98ad;background:transparent;color:#dbe3ee;cursor:pointer}'
@@ -87,9 +85,6 @@
   const header=document.querySelector('header');
   if(header) header.appendChild(nav);
   const stage=document.getElementById('stage');
-  const bar=document.createElement('div');
-  bar.id='hub-up';
-  if(stage) stage.appendChild(bar);
   function floor(id){ return (window.UM_FLOOR_BY&&UM_FLOOR_BY[id])||null; }
   function rawHash(){ return (location.hash||'').replace(/^#/,'').replace(/^\//,''); }
   function resolve(raw){
@@ -184,10 +179,9 @@
         ? 'Vision complète. Un clic = focus. Deux clics sur une Classe 2 plongent. Deux clics sur la Classe 4 : accueil du HUB. ↑ ou Retour replie une couche.'
         : 'Un clic = focus. Deux clics sur la Classe 4 : couche suivante ('+bloomNow()+'/'+max+'). Deux clics sur une Classe 2 plongent. ↑ ou Retour replie.')
       : 'Un clic = focus. Deux clics sur une Classe 2 plongent. Deux clics sur la Classe 4 remontent avec les cousins, jusqu\'à l\'accueil du HUB. ↑ aussi.';
-    bar.innerHTML='<button type="button" id="hub-up-btn"'+((parent||blooming)?'':' disabled')+'>'+esc(upLabel)+'</button>'
-      +'<p class="hint">'+esc(hint)+'</p>';
-    const up=document.getElementById('hub-up-btn');
-    if(up&&(parent||blooming)) up.addEventListener('click',()=>{ if(!collapseBloom()&&parent) switchSys(parent); });
+    /* v21.80: the click help (and the name of the parent floor) of the former stage window #hub-up, in the right window, under the navigation */
+    if(nav){ const p=document.createElement('p'); p.className='hint'; p.id='hub-hint';
+      p.textContent=((parent||blooming)?upLabel+' : un clic sur « '+shown(id,name)+' », en tête de la liste. ':'')+hint; nav.appendChild(p); }
   }
   function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
   function mark(raw){
