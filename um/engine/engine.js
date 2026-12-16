@@ -2824,6 +2824,11 @@ function cardC2(t){try{if(HK||!t||!FSC())return '';let rows=[];
   if(GC&&t.c2)rows=t.c2.map(ci=>CARDS[ci]).filter(c=>c&&CTYPE[c.ty]).map(c=>[CTYPE[c.ty].label,c.name]);
   else ['sec','ind','cty'].forEach(ty=>{if(CTYPE[ty]&&t[CTYPE[ty].key]!=null&&t[CTYPE[ty].key]!=='')rows.push([CTYPE[ty].label,t[CTYPE[ty].key]])});
   return rows.length?'<div class="cc2">'+rows.map(r=>`<div><em>${esc(r[0])}</em> · ${esc(String(r[1]))}</div>`).join('')+'</div>':''}catch(er){return ''}}
+/* v21.83 (Éric, voix, 15 déc. 2026, 14 h 01 – 14 h 08): in the Art universe the object window shows the artwork itself, linked from the museum,
+   as soon as the work is selected (the click that pins the card); one address per artwork; where it hangs does not matter. art-works.js
+   draws it under the name, inside the left half of the 460 × 196 card (the card keeps its size; the category and the former lines follow
+   under the work, in the half's own scroll). Empty on every other floor and on a plain hover: nothing else on the card changes. */
+function cardArt(t,pinned){try{return window.UM_ARTWORK?window.UM_ARTWORK.panel(SYS.id,t,pinned):''}catch(er){return ''}}
 function cardHTML(ref,pinned){
   if(!ref||ref.side||!(ref.kind===1||ref.kind===2||ref.kind===3))return tipHTML(ref);
   const d=curD(),body=h=>h.replace(/^<div class="t">[\s\S]*?<\/div>/,'');
@@ -2834,7 +2839,7 @@ function cardHTML(ref,pinned){
   const v=vals(ref,d);
   if(ref.kind===1){const i=ref.idx,j=i*F+d,t=TK[i],zb=v?boxOf(v[0],v[1],v[2]):null,tz=TRAPZ[j];
     const cat='Classe 1 · '+(HK?'joueur':GC?'objet':'titre')+(zb!=null?' · '+ZNL[zb]:'')+(tz>=0?' · dans le piège '+C3SYM[tz]:'');
-    return cardRink(`<div class="t">${esc(t.s)}</div><div class="ck">${esc(cat)}</div><div class="cold">${HK||!FSC()?body(tipHTML(ref)):body(tipHTML(ref)).replace(/^<div class="k">Classe 1 · [\s\S]*?<\/div>/,"")}</div>`,cardAttrs(v),cardField(ref,t));} /* v21.72: the basic information (former tip lines) sits on the left half, under the Class 2 line (outside hockey; the repeated « Classe 1 » line is dropped in Finance and sports); the ten lines alone on the right; the sport field frame carries the position (Claude patch 13ZamAIW) */
+    return cardRink(`<div class="t">${esc(t.s)}</div>${cardArt(t,pinned)}<div class="ck">${esc(cat)}</div><div class="cold">${HK||!FSC()?body(tipHTML(ref)):body(tipHTML(ref)).replace(/^<div class="k">Classe 1 · [\s\S]*?<\/div>/,"")}</div>`,cardAttrs(v),cardField(ref,t));} /* v21.72: the basic information (former tip lines) sits on the left half, under the Class 2 line (outside hockey; the repeated « Classe 1 » line is dropped in Finance and sports); the ten lines alone on the right; the sport field frame carries the position (Claude patch 13ZamAIW) */
   const c=CARDS[ref.idx],zb=v?boxOf(v[0],v[1],v[2]):null;
   const cat='Classe 2 · '+CTYPE[c.ty].label.toLowerCase()+(zb!=null?' · '+ZNL[zb]:'');
   return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`,cardAttrs(v)); /* v21.72: basic information left, the ten lines right */
