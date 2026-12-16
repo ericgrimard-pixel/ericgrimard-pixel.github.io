@@ -122,13 +122,13 @@
     const nm=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-c[data-c2]');
     if(nm){ e.preventDefault(); e.stopPropagation(); const i=+nm.dataset.c2;
       if(e.detail>=2){ if(window.__umAct) window.__umAct({clicks:2,kind:2,idx:i}); return; } /* deux clics : plonger, même appel que la liste et la scène */
-      const c=safe(()=>window.__umC2All()[i],null); if(c) openSlots.add(slotFor(c.ty));
-      const bt=document.querySelector('#um-u-c2 .um-pick>button[data-c2="'+i+'"]'); if(bt&&bt.getAttribute('aria-expanded')!=='true') bt.click(); door(); return; }
+      /* v21.84 RÈGLE ARCHIPOTENTE : un clic = le clic de la scène (allumer dans l'univers + sélection multiple) */
+      if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:i,toggle:true}); door(); update(true); return; }
     const sl=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-s.um-door');
     if(sl){ e.preventDefault(); e.stopPropagation(); const k=sl.dataset.slot; if(openSlots.has(k)) openSlots.delete(k); else openSlots.add(k); door(); return; }
     const ch=e.target.closest&&e.target.closest('#um-v70-c2row .um-v70-c[data-c2]'); if(!ch) return; const i=+ch.dataset.c2;
     /* un clic : la Classe 2 est prise (ou relâchée) dans la sélection du moteur — les prises s'empilent par intersection (v21.70) */
-    const on=safe(()=>window.__umPickList().some(o=>o.kind===2&&o.idx===i),false); if(on) window.__umSetPick({kind:2,idx:i},false); else window.__umSelect({kind:2,idx:i}); update(true); },{capture:true,signal:KEEP}); /* en capture, et hors du signal que le Hub coupe au changement d'étage (comme hub-roster.js) ; : avant tout arrêt de propagation de la colonne */
+    if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:i,toggle:true}); update(true); } /* v21.84 RÈGLE ARCHIPOTENTE : même clic que la scène */,{capture:true,signal:KEEP}); /* en capture, et hors du signal que le Hub coupe au changement d'étage (comme hub-roster.js) ; : avant tout arrêt de propagation de la colonne */
   window.addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.id==='um-v72-ctxh'){ e.preventDefault(); ctxOpen=!ctxOpen; ctxBox(); } },{signal:KEEP});
   /* v21.72 : survol d'une entrée du groupe du dessous (Classe 2, alignement, rangée) → son nom seul dans la zone unifiée */
   let lhov=null;

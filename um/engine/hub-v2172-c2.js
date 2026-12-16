@@ -39,7 +39,7 @@
   function sameSys(){ const s=sysId(); if(s!==histSys){ histSys=s; hist=[]; } }
   function push(state){ sameSys(); const last=hist[hist.length-1]; if(last&&last.join(',')===state.join(',')) return; hist.push(state); if(hist.length>200) hist.shift(); }
   function rule(prev,idx,dom){
-    const ty=tyOf(idx), multi=dom==='fin'&&!!MULTI[ty];
+    const ty=tyOf(idx), multi=true; /* v21.84 RÈGLE ARCHIPOTENTE : sélection multiple partout, comme dans la scène (était : multiple pour les secteurs seulement) */
     const same=prev.filter(i=>tyOf(i)===ty), other=prev.filter(i=>tyOf(i)!==ty);
     let T;
     if(multi) T=same.indexOf(idx)>=0?same.filter(i=>i!==idx):same.concat([idx]);
@@ -58,11 +58,16 @@
   }
   function onBubble(){
     if(!pending) return; const P=pending; pending=null;
-    const want=rule(P.prev,P.idx,P.dom);
     push(P.prev);
-    const go=()=>setExactly(want);
-    setTimeout(go,0); setTimeout(go,260);
+    /* v21.84 RÈGLE ARCHIPOTENTE : le clic de la fenêtre fait déjà, dans le moteur, exactement le clic de la scène (allumer + sélection
+       multiple) ; la règle n'est plus réappliquée en différé (setExactly à 0 et 260 ms), qui revenait parfois après un clic suivant
+       dans la scène et l'annulait. L'historique (deux clics dans le vide = un état en arrière) est gardé. */
   }
+  /* v21.84 : un clic dans la scène entre dans le même historique qu'un clic dans la fenêtre (mêmes états, même retour en arrière) */
+  let scenePrev=null;
+  addEventListener('pointerdown',function(e){ if(e.target&&e.target.tagName==='CANVAS'&&domain()) scenePrev=picks(); },KEEP);
+  addEventListener('pointerup',function(e){ if(!scenePrev||!(e.target&&e.target.tagName==='CANVAS')) return; const P=scenePrev; scenePrev=null;
+    setTimeout(function(){ const now=picks(); if(now.join(',')!==P.join(',')) push(P); },0); },KEEP);
   function undo(){
     sameSys(); const dom=domain(); if(!dom) return false;
     const prev=hist.length?hist.pop():[];
@@ -113,7 +118,7 @@
   function paint(){
     const r=$('um-u-c2'); if(!r) return;
     const dom=domain(); const P=picks();
-    r.dataset.v72All=(dom&&!P.length)?'1':'0';
+    r.dataset.v72All=!P.length?'1':'0'; /* v21.84 : « tout sélectionné » marqué dans chaque univers (était : finance et sport) */
   }
   function bind(){
     const r=$('um-u-c2'); if(!r){ setTimeout(bind,300); return; }

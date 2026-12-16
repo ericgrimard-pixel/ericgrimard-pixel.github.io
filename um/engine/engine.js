@@ -2703,6 +2703,9 @@ if(!LAY.some(x=>x[0]==='c4v'))LAY.push(['c4v','Classe 4 · vecteurs depuis Z0(τ
 if(!LAY.some(x=>x[0]==='c3d'))LAY.push(['c3d','Classe 3 · diagonale Ω–Σ–α']);
 if(!LAY.some(x=>x[0]==='micro'))LAY.push(['micro','Classe 4 · microcosme (lecture relative)']);
 if(!LAY.some(x=>x[0]==='c4gh'))LAY.push(['c4gh','Classe 4 · fantôme de trajectoire (microcosme)']);
+/* v21.84 (Éric, voix, 16 déc. 2026 : « all guns out ») : à l'ouverture d'un étage, toutes les familles de Classe 2 présentes sont cochées
+   (industries comprises). Exception gardée : l'étage Sport (v21.48/49, ordre d'Éric) garde ses enveloppes Sport/Sports décochées. */
+if(!SYS.sportClass2)CTYS.forEach(t=>{if(CARDS.some(c=>c&&c.ty===t))S.layers[t]=true});
 $('layers').innerHTML=LAY.map(([k,l])=>`<label class="chk"><input type="checkbox" id="ly-${k}" ${S.layers[k]?'checked':''}> ${esc(l)}</label>`).join('');
 LAY.forEach(([k])=>$('ly-'+k).addEventListener('change',e=>{S.layers[k]=e.target.checked;G.bounds.visible=S.layers.bounds;G.c3.visible=S.layers.c3;G.c4.visible=S.layers.c4;
   if(['z0c2','z0c3','sec','cty','ind','c1',...CTYS].includes(k))rebuild(); /* push and pull: the set of Z0 and the weights of the throw change */
@@ -2836,6 +2839,12 @@ function cardHTML(ref,pinned){
   const cat='Classe 2 · '+CTYPE[c.ty].label.toLowerCase()+(zb!=null?' · '+ZNL[zb]:'');
   return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`,cardAttrs(v)); /* v21.72: basic information left, the ten lines right */
 }
+const V84=new THREE.Vector3();
+function umV84Pts(r){ /* v21.84: screen positions (relative to the card's area r) of the Class 1 and 2 objects drawn now */
+  const cr=renderer.domElement.getBoundingClientRect(),out=[];
+  const add=o=>{if(!o||!o.root||!o.root.visible)return;o.root.getWorldPosition(V84);V84.project(camera);if(V84.z>1)return;
+    out.push((V84.x+1)/2*cr.width+cr.left-r.left,(1-V84.y)/2*cr.height+cr.top-r.top)};
+  O1.forEach(add);O2.forEach(add);return out}
 function placeCard(cx,cy){
   const CARD=tip.classList.contains('um-card'); /* v21.72: the card takes the height of its content (no inner scroll) and is position:fixed — across the scene's width, down the whole window's height */
   const sr=stage.getBoundingClientRect(),G=26;let r=sr;tip.style.maxHeight=CARD?'':Math.max(160,Math.min(r.height,innerHeight-r.top)-8)+'px';
@@ -2847,6 +2856,21 @@ function placeCard(cx,cy){
   let y=py-Math.min(40,h/2);
   if(x<4){x=Math.max(4,Math.min(W-w-4,px-w/2));y=py+G;if(y+h>r.height-4)y=py-G-h} /* too narrow: above or below */
   y=Math.max(4,Math.min(y,r.height-h-4));
+  /* v21.84 (Éric, voix, 16 déc. 2026, 1 h 18) : la carte va dans la région la plus vide de l'écran, jamais sur l'objet survolé.
+     Candidats : 9 ancrages de la zone (coins, milieux des bords, centre) + les 4 places à côté du curseur. On compte les objets
+     de Classe 1 et 2 dessinés sous chaque place ; la moins peuplée gagne (à égalité, la plus proche du curseur). Taille et contenu inchangés. */
+  {const pts=umV84Pts(r),Hh=r.height,cl=(v,a,b)=>Math.max(a,Math.min(v,b));
+   const fwq=(()=>{const f=document.getElementById('um-fiche-win');if(!f||f.hidden||!f.getClientRects().length)return null;const q=f.getBoundingClientRect();return {l:q.left-r.left,t:q.top-r.top,r:q.right-r.left,b:q.bottom-r.top}})();
+   const C=[];[4,(W-w)/2,W-w-4].forEach(a=>[4,(Hh-h)/2,Hh-h-4].forEach(b=>C.push([a,b])));
+   C.push([px+G,py-Math.min(40,h/2)],[px-G-w,py-Math.min(40,h/2)],[px-w/2,py+G],[px-w/2,py-G-h]);
+   let best=null,bs=Infinity;
+   for(const c of C){const a=cl(c[0],4,Math.max(4,W-w-4)),b=cl(c[1],4,Math.max(4,Hh-h-4));
+     if(px>=a-G&&px<=a+w+G&&py>=b-G&&py<=b+h+G)continue; /* never over the hovered object */
+     let n=0;for(let k=0;k<pts.length;k+=2){const u=pts[k],v=pts[k+1];if(u>=a&&u<=a+w&&v>=b&&v<=b+h)n++}
+     const fh=fwq&&a<fwq.r&&a+w>fwq.l&&b<fwq.b&&b+h>fwq.t?1e9:0;
+     const s=fh+n*1e4+Math.hypot(a+w/2-px,b+h/2-py);if(s<bs){bs=s;best=[a,b]}}
+   if(best){x=best[0];y=best[1]}
+   window.__umV84Card={x:Math.round(x+r.left),y:Math.round(y+r.top),w:w,h:h,pts:pts.length/2};}
   /* v21.67 (Éric, voix, 12 déc. 2026, 21 h 07): in the Vue pleine with the Fiche open, the card sits beside the cursor but never under the Fiche
      (the card lives inside the scene, the Fiche floats above it: a card under it would be hidden). Only when both are on screen; elsewhere unchanged. */
   const fw=(CARD||document.body.classList.contains('um-vue'))?document.getElementById('um-fiche-win'):null; /* v21.72: the fixed card can reach the Fiche in the normal view too */

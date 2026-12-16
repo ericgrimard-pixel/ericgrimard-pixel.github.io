@@ -787,7 +787,7 @@
          button beside it unrolls / rolls up the list, where a multiple sub-selection is made. The ▸ / ▾ moved from the name to it. */
       const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
       b.setAttribute('aria-expanded',isOpen?'true':'false');
-      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title=(isOpen?'Un clic : refermer':'Un clic : ouvrir sur place')+' · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
+      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : allumer dans l’univers · sélection multiple (intersection) · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
       dragRef(b,{kind:2,idx:v.idx},v.name);
       const u=document.createElement('button'); u.type='button'; u.className='um-unroll'; u.dataset.unroll=String(v.idx); u.textContent=isOpen?'▾':'▸';
       u.setAttribute('aria-expanded',isOpen?'true':'false'); u.setAttribute('aria-label',(isOpen?'Enrouler ':'Dérouler ')+v.name);
@@ -837,9 +837,10 @@
     }
     /* v21.82 (Éric, voix, 15 déc. 2026, 20 h 12 ; remplace la règle du 8 déc. 22 h 08) : « two clicks, it's a dive down, and one click is
        an opening » : un clic ouvre (ou referme) sur place ses constituants, sans boutons latéraux. */
-    if(clicks===1){ clearTimeout(closeT);
-      if(open.has(idx)){ closeT=setTimeout(function(){ open.delete(idx); sig=''; c2(); },320); return; } /* refermer attend : si un 2e clic vient, c'est une plongée, la ligne ne doit pas disparaître sous le pointeur */
-      open.add(idx); sig=''; c2(); return; }
+    /* v21.84 RÈGLE ARCHIPOTENTE (Éric, voix, 16 déc. 2026, 1 h 23 ; remplace « un clic est une ouverture » du 15 déc.) : un clic sur un objet de
+       Classe 2, dans la fenêtre comme dans l'univers, donne le même résultat : il l'allume dans l'univers et entre en sélection multiple
+       (même appel que le clic dans la scène). Plusieurs critères se combinent par intersection (moteur, v21.70). */
+    if(clicks===1){ clearTimeout(closeT); if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:idx,toggle:true}); sig=''; c2(); return; }
     const obsNow=!!(window.__umObservedC2&&__umObservedC2()===idx);
     const pickedNow=!!(window.__umPicked&&__umPicked({kind:2,idx:idx}));
     if(obsNow||pickedNow){
