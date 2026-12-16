@@ -574,6 +574,12 @@ const CTYPE=Object.assign({},HK?HKCTYPE:GC?DATA.ctype:{sec:{label:'Secteur',key:
    (um.myClass2.v1); each one with members on this floor becomes one more card of type « mine ». Members: Class 1 by stable id
    (t.id, else t.s), else by name, else by the stored index; a Class 2 part brings all its members. Nothing invented: a part that
    is not on this floor is simply not counted here. */
+/* v21.81 (Éric, voix, 15 déc. 2026, 20 h 02) : chaque composite / sous-groupe créé par Éric (« Mes créations », um.myClass2.v1) appartient à son champ d'origine
+   et ne se montre que là. Champ d'origine : c.home (noté à la création depuis v21.81) ; sinon le seul étage de ses composants (p.sys) ; sinon « nhl » pour
+   « Patat » seulement ; sinon aucun champ connu : montré nulle part. Même règle dans hub-nav.js (window.__umMineHome). */
+window.__umMineHome=function(c){ if(!c) return ''; if(c.home) return String(c.home);
+  const ss=[...new Set((c.parts||[]).map(p=>p&&p.sys).filter(Boolean))]; if(ss.length===1) return String(ss[0]);
+  if(/^patat$/i.test(String(c.name||'').trim())) return 'nhl'; return ''; };
 const MINE=(()=>{let a=[];try{a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]')}catch(e){a=[]}return Array.isArray(a)?a:[]})();
 if(MINE.length)CTYPE.mine={label:'Ma création',plural:'mes créations',key:null};
 const CTYS=Object.keys(CTYPE);
@@ -585,7 +591,7 @@ if(HK)hkCards();else if(GC)gcCards();else ['sec','cty','ind'].forEach(ty=>{
 (function mineCards(){if(!MINE.length)return;
   const byKey={},byName={};TK.forEach((t,i)=>{const k=t.id!=null?String(t.id):t.s;if(k!=null&&byKey[k]==null)byKey[k]=i;if(t.s!=null&&byName[t.s]==null)byName[t.s]=i});
   const base=CARDS.length;
-  MINE.forEach(c=>{if(!c||!c.id||!c.name||!Array.isArray(c.parts))return;const m=new Set();
+  MINE.forEach(c=>{if(!c||!c.id||!c.name||!Array.isArray(c.parts))return;if(window.__umMineHome(c)!==SYS.id)return; /* v21.81: only in its home field */ const m=new Set();
     c.parts.forEach(p=>{if(!p||(p.sys&&p.sys!==SYS.id))return;
       if(p.kind===1){let i=p.key!=null&&byKey[p.key]!=null?byKey[p.key]:p.name!=null&&byName[p.name]!=null?byName[p.name]:null;
         if(i==null&&Number.isInteger(p.idx)&&TK[p.idx]&&(p.name==null||TK[p.idx].s===p.name))i=p.idx;if(i!=null)m.add(i)}

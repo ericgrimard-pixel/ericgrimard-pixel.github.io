@@ -38,8 +38,19 @@
   const FIN_SLOTS=[['sec','Secteur'],['ind','Industrie'],['cty','Pays'],['c2','Autres Classe 2'],['ana','Analyse']];
   const FIN_MAP={sec:'sec',ind:'ind',cty:'cty'};
   function isFin(){ try{ const T=window.UM_TERRAIN,s=$('sys'); return !!(T&&s&&T.of(s.value,{kind:1})==='tableau'); }catch(e){ return false; } }
-  function slots(){ return isFin()?FIN_SLOTS:SLOTS; }
-  function slotFor(ty){ return isFin()?(FIN_MAP[ty]||'c2'):slotOf(ty); }
+  /* v21.82 (Éric, voix, 15 déc. 2026, 19 h 10, spéc 5 : même colonne vertébrale, étiquettes propres à chaque univers) : le sport garde ses huit
+     fentes, la Finance son tableau noir ; tout autre univers (Art, Santé, Voyage…) prend pour fentes les colonnes de Classe 2 de ses propres
+     données (Canon : les Classes 2 ne viennent que des colonnes du jeu de données ; rien d'inventé), puis Analyse. Plus d'étiquette de sport hors du sport. */
+  const NONSPORT=new Set(['tableau','galerie','neutre','piste']);
+  function terr(){ try{ const T=window.UM_TERRAIN,s=$('sys'); return T&&s?T.of(s.value,{kind:1})||'':''; }catch(e){ return ''; } }
+  function isSport(){ const t=terr(); return !!t&&!NONSPORT.has(t); }
+  function dynSlots(){ const seen=new Map(); safe(()=>window.__umC2All(),[]).forEach(c=>{ if(c&&c.ty&&!seen.has(c.ty)) seen.set(c.ty,c.tyl||c.ty); }); return [...seen].concat([['ana','Analyse']]); }
+  /* Éric (voix, 15 déc. 2026, 20 h 42) : « the right window becomes something that has to be adjusted for every type of data we receive …
+     very, very adjustable to the content of the file and automatically formatted ». Règle générale : toute donnée reçue (Créer, client,
+     nouvel univers) passe par dynSlots — ses colonnes de Classe 2 deviennent les fentes, dans leur ordre, avec leurs propres noms ; la
+     Finance et le sport ne sont que deux gabarits déjà réglés à la main. */
+  function slots(){ return isFin()?FIN_SLOTS:isSport()?SLOTS:dynSlots(); }
+  function slotFor(ty){ return isFin()?(FIN_MAP[ty]||'c2'):isSport()?slotOf(ty):(ty||'c2'); }
   function ctxBox(){ const right=$('right'), pin=$('um-c2-pin'); if(!right) return null;
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
       b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
@@ -52,7 +63,7 @@
     slots().forEach(([k])=>{ const v=b.querySelector('.um-v70-s[data-slot="'+k+'"] .v'); if(!v) return; let h='';
       if(k==='ana'){ if(cur.ref) h='<i>'+esc(cur.ref.name||safe(()=>window.__umCard&&'',''))+'</i> · Classe '+cur.ref.kind+' · '+cur.set.length+' Classe 2 liée(s) · '+esc(cur.src); }
       else if(by[k]) h=by[k].map(c=>'<i class="um-v70-c" data-c2="'+c.idx+'" title="'+esc(c.tyl)+'">'+esc(c.name)+'</i>').join(' ');
-      v.innerHTML=h||'—'; v.dataset.empty=h?'0':'1'; v.closest('.um-v70-s').classList.toggle('on',!!h); });
+      v.innerHTML=h||'—'; v.dataset.empty=h?'0':'1'; v.title=h?v.textContent:''; v.closest('.um-v70-s').classList.toggle('on',!!h); });
     const h=$('um-v72-ctxh'); if(h){ const t=cur.ref?'Contexte · '+(cur.ref.name||('Classe '+cur.ref.kind+' #'+cur.ref.idx)):'Contexte · survol ou carte épinglée'; if(h.textContent!==t) h.textContent=t; }
     b.dataset.src=cur.src; }
   /* ---------- (6) la rangée de référence Classe 2, sous l'alignement ---------- */
@@ -72,19 +83,49 @@
   let aggDone=false, c2Open=false; const COUCH=new WeakSet();
   function quiet(){
     /* la liste « Classe 2 · objets » : repliée par défaut sous son bouton (le moteur peut la redessiner : le bouton revient à chaque tour) */
-    const c2=$('um-u-c2'); if(c2){ let t=$('um-v70-c2tg');
-      if(!t||t.parentNode!==c2){ t=document.createElement('button'); t.type='button'; t.id='um-v70-c2tg'; t.className='um-u-h um-v70-tg';
-        c2.insertBefore(t,c2.firstChild); }
-      c2.classList.toggle('um-v70-closed',!c2Open); const lab=(c2Open?'▾ ':'▸ ')+'Classe 2 · objets (liste complète)';
-      if(t.textContent!==lab) t.textContent=lab; t.setAttribute('aria-expanded',String(c2Open)); }
+    const t=$('um-v70-c2tg'); if(t) t.remove(); /* v21.82 : plus de fenêtre « Classe 2 · objets (liste complète) » ; la liste s'ouvre depuis le Contexte */
     const tg=$('um-agg-tg'); if(tg&&!aggDone){ aggDone=true; if(tg.getAttribute('aria-expanded')==='true') tg.click(); }
     const co=$('um-rg-couches'); if(co&&!COUCH.has(co)){ COUCH.add(co); co.open=false; } } /* chaque nouvelle section Couches arrive repliée */
   function update(force){ const s=source(), key=s.src+'|'+(s.ref?s.ref.kind+':'+s.ref.idx:'')+'|'+s.set.map(c=>c.idx).join(',');
-    quiet(); if(!force&&key===cur.key){ ctxBox(); rowBox(); paintRow(); return; } cur=Object.assign({key},s); paintCtx(); paintRow(); }
+    quiet(); const old=$('um-v70-c2row'); if(old) old.remove(); /* v21.82 : la rangée de référence sort (spéc 19 h 10, point 2) */
+    if(!force&&key===cur.key){ ctxBox(); door(); return; } cur=Object.assign({key},s); paintCtx(); door(); }
+  /* ---------- v21.82 : le Contexte est la porte (Éric, voix, 15 déc. 2026, 19 h 10 et 20 h 05 – 20 h 28) ----------
+     « those windows are the entry door to what is underneath » : la liste de Classe 2 n'existe que dépliée depuis le Contexte. Un clic sur une
+     fente déplie, juste dessous, toutes les Classes 2 de ce champ (son compte est écrit dans la fente) ; un autre clic la replie ; autant de
+     lignes ouvertes qu'on veut. Un clic sur un nom (dans la fente ou dans le dépli) ouvre ses constituants sur place ; deux clics plongent.
+     Ce que la survol ou la carte relie est marqué dans le dépli (pépite de l'ancienne rangée). Ce qu'un clic dans la scène ouvre (constituants
+     d'une Classe 2, population d'un objet de contrôle) reste montré, comme avant. Rien n'est calculé ici : même liste, mêmes gestionnaires. */
+  const openSlots=new Set(); let doorSys=''; const doorObs={el:null,mo:new MutationObserver(()=>door())};
+  function door(){ const b=$('um-v70-ctx'), c2=$('um-u-c2'), sysv=safe(()=>$('sys').value,''); if(sysv!==doorSys){ doorSys=sysv; openSlots.clear(); }
+    const all=safe(()=>window.__umC2All(),[]), n={}; all.forEach(c=>{ if(c){ const k=slotFor(c.ty); n[k]=(n[k]||0)+1; } });
+    if(b) b.querySelectorAll('.um-v70-s').forEach(s=>{ const k=s.dataset.slot, m=k==='ana'?0:(n[k]||0); s.classList.toggle('um-door',m>0); s.classList.toggle('um-open',m>0&&openSlots.has(k));
+      const l=s.querySelector('.l'); /* le compte s'écrit sur l'étiquette elle-même (attr() ne lit que l'élément qui porte ::after) */
+      if(m>0){ if(s.dataset.n!==String(m)){ s.dataset.n=String(m); if(l) l.dataset.n=String(m); } } else if(s.dataset.n){ delete s.dataset.n; if(l) delete l.dataset.n; }
+      /* v21.82 (Éric, mise en forme automatique, 15 déc. 2026, 20 h 41) : une fente n'existe que si les données ont ce type — une fente sans aucune
+         Classe 2 de son type sur cet étage est masquée (pas de cas vide) ; Analyse reste. */
+      s.classList.toggle('um-nodata',k!=='ana'&&m===0&&all.length>0); });
+    if(!c2) return; if(c2!==doorObs.el){ doorObs.mo.disconnect(); doorObs.el=c2; doorObs.mo.observe(c2,{childList:true}); } /* redessinée : filtrée tout de suite, sans clignement */
+    const on=new Set(cur.set.map(c=>c.idx)); let shown=0, cur2=null;
+    [...c2.children].forEach(e=>{ let vis;
+      if(e.classList.contains('um-pick')&&e.querySelector(':scope>button[data-c2]')){ const bt=e.querySelector(':scope>button[data-c2]'), i=+bt.dataset.c2, c=all[i];
+        cur2=c?slotFor(c.ty):null; const exp=bt.getAttribute('aria-expanded')==='true'; vis=exp||(cur2!=null?openSlots.has(cur2):openSlots.size>0); cur2=vis?'*':'-'; bt.classList.toggle('um-ctx-on',on.has(i)); }
+      else if(e.classList.contains('um-u-nest')&&!e.classList.contains('um-c3pop')) vis=cur2==='*';
+      else if(e.classList.contains('um-v72-gh')) vis=openSlots.has(slotFor(e.dataset.grp));
+      else if(e.classList.contains('um-u-h')) vis=false;
+      else vis=true; /* population d'un objet de contrôle, messages : montrés tels quels */
+      e.classList.toggle('um-ctx-hide',!vis); if(vis&&!e.classList.contains('um-v72-gh')) shown++; });
+    c2.classList.toggle('um-v70-closed',shown===0); }
   /* les clics passent par le document : le Hub peut recopier la colonne (balisage sans écouteurs), le geste reste */
   window.addEventListener('click',e=>{
     if(e.target.closest&&e.target.closest('#um-v72-ctxh')){ e.preventDefault(); e.stopPropagation(); ctxOpen=!ctxOpen; ctxBox(); return; }
     if(e.target.closest&&e.target.closest('#um-v70-c2tg')){ e.preventDefault(); e.stopPropagation(); c2Open=!c2Open; quiet(); return; }
+    const nm=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-c[data-c2]');
+    if(nm){ e.preventDefault(); e.stopPropagation(); const i=+nm.dataset.c2;
+      if(e.detail>=2){ if(window.__umAct) window.__umAct({clicks:2,kind:2,idx:i}); return; } /* deux clics : plonger, même appel que la liste et la scène */
+      const c=safe(()=>window.__umC2All()[i],null); if(c) openSlots.add(slotFor(c.ty));
+      const bt=document.querySelector('#um-u-c2 .um-pick>button[data-c2="'+i+'"]'); if(bt&&bt.getAttribute('aria-expanded')!=='true') bt.click(); door(); return; }
+    const sl=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-s.um-door');
+    if(sl){ e.preventDefault(); e.stopPropagation(); const k=sl.dataset.slot; if(openSlots.has(k)) openSlots.delete(k); else openSlots.add(k); door(); return; }
     const ch=e.target.closest&&e.target.closest('#um-v70-c2row .um-v70-c[data-c2]'); if(!ch) return; const i=+ch.dataset.c2;
     /* un clic : la Classe 2 est prise (ou relâchée) dans la sélection du moteur — les prises s'empilent par intersection (v21.70) */
     const on=safe(()=>window.__umPickList().some(o=>o.kind===2&&o.idx===i),false); if(on) window.__umSetPick({kind:2,idx:i},false); else window.__umSelect({kind:2,idx:i}); update(true); },{capture:true,signal:KEEP}); /* en capture, et hors du signal que le Hub coupe au changement d'étage (comme hub-roster.js) ; : avant tout arrêt de propagation de la colonne */
@@ -104,7 +145,8 @@
   setInterval(()=>update(false),200);
   window.__umV70={ctx:()=>{ const b=$('um-v70-ctx'); if(!b) return null; const o={}; b.querySelectorAll('.um-v70-s').forEach(s=>{ o[s.dataset.slot]={label:s.querySelector('.l').textContent,empty:s.querySelector('.v').dataset.empty==='1',c2:[...s.querySelectorAll('.um-v70-c')].map(e=>+e.dataset.c2),txt:s.querySelector('.v').textContent}; }); return {src:b.dataset.src||'',slots:o}; },
     row:()=>{ const r=$('um-v70-c2row'); return r?{n:r.querySelectorAll('.um-v70-c').length,on:[...r.querySelectorAll('.um-v70-c.on')].map(e=>+e.dataset.c2)}:null; },
-    cur:()=>({src:cur.src,ref:cur.ref,set:cur.set.map(c=>c.idx)}), update:()=>update(true), c2Open:v=>{ if(v!=null){ c2Open=!!v; quiet(); } return c2Open; }, ctxOpen:v=>{ if(v!=null){ ctxOpen=!!v; ctxBox(); } return ctxOpen; }};
+    cur:()=>({src:cur.src,ref:cur.ref,set:cur.set.map(c=>c.idx)}), update:()=>update(true),
+    slots:()=>slots().map(x=>x[0]), slotFor:ty=>slotFor(ty), open:(k,v)=>{ if(k!=null){ if(v===false) openSlots.delete(k); else openSlots.add(k); door(); } return [...openSlots]; }, c2Open:v=>{ if(v!=null){ c2Open=!!v; quiet(); } return c2Open; }, ctxOpen:v=>{ if(v!=null){ ctxOpen=!!v; ctxBox(); } return ctxOpen; }};
   const css=document.createElement('style'); css.id='um-v70-css';
   css.textContent='@layer hubdesign{'
     +'#right>#um-v70-ctx{order:-1000!important}' /* v21.73.1 (Éric, 14 déc. 19 h 50): the Contexte panel stays first in the right column, whatever else reorders it */
@@ -133,6 +175,21 @@
     +'#um-roster .um-v70-g .um-v70-g{margin-left:8px!important}'
     +'#um-roster .um-v70-pl{font-size:13px!important;padding:3px 6px!important;min-height:0!important;line-height:1.25!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important}'
     +'#um-roster .um-v70-pc{font-size:13px!important}#um-roster .um-v70-f select{font-size:13px!important;min-height:30px!important;padding:2px 6px!important}'
+    /* v21.82 : la fente qui a des Classes 2 est une porte : son compte et ▸ / ▾ ; le dépli ne montre que les champs ouverts */
+    +'#right #um-v70-ctx .um-v70-s.um-door{cursor:pointer}'
+    +'#right #um-v70-ctx .um-v70-s.um-door>.l::after{content:" · " attr(data-n) " ▸";color:#e8c872;letter-spacing:0}'
+    +'#right #um-v70-ctx .um-v70-s.um-door.um-open>.l::after{content:" · " attr(data-n) " ▾"}'
+    +'#right #um-v70-ctx .um-v70-s.um-open{border-color:#e8c872}'
+    +'#right #um-v70-ctx .um-v70-c[data-c2]{cursor:pointer;text-decoration:underline dotted rgba(232,200,114,.6);text-underline-offset:2px}'
+    +'#um-u-c2 .um-ctx-hide,#um-u-c2>.um-u-h{display:none!important}'
+    /* v21.82 : le Contexte ne change plus de hauteur au survol (une ligne par fente, le reste en infobulle) : la liste dépliée juste dessous
+       ne saute plus sous le pointeur (mesuré sur v21.80 : +30 px au survol d'un pays, le clic tombait à côté ; Éric, 14 déc. 23 h 27 :
+       « the right panel is jumping crazy ») */
+    +'#right #um-v70-ctx .v{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-height:none!important;overflow-wrap:normal!important}'
+    +'#right #um-v70-ctx>#um-v72-ctxh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
+    +'#um-u-c2.um-v70-closed{display:none!important}'
+    +'#right #um-v70-ctx .um-v70-s.um-nodata{display:none!important}' /* v21.82 : fente sans données masquée */
+    +'#um-u-c2 .um-pick>button.um-ctx-on{border-color:#e8c872!important;box-shadow:0 0 0 1px #e8c872 inset}'
     +'#um-u-c2 .um-v70-tg{flex:1 1 100%;display:block;width:100%;margin:0;padding:2px 0;text-align:left;background:transparent;border:0;cursor:pointer;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'}';
   document.head.appendChild(css);

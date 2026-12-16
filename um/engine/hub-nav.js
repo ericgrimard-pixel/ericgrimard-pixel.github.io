@@ -153,6 +153,10 @@
     }
     kids.forEach(cid=>{
       const c=floor(cid); if(!c) return;
+      /* v21.82 (Éric, voix, 15 déc. 2026, 20 h 05 – 20 h 14) : on plonge dans l'objet lui-même (deux clics) ; un étage enfant qui est déjà une
+         Classe 2 du système courant (même référence, même indice que la liste de Classe 2) n'est pas répété dans Couches. Hors Finance (world),
+         où les entrées d'univers et LNH restent (v21.74, v21.76). */
+      if(id!=='world'){ let rf=null; try{ rf=window.__umRefForSys?__umRefForSys(cid):null; }catch(e){ rf=null; } if(rf&&rf.kind===2) return; }
       bits.push('<button type="button" class="hub-c2" data-down="'+esc(cid)+'">'+esc(shown(cid,c.name))+'</button>');
     });
     if(nav){
@@ -671,7 +675,7 @@
   function mineHere(sys){
     let a=[]; try{ a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]'); }catch(e){ a=[]; }
     if(!Array.isArray(a)) return [];
-    return a.filter(function(c){ return c&&c.id&&c.name&&(c.parts||[]).some(function(p){ return !p.sys||p.sys===sys; }); });
+    return a.filter(function(c){ return c&&c.id&&c.name&&window.__umMineHome&&__umMineHome(c)===sys; });
   }
   function addMines(r,sys){
     const seenMine={};
@@ -766,7 +770,7 @@
         if(ent.has(i)){ mb.textContent='↘ '+m.name; mb.classList.add('um-in'); mb.title='Entré entre T₀ et T₁ · un clic : sélection'; }
         mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
         dragRef(mb,{kind:1,idx:i},m.name);
-        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); w.appendChild(ghBtn('1:'+i,m.name)); box.appendChild(w); });
+        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); box.appendChild(w); }); /* v21.82 : pas de boutons latéraux */
       if((c3.exited||[]).length){
         box.insertAdjacentHTML('beforeend','<span class="um-u-empty um-move">↗ Sortis entre '+esc(c3.dates?c3.dates[0]:'T₀')+' et '+esc(c3.dates?c3.dates[1]:'T₁')+' :</span>');
         c3.exited.forEach(function(m){ const i=m.idx;
@@ -783,13 +787,14 @@
          button beside it unrolls / rolls up the list, where a multiple sub-selection is made. The ▸ / ▾ moved from the name to it. */
       const b=document.createElement('button'); b.type='button'; b.dataset.c2=v.idx; b.dataset.floor=v.floor||''; b.textContent=v.name+(v.floor?' ↧':'');
       b.setAttribute('aria-expanded',isOpen?'true':'false');
-      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title='Un clic : sélectionne tout ce qu\u2019il contient, sans dérouler · un autre clic : relâche · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
+      b.setAttribute('aria-pressed',v.idx===fi?'true':'false'); b.title=(isOpen?'Un clic : refermer':'Un clic : ouvrir sur place')+' · deux clics : plonger'+(v.floor?' (étage '+v.floor+')':' (pas d\u2019étage en dessous)'); b.addEventListener('click',act); b.addEventListener('dblclick',act);
       dragRef(b,{kind:2,idx:v.idx},v.name);
       const u=document.createElement('button'); u.type='button'; u.className='um-unroll'; u.dataset.unroll=String(v.idx); u.textContent=isOpen?'▾':'▸';
       u.setAttribute('aria-expanded',isOpen?'true':'false'); u.setAttribute('aria-label',(isOpen?'Enrouler ':'Dérouler ')+v.name);
       u.title=(isOpen?'Enrouler la liste de ':'Dérouler la liste de ')+v.name+' (sous-sélection multiple)';
       u.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(open.has(v.idx)) open.delete(v.idx); else open.add(v.idx); sig=''; c2(); });
-      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); wrap.appendChild(u); if(window.__umSelBtn) wrap.appendChild(__umSelBtn({kind:2,idx:v.idx}, v.name)); wrap.appendChild(ghBtn('2:'+v.idx,v.name)); r.appendChild(wrap);
+      /* v21.82 (Éric, voix, 15 déc. 2026, 20 h 12) : « one click and two clicks, so we don't need all those side buttons » : le nom seul (▸, ○, ◌ retirés) */
+      const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); r.appendChild(wrap);
       if(!isOpen) return;
       const nest=document.createElement('div'); nest.className='um-u-nest'; nest.dataset.c2=String(v.idx);
       memOf(v.idx).forEach(function(i){ const m=shown1.get(i);
@@ -797,7 +802,7 @@
         mb.setAttribute('aria-pressed',i===f1?'true':'false');
         mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
         dragRef(mb,{kind:1,idx:i},m.name);
-        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); if(window.__umSelBtn) w.appendChild(__umSelBtn({kind:1,idx:i}, m.name)); w.appendChild(ghBtn('1:'+i,m.name)); nest.appendChild(w); });
+        const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); nest.appendChild(w); }); /* v21.82 : pas de boutons latéraux */
       r.appendChild(nest); });
     if(window.__umPickSync) __umPickSync();
     addMines(r,p.sys);
@@ -820,18 +825,21 @@
   /* Un clic : le même aiguilleur que la scène (window.__umAct, clicks 1 : sélection, carte, fiche, observation), sans la vue
      pleine, et ouvrir / fermer dans la liste (v21.27 ; Éric, 29 nov 23 h 40 : la vue pleine reste au clic dans la scène).
      Deux clics : plonger, même appel que le moteur pour une Classe 2 (ascendOrEnter → switchSys(class2Floor(idx))). */
-  let lastDive=0;
+  let lastDive=0, closeT=0;
   function act(e){
     const b=e.currentTarget; const idx=+b.dataset.c2;
     const clicks=(e.type==='dblclick'||e.detail>=2)?2:1;
-    if(clicks===2){
+    if(clicks===2){ clearTimeout(closeT);
       const now=performance.now(); if(now-lastDive<600) return; lastDive=now; /* click(detail 2) and dblclick: one dive */
       if(window.__umAct) window.__umAct({clicks:2,kind:2,idx:idx});
       else { const floor=b.dataset.floor; if(floor) switchSys(floor); }
       return;
     }
-    /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): one click selects everything the group contains, without unrolling it; a click on a
-       group already selected releases it (hub-v2129.js takes it out of the selection set). Opening is the round ▸ button's job. */
+    /* v21.82 (Éric, voix, 15 déc. 2026, 20 h 12 ; remplace la règle du 8 déc. 22 h 08) : « two clicks, it's a dive down, and one click is
+       an opening » : un clic ouvre (ou referme) sur place ses constituants, sans boutons latéraux. */
+    if(clicks===1){ clearTimeout(closeT);
+      if(open.has(idx)){ closeT=setTimeout(function(){ open.delete(idx); sig=''; c2(); },320); return; } /* refermer attend : si un 2e clic vient, c'est une plongée, la ligne ne doit pas disparaître sous le pointeur */
+      open.add(idx); sig=''; c2(); return; }
     const obsNow=!!(window.__umObservedC2&&__umObservedC2()===idx);
     const pickedNow=!!(window.__umPicked&&__umPicked({kind:2,idx:idx}));
     if(obsNow||pickedNow){
@@ -1237,7 +1245,7 @@
     const seenMineRow={};
     loadMines().forEach(function(c){
       if(!c||!c.id||!c.name||seenMineRow[c.id]) return; seenMineRow[c.id]=1;
-      if(!(c.parts||[]).some(function(p){ return !p.sys||p.sys===here; })) return;
+      if(!(window.__umMineHome&&__umMineHome(c)===here)) return; /* v21.81: a creation shows only in its home field */
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
     row(B,'4','Classe 4 · '+(data.c4||'objet central'));
@@ -1282,7 +1290,13 @@
   /* engine.js (l.3–6) attache à chaque écouteur le signal d'abandon du boot en cours, coupé à chaque switchSys ;
      un signal à nous, jamais coupé, garde ces écouteurs vivants d'un niveau à l'autre. */
   const KEEP={signal:new AbortController().signal};
-  const load=()=>{ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  if(!window.__umMineHome) window.__umMineHome=function(c){ if(!c) return ''; if(c.home) return String(c.home);
+    const ss=[...new Set((c.parts||[]).map(p=>p&&p.sys).filter(Boolean))]; if(ss.length===1) return String(ss[0]);
+    if(/^patat$/i.test(String(c.name||'').trim())) return 'nhl'; return ''; };
+  const loadAll=()=>{ try{ const a=JSON.parse(localStorage.getItem(KEY)||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  /* v21.81 (Éric, voix, 15 déc. 2026, 20 h 02) : « Mes créations » ne montre que les composites du champ affiché (même règle que le moteur, window.__umMineHome) */
+  const homeSys=()=>{ const p=probe(); return p&&p.sys?p.sys:''; };
+  const load=()=>loadAll().filter(c=>c&&window.__umMineHome&&__umMineHome(c)===homeSys());
   const save=a=>{ try{ localStorage.setItem(KEY,JSON.stringify(a)); return true; }catch(e){ return false; } };
   const css=document.createElement('style'); css.id='um-v20911-css';
   css.textContent='#um-u-mine{padding-top:3px}'
@@ -1313,7 +1327,14 @@
      as everywhere (S.pickSet), then « Add the selection ». Saved, the creation manifests as a Class 2 of the system: the engine
      re-reads it and collapses its members like any other card (window.__umRemanifest). Nothing removed: the search list stays, folded. */
   let editId=null;
-  const uni=()=>{ const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
+  /* v21.82 : l'univers se lit sur l'étage affiché (même remontée des parents que universe-bar.js) ; la marque aria-current de la barre
+     n'est repeinte qu'au hashchange et restait celle de l'univers précédent quand la rangée « Mes créations » se redessine au changement d'étage (v21.81). */
+  const uniOfSys=s=>{ const by=window.UM_FLOOR_BY; let id=s, n=0;
+    while(id&&n++<24){ if(id==='world') return 'finance'; if(id==='art'||id==='music') return 'art'; if(id==='health'||String(id).indexOf('sante')===0) return 'sante';
+      if(id==='sports'||id==='nhl'||id==='football'||String(id).indexOf('fb-')===0) return 'sport'; if(id==='travel-us'||String(id).indexOf('travel')===0) return 'travel';
+      const f=by&&by[id]; if(!f||!f.parent) break; id=f.parent; }
+    return ''; };
+  const uni=()=>{ const p=probe(); const u=p&&p.sys?uniOfSys(p.sys):''; if(u) return u; const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
   const KINDN={sport:['Équipe de rêve','Dream team'],finance:['Portefeuille','Portfolio']};
   const kindOf=u=>KINDN[u]||['Ma Classe 2','My Class 2'];
   const keyOfPart=o=>o.kind+':'+o.sys+':'+(o.key!=null?o.key:o.idx);
@@ -1337,8 +1358,8 @@
         const nb=e.target.closest('#um-mine-new'); if(nb){ open=!open; if(open){ editId=null; sel=new Map(); } render(); return; }
         const it=e.target.closest('.um-mine-item'); if(!it) return; const id=it.dataset.id;
         if(e.target.closest('.gh')){ if(window.__umAggState) __umAggState.toggleGhost('mine:'+id); return; }
-        if(e.target.closest('.rm')){ const c=load().find(x=>x.id===id); if(!c) return; if(!confirm('Retirer « '+c.name+' » de mes créations ? (Les objets du moteur ne sont pas touchés.)')) return; save(load().filter(x=>x.id!==id)); if(pressed===id) pressed=null; const f=$('um-mine-fiche'); if(f&&f.dataset.id===id) f.remove(); render(); if(window.__umRemanifest) try{ __umRemanifest(); }catch(err){} return; }
-        if(e.target.closest('.ed')){ const c=load().find(x=>x.id===id); if(!c) return; editId=id; sel=new Map(); (c.parts||[]).forEach(x=>sel.set(keyOfPart(x),x)); open=true; render(); const nm=$('um-mine-name'); if(nm) nm.value=c.name; return; }
+        if(e.target.closest('.rm')){ const c=loadAll().find(x=>x.id===id); if(!c) return; if(!confirm('Retirer « '+c.name+' » de mes créations ? (Les objets du moteur ne sont pas touchés.)')) return; save(loadAll().filter(x=>x.id!==id)); if(pressed===id) pressed=null; const f=$('um-mine-fiche'); if(f&&f.dataset.id===id) f.remove(); render(); if(window.__umRemanifest) try{ __umRemanifest(); }catch(err){} return; }
+        if(e.target.closest('.ed')){ const c=loadAll().find(x=>x.id===id); if(!c) return; editId=id; sel=new Map(); (c.parts||[]).forEach(x=>sel.set(keyOfPart(x),x)); open=true; render(); const nm=$('um-mine-name'); if(nm) nm.value=c.name; return; }
         if(e.target.closest('.nm')){ if(e.detail>=2) fiche(id); else pick(id); }
       },KEEP);
       r.addEventListener('dblclick',e=>{ const it=e.target.closest('.um-mine-item .nm'); if(it) fiche(it.parentNode.dataset.id); },KEEP);
@@ -1408,9 +1429,9 @@
     d.querySelector('#um-mine-cancel').addEventListener('click',()=>{ open=false; editId=null; sel=new Map(); render(); },KEEP);
     d.querySelector('#um-mine-go').addEventListener('click',()=>{ const n=d.querySelector('#um-mine-name').value.trim(); if(!n||!sel.size) return;
       const parts=[...sel.values()].map(o=>({kind:o.kind,idx:o.idx,name:o.name,sys:o.sys,key:o.key}));
-      const a=load(); let c=editId?a.find(x=>x.id===editId):null;
+      const a=loadAll(); let c=editId?a.find(x=>x.id===editId):null;
       if(c){ c.name=n; c.parts=parts; c.changed=new Date().toISOString(); }
-      else{ c={id:'mc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,kindName:kn[1],universe:uni(),created:new Date().toISOString(),parts:parts}; a.push(c); }
+      else{ c={id:'mc'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,kindName:kn[1],universe:uni(),home:homeSys()||undefined,created:new Date().toISOString(),parts:parts}; a.push(c); } /* v21.81: home = the floor where it is created */
       save(a); pressed=c.id; sel=new Map(); q=''; open=false; editId=null; render();
       /* v21.56: the new Class 2 manifests now — the engine re-reads the creations and collapses their members */
       if(window.__umRemanifest) try{ __umRemanifest(); }catch(err){}
@@ -1419,7 +1440,7 @@
     return d;
   }
   function pick(id){
-    const c=load().find(x=>x.id===id); if(!c) return;
+    const c=loadAll().find(x=>x.id===id); if(!c) return;
     pressed=id; const p=probe();
     const here=p?c.parts.filter(x=>x.sys===p.sys):[];
     const mc=window.__umMineCard?__umMineCard(id):null; /* v21.56: the creation is a Class 2 of this floor — select it */
@@ -1428,7 +1449,7 @@
     render(); fiche(id,true);
   }
   function fiche(id,quiet){
-    const c=load().find(x=>x.id===id); if(!c) return;
+    const c=loadAll().find(x=>x.id===id); if(!c) return;
     const dF=$('um-rg-fiche'); if(!dF) return;
     if(!quiet) dF.open=true;
     let f=$('um-mine-fiche'); if(!f){ f=document.createElement('div'); f.id='um-mine-fiche'; }
@@ -1449,7 +1470,7 @@
     if(pin){ if(!$('um-u-mine')||$('um-u-mine').parentNode!==pin) render(); }
     else if(!$('um-u-c2')) return;
     else if(!$('um-u-mine')||$('um-u-c2').nextSibling!==$('um-u-mine')) render();
-    const p=probe(); const s=p?p.sys:''; if(s!==lastSys){ lastSys=s; if(open){ const f=document.activeElement; if(!(f&&f.closest&&f.closest('#um-mine-comp'))) render(); } } },1000);
+    const p=probe(); const s=p?p.sys:''; if(s!==lastSys){ lastSys=s; const f=document.activeElement; if(!(open&&f&&f.closest&&f.closest('#um-mine-comp'))) render(); } },1000); /* v21.81: the list follows the field, so it is redrawn at every change of floor */
 })();
 
 /* v20.91.2 — Éric, 22 nov 2026 17:18 (Toronto, appel) : « il doit toujours y avoir quelque chose à afficher ».
