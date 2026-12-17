@@ -3604,6 +3604,8 @@ window.__umAggregates=function(){
 window.__umPickList=function(){const out=[];S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1&&TK[idx])out.push({kind:1,idx,name:TK[idx].s,key:TK[idx].id!=null?String(TK[idx].id):TK[idx].s,sys:SYS.id});
   else if(kind===2&&CARDS[idx])out.push({kind:2,idx,name:CARDS[idx].name,cid:CARDS[idx].cid||null,sys:SYS.id,members:CARDS[idx].members.filter(i=>TK[i]).map(i=>({kind:1,idx:i,name:TK[i].s,key:TK[i].id!=null?String(TK[i].id):TK[i].s,sys:SYS.id}))})});return out};
 window.__umCardCV=function(i){if(!CARDS[i])return null;return [S.T0,S.T1].map(d=>{const q=i*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+10)).map(v=>+v.toFixed(6)):null})}; /* v21.56 test hook */
+/* v21.87 (Éric, voix, 16 déc. 2026, 20 h 49) : lecture seule pour les cardinaux convoqués — la valeur brute de l'analyse ouverte (S.open, ou k) pour chaque Classe 1, à la prise T₁ ; rien n'est calculé ni modifié ici */
+window.__umAnaVals=function(k){k=k==null?S.open:k|0;const id=eff(k),L=LN[id];if(!L)return null;const d=S.T1,v=new Array(N1);for(let i=0;i<N1;i++){const j=i*F+d;const x=L[j];v[i]=PRES[j]&&Number.isFinite(x)?x:null}return {k:k,id:id,label:(LINEINFO[id]&&LINEINFO[id].label)||id,attr:ATTR[k].name,take:d,pol:S.cut[k]&&S.cut[k].pol===-1?-1:1,v:v}};
 window.__umMineCard=function(id){const i=CARDS.findIndex(c=>c.mine===id);return i<0?null:{idx:i,n:CARDS[i].members.length,cv:[S.T0,S.T1].map(d=>{const q=i*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+3)).map(v=>+v.toFixed(5)):null})}};
 /* v21.56: re-read the creations and boot the same floor again, same takes, so a new or changed creation manifests at once */
 window.__umRemanifest=function(){switchSys(SYS.id,{})};
