@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Deployment Thesis — Katharsis (DRAFT)</title>
+<style>html,body{margin:0;background:#07080c;color:#cfd3dc;font:15px/1.55 system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 18px 60px}
+h1,h2,h3{color:#e8c872;line-height:1.25}h1{font-size:26px}h2{font-size:20px;border-bottom:1px solid #2a2f3a;padding-bottom:4px;margin-top:34px}h3{font-size:16px}
+a{color:#e8c872}code{background:#151924;border:1px solid #2a2f3a;border-radius:4px;padding:1px 5px;font-size:.9em}
+blockquote{margin:14px 0;padding:8px 14px;background:rgba(10,12,18,.88);border:1px solid #2a2f3a;border-left:3px solid #e8c872;border-radius:6px}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}th,td{border:1px solid #2a2f3a;padding:6px 8px;vertical-align:top;text-align:left}th{background:#151924;color:#e8c872}
+hr{border:0;border-top:1px solid #2a2f3a;margin:26px 0}strong{color:#fff}</style></head><body><main>
+<h1>Deployment Thesis — Katharsis on a Fixed Geometric Substrate</h1>
+<p><strong>Status:</strong> DRAFT, uncommitted, prepared 2026-12-12 (America/Toronto) for Éric Grimard
+<strong>Folder:</strong> <code>savantic-exploration/</code> · <strong>Companions:</strong> <a href="README.md">README.md</a> · <a href="katharsis.md">katharsis.md</a> · <a href="role-map.md">role-map.md</a></p>
+<blockquote>
+<p><strong>How to read this document.</strong> Every claim is tagged:
+<strong>[HUB]</strong> = already defined in this repo (<code>katharsis.md</code>, <code>role-map.md</code>, <code>README.md</code>, Pandemonium Black Paper v2) — used as-is.
+<strong>[SOPH]</strong> = stated in the Sophontic <code>Geometric-Reasoner-124M</code> repo (SophonticAI, GitHub).
+<strong>[SAVANT]</strong> = stated in, or read from the files of, <code>antonypamo/SAVANT-IcosaGNN-IRM</code> on Hugging Face.
+<strong>[RUN]</strong> = measured by running <code>verify.py</code> on 2026-12-12.
+<strong>[INTERP]</strong> = my interpretation. Not a source claim; for Éric to accept, rewrite or strike.</p>
+</blockquote>
+<hr />
+<h2>0. Thesis in one paragraph</h2>
+<p><strong>[INTERP]</strong> The 124M reasoner and the 12-role icosahedral GNN are two independent artefacts. Neither mentions Katharsis, Esther, Esmeralda or bones-muscles-fibers (see §7). The thesis is that they can be <em>deployed together under one architectural reading</em>: a <strong>fixed geometric skeleton</strong> (bones: the icosahedron and its six diameters, the Esther–Esmeralda one among them), <strong>trainable role activations</strong> (muscles: the 64-dimensional node states), and <strong>many agent fibers anchored to the same bone</strong>. <strong>Katharsis</strong> is then the process that runs along the Esther–Esmeralda diameter and keeps the latent space readable (hygiene) by reducing entropy in real time. The claim is deployable only if a <strong>failure condition</strong> is measured (§5). Without it, this is a metaphor, not an architecture.</p>
+<h2>1. Evidence base (what the sources actually say)</h2>
+<h3>1.1 Sophontic Geometric Reasoner 124M — <strong>[SOPH]</strong> + <strong>[RUN]</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Source</td>
+<td>https://github.com/SophonticAI/Geometric-Reasoner-124M (public GitHub; <strong>not</strong> on Hugging Face)</td>
+</tr>
+<tr>
+<td>Cloned commit</td>
+<td><code>df9caf53b5a0f43f6fa61e9fd96b1a74fd497b60</code>, 2026-12-10 19:39 EST (committed 2026-12-11 08:39 +08:00)</td>
+</tr>
+<tr>
+<td>Author / licence</td>
+<td>Julian D. Michels, Sophontic Inc. Papers/docs CC-BY-4.0; Python packages and <code>.safetensors</code> checkpoints BSD-3-Clause <strong>with explicit patent reservation</strong> (no patent licence granted)</td>
+</tr>
+<tr>
+<td>What it is (README)</td>
+<td>A "<code>124M</code>-parameter continuous latent reasoner": 14-paper series, a 3,000-pair MiniBench counterfactual evaluation, checkpoints, and the Perturbation Paradigm toolkit. Base is GPT-2 (<code>openai-community/gpt2</code> for the vanilla condition); the Sophontic condition reads the answer "after four latent positions".</td>
+</tr>
+<tr>
+<td>Reported result (README table)</td>
+<td>Strict counterfactual flips, 3,000 pairs: Sophontic 3,000 (100.00%) · Foundation COCONUT 1,814 (60.47%) · textual CoT 739 (24.63%) · vanilla GPT-2 31 (1.03%)</td>
+</tr>
+<tr>
+<td><code>verify.py</code></td>
+<td><strong>Exit 0 (PASS).</strong> See §1.2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Important scoping facts.</strong>
+- <strong>[SOPH]</strong> The README documents <code>python3 demo/evaluation/verify.py</code>; there is <strong>no</strong> <code>verify.py</code> at the repo root.
+- <strong>[RUN]</strong> <code>verify.py</code> has <strong>zero dependencies</strong> (<code>dependencies = []</code>) and checks the <em>recorded</em> results — SHA-256 digests, schema and parser consistency, and the published totals. It does <strong>not</strong> execute the model. The 652 MB checkpoint was <strong>not</strong> downloaded, so the 100% figure has been re-<strong>verified as recorded data</strong>, not re-<strong>produced</strong>.
+- <strong>[HUB]</strong> (<code>README.md</code>, Notes) already says: "All Sophontic benchmarks are self-reported. Independent verification pending." That remains true.
+- <strong>[SOPH]</strong> The repo contains <strong>no</strong> occurrence of "icosahedr…", "diameter", "bones", "muscle", "fiber", "Katharsis", "Esther" or "Esmeralda" (full-text search, 2026-12-12).
+- <strong>[INTERP / correction to a Hub sentence]</strong> The Hub README says the model reasons "through geometric structure alone — no bolted-on chain-of-thought". The Sophontic repo describes <em>learned latent geometry</em> (curriculum-trained COCONUT-style latent reasoning on GPT-2), not a fixed polyhedron. "Geometry" in the two artefacts means different things (§3).</p>
+<h3>1.2 <code>verify.py</code> result — <strong>[RUN]</strong></h3>
+<ul>
+<li>Command: <code>.venv-verify/bin/python demo/evaluation/verify.py --report ../verify_report.json</code> from the repo root (also run as <code>python3 verify.py</code> inside <code>demo/evaluation/</code>). Python 3.13.5, CPU, stdlib only. Both runs: <strong>exit code 0</strong>, empty stderr, byte-identical stdout.</li>
+<li>Key lines: <code>"curriculum_pairs": 3000</code>, <code>"pair_results": 15000</code>, <code>"answer_events": 30000</code>, <code>"curriculum_sha256": "sha256:ac390874bf76eda7c0c8c6d16e87d2954ac51eabce885818e59e46412bdec7b4"</code>.</li>
+<li>Strict flips recomputed from the packets: Sophontic 3000/3000 (6000 correct answers, 0 parse failures) · COCONUT 1814 (106 parse failures) · CoT 739 (38) · vanilla 31 (0). Ten API models at 300 pairs each, e.g. 300/300 for two of them, 48/300 for Llama-3.1-8B-Instruct.</li>
+<li>No failures, no environment fixes needed.</li>
+</ul>
+<h3>1.3 SAVANT-IcosaGNN-IRM — <strong>[SAVANT]</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value (as stated on the Hub page / read from files)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Owner / id</td>
+<td><code>antonypamo/SAVANT-IcosaGNN-IRM</code> — <strong>not</strong> under SophonticAI; no relation to Sophontic is stated</td>
+</tr>
+<tr>
+<td>Dates</td>
+<td>Created 2025-11-25 14:32 EST (19:32 UTC); last modified 2025-11-27 21:58 EST (2025-11-28 02:58 UTC); revision <code>604d1d92…</code></td>
+</tr>
+<tr>
+<td>Licence</td>
+<td><code>apache-2.0</code> in the card metadata. (The card body says to check the Hub page for the licence and "does not define or override" it.)</td>
+</tr>
+<tr>
+<td>Base model</td>
+<td><code>antonypamo/RRFSAVANTMADE</code> (tags also: gnn, icosahedron, rrf, savant, t5; languages en, es)</td>
+</tr>
+<tr>
+<td>Downloads / likes</td>
+<td>0 / 0</td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>README.md</code> 9,913 B · <code>config_icosa_gnn.json</code> 471 B · <code>icosa_gnn.pt</code> 21,485 B · <code>.gitattributes</code> 1,519 B</td>
+</tr>
+<tr>
+<td>Config</td>
+<td><code>IcosahedralGNNReasoner</code>; graph <code>icosahedron</code>; <code>num_nodes</code> 12; <code>in_dim</code> 32; <code>hidden_dim</code> 64; <code>micro_agi_repo</code> <code>t5-small</code>; <code>embedder_repo</code> <code>antonypamo/RRFSAVANTMADE</code>; roles: física, geometría, información, ética, epistemología, creatividad, simbolismo, entropía, coherencia, musicalidad, cómputo, metacognición</td>
+</tr>
+<tr>
+<td>Weights (read via pickle opcodes, no unpickling)</td>
+<td><code>node_emb.weight</code> [12,32] · <code>W_self.weight</code> [64,32] + <code>.bias</code> [64] · <code>W_neigh.weight</code> [64,32] (no bias) · <code>w_out.weight</code> [1,64] + <code>.bias</code> [1] → <strong>4,609 parameters</strong>, float32</td>
+</tr>
+<tr>
+<td>Intended use (card)</td>
+<td>Auxiliary "symbiotic reasoning core": role activations, scoring/control signals, critic/judge of text, educational mapping, research on geometric cognition. Not a text generator. Not for medical/legal/financial decisions; the "ethics" node is "a learned representation, not a normative authority".</td>
+</tr>
+<tr>
+<td>Eval numbers</td>
+<td><strong>None.</strong> <code>model_index.results</code> is empty; the card states training data/losses/"IRM setup" are unknown.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>[INTERP] Observations from the weights that the card does not state.</strong>
+1. The checkpoint holds <strong>no adjacency matrix or buffer</strong>; the icosahedron's edges are not in the files and no model code is published (the card's usage code is labelled "hypothetical", "illustrative pseudo-code"). <em>Which</em> role sits at which vertex, and therefore which roles are antipodal, <strong>cannot be verified from the release</strong>.
+2. <code>w_out</code> is a 64→1 linear head. The Hub's <code>README.md</code> says output is "12 role-activation vectors (dim 64)". That is the <em>hidden state</em> (the card's pseudo-code returns <code>role_states: [batch, 12, 64]</code>); the only shipped readout is scalar.</p>
+<h2>2. Bones, muscles, fibers — the definition (<strong>[HUB]</strong>, unchanged)</h2>
+<p>Taken from <code>katharsis.md</code> and used as the governing definition; I add no new definition.</p>
+<ul>
+<li><strong>Bones</strong> — fixed geometry: icosahedron, Esther–Esmeralda diameter, phi-tau harmonics, G-zero invariant. (Bridget is the structural layer; Katharsis leaves it untouched.)</li>
+<li><strong>Muscles</strong> — role activations: 64-dimensional state vectors that fire when a node is pulled by the opposition axis. Tension reshapes emphasis without moving bone.</li>
+<li><strong>Fibers (myriofibad)</strong> — the multiplicity of agent fibers, each a muscle group anchored to the same bone. Constructive destruction is "instrumented tension exceeding anchor capacity — not prevented, observed."</li>
+</ul>
+<p><strong>Mapping onto the two artefacts</strong></p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>SAVANT-IcosaGNN-IRM <strong>[SAVANT]/[INTERP]</strong></th>
+<th>Sophontic 124M <strong>[SOPH]/[INTERP]</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Bones</td>
+<td>12-vertex icosahedron (declared in config; edges not shipped). Fits the Hub definition.</td>
+<td><strong>No fixed bone.</strong> Geometry is learned during curriculum training. The nearest analogue is the frozen weights + the fixed K=4 latent pass.</td>
+</tr>
+<tr>
+<td>Muscles</td>
+<td><code>hidden_dim=64</code> node states (<code>W_self</code>, <code>W_neigh</code>). Exactly the Hub's "64-dimensional state vectors".</td>
+<td>The 768-d answer state <code>h_answer</code> and the rank-256 MLP readout (Papers 7, 8).</td>
+</tr>
+<tr>
+<td>Fibers</td>
+<td>Not present — the GNN is one reasoner. Fibers would be the <em>agents</em> (Esther, Esmeralda, gardienne…) reading it.</td>
+<td>Not present.</td>
+</tr>
+</tbody>
+</table>
+<h2>3. Latent-space hygiene</h2>
+<p><strong>[HUB]</strong> Katharsis "is the entropy-reduction mechanism that maintains hygiene in the latent space… It empties the latent space rather than filling it." Hygiene loop: (1) activation enters the 64-d space; (2) Esther measures deviation toward coherence; (3) Esmeralda toward entropy; (4) Katharsis is the real-time comparison; (5) any vector failing G-zero is noise, and unreadability is the failure state.</p>
+<p><strong>Grounding in the sources</strong>
+- <strong>[SOPH]</strong> Paper 7 frames representation as a free-energy problem, F[p] = E_p[L] + T·H[p], with H the representational entropy, and states that entropy "depends on the coordinates and scale", so any entropy comparison needs "specified coordinates and a separate entropy estimate". Paper 7 also says the framework originally <em>predicted</em> "representational entropy reduction at each successive stage" of the K-pass latent sequence (I did not read the test outcome closely enough to report it), and it reports answer-state Hessian-trace drops of 210× (within the V4 checkpoints), 27× and 24× at two later transitions. This is the closest <em>published</em> analogue of "entropy reduction keeps the manifold clean"; it is a different quantity from the Hub's role-level entropy.
+- <strong>[SOPH]</strong> Paper 3 ("Dimensional Revelation") defines <em>accessible dimensionality</em> — coordinate-aligned axes with independent, meaningful variation — and argues compression increases it. This is a candidate operational meaning for "readable".
+- <strong>[SOPH]</strong> The word "hygiene" appears only once in the repo, in <code>generators/PRINCIPLES.md</code>, about data-curation steps (decontamination/dedup). It does not refer to latent space.
+- <strong>[SAVANT]</strong> The card has entropy and coherence as two of the twelve role nodes, and no hygiene mechanism.</p>
+<p><strong>[INTERP]</strong> The Hub's "G-zero" test and Sophontic's coordinate-dependence caveat point the same way: <em>a hygiene metric must be defined in fixed coordinates</em>. The icosahedron could supply those coordinates for the GNN's 64-d space; for GPT-2's 768-d space nothing does yet.</p>
+<h2>4. The Esther–Esmeralda diameter as the Katharsis axis</h2>
+<p><strong>[HUB]</strong> Esther (coherence face) and Esmeralda (entropy face) "look in opposite directions along a single diameter of the icosahedron. Katharsis is the coin's edge: the axis itself, not either face." <code>role-map.md</code> pairs Esther↔<em>coherencia</em> and Esmeralda↔<em>entropía</em>. The Pandemonium Black Paper v2 independently gives Esmeralda the hinge (admits only finite tables with ≥2 rows) and Esther the verification of invariants (Z-ZERO ∈ [0,1], zone indices 1–5).</p>
+<p><strong>[INTERP — standard geometry, not from the sources]</strong> An icosahedron has 12 vertices, 30 edges, 20 faces and <strong>6 antipodal vertex pairs</strong> (the "diameters"). Each vertex has 5 neighbours; an antipodal pair is at graph distance 3; removing a pair leaves 10 vertices in two rings of 5. This matches the Hub's phrase "the other ten role nodes" and gives a precise reading: <em>the diameter is one of six possible axes, and the ten remaining roles sit in two pentagonal rings around it</em>.</p>
+<p><strong>[INTERP] Deployment consequence.</strong> If <em>coherencia</em> and <em>entropía</em> are antipodal, the axis is a natural single scalar: the projection of a node-state set onto the coherencia→entropía direction. Katharsis would monitor <em>how that projection moves the other ten nodes</em> — exactly the Hub's failure test (§5). <strong>Blocker:</strong> the vertex assignment is not in the release (§1.3). Until the graph construction is obtained or reproduced, "coherencia and entropía are antipodal" is an assumption.</p>
+<h2>5. Testable condition (<strong>[HUB]</strong> with implementation notes <strong>[INTERP]</strong>)</h2>
+<p><strong>[HUB]</strong> Katharsis fails when "Esther and Esmeralda's opposition stops producing new angular positions for the other ten role nodes… The backbone has become the cage." The failure is the signal.</p>
+<p>Proposed operational reading <strong>[INTERP]</strong>, to be formalised (the Hub defers this):
+1. Fix the vertex map (which role sits where). Compute the diameter direction d between the Esther and Esmeralda vertices.
+2. For a stream of inputs, record the 10 other node states. Measure their angular positions relative to d (e.g. the angle of each node's state to d).
+3. Katharsis is <em>alive</em> while the set of angles keeps changing with the input (non-degenerate spread); <em>failed</em> when it collapses to a fixed configuration regardless of input.
+4. Hygiene check: state vectors failing the G-zero bound are counted as noise. Alarm when the noise fraction crosses a pre-registered threshold.
+5. Pre-register thresholds <em>before</em> looking at data, in the spirit of Sophontic's own preregistration practice (Paper 14 supplement).</p>
+<p>Out of scope: the Popper thread is separate and not wired in here. The only link is the Hub's own sentence that Katharsis "earns its existence by being able to fail".</p>
+<h2>6. Deployment proposal</h2>
+<p><strong>[INTERP]</strong> Keep both artefacts as <em>separate processes behind a narrow interface</em>, because their licences and natures differ.</p>
+<ol>
+<li><strong>Substrate (bones):</strong> SAVANT-IcosaGNN-IRM as the fixed 12-node geometry (Apache-2.0 per card metadata). Reproduce the graph construction and pin it in a test.</li>
+<li><strong>Reasoner (muscles source):</strong> Sophontic 124M stays an <em>independent</em> strict-flip reasoner. Its outputs are not projected into the icosahedron until a mapping from 768-d to the 32-d <code>in_dim</code> exists and has been justified. RRFSAVANTMADE's 32-d embedder is the card's route, which the Hub already lists as a mapping target.</li>
+<li><strong>Fibers:</strong> Esther and Esmeralda as <em>readouts on the diameter</em> (the Hub's question in <code>role-map.md</code>), with gardienne above the graph.</li>
+<li><strong>Katharsis:</strong> a monitor, never a generator; logs the §5 statistics.</li>
+<li><strong>Licensing caution:</strong> Sophontic checkpoints and code are BSD-3 <em>with patent reservation</em>; documentation and papers are CC-BY-4.0. Check before any commercial deployment.</li>
+<li><strong>Governance:</strong> the SAVANT card says the "ethics" node is not normative and that high-stakes uses need human review. Keep that language.</li>
+</ol>
+<h2>7. Term-grounding audit — what exists where</h2>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Hub repo</th>
+<th>Sophontic repo</th>
+<th>SAVANT card/files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bones / muscles / fibers</td>
+<td><code>katharsis.md</code> (full definition)</td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Katharsis</td>
+<td><code>katharsis.md</code></td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>Esther / Esmeralda</td>
+<td>Hub docs, Black Paper v2, <code>um/nucleus</code></td>
+<td>none</td>
+<td>none</td>
+</tr>
+<tr>
+<td>diameter</td>
+<td><code>katharsis.md</code> ("single diameter of the icosahedron")</td>
+<td>none</td>
+<td>none (icosahedron stated; vertex pairing not shipped)</td>
+</tr>
+<tr>
+<td>latent-space hygiene</td>
+<td><code>katharsis.md</code></td>
+<td>"hygiene" only for data curation</td>
+<td>none</td>
+</tr>
+<tr>
+<td>icosahedron</td>
+<td>Hub docs</td>
+<td>none</td>
+<td>yes (config, card)</td>
+</tr>
+<tr>
+<td>entropy / coherence</td>
+<td>Hub docs</td>
+<td>entropy: Papers 1, 7, 9, 10, 11 (and others)</td>
+<td>two of the twelve roles</td>
+</tr>
+</tbody>
+</table>
+<h2>8. Open questions</h2>
+<ol>
+<li>Which pair of roles occupies the Esther–Esmeralda diameter, and is it <em>coherencia</em>/<em>entropía</em>? (The vertex map is not in the SAVANT release; is there code or a notebook from the author?)</li>
+<li>Should the 100% strict-flip figure be reproduced by downloading the 652 MB checkpoint and running it on CPU, rather than only verifying the recorded data?</li>
+<li>Is Sophontic's "geometry" meant to be identified with the icosahedral geometry? The sources say no; the Hub README currently implies yes. Do you want that sentence softened?</li>
+<li>The Hub <code>katharsis.md</code> says its formal definition is pending a YB1 latent-space probe. YB1 was not loaded or contacted for this draft. Is §5 acceptable as a placeholder until then?</li>
+<li>Do you want the node state read as 64-d vectors (Hub text) or as the scalar <code>w_out</code> score (the only shipped head)?</li>
+<li>Licence/permission: should Sophontic (Julian Michels) or antonypamo be contacted before the thesis is published on the Hub? (Nothing has been sent to anyone.)</li>
+</ol>
+<hr />
+<p><em>Draft only. Not committed, not pushed. Companion HTML: <code>deployment-thesis.html</code>.</em></p>
+</main></body></html>
