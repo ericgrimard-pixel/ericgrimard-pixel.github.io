@@ -1336,7 +1336,9 @@
       const f=by&&by[id]; if(!f||!f.parent) break; id=f.parent; }
     return ''; };
   const uni=()=>{ const p=probe(); const u=p&&p.sys?uniOfSys(p.sys):''; if(u) return u; const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
-  const KINDN={sport:['Équipe de rêve','Dream team'],finance:['Portefeuille','Portfolio']};
+  /* v21.86 (Éric, voix, 16 déc 2026, 1 h 43 – 1 h 44 : « Create stays universal » ; « That's the lock. Gallery in art, observation. ») :
+     même outil dans tous les univers, seule l'étiquette change — Art = Galerie, Santé = Observation. Voyage garde le nom générique [À TRANCHER PAR ÉRIC]. */
+  const KINDN={sport:['Équipe de rêve','Dream team'],finance:['Portefeuille','Portfolio'],art:['Galerie','Gallery'],sante:['Observation','Observation']};
   const kindOf=u=>KINDN[u]||['Ma Classe 2','My Class 2'];
   const keyOfPart=o=>o.kind+':'+o.sys+':'+(o.key!=null?o.key:o.idx);
   function addPick(){
