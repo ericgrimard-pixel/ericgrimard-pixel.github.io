@@ -1,4 +1,4 @@
-// Browser test, v21.86 (Éric, voix, 16 déc. 2026, 1 h 43 – 1 h 44 : « Create stays universal » ; « That's the lock. Gallery in art, observation. »). Claude.
+// Browser test, v21.86 → v21.88 (Éric, ≈ 20 h 30 : lineup, trip, exposition, playlist, portfolio) (Éric, voix, 16 déc. 2026, 1 h 43 – 1 h 44 : « Create stays universal » ; « That's the lock. Gallery in art, observation. »). Claude.
 // Usage: node hub-v2186-creer.browser.test.cjs URL   (URL = the /um/ page)
 // (1) « ＋ Créer » is present and visible on every universe's floor, at the same place (#um-mine-new in #um-u-mine).
 // (2) Its label names what is created there: Finance = Portefeuille, Sport = Équipe de rêve, Art = Galerie, Santé = Observation; Voyage keeps the generic name.
@@ -9,13 +9,13 @@ let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const URL=process.argv[2];if(!URL){console.error('usage: URL');process.exit(2)}
 const p=await (await b.newContext({viewport:{width:1440,height:900}})).newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
 const go=async f=>{await p.goto(URL+'#'+f,{waitUntil:'load'});await p.waitForTimeout(8000)};
-const EXP={world:'Portefeuille',sp500:'Portefeuille',nhl:'Équipe de rêve',moma:'Galerie',cleveland:'Galerie','sante-pays':'Observation','travel-us':'Ma Classe 2'};
+const EXP={world:'Portefeuille',sp500:'Portefeuille',nhl:'Alignement',music:'Playlist',moma:'Exposition',cleveland:'Exposition','sante-pays':'Observation','travel-us':'Voyage'};
 for(const [f,lab] of Object.entries(EXP)){await go(f);
   const r=await p.evaluate(()=>{const n=document.getElementById('um-mine-new');if(!n)return null;const R=n.getBoundingClientRect();
     return {t:n.textContent.replace(/\s+/g,' ').trim(),vis:R.width>0&&R.height>0,inMine:!!n.closest('#um-u-mine')}});
   ok(r&&r.vis&&r.inMine,f+': « ＋ Créer » present and visible in « Mes créations »');
   ok(r&&r.t.endsWith('· '+lab),f+': label « '+lab+' » ('+(r?r.t:'absent')+')');}
-for(const [f,fr,en] of [['moma','Galerie','Gallery'],['sante-pays','Observation','Observation']]){await go(f);
+for(const [f,fr,en] of [['moma','Exposition','Exhibition'],['music','Playlist','Playlist'],['travel-us','Voyage','Trip'],['sante-pays','Observation','Observation']]){await go(f);
   await p.evaluate(()=>{try{localStorage.removeItem('um.myClass2.v1')}catch(e){}});
   await p.evaluate(()=>document.getElementById('um-mine-new').click());await p.waitForTimeout(400);
   const h=await p.evaluate(()=>{const c=document.getElementById('um-mine-comp');return c?c.querySelector('div').textContent:''});

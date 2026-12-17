@@ -9,7 +9,7 @@ const {chromium}=require('playwright');
 let fails=0;const ok=(c,m)=>{console.log((c?'ok   ':'FAIL ')+m);if(!c)fails++};
 const URL=process.argv[2];if(!URL){console.error('usage: URL');process.exit(2)}
 const ctx=await b.newContext({viewport:{width:1440,height:900}});const errs=[];
-const EXP={world:'Portefeuille',sp500:'Portefeuille',nhl:'Équipe de rêve',moma:'Galerie',cleveland:'Galerie','sante-pays':'Observation','travel-us':'Ma Classe 2'};
+const EXP={world:'Portefeuille',sp500:'Portefeuille',nhl:'Alignement',moma:'Exposition',cleveland:'Exposition','sante-pays':'Observation','travel-us':'Voyage'}; /* v21.88 (Éric, ≈ 20 h 30, 16 déc.) : Alignement, Exposition, Voyage */
 for(const [f,lab] of Object.entries(EXP)){
  const p=await ctx.newPage();p.on('pageerror',e=>errs.push(f+': '+e.message));
  await p.goto(URL+(URL.indexOf('?')<0?'?':'&')+'t='+Date.now()+'#'+f,{waitUntil:'domcontentloaded',timeout:90000});await p.waitForTimeout(9000);
@@ -73,7 +73,7 @@ for(const [f,lab] of Object.entries(EXP)){
   o.patat=/\bPatat\b/i.test(document.body.innerText);
   return o;},f);
  const tag=f+': ';
- ok(r.build==='v21.87',tag+'um-build v21.87 ('+r.build+')');
+ ok(r.build==='v21.88',tag+'um-build v21.88 ('+r.build+')'); /* v21.88 */
  ok(r.top.length===2&&/Cardinaux/.test(r.top[0])&&r.top[1]==='×',tag+'top line = ⚖ Cardinaux + X ('+r.top.join(' | ')+')');
  ok(!r.isTwo||(!r.ghostVis&&r.sghost&&r.gClass),tag+'redundant ghost button gone, ghost layer on, Fantôme · Classe switches kept (two='+r.isTwo+', ghostBtn='+r.ghostVis+', sghost='+r.sghost+')');
  ok(r.volGhost,tag+'ghost volume still reachable in the single volume control');

@@ -1331,14 +1331,17 @@
   /* v21.82 : l'univers se lit sur l'étage affiché (même remontée des parents que universe-bar.js) ; la marque aria-current de la barre
      n'est repeinte qu'au hashchange et restait celle de l'univers précédent quand la rangée « Mes créations » se redessine au changement d'étage (v21.81). */
   const uniOfSys=s=>{ const by=window.UM_FLOOR_BY; let id=s, n=0;
-    while(id&&n++<24){ if(id==='world') return 'finance'; if(id==='art'||id==='music') return 'art'; if(id==='health'||String(id).indexOf('sante')===0) return 'sante';
+    while(id&&n++<24){ if(id==='world') return 'finance'; if(id==='music') return 'music'; if(id==='art') return 'art'; /* v21.88 : la musique a son propre nom de création (playlist) */ if(id==='health'||String(id).indexOf('sante')===0) return 'sante';
       if(id==='sports'||id==='nhl'||id==='football'||String(id).indexOf('fb-')===0) return 'sport'; if(id==='travel-us'||String(id).indexOf('travel')===0) return 'travel';
       const f=by&&by[id]; if(!f||!f.parent) break; id=f.parent; }
     return ''; };
   const uni=()=>{ const p=probe(); const u=p&&p.sys?uniOfSys(p.sys):''; if(u) return u; const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
   /* v21.86 (Éric, voix, 16 déc 2026, 1 h 43 – 1 h 44 : « Create stays universal » ; « That's the lock. Gallery in art, observation. ») :
      même outil dans tous les univers, seule l'étiquette change — Art = Galerie, Santé = Observation. Voyage garde le nom générique [À TRANCHER PAR ÉRIC]. */
-  const KINDN={sport:['Équipe de rêve','Dream team'],finance:['Portefeuille','Portfolio'],art:['Galerie','Gallery'],sante:['Observation','Observation']};
+  /* v21.88 (Éric, voix, 16 déc 2026, ≈ 20 h 30 : « this is my lineup with the name you choose to give it … my trip … my exposition … for art,
+     or my playlist for Spotify … my portfolio for finance, and on and on ») : chaque univers nomme ce qu'on y crée ; le nom propre reste celui qu'on lui donne.
+     Remplace Art = Galerie (v21.86) par Exposition. */
+  const KINDN={sport:['Alignement','Line-up'],finance:['Portefeuille','Portfolio'],art:['Exposition','Exhibition'],music:['Playlist','Playlist'],sante:['Observation','Observation'],travel:['Voyage','Trip']};
   const kindOf=u=>KINDN[u]||['Ma Classe 2','My Class 2'];
   const keyOfPart=o=>o.kind+':'+o.sys+':'+(o.key!=null?o.key:o.idx);
   function addPick(){
