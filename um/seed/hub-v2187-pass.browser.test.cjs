@@ -1,4 +1,5 @@
-// Browser test, v21.87 (Éric, voix, 16 déc. 2026, 20 h 49 ; ajout tapé 21 h 02). YB1.
+// Browser test, v21.87 (Éric, voix, 16 déc. 2026, 20 h 49 ; ajout tapé 21 h 02). YB1. Updated v21.89 (Claude, 17 déc. 2026): the top line and the
+// scene handedness bar are gone (⚖ lives in the Cardinaux window under Contexte; Gaucher / Droitier lives in the roster place) — see hub-v2189-pass.
 // Usage: node hub-v2187-pass.browser.test.cjs URL   (URL = the /um/ page)
 // Five points across seven floors: (1) top line = ⚖ Cardinaux + its X, no redundant ghost button; cardinals summoned, split by weight;
 // X levels independent. (2) hockey handedness at the top of the scene, filtering. (3) Class 2 window first, foldable, no checkbox in the
@@ -46,8 +47,7 @@ for(const [f,lab] of Object.entries(EXP)){
   if(tg2){const a=tg2.getAttribute('aria-pressed');tg2.click();await w(400);const b1=tg2.getAttribute('aria-pressed');tg2.click();await w(400);o.tgFlip=[a,b1,tg2.getAttribute('aria-pressed')];}
   if(co)co.open=false;
   // (1) X levels
-  const tx=$('um-v87-top-x'),sx=$('um-sel-x'),card=$('um-v87-card'),sel=document.querySelector('header .transport');
-  tx.click();await w(200);o.x1={card:vis(card),sel:vis(sel)};tx.click();await w(200);o.x2={card:vis(card),sel:vis(sel)};
+  const sx=$('um-sel-x'),card=$('um-v87-card'),sel=document.querySelector('header .transport');
   sx.click();await w(200);o.x3={card:vis(card),sel:vis(sel)};sx.click();await w(200);o.x4={card:vis(card),sel:vis(sel)};
   // cardinals, top level
   card.click();await w(300);const ct=__umV87.cards();o.cardTop=ct&&{level:ct.level,gap:ct.gap,fam:ct.families&&ct.families.map(x=>[x.n,+x.share.toFixed(3)]),nv:ct.nv,shown:vis($('um-v87-cards'))};
@@ -73,8 +73,8 @@ for(const [f,lab] of Object.entries(EXP)){
   o.patat=/\bPatat\b/i.test(document.body.innerText);
   return o;},f);
  const tag=f+': ';
- ok(r.build==='v21.88',tag+'um-build v21.88 ('+r.build+')'); /* v21.88 */
- ok(r.top.length===2&&/Cardinaux/.test(r.top[0])&&r.top[1]==='×',tag+'top line = ⚖ Cardinaux + X ('+r.top.join(' | ')+')');
+ ok(r.build==='v21.89',tag+'um-build v21.89 ('+r.build+')'); /* v21.89 */
+ ok(r.top.length===0,tag+'v21.89: no top line (⚖ is in the Cardinaux window) ('+r.top.join(' | ')+')');
  ok(!r.isTwo||(!r.ghostVis&&r.sghost&&r.gClass),tag+'redundant ghost button gone, ghost layer on, Fantôme · Classe switches kept (two='+r.isTwo+', ghostBtn='+r.ghostVis+', sghost='+r.sghost+')');
  ok(r.volGhost,tag+'ghost volume still reachable in the single volume control');
  ok(!r.creerTop,tag+'top « Créer » (En construction pop-up) gone');
@@ -87,7 +87,6 @@ for(const [f,lab] of Object.entries(EXP)){
  ok(r.ctxFirst!==false&&r.couchesPos==='static'&&r.couchesBelow,tag+'Class 2 window in the prime spot; Couches below, not floating ('+r.ctxFirst+', '+r.couchesPos+', '+r.couchesBelow+')');
  ok(r.fold1&&!r.fold1.open&&!r.fold1.g&&!r.fold1.pin&&r.fold2.open&&r.fold2.g,tag+'Class 2 window folds and unfolds with one control ('+JSON.stringify([r.fold1,r.fold2])+')');
  ok(!r.tgFlip||(r.tgFlip[0]!==r.tgFlip[1]&&r.tgFlip[0]===r.tgFlip[2]),tag+'a toggle flips its setting and back ('+(r.tgFlip?r.tgFlip.join('→'):'no toggle')+')');
- ok(!r.x1.card&&r.x1.sel&&r.x2.card&&r.x2.sel,tag+'top X dismisses the top layer only, and brings it back');
  ok(r.x3.card&&!r.x3.sel&&r.x4.card&&r.x4.sel,tag+'selection X dismisses the selection layer only, and brings it back');
  const fam=c=>c&&!c.gap&&c.fam&&c.fam.length===2&&c.fam.every(x=>x[0]>0&&Math.abs(x[1]-.5)<.15)&&c.fam[0][0]+c.fam[1][0]===c.nv;
  ok(fam(r.cardTop)&&r.cardTop.level==='top'&&r.cardTop.shown,tag+'cardinals at top level: two families ≈ 50/50 by weight '+JSON.stringify(r.cardTop));
@@ -96,11 +95,8 @@ for(const [f,lab] of Object.entries(EXP)){
   if(r.inter2)ok(r.inter2.picked.length===2&&r.inter2.filt===r.inter2.inter,tag+'multi-select across criteria = intersection '+JSON.stringify(r.inter2));
   ok(fam(r.cardC2)&&r.cardC2.level==='c2'&&r.cardC2.n===r.cardC2.filt&&r.cardC2.btn,tag+'cardinals of the opened Class 2: its members, two families ≈ 50/50 '+JSON.stringify(r.cardC2));}
  else ok(true,tag+'no Class 2 on this floor (Class 2 checks n/a)');
- if(f==='nhl'){ok(r.hand&&r.handTop<70,tag+'handedness control at the top of the scene ('+r.handTop+' px)');
-  ok(r.hL&&r.hL.filt===r.hL.n&&r.hL.pressed==='true'&&r.hL.roster==='L',tag+'Gaucher filters '+JSON.stringify(r.hL));
-  ok(r.hR&&r.hR.filt===r.hR.n&&r.hR.picks.length===1,tag+'Droitier replaces Gaucher '+JSON.stringify(r.hR));
-  ok(r.hA&&r.hA.picks===0&&r.hA.pressed==='true',tag+'Tous clears '+JSON.stringify(r.hA));}
- else {ok(!r.hand,tag+'no handedness control outside hockey');ok(!r.patat,tag+'no Patat outside hockey');}
+ ok(!r.hand,tag+'v21.89: no handedness bar on the scene (it is in the roster place)');
+ if(f!=='nhl') ok(!r.patat,tag+'no Patat outside hockey');
  await p.close();}
 ok(!errs.length,'no page error'+(errs.length?' ('+errs[0]+')':''));
 console.log(fails?'FAILED '+fails:'ALL OK');await b.close();process.exit(fails?1:0)})();

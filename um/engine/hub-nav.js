@@ -588,6 +588,7 @@
     +'#um-u-c2 .um-u-nest{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid #e8c872}'
     /* v21.48: the population of a control object (Class 3), same buttons as a Class 2's members */
     +'#um-u-c2 .um-c3pop{margin:0 0 6px 0;border-left-color:#a6dcff}'
+    +'#um-u-c2 .um-fold{flex:1 1 100%;text-align:left;font-size:13px;margin:0 0 4px 14px;max-width:calc(100% - 14px)}#um-u-c2 .um-c3pop>.um-fold{margin-left:0;max-width:100%}' /* v21.89 */
     +'#um-u-c2 .um-c3pop .um-in{border-color:#7cf0b0!important}#um-u-c2 .um-c3pop .um-out{border-color:#ff6b6b!important;opacity:.85}#um-u-c2 .um-c3pop .um-move,#um-u-c2 .um-c3pop .um-trap{flex:1 1 100%}' /* v21.50 */
     +'#um-u-c2 .um-c3h{flex:1 1 100%;display:flex;align-items:center;gap:6px;font:600 11px/1.3 system-ui,sans-serif;color:#cfe3f5}'
     +'#um-u-c2 .um-c3h b{font-weight:700;color:#a6dcff}#um-u-c2 .um-c3h span{color:#9aa3ad;font-weight:500}'
@@ -700,7 +701,7 @@
      its Class 1 members that the scene shows sit right under it, indented, in the engine's order; a double-click dives.
      Opening observes the object (v21.22: its volume is drawn); closing stops that observation. A Class 2 observed from the
      scene opens here too. Changing system closes everything. The selection button (v21.17) stays on every line. */
-  const open=new Set(); let openSys=''; let fromList=null; /* v21.53: the Class 2 being selected by its big name button */
+  const open=new Set(); let openSys=''; let fromList=null; let c3Open=false, c3Was=null; /* v21.89 : la population d'un objet de contrôle, repliée par défaut */ /* v21.53: the Class 2 being selected by its big name button */
   function dragRef(b,ref,label){
     b.draggable=true;
     b.addEventListener('dragstart',function(e){ e.dataTransfer.setData('text/plain',JSON.stringify({kind:ref.kind,idx:ref.idx,name:label})); e.dataTransfer.effectAllowed='copy'; });
@@ -731,7 +732,13 @@
     const inList=new Set(list.map(v=>v.idx));
     list.forEach(v=>c2seen.set(v.idx,{name:v.name,floor:v.floor||''}));
     [...c2seen.keys()].forEach(i=>{ if(inList.has(i)) return; if(ghState('2:'+i)==='ghost'){ const m=c2seen.get(i); list.push({kind:2,idx:i,name:m.name,floor:m.floor,ghostOnly:true}); } else c2seen.delete(i); });
-    list.sort((a,b)=>a.idx-b.idx);
+    /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 19) : « that has to be well hierarchized … the sequence is very important » — Finance : pays → secteur →
+       industrie (→ titres) ; hockey : association → division → club → poste → main (→ joueurs), puis origine et cohortes ; ailleurs, l'ordre des
+       colonnes du jeu de données ; les cardinaux appelés et mes créations en dernier. Seules les colonnes présentes comptent (rien d'inventé). */
+    const ORD=['league','lg','conf','assoc','div','club','team','pos','pg','hand','bats','throws','region','zone','cty','state','sub','sec','ind','genre','gen','nat','dyr','drnd','age','size','airline','key','mode','cardw','mine'];
+    let tyOf={}; try{ (window.__umC2All?__umC2All():[]).forEach(function(c){ tyOf[c.idx]=c.ty; }); }catch(e){ tyOf={}; }
+    const rk=i=>{ const k=ORD.indexOf(tyOf[i]); return k<0?ORD.length-2:k; };
+    list.sort((a,b)=>rk(a.idx)-rk(b.idx)||a.idx-b.idx);
     /* v21.48 (Éric, voice, 7 Dec 2026, 20 h 41, « foundational to our system », every universe): what was just clicked is on top,
        so nobody scrolls to find it: the observed Class 2, with its constituents right under it, comes first in the list. */
     let obs2=null; try{ obs2=window.__umObservedC2?__umObservedC2():null; }catch(e){ obs2=null; }
@@ -744,8 +751,8 @@
     const mines=mineHere(p.sys);
     /* v21.48 (YB1 for Éric, 7 Dec 2026, 17 h 20): a clicked control object (α, λ⁻, Σ, λ⁺, Ω) lists its population here */
     let c3=null; try{ const z=window.__umObservedC3?__umObservedC3():null; if(z!=null&&window.__umC3Pop) c3=__umC3Pop(z); }catch(e){ c3=null; }
-    const s=p.sys+'|o'+obs2+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',')
-      +'|c3:'+(c3?c3.z+':'+c3.date+':'+c3.members.map(function(m){ return m.idx; }).join('.')+':'+(c3.exited||[]).map(function(m){ return m.idx; }).join('.')+':'+JSON.stringify(c3.trap||0):'');
+    const s=p.sys+'|o'+obs2+'|'+list.map(v=>v.idx).join(',')+'|'+[...open].map(i=>i+':'+memOf(i).join('.')).join(',')+'|pk'+(window.__umPickList?__umPickList().filter(o=>o.kind===2).map(o=>o.idx).join('.'):'')+'|'+mines.map(function(c){ return c.id+':'+c.name; }).join(',')
+      +'|f'+c3Open+'|c3:'+(c3?c3.z+':'+c3.date+':'+c3.members.map(function(m){ return m.idx; }).join('.')+':'+(c3.exited||[]).map(function(m){ return m.idx; }).join('.')+':'+JSON.stringify(c3.trap||0):'');
     const fi=p.sel&&p.sel.kind===2?p.sel.idx:(p.focus&&p.focus.kind===2?p.focus.idx:-1);
     const f1=p.sel&&p.sel.kind===1?p.sel.idx:-1;
     if(s===sig){ if(window.__umGhostSync) window.__umGhostSync(); r.querySelectorAll('[data-c2]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c2===fi?'true':'false')); r.querySelectorAll('[data-c1]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.c1===f1?'true':'false')); return; } sig=s;
@@ -758,6 +765,12 @@
       const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Fermer la population de cet objet de contrôle'; x.setAttribute('aria-label','Fermer la population');
       x.addEventListener('click',function(){ if(window.__umObserveC3) __umObserveC3(null); sig=''; c2(); });
       hd.appendChild(x); box.appendChild(hd);
+      if(c3Was!==c3.z){ c3Was=c3.z; c3Open=false; }
+      const fl=document.createElement('button'); fl.type='button'; fl.className='um-fold'; fl.dataset.fold='c3'; fl.setAttribute('aria-expanded',String(c3Open));
+      fl.textContent=(c3Open?'▾ ':'▸ ')+c3.members.length+' membres'+((c3.exited||[]).length?' · '+c3.exited.length+' sortis':'');
+      fl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); c3Open=!c3Open; sig=''; c2(); });
+      box.appendChild(fl);
+      if(!c3Open){ r.appendChild(box); } else {
       /* v21.50 (Éric, 7 Dec 2026, 20 h 42 – 20 h 47): a λ is a trap set by B on X, Y, Z (placeholder until then); during a review the
          objects that enter (↘) or exit (↗) the control between T₀ and T₁ are shown. */
       if(c3.trap) box.insertAdjacentHTML('beforeend','<span class="um-u-empty um-trap">'+(c3.trap.on?'Piège réglé par B : '+c3.trap.axes.map(function(a,k){ return ['X','Y','Z'][k]+' '+esc(a.txt); }).join(' · ')+' — contenus absents du système, population renormalisée.':'Placeholder <span class="inc">[INCOMPLET]</span> : réglez le piège avec B sur X, Y, Z ('+c3.trap.axes.map(function(a,k){ return ['X','Y','Z'][k]+(a?' ✓':' —'); }).join(' ')+').')+'</span>');
@@ -777,7 +790,7 @@
           const mb=document.createElement('button'); mb.type='button'; mb.dataset.c1=i; mb.dataset.out='1'; mb.className='um-out'; mb.textContent='↗ '+m.name; mb.title='Sorti entre T₀ et T₁ · un clic : sélection';
           mb.addEventListener('click',function(){ if(typeof window.__umSelect==='function') window.__umSelect({kind:1,idx:i}); setTimeout(c2,300); });
           const w=document.createElement('span'); w.className='um-pick'; w.appendChild(mb); box.appendChild(w); }); }
-      r.appendChild(box);
+      r.appendChild(box); }
     }
     if(!list.length) r.insertAdjacentHTML('beforeend','<span class="um-u-empty">Aucun objet de Classe 2 visible à ce niveau ('+list.length+') — les pôles et les zones sont juste dessous. <span class="inc">[INCOMPLET]</span></span>');
     const seenC2={};
@@ -795,6 +808,15 @@
       u.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(open.has(v.idx)) open.delete(v.idx); else open.add(v.idx); sig=''; c2(); });
       /* v21.82 (Éric, voix, 15 déc. 2026, 20 h 12) : « one click and two clicks, so we don't need all those side buttons » : le nom seul (▸, ○, ◌ retirés) */
       const wrap=document.createElement('span'); wrap.className='um-pick'; wrap.appendChild(b); r.appendChild(wrap);
+      /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 16 – 22 h 17) : « we don't need lists there … only responsivity for what is dealt with … if we want a
+         list, we go and we expand manually that list and we can retract that list » — rien ne s'ouvre seul ; sous la Classe 2 qu'on traite
+         (sélectionnée, observée, ou déjà ouverte), une seule ligne « ▸ n membres » ouvre et referme ses constituants à la main. */
+      const dealt=isOpen||v.idx===fi||v.idx===obs2||!!(window.__umPicked&&__umPicked({kind:2,idx:v.idx}));
+      if(dealt){ let n=0; try{ const cc=(window.__umC2All?__umC2All():[])[v.idx]; n=cc?cc.n:0; }catch(e){ n=0; }
+        const fl=document.createElement('button'); fl.type='button'; fl.className='um-fold'; fl.dataset.fold=String(v.idx); fl.setAttribute('aria-expanded',String(isOpen));
+        fl.textContent=(isOpen?'▾ ':'▸ ')+n+' membres'; fl.title=(isOpen?'Replier':'Déplier')+' les membres de '+v.name;
+        fl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); if(open.has(v.idx)) open.delete(v.idx); else open.add(v.idx); sig=''; c2(); });
+        r.appendChild(fl); }
       if(!isOpen) return;
       const nest=document.createElement('div'); nest.className='um-u-nest'; nest.dataset.c2=String(v.idx);
       memOf(v.idx).forEach(function(i){ const m=shown1.get(i);
@@ -811,7 +833,7 @@
   window.__umC2RowSync=function(){
     const id=window.__umObservedC2?__umObservedC2():null;
     /* v21.53: a Class 2 observed from the scene still opens here; one selected with its big name button does not unroll. */
-    if(id!=null&&id!==fromList&&!open.has(id)){ open.add(id); sig=''; c2(); }
+    /* v21.89 : plus d'ouverture automatique (Éric, 22 h 17) : la Classe 2 observée vient en tête avec sa ligne « ▸ n membres », repliée */
     /* v21.48 (Éric, voice, 7 Dec 2026, 17 h 22): the constituents of the clicked Class 2, or the population of the clicked control
        object, are brought into view in the right panel (desktop; on a phone the panel is below the scene and the page does not jump). */
     sig=''; c2();

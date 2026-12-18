@@ -13,8 +13,10 @@
   const KEEP=new AbortController().signal;
   const $=id=>document.getElementById(id);
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const SLOTS=[['team','Équipe'],['div','Division / ligue'],['pos','Poste'],['orig','Origine'],['coh','Cohorte'],['hand','Main'],['c2','Classe 2'],['ana','Analyse']];
-  const MAP={club:'team',team:'team',conf:'div',div:'div',lg:'div',pg:'pos',pos:'pos',nat:'orig',cty:'orig',dyr:'coh',drnd:'coh',age:'coh',hand:'hand',bats:'hand',throws:'hand'};
+  /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 19) : la séquence — ligue (l'étage) → association → division → équipe → poste → main (gaucher / droitier) → joueur ;
+     puis origine, cohorte, autres Classe 2, analyse. Association et division ont chacune leur fente. */
+  const SLOTS=[['conf','Association / ligue'],['div','Division'],['team','Équipe'],['pos','Poste'],['hand','Main'],['orig','Origine'],['coh','Cohorte'],['c2','Classe 2'],['ana','Analyse']];
+  const MAP={club:'team',team:'team',conf:'conf',lg:'conf',assoc:'conf',league:'conf',div:'div',pg:'pos',pos:'pos',nat:'orig',cty:'orig',dyr:'coh',drnd:'coh',age:'coh',hand:'hand',bats:'hand',throws:'hand'};
   const slotOf=ty=>MAP[ty]||'c2';
   let hov=null, cur={key:'',src:'',ref:null,set:[]};
   /* ---------- la source : survol d'abord, sinon la carte épinglée, sinon rien ---------- */
@@ -35,7 +37,7 @@
      Hockey / sports: the eight v21.70 fields, unchanged. Finance (the blackboard): the Class 2 families of the hovered object (sector,
      industry, country), then any other Class 2, then the analysis line. */
   let ctxOpen=true;
-  const FIN_SLOTS=[['sec','Secteur'],['ind','Industrie'],['cty','Pays'],['c2','Autres Classe 2'],['ana','Analyse']];
+  const FIN_SLOTS=[['cty','Pays'],['sec','Secteur'],['ind','Industrie'],['c2','Autres Classe 2'],['ana','Analyse']]; /* v21.89 : pays → secteur → industrie (→ titre) */
   const FIN_MAP={sec:'sec',ind:'ind',cty:'cty'};
   function isFin(){ try{ const T=window.UM_TERRAIN,s=$('sys'); return !!(T&&s&&T.of(s.value,{kind:1})==='tableau'); }catch(e){ return false; } }
   /* v21.82 (Éric, voix, 15 déc. 2026, 19 h 10, spéc 5 : même colonne vertébrale, étiquettes propres à chaque univers) : le sport garde ses huit
@@ -108,7 +110,9 @@
     const on=new Set(cur.set.map(c=>c.idx)); let shown=0, cur2=null;
     [...c2.children].forEach(e=>{ let vis;
       if(e.classList.contains('um-pick')&&e.querySelector(':scope>button[data-c2]')){ const bt=e.querySelector(':scope>button[data-c2]'), i=+bt.dataset.c2, c=all[i];
-        cur2=c?slotFor(c.ty):null; const exp=bt.getAttribute('aria-expanded')==='true'; vis=exp||(cur2!=null?openSlots.has(cur2):openSlots.size>0); cur2=vis?'*':'-'; bt.classList.toggle('um-ctx-on',on.has(i)); }
+        cur2=c?slotFor(c.ty):null; const exp=bt.getAttribute('aria-expanded')==='true', dealt=bt.getAttribute('aria-pressed')==='true'||safe(()=>!!window.__umPicked({kind:2,idx:i}),false);
+        vis=exp||dealt||(cur2!=null?openSlots.has(cur2):openSlots.size>0); cur2=vis?'*':'-'; bt.classList.toggle('um-ctx-on',on.has(i)); } /* v21.89 : ce qu'on traite reste en vue */
+      else if(e.classList.contains('um-fold')&&!e.closest('.um-c3pop')) vis=cur2==='*';
       else if(e.classList.contains('um-u-nest')&&!e.classList.contains('um-c3pop')) vis=cur2==='*';
       else if(e.classList.contains('um-v72-gh')) vis=openSlots.has(slotFor(e.dataset.grp));
       else if(e.classList.contains('um-u-h')) vis=false;

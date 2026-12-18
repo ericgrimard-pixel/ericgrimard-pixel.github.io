@@ -109,7 +109,7 @@
   function st(c){ if(!ST[c.id]){ const S=[]; c.slots.forEach(p=>{ for(let k=1;k<=p[3];k++) S.push({pos:p[0],n:k,idx:null}); });
     ST[c.id]={SLOTS:S,armed:-1,sealed:null,msg:'',q:'',F:{name:''},prevPicked:new Set(),
       inc:new Set(c.slots.map(p=>p[0]).concat(['_autre'])),SF:{},open:new Set()}; } return ST[c.id]; } /* v21.70 : tous les postes inclus d'office */
-  let busy=false, rolled=false; /* rolled : fenêtre enroulée par son bouton rond (v21.53 : le nom n'enroule ni ne déroule) */
+  let busy=false, rolled=true; /* v21.89 : enroulée à l'ouverture */ /* rolled : fenêtre enroulée par son bouton rond (v21.53 : le nom n'enroule ni ne déroule) */
   function sysId(){ try{ return window.__umAggSys?__umAggSys():''; }catch(e){ return ''; } }
   function cfg(){ const s=sysId(); return CFG.find(c=>c.floor(s))||null; }
   function data(){ const s=sysId(); const L=(window.LIB||[]).find(x=>x&&x.id===s&&x.data); return L?L.data:null; }
@@ -143,13 +143,19 @@
     return true;
   }
   function advance(c,S,pos){
+    S.PH={}; /* v21.89 : la main préférée revient à « Tous » à chaque nouvelle place */
     const same=S.SLOTS.findIndex(x=>x.pos===pos&&x.idx==null); if(same>=0){ S.armed=same; return 'same'; }
     const order=c.slots.map(p=>p[0]), k0=order.indexOf(pos);
     for(let j=1;j<=order.length;j++){ const q=order[(k0+j)%order.length], f=S.SLOTS.findIndex(x=>x.pos===q&&x.idx==null); if(f>=0){ S.armed=f; return 'next'; } }
     S.armed=-1; return 'full';
   }
   /* les joueurs admissibles du rôle désigné (pas encore placés) — ceux que la liste montre et que la galaxie allume */
-  function eligible(c,D,S,k){ const sl=S.SLOTS[k]; if(!sl||c.noPlayers) return []; const taken=assigned(S), out=[]; D.t.forEach((t,i)=>{ if(!taken.has(i)&&fits(c,sl.pos,c.row(D,i))) out.push(i); }); return out; }
+  /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 08) : « the distinguishability between lefties and righties … has to be within the roster window when you
+     click on your place to fill. Then you can select if preferably you like a lefty or a righty. Not elsewhere. » La main préférée de la place
+     désignée (S.PH) resserre la liste du poste ET ce que la galaxie allume ; remise à « Tous » à chaque place désignée. */
+  const handDims=c=>(SEL[c.id]||SEL.football).dims.filter(d=>/^(hand|bats|throws)$/.test(d.k));
+  const handOk=(c,D,S,i)=>handDims(c).every(d=>!(S.PH&&S.PH[d.k])||arr(d.v(D,i)).indexOf(S.PH[d.k])>=0);
+  function eligible(c,D,S,k){ const sl=S.SLOTS[k]; if(!sl||c.noPlayers) return []; const taken=assigned(S), out=[]; D.t.forEach((t,i)=>{ if(!taken.has(i)&&fits(c,sl.pos,c.row(D,i))&&handOk(c,D,S,i)) out.push(i); }); return out; }
   function hlRole(){ const c=cfg(), D=data(); if(!c||!D||typeof window.__umSetHL!=='function') return; const S=st(c); if(S.sealed) return;
     if(S.armed>=0) __umSetHL({c1:eligible(c,D,S,S.armed)}); else if(openCount(S)===0) __umSetHL({c1:[...assigned(S)]}); }
   /* sa place : le poste désigné s'il lui va, sinon le premier poste ouvert de sa position */
@@ -180,7 +186,8 @@
   };
   const prevPlace=window.__umPlace;
   window.__umPlace=function(i){ const c=cfg(); if(!c||c.noPlayers||!data()||st(c).sealed) return typeof prevPlace==='function'?prevPlace(i):null; return placeAt(i,'scene'); };
-  function arm(k){ const c=cfg(); if(!c) return; const S=st(c); if(S.sealed) return; S.armed=(S.armed===k)?-1:k; S.prevPicked=picked1(); S.msg=''; S.q=''; render();
+  document.addEventListener('click',e=>{ const nb=e.target&&e.target.closest&&e.target.closest('#um-mine-new'); if(nb&&cfg()){ rolled=nb.getAttribute('aria-expanded')==='true'; setTimeout(render,0); } },{capture:true,signal:KEEP.signal}); /* v21.89 : « ＋ Créer » ouvre l'alignement, un 2e clic le referme (même bascule que Créer) */
+  function arm(k){ const c=cfg(); if(!c) return; const S=st(c); if(S.sealed) return; S.armed=(S.armed===k)?-1:k; S.prevPicked=picked1(); S.msg=''; S.q=''; S.PH={}; render();
     if(S.armed>=0) hlRole(); else if(window.__umSetHL) __umSetHL(null);
     const i=$('um-roster-q'); if(i&&S.armed>=0) try{ i.focus({preventScroll:true}); }catch(e){} }
 
@@ -222,11 +229,18 @@
     const ok=(r,skip)=>c.filters.every(f=>f.k===skip||!S.F[f.k]||vals(r.f[f.k]).indexOf(S.F[f.k])>=0);
     const opts=c.filters.map(f=>{ const base=f.dep?all.filter(r=>!S.F[f.dep]||vals(r.f[f.dep]).indexOf(S.F[f.dep])>=0):all;
       const vs=[...new Set([].concat(...base.map(r=>vals(r.f[f.k]))).filter(Boolean))].sort(); if(S.F[f.k]&&vs.indexOf(S.F[f.k])<0) vs.push(S.F[f.k]); return vs; }); /* v21.70 : intersection — le choix reste (0 joueur) au lieu d'être effacé */
-    const L=all.filter(r=>!taken.has(r.i)&&ok(r)).sort((a,b)=>nm(a).localeCompare(nm(b)));
+    const L0=all.filter(r=>!taken.has(r.i)&&ok(r)), L=L0.filter(r=>handOk(c,D,S,r.i)).sort((a,b)=>nm(a).localeCompare(nm(b)));
+    const HL2={L:'◧ Gaucher',R:'◨ Droitier',B:'Ambidextre'};
+    const hand=handDims(c).map(d=>{ const cur=(S.PH&&S.PH[d.k])||''; const vs=['L','R','B'].filter(v=>L0.some(r=>arr(d.v(D,r.i)).indexOf(v)>=0));
+      if(!vs.length) return ''; const n=v=>L0.filter(r=>arr(d.v(D,r.i)).indexOf(v)>=0).length;
+      return '<div class="um-roster-hand" role="group" aria-label="'+esc(d.label)+' préféré"><span class="l">'+esc(d.label)+'</span>'
+        +'<button type="button" class="um-roster-hd" data-hk="'+d.k+'" data-hv="" aria-pressed="'+(!cur)+'">Tous · '+L0.length+'</button>'
+        +vs.map(v=>'<button type="button" class="um-roster-hd" data-hk="'+d.k+'" data-hv="'+v+'" aria-pressed="'+(cur===v)+'">'+HL2[v]+' · '+n(v)+'</button>').join('')+'</div>'; }).join('');
     const nNo=all.filter(r=>r.noTeam).length;
     const opt=(v,lab,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(lab)+'</option>';
     return '<div id="um-roster-pool" data-pos="'+sl.pos+'">'
       +'<div class="h">Poste désigné : <b>'+sl.pos+sl.n+'</b> · '+esc(p[2])+'</div>'
+      +hand
       +'<label class="typ">Nom du joueur <input type="search" id="um-roster-q" autocomplete="off" spellcheck="false" placeholder="Tapez un nom ('+esc(p[2])+')" value="'+esc(S.q)+'"></label>'
       +'<div id="um-roster-sug">'+sugHtml(c,D,S)+'</div>'
       +'<div class="flt">'+c.filters.map((f,k)=>'<label>'+esc(f.label)+' <select id="um-roster-f-'+f.k+'">'+opt('',f.all,S.F[f.k]||'')+opts[k].map(v=>opt(v,f.name(D,v),S.F[f.k]||'')).join('')+'</select></label>').join('')+'</div>'
@@ -279,7 +293,8 @@
     const c=cfg(); box.style.display=c?'':'none'; if(!c){ box.dataset.sport=''; return; }
     const D=data(); if(!D){ box.innerHTML='<span class="um-u-h">Alignement · '+esc(c.title)+'</span><div class="inc">Données absentes [INCOMPLET]</div>'; return; }
     const S=st(c), tot=S.SLOTS.length, open=openCount(S), full=open===0;
-    if(box.dataset.sport!==c.id) rolled=false; /* nouvel étage : la fenêtre se montre déroulée, comme avant */
+    if(box.dataset.sport!==c.id) rolled=true; /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 17 : « no lists there … if we want a list, we go and we expand manually ») :
+       nouvel étage, l'alignement se montre enroulé ; « ＋ Créer » ou son bouton rond le déroule, le bouton rond l'enroule */
     const hadFocus=document.activeElement&&document.activeElement.id==='um-roster-q';
     let h='<span class="um-u-h">Alignement · '+esc(c.title)+' — '+tot+' postes · <span id="um-roster-open">'+open+'</span> ouvert(s)</span>'
       +'<button type="button" class="um-unroll" id="um-roster-unroll" aria-expanded="'+!rolled+'" aria-label="'+(rolled?'Dérouler':'Enrouler')+' l’alignement" title="'+(rolled?'Dérouler':'Enrouler')+' l’alignement">'+(rolled?'▸':'▾')+'</button>'
@@ -314,6 +329,7 @@
           if(S.open.has(pth)) S.open.delete(pth); else S.open.add(pth); render(); return; } }
         if(e.target.closest('#um-roster-unroll')){ e.preventDefault(); e.stopPropagation(); rolled=!rolled; render(); return; } /* le bouton rond déroule / enroule */
         const s=e.target.closest('.um-roster-slot'); if(s){ arm(+s.dataset.k); return; }
+        const hd=e.target.closest('.um-roster-hd'); if(hd){ e.preventDefault(); const c=cfg(); if(!c) return; const S=st(c); S.PH=S.PH||{}; S.PH[hd.dataset.hk]=hd.dataset.hv; render(); hlRole(); return; } /* v21.89 */
         const pl=e.target.closest('.um-roster-pl,.um-roster-sug'); if(pl){ choose(+pl.dataset.i,pl.classList.contains('um-roster-sug')?'type':'list'); return; }
         if(e.target.closest('#um-roster-accept')) accept();
         if(e.target.closest('#um-v70-clear')){ const c=cfg(); if(!c) return; const S=st(c); S.SF={}; S.inc=new Set(c.slots.map(p=>p[0]).concat(['_autre'])); render(); }
@@ -400,7 +416,8 @@
     +'#um-roster .um-v70-gh{justify-content:flex-start!important;text-align:left;width:100%;cursor:pointer}#um-roster .um-v70-g .n{color:var(--d-edge,#8FA3C2);font-size:12px}'
     +'#um-roster .um-v70-in{display:flex;flex-direction:column;gap:3px;padding-left:10px}'
     +'#um-roster .um-v70-pl{justify-content:flex-start!important;text-align:left;flex-wrap:wrap}'
-    +'#um-roster .um-hand{font-size:12px;color:#c9d6e6;white-space:nowrap}#um-roster .um-hand b{color:#ffe9a8}';
+    +'#um-roster .um-hand{font-size:12px;color:#c9d6e6;white-space:nowrap}#um-roster .um-hand b{color:#ffe9a8}'
+    +'#um-roster .um-roster-hand{display:flex;flex-wrap:wrap;align-items:center;gap:6px}#um-roster .um-roster-hand .l{font:600 11px/1 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--d-edge,#8FA3C2);margin-right:2px}' /* v21.89 */;
   document.head.appendChild(css);
   /* la fenêtre suit le niveau affiché (même cadence que #um-u-mine) */
   let last='';

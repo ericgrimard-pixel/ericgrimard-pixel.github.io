@@ -470,6 +470,7 @@ const S={
   selVol:1,selGhost:1,restI:1, /* v21.53: intensity of what is not selected */ /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
 S.layers.mine=true; /* v21.56: my creations are drawn from the opening */
+S.layers.cardw=true; /* v21.89: the called cardinals are drawn as soon as they are called */
 if(SYS.sportClass2){S.layers.ind=true;S.layers.sec=false;S.layers.cty=false} /* v21.49: the six sports are shown from the opening of the Sport floor. v21.48 consolidated (Éric, voice, 7 Dec 2026, 20 h 01: « the Class 4 object is called Sports, and inside the galaxy we just have the various ones »): the envelopes « Sport » and « Sports » are off at the opening, kept in Couches (nothing removed) */
 /* v21.44: a column system may name the Class 2 families shown at entry (Voyage · routes: the airports, so a selection can call the routes) */
 if(GC&&Array.isArray(DATA.layersOn))DATA.layersOn.forEach(k=>{S.layers[k]=true});
@@ -582,6 +583,14 @@ window.__umMineHome=function(c){ if(!c) return ''; if(c.home) return String(c.ho
   if(/^patat$/i.test(String(c.name||'').trim())) return 'nhl'; return ''; };
 const MINE=(()=>{let a=[];try{a=JSON.parse(localStorage.getItem('um.myClass2.v1')||'[]')}catch(e){a=[]}return Array.isArray(a)?a:[]})();
 if(MINE.length)CTYPE.mine={label:'Ma création',plural:'mes créations',key:null};
+/* v21.89 (Éric, voix, 17 déc. 2026, 21 h 58 – 22 h 01) : « by no means there is a way to observe them, to identify them » ; « we have to be able to
+   single them out just like the Class 2 objects, or the Class 1 objects, or any subgroup » ; « cut in the fair middle … 50 % might be done by 3 % and
+   50 % the other by 97 % … that's what we need to see » ; « you will be able to call a cardinal for every class ». The two cardinals called by the ⚖
+   window (hub-v2187.js) manifest here like every Class 2: one card of type « cardw » per half of the weight, the collapse of its members, present in
+   the scene among the environment, read through the same cuts, selectable by the same click. Read at boot from window.__umCardSpec (this page only,
+   nothing stored: never generated on their own). Members by index and symbol (the symbol when the index no longer matches); nothing invented. */
+const CARDSPEC=(()=>{const a=window.__umCardSpec&&window.__umCardSpec[SYS.id];return Array.isArray(a)?a:[]})();
+if(CARDSPEC.length)CTYPE.cardw={label:'⚖ juste milieu',plural:'cardinaux ⚖',key:null}; /* every Class 2 card already reads « Classe 2 · cardinal … »: the type names the rule, the cut at the fair middle of the weight */
 const CTYS=Object.keys(CTYPE);
 const CARDS=[];
 if(HK)hkCards();else if(GC)gcCards();else ['sec','cty','ind'].forEach(ty=>{
@@ -598,6 +607,14 @@ if(HK)hkCards();else if(GC)gcCards();else ['sec','cty','ind'].forEach(ty=>{
       else if(p.kind===2){const k=CARDS.slice(0,base).find(x=>(p.cid&&x.cid===p.cid)||x.name===p.name);if(k)k.members.forEach(i=>m.add(i))}});
     if(!m.size)return;const mem=[...m].sort((a,b)=>a-b);
     CARDS.push({ty:'mine',name:'✦ '+c.name,short:'✦ '+c.name.slice(0,14),cid:'mine:'+c.id,members:mem,mset:new Set(mem),mine:c.id,kindName:c.kindName||null})});
+})();
+(function cardwCards(){if(!CARDSPEC.length)return;
+  const byName={};TK.forEach((t,i)=>{if(t&&t.s!=null&&byName[t.s]==null)byName[t.s]=i}); /* members as [index, symbol]: the index when its symbol matches, else the symbol */
+  CARDSPEC.forEach(set=>{if(!set||!Array.isArray(set.families))return;set.families.forEach(f=>{const m=new Set();
+    (f.m||[]).forEach(x=>{if(!Array.isArray(x))return;const ix=x[0],k=x[1];const i=TK[ix]&&TK[ix].s===k?ix:(byName[k]!=null?byName[k]:null);if(i!=null)m.add(i)});
+    if(!m.size)return;const mem=[...m].sort((a,b)=>a-b);
+    CARDS.push({ty:'cardw',name:f.tag+' · '+set.target,short:f.tag,cid:'cardw:'+set.key+':'+f.side,members:mem,mset:new Set(mem),
+      cardw:{tag:f.tag,side:f.side,set:set.key,target:set.target,level:set.level,n:mem.length,N:set.nv||mem.length,share:f.share,attr:set.attr,analysis:set.analysis,date:set.date}})})});
 })();
 const NC=CARDS.length,CV=new Float32Array(NC*F*10),CP=new Uint8Array(NC*F),CW=new Float64Array(NC*F),CN=new Uint16Array(NC*F);
 const cardOf=(i,ty)=>CARDS.findIndex(c=>c.ty===ty&&c.mset.has(i));
@@ -1276,8 +1293,9 @@ function makeObj(kind,idx){
     const c=CARDS[idx];
     /* the identifier sits inside the object, not beside it (règle commune 1) */
     const star=c.ty==='mine'; /* v21.63.4 (Éric, voice, 12 Dec 2026, 14 h 15): a gathered Class 2 wears a five-point star, never its name */
-    const ltx=star?'★':(HK||GC)?c.short:(c.ty==='sec'?'':c.ty==='cty'?'◇ ':'· ')+c.name;
-    const lb=label(ltx,star?'#ffd54a':'#e6f2ff',.1,star?700:500),asp=lb.scale.x/lb.scale.y,hh=Math.min(R*.36,1.8*R/asp);
+    const cw=c.ty==='cardw'?c.cardw:null; /* v21.89: a cardinal wears ⚖ and its side (⚖+ green, ⚖− red; ⚖++ … when a cardinal is cut again) */
+    const ltx=star?'★':cw?cw.tag:(HK||GC)?c.short:(c.ty==='sec'?'':c.ty==='cty'?'◇ ':'· ')+c.name;
+    const lb=label(ltx,star?'#ffd54a':cw?(cw.side==='+'?'#5fd690':'#ff6b6b'):'#e6f2ff',.1,(star||cw)?700:500),asp=lb.scale.x/lb.scale.y,hh=Math.min(R*.36,1.8*R/asp);
     lb.scale.set(hh*asp,hh,1);lb.position.set(0,0,0);lb.material.depthTest=false;lb.renderOrder=8;lb.userData.txt=ltx;o.label=lb;root.add(lb);
   }
   WORLD.add(root);return o;
@@ -1325,7 +1343,7 @@ const SPHPOS={cricket:[2.2,-.7,.2],baseball:[-.3,-.85,2.6],basketball:[-2.0,-.5,
     root.position.copy(best);taken.push(best.clone());
     SPH.add(root);SPHO.push({id:p.id,name:p.name,col,root,body})});
 })();
-window.__umTypeLabel=ty=>SYS.sportClass2&&ty==='ind'?'sports':null; /* v21.49: the right panel names the Sport floor's « ind » cards « sports » */
+window.__umTypeLabel=ty=>ty==='cardw'?'cardinaux ⚖':SYS.sportClass2&&ty==='ind'?'sports':null; /* v21.89: the called cardinals */ /* v21.49: the right panel names the Sport floor's « ind » cards « sports » */
 window.__umSportC2=function(){return {on:SPORTC2SYS,sports:O2.filter(o=>sportCard(o.idx)).map(o=>({idx:o.idx,name:CARDS[o.idx].name,floor:class2Floor(o.idx),shown:!!o.root.visible,
   door:!!(o.rings&&o.rings.v),r:+(o.R*o.root.scale.x/(S.volAll*(S.volC2||1))).toFixed(4)})),c1shown:O1.filter(o=>o.root.visible).length,
   placeholders:SPHO.map(o=>({id:o.id,r:+(.1*DENS*o.root.scale.x).toFixed(4)}))}}; /* v21.49 test hook */
@@ -2701,6 +2719,7 @@ const LAY0=HK?HKLAY:GC?[['c1','Classe 1 · '+UN],...Object.keys(CTYPE).map(ty=>[
 const LAY=(CTYPE.mine&&!LAY0.some(x=>x[0]==='mine'))?(()=>{const a=LAY0.slice();let k=-1;a.forEach((x,i)=>{if(/^Classe 2/.test(x[1]))k=i});a.splice(k+1,0,['mine','Classe 2 · mes créations ✦']);return a})():LAY0; /* v21.56 */
 if(!LAY.some(x=>x[0]==='c4v'))LAY.push(['c4v','Classe 4 · vecteurs depuis Z0(τ)']);
 if(!LAY.some(x=>x[0]==='c3d'))LAY.push(['c3d','Classe 3 · diagonale Ω–Σ–α']);
+if(CTYPE.cardw&&!LAY.some(x=>x[0]==='cardw')){let k=-1;LAY.forEach((x,i)=>{if(/^Classe 2/.test(x[1]))k=i});LAY.splice(k+1,0,['cardw','Classe 2 · cardinaux ⚖'])} /* v21.89 */
 if(!LAY.some(x=>x[0]==='micro'))LAY.push(['micro','Classe 4 · microcosme (lecture relative)']);
 if(!LAY.some(x=>x[0]==='c4gh'))LAY.push(['c4gh','Classe 4 · fantôme de trajectoire (microcosme)']);
 /* v21.84 (Éric, voix, 16 déc. 2026 : « all guns out ») : à l'ouverture d'un étage, toutes les familles de Classe 2 présentes sont cochées
@@ -3092,6 +3111,8 @@ function setCard(ref){
   else if(ref.kind===1&&GC){const t=TK[ref.idx];col='#a6dcff';lines=[t.s,t.a,t.g.join(' · ')]}
   else if(ref.kind===1){const t=TK[ref.idx],j=ref.idx*F+S.T1;col=secCol(t.sec);
     lines=[t.s,t.ind,PRES[j]?DATA.dates[S.T1]+' · '+fmt('lprice',LN.lprice[j])+' · '+(LN.ytd[j]>=0?'+':'')+(LN.ytd[j]*100).toFixed(1)+' %':t.sec]}
+  else if(CARDS[ref.idx].ty==='cardw'){const c=CARDS[ref.idx],w=c.cardw,pc=x=>(x*100).toFixed(1).replace('.',',')+' %';col=w.side==='+'?'#5fd690':'#ff6b6b';
+    lines=[w.tag+' · '+w.target,'Classe 2 · cardinal · '+pc(w.share)+' du poids',c.members.length+' membres · '+pc(c.members.length/w.N)+' du nombre']} /* v21.89 */
   else{const c=CARDS[ref.idx];col=c.ty==='mine'?'#ffd54a':'#a6dcff';lines=[c.ty==='mine'?'★':c.name,'Classe 2 · '+CTYPE[c.ty].label.toLowerCase(),c.members.length+' membres']} /* v21.63.4: the star, not the name, in the galaxy */
   const sp=infoCard(lines,col),wv=1.9*o.R;sp.scale.set(wv,wv/sp.userData.asp,1);o.root.add(sp);o.card=sp;CARD={o,sp};
   if(o.label)o.label.visible=false;
@@ -3567,11 +3588,22 @@ netArrive();netApply();netUI(); /* v20.76 net and dance */
 setProg(REDUCED?1:0);
 renderFiche();drawGauss();refreshZbars(S.T0);
 requestAnimationFrame(tick);
-if(!REDUCED)setTimeout(()=>{if(alive){S.playing=true;updPlay()}},700);
+if(!REDUCED&&!(keep&&keep.st))setTimeout(()=>{if(alive){S.playing=true;updPlay()}},700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawGauss();renderFiche()});
 addEventListener('resize',()=>{drawGauss();renderFiche()});
 BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
+if(keep&&keep.st){const k=keep.st; /* v21.89: see __umRemanifest({keep:true}) */
+  if(Array.isArray(k.assign)&&k.assign.length===S.assign.length)S.assign=k.assign.slice();
+  if(k.mode&&k.mode!==S.mode&&!(TWO&&k.mode==='fourier'))S.mode=k.mode;
+  if(Number.isInteger(k.T0)&&Number.isInteger(k.T1)&&k.T0>=0&&k.T1<F&&k.T0<k.T1){S.T0=k.T0;S.T1=k.T1}
+  if(Number.isInteger(k.open)&&k.open>=0&&k.open<ATTR.length)S.open=k.open;
+  rebuild();fillTakes();syncControls();refreshRack();
+  if(Number.isFinite(k.prog))setProg(k.prog);S.playing=!!k.playing;updPlay();
+  const refs=[];(k.picks||[]).forEach(p=>{if(p.kind===2){let i=p.cid&&CIX[p.cid]!=null?CIX[p.cid]:-1;if(i<0&&!p.cid)i=CARDS.findIndex(c=>c.ty===p.ty&&c.name===p.name);if(i>=0)refs.push({kind:2,idx:i})}
+    else if(p.kind===1&&TK[p.idx]&&TK[p.idx].s===p.name)refs.push({kind:1,idx:p.idx})});
+  if(refs.length)setMany(refs,true);if(k.obsC3!=null)observeC3(k.obsC3);
+  drawGauss();renderFiche();dirty=true}
 window.__umRefreshColumns=function(ids){ /* v21.39: the data of some columns changed in place (fare change % <-> $): reload them, keep the scene */
   if(!GC)return false;gcFill();
   for(let k=0;k<ATTR.length;k++)if((ids||[]).includes(eff(k)))S.cut[k].auto=true;
@@ -3608,7 +3640,12 @@ window.__umCardCV=function(i){if(!CARDS[i])return null;return [S.T0,S.T1].map(d=
 window.__umAnaVals=function(k){k=k==null?S.open:k|0;const id=eff(k),L=LN[id];if(!L)return null;const d=S.T1,v=new Array(N1);for(let i=0;i<N1;i++){const j=i*F+d;const x=L[j];v[i]=PRES[j]&&Number.isFinite(x)?x:null}return {k:k,id:id,label:(LINEINFO[id]&&LINEINFO[id].label)||id,attr:ATTR[k].name,take:d,pol:S.cut[k]&&S.cut[k].pol===-1?-1:1,v:v}};
 window.__umMineCard=function(id){const i=CARDS.findIndex(c=>c.mine===id);return i<0?null:{idx:i,n:CARDS[i].members.length,cv:[S.T0,S.T1].map(d=>{const q=i*F+d;return CP[q]?Array.from(CV.subarray(q*10,q*10+3)).map(v=>+v.toFixed(5)):null})}};
 /* v21.56: re-read the creations and boot the same floor again, same takes, so a new or changed creation manifests at once */
-window.__umRemanifest=function(){switchSys(SYS.id,{})};
+window.__umRemanifest=function(o){let k={}; /* v21.89: with {keep:true} (the cardinal window), the reading survives the re-manifest: analyses, mode, takes,
+   open attribute, place in the replay, selection (Class 2 by cid, else type + name; Class 1 by index + symbol), observed control object */
+  if(o&&o.keep){const picks=[];S.pickSet.forEach(key=>{const p=key.split(':'),kind=+p[0],idx=+p[1];
+      if(kind===2&&CARDS[idx])picks.push({kind,cid:CARDS[idx].cid||null,ty:CARDS[idx].ty,name:CARDS[idx].name});else if(kind===1&&TK[idx])picks.push({kind,idx,name:TK[idx].s})});
+    k={st:{assign:S.assign.slice(),mode:S.mode,T0:S.T0,T1:S.T1,open:S.open,prog:S.prog,playing:!!S.playing,obsC3:S.obsC3,picks}}}
+  switchSys(SYS.id,k)};
 window.__umAggRefresh=function(){dirty=true;if(TWO)buildShortGhost();};
 window.__umAggSys=function(){return SYS.id;};
 window.__umShowAllC2=window.__umShowAllC2||{};

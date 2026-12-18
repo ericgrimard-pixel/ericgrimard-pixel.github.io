@@ -28,7 +28,7 @@
   /* étage financier : silo « Finance … », objets de Classe 1 portant des cours (c) ; l'étage monde (indices) n'est pas pris [INCOMPLET] */
   function lib(){ const s=sysId(); const L=(window.LIB||[]).find(x=>x&&x.id===s&&x.data); if(!L||s==='world'||!/^Finance/.test(L.silo||'')) return null;
     const t=L.data.t||[]; return t.length&&Array.isArray(t[0].c)?L:null; }
-  function st(id){ return ST[id]||(ST[id]={H:[],mode:'equal',arming:false,q:'',F:{sec:'',cty:''},open:new Set(),msg:'',sealed:null,name:'',prev:new Set(),rolled:false}); }
+  function st(id){ return ST[id]||(ST[id]={H:[],mode:'equal',arming:false,q:'',F:{sec:'',cty:''},open:new Set(),msg:'',sealed:null,name:'',prev:new Set(),rolled:true}); } /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 17 : « no lists there … expand manually ») : enroulé à l'ouverture */
   function picked1(){ const s=new Set(); try{ (window.__umPickList?__umPickList():[]).forEach(o=>{ if(o.kind===1) s.add(o.idx); }); }catch(e){} return s; }
   function probe(){ try{ return window.__umProbe?__umProbe():null; }catch(e){ return null; } }
   /* rendement T₀ → T₁ d'un titre : cours de clôture de la source, première et dernière valeur de c (rien d'interpolé) */
@@ -123,6 +123,8 @@
     if(s) s.innerHTML='Σ poids = '+pw(sm)+(ok?'':' <span class="inc">(doit faire 100 %)</span>')+' · rendement pondéré '+esc(d0)+' → '+esc(d1)+' : <b>'+pct(wr.r)+'</b>'+(wr.miss?' <span class="inc">['+wr.miss+' cours absent(s) · INCOMPLET]</span>':'');
     document.querySelectorAll('#um-portfolio .um-pf-sec').forEach(sp=>{ const sec=sp.dataset.sec, w=S.H.filter(h=>(D.t[h.i].sec||'[INCOMPLET] secteur absent')===sec).reduce((a,h)=>a+(+h.w||0),0); const e=sp.querySelector('.um-pf-secw'); if(e) e.textContent=pw(w); });
     const a=$('um-pf-accept'); if(a) a.disabled=!(ok&&S.name.trim()); }
+  /* v21.89 : « ＋ Créer » déroule le portefeuille, un 2e clic l'enroule (même bascule que Créer) */
+  document.addEventListener('click',e=>{ const nb=e.target&&e.target.closest&&e.target.closest('#um-mine-new'); const L=nb?lib():null; if(L&&!busy){ st(L.id).rolled=nb.getAttribute('aria-expanded')==='true'; setTimeout(render,0); } },{capture:true,signal:KEEP.signal});
   function place(){
     const mine=$('um-u-mine'); if(!mine||!mine.parentNode) return null;
     const anchor=($('um-roster')&&$('um-roster').parentNode===mine.parentNode)?$('um-roster'):mine;

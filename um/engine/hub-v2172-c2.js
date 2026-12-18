@@ -13,7 +13,7 @@
   const $=id=>document.getElementById(id);
   const KEEP={capture:true,signal:new AbortController().signal}; /* engine.js ties every listener to the running system; this one lives across systems (as hub-v2144.js) */
   const SPORT=['rink','pitch','gridiron','diamond','court','rugby','oval'];
-  const ORDER=['cty','parquets','sec','elements'];
+  const ORDER=['cty','parquets','sec','ind','elements']; /* v21.89 (Éric, voix, 17 déc. 2026, 22 h 19) : pays → parquets → secteurs → industries → éléments (titres) */
   const LABEL={cty:'Pays · un seul choix',parquets:'Parquets',sec:'Secteurs · plusieurs choix',elements:'Éléments',ind:'Industrie'};
   const MULTI={sec:true};
   function sysId(){ const s=$('sys'); return s?s.value:''; }
@@ -98,8 +98,8 @@
     const items=[...r.children].filter(x=>x.classList.contains('um-pick')&&x.querySelector(':scope>button[data-c2]'));
     if(!items.length) return;
     const by={}; items.forEach(w=>{ const i=+w.querySelector(':scope>button[data-c2]').dataset.c2; const ty=(A[i]&&A[i].ty)||'?';
-      const nest=w.nextElementSibling&&w.nextElementSibling.classList.contains('um-u-nest')&&w.nextElementSibling.dataset.c2===String(i)?w.nextElementSibling:null;
-      (by[ty]=by[ty]||[]).push(w); if(nest) by[ty].push(nest); });
+      (by[ty]=by[ty]||[]).push(w);
+      for(let x=w.nextElementSibling;x&&((x.classList.contains('um-fold')&&x.dataset.fold===String(i))||(x.classList.contains('um-u-nest')&&x.dataset.c2===String(i)));){ const nx=x.nextElementSibling; by[ty].push(x); x=nx; } }); /* v21.89 : la ligne « ▸ n membres » suit sa Classe 2 */
     const sig=ORDER.concat(Object.keys(by).filter(k=>ORDER.indexOf(k)<0)).map(k=>k+':'+(by[k]||[]).length).join('|')+'|'+items.map(w=>w.querySelector('button').dataset.c2).join(',');
     if(r.dataset.v72Sig===sig&&r.querySelector('.um-v72-gh')) return;
     r.querySelectorAll('.um-v72-gh').forEach(x=>x.remove());
