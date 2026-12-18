@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark">
+<title>Universal Metaphor · Black Box Buster</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* Universal Metaphor — Black Box Buster door. Same frame and type as the
+   invitee journey (um-invite-demo-v2). Everything runs in this page. */
+:root{
+  --night:#0b1020; --panel:#121a2c; --panel2:#18223a;
+  --silver:#c8cdd4; --hair:rgba(200,205,212,.22); --hair2:rgba(200,205,212,.4);
+  --text:#eef1f5; --mist:#8e97a6; --dawn:#e8d9b0; --ok:#a9d4b5; --warn:#e4b9a8;
+  --display:"Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --ui:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+body{background:var(--night);color:var(--text);font:15px/1.55 var(--ui);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:1px solid var(--dawn);outline-offset:3px}
+a{color:var(--dawn)}
+
+/* ---------- frame ---------- */
+#sky{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.app{position:relative;display:grid;grid-template-columns:220px 1fr 460px;height:100vh;pointer-events:none}
+.app>*{pointer-events:auto}
+.brand{position:fixed;top:22px;left:28px;font:500 20px/1 var(--display);letter-spacing:.02em;pointer-events:none}
+.demo-flag{position:fixed;top:20px;right:24px;font-size:12px;color:var(--mist);border:1px solid var(--hair);border-radius:20px;padding:4px 12px;background:rgba(11,16,32,.6)}
+.demo-flag b{color:var(--text);font-weight:500}
+
+/* step rail — a real sequence, so it is numbered */
+.rail{align-self:center;margin-left:28px;display:flex;flex-direction:column;gap:2px;list-style:none;padding:0}
+.rail li button{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:center;background:none;border:0;padding:7px 0;cursor:pointer;color:var(--mist);text-align:left;font-size:13px}
+.rail li button span.n{width:22px;height:22px;border:1px solid var(--hair);border-radius:50%;display:grid;place-items:center;font-size:11px}
+.rail li.done button{color:var(--silver)}
+.rail li.done span.n{border-color:var(--silver)}
+.rail li.now button{color:var(--text)}
+.rail li.now span.n{border-color:var(--dawn);color:var(--dawn)}
+.rail li.off button{opacity:.35;text-decoration:line-through;text-decoration-color:var(--hair2)}
+
+/* content panel */
+.panel{grid-column:3;align-self:center;margin:24px 28px 24px 0;max-height:calc(100vh - 96px);overflow:auto;
+  background:rgba(18,26,44,.86);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--hair);border-radius:14px;padding:28px 28px 24px}
+.step{display:none}
+.step.on{display:block;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1,h2{font-family:var(--display);font-weight:300;line-height:1.08;margin:0 0 14px}
+h1{font-size:44px}
+h2{font-size:34px}
+p{margin:0 0 14px;max-width:62ch}
+.quiet{color:var(--mist);font-size:13.5px}
+.truth{display:inline-block;font-size:12px;border:1px solid var(--hair);border-radius:20px;padding:2px 10px;margin-bottom:16px;color:var(--mist)}
+.truth.real{color:var(--ok);border-color:rgba(169,212,181,.45)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--silver);background:none;border-radius:999px;padding:10px 20px;cursor:pointer;font-weight:500;transition:background .2s,color .2s}
+.btn:hover{background:rgba(200,205,212,.08)}
+.btn.main{background:var(--text);color:var(--night);border-color:var(--text)}
+.btn.main:hover{background:var(--dawn);border-color:var(--dawn)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.sm{padding:6px 14px;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.faint{opacity:.55}
+.linkish{background:none;border:0;padding:0;color:var(--text);text-decoration:underline;text-decoration-color:var(--hair2);text-underline-offset:4px;cursor:pointer}
+
+/* the email */
+.mail{border:1px solid var(--hair);border-radius:10px;overflow:hidden;background:#0f1628}
+.mail header{padding:12px 16px;border-bottom:1px solid var(--hair);font-size:13px;color:var(--mist);display:grid;grid-template-columns:62px 1fr;row-gap:2px}
+.mail header b{color:var(--text);font-weight:500}
+.mail .body{padding:22px 18px 20px}
+.mail .body p{font-size:15px}
+.mail .sig{font-family:var(--display);font-size:19px;margin-top:18px}
+
+/* allow toggles */
+.allow{display:flex;flex-direction:column;border-top:1px solid var(--hair);margin-top:6px}
+.allow label{display:grid;grid-template-columns:1fr 46px;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--hair);cursor:pointer}
+.allow .t{font-weight:500}
+.allow .d{color:var(--mist);font-size:13px}
+.sw{appearance:none;width:42px;height:24px;border-radius:12px;border:1px solid var(--hair2);position:relative;cursor:pointer;margin:0;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--mist);transition:transform .2s,background .2s}
+.sw:checked{background:rgba(232,217,176,.16);border-color:var(--dawn)}
+.sw:checked::after{transform:translateX(18px);background:var(--dawn)}
+
+/* deposit */
+.drop{display:block;border:1px dashed var(--hair2);border-radius:12px;padding:22px;text-align:center;cursor:pointer;transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--dawn);background:rgba(232,217,176,.05)}
+.drop input{display:none}
+.field{display:flex;gap:8px;margin-top:12px}
+.field input{flex:1;min-width:0;background:var(--night);border:1px solid var(--hair);border-radius:8px;padding:9px 12px}
+.receipt{margin-top:14px;border-left:1px solid var(--silver);padding:2px 0 2px 14px;font-size:13.5px}
+.receipt div{margin:2px 0}
+.hash{font:12px var(--mono);color:var(--mist);word-break:break-all}
+.ok{color:var(--ok)} .warn{color:var(--warn)}
+
+/* AI */
+.choices{display:flex;gap:8px;flex-wrap:wrap}
+.choices button{border:1px solid var(--hair2);background:none;border-radius:999px;padding:7px 16px;cursor:pointer}
+.choices button[aria-pressed=true]{border-color:var(--dawn);color:var(--dawn)}
+.draft{margin-top:14px;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;font-size:13.5px;background:#0f1628}
+.draft div{display:grid;grid-template-columns:62px 1fr}
+.draft span{color:var(--mist)}
+.thread{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.pkt{border:1px solid var(--hair);border-radius:10px;padding:10px 12px;font-size:13px;animation:in .35s ease both}
+.pkt.them{margin-right:28px}
+.pkt.us{margin-left:28px;border-color:rgba(232,217,176,.35)}
+.pkt .who{color:var(--mist);font-size:12px;margin-bottom:4px;display:flex;justify-content:space-between;gap:10px}
+.pkt pre{margin:0;font:12px/1.5 var(--mono);white-space:pre-wrap;word-break:break-all;color:var(--silver)}
+
+/* voice */
+.lanes{display:grid;gap:12px;margin-top:6px}
+.lane{border:1px solid var(--hair);border-radius:10px;padding:12px 14px}
+.lane .who{font-size:13px;color:var(--mist);margin-bottom:8px}
+.wave{display:flex;gap:3px;align-items:center;height:28px}
+.wave i{display:block;width:3px;border-radius:2px;background:var(--silver);height:4px;transition:height .12s}
+.said{font-family:var(--display);font-size:20px;line-height:1.3;margin-top:8px;min-height:26px}
+
+/* session */
+.scrub{display:flex;align-items:center;gap:12px;margin:8px 0 4px}
+.scrub input[type=range]{flex:1;accent-color:var(--dawn)}
+.scrub .lab{font-size:13px;color:var(--mist);min-width:86px}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13.5px;margin:14px 0}
+.facts dt{color:var(--mist)} .facts dd{margin:0}
+.snap{display:flex;align-items:center;gap:12px;font-size:13.5px;color:var(--mist);margin:4px 0 6px}
+.snap select{background:var(--night);border:1px solid var(--hair2);border-radius:8px;padding:6px 10px;color:var(--text)}
+.profiles{display:grid;gap:8px;margin-top:8px}
+.profiles button{text-align:left;background:none;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;cursor:pointer}
+.profiles button[aria-pressed=true]{border-color:var(--dawn)}
+.profiles b{font-weight:500;display:block}
+.profiles span{color:var(--mist);font-size:13px}
+
+/* close dialog + buffet */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--hair2);border-radius:14px;padding:28px;max-width:440px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
+.shelf{margin:16px 0 6px}
+.shelf h3{font:500 15px var(--ui);margin:0 0 4px}
+.shelf .quiet{margin:0 0 8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--hair)}
+.item .d{grid-column:1;color:var(--mist);font-size:13px}
+.item .act{grid-row:1/3;grid-column:2}
+.ondemand{font-size:12px;color:var(--mist);border:1px solid var(--hair);border-radius:20px;padding:3px 10px;white-space:nowrap}
+
+/* presenter notes */
+#notes{position:fixed;left:28px;bottom:22px;max-width:380px;font-size:12.5px;color:var(--mist);background:rgba(11,16,32,.85);border:1px solid var(--hair);border-radius:10px;padding:10px 14px;display:none}
+#notes.on{display:block}
+.kbd{position:fixed;left:28px;bottom:22px;font-size:12px;color:var(--mist);opacity:.6;pointer-events:none}
+
+/* small screens */
+@media (max-width:1080px){
+  .app{grid-template-columns:1fr 440px}
+  .rail{display:none}
+  .panel{grid-column:2}
+}
+@media (max-width:760px){
+  body{overflow:auto}
+  #sky{height:42vh}
+  .app{display:block;height:auto;padding-top:42vh}
+  .panel{margin:0 16px 24px;max-height:none}
+  .brand{left:16px;top:16px}
+  .demo-flag{right:16px;top:14px}
+  .kbd{display:none}
+  .demo-flag{top:auto;bottom:calc(58vh + 10px);right:16px}
+  h1{font-size:36px} h2{font-size:30px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- door additions: plugs, chips, the kit, the morning box ---------- */
+.plugs{display:grid;gap:8px;margin-top:8px}
+.plug{display:block;text-align:left;background:none;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;cursor:pointer;transition:border-color .2s,background .2s}
+.plug:hover{background:rgba(200,205,212,.04)}
+.plug[aria-pressed=true]{border-color:var(--dawn);background:rgba(232,217,176,.05)}
+.plug .ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.plug b{font-weight:500}
+.plug .pd{display:block;color:var(--mist);font-size:13px;margin-top:4px}
+.chip{font-style:normal;font-size:11px;border:1px solid var(--hair);border-radius:20px;padding:2px 9px;white-space:nowrap;color:var(--mist)}
+.chip.now{color:var(--ok);border-color:rgba(169,212,181,.45)}
+.chip.req{color:var(--dawn);border-color:rgba(232,217,176,.4)}
+.chip.next{color:var(--silver);border-style:dashed}
+.cmd{margin:10px 0 14px;background:#0f1628;border:1px solid var(--hair);border-radius:10px;padding:12px 14px;font:12px/1.65 var(--mono);color:var(--silver);white-space:pre-wrap;word-break:break-word}
+.cmd .c{color:var(--mist)}
+.cmd .k{color:var(--dawn)}
+.box{border:1px solid var(--hair);border-radius:10px;padding:6px 14px 10px;background:#0f1628}
+.box .bh{font-size:12px;color:var(--mist);margin:12px 0 4px;letter-spacing:.02em}
+.box .br{display:grid;grid-template-columns:18px 1fr auto;column-gap:10px;row-gap:0;align-items:baseline;padding:5px 0;border-top:1px solid var(--hair);font-size:13.5px}
+.box .br span:first-child{color:var(--mist);font-size:12px}
+.box .br b{font:500 12.5px var(--mono);overflow-wrap:anywhere}
+.box .br em{font-style:normal;color:var(--text);white-space:nowrap}
+.box .br .st{grid-column:2/4;color:var(--mist);font-size:12.5px}
+.box .br.climb span:first-child,.box .br.climb em{color:var(--dawn)}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="brand">Universal Metaphor</div>
+<div class="demo-flag"><b>Demonstration.</b> Nothing leaves this page.</div>
+
+<div class="app">
+  <ol class="rail" id="rail" aria-label="Steps">
+    <li><button data-go="0"><span class="n">1</span>Invitation</button></li>
+    <li><button data-go="1"><span class="n">2</span>What you allow</button></li>
+    <li><button data-go="2"><span class="n">3</span>Where it runs</button></li>
+    <li><button data-go="3"><span class="n">4</span>Plug in</button></li>
+    <li><button data-go="4"><span class="n">5</span>How your AI hears it</button></li>
+    <li><button data-go="5"><span class="n">6</span>Your kit</button></li>
+    <li><button data-go="6"><span class="n">7</span>The morning reading</button></li>
+    <li><button data-go="7"><span class="n">8</span>Keep it alive</button></li>
+  </ol>
+
+  <main class="panel" id="panel" aria-live="polite">
+
+    <!-- 1 · the email -->
+    <section class="step on" data-step="0">
+      <span class="truth">Demo: the email as it would arrive</span>
+      <div class="mail">
+        <header><span>From</span><b>Universal Metaphor</b><span>Subject</span><b>Your agents, read every morning</b></header>
+        <div class="body">
+          <p>Hello Alex,</p>
+          <p>Universal Metaphor invites you to a private reading of your AI agents: every morning, what drives their decisions, what is drifting, and what could be adjusted inside the limits you already set.</p>
+          <p>The reader sits beside your system and never inside it. It counts how much and when. What your agents say, read or write never leaves your walls.</p>
+          <p>Start when you are ready. You choose what you allow, one switch at a time.</p>
+          <div class="sig">Universal Metaphor</div>
+        </div>
+      </div>
+      <div class="row"><button class="btn main" data-next>Start</button></div>
+      <p class="quiet" style="margin-top:14px">We will never ask for a password, a login or access to your messages.</p>
+    </section>
+
+    <!-- 2 · what you allow -->
+    <section class="step" data-step="1">
+      <span class="truth real">Real: your choices, in this page</span>
+      <h2>What you allow</h2>
+      <p class="quiet">Nothing is on until you turn it on. Each level opens only itself; the reading deepens with each one.</p>
+      <div class="allow">
+        <label><span><span class="t">Traffic</span><br><span class="d">Calls, tool calls, tokens, time taken. Any system can open this.</span></span><input type="checkbox" class="sw" data-level="0"></label>
+        <label><span><span class="t">Decisions</span><br><span class="d">The score or confidence your system already attaches to each action.</span></span><input type="checkbox" class="sw" data-level="1"></label>
+        <label><span><span class="t">Settings</span><br><span class="d">Temperature, limits, thresholds; weights and activations for open models. The fix speaks only in these.</span></span><input type="checkbox" class="sw" data-level="2"></label>
+      </div>
+      <p class="quiet" style="margin-top:14px">Never read, whatever you allow: prompts, messages, documents, tool results, personal data. Names are hashed on your side with a key that stays with you.</p>
+      <div class="row"><button class="btn main" data-next id="allow-next" disabled>Continue</button><span class="quiet" id="allow-hint">Turn on at least one level.</span></div>
+    </section>
+
+    <!-- 3 · where it runs -->
+    <section class="step" data-step="2">
+      <span class="truth real">Real: your choice, in this page</span>
+      <h2>Where it runs</h2>
+      <p class="quiet">The reader is built to live beside your system. Each place sets its own limits.</p>
+      <div class="profiles" id="where">
+        <button aria-pressed="true" data-where="vessel"><b>Inside your own infrastructure</b><span>A closed vessel. The reader, its keyring and every reading stay with you; one signed packet a day goes where you decide. Recommended.</span></button>
+        <button aria-pressed="false" data-where="park"><b>In Universal Metaphor's own park</b><span>We run it for you on a dedicated unit; you send the exports. On request.</span></button>
+        <button aria-pressed="false" data-where="cloud"><b>In the cloud, for a trial</b><span>One anonymised export, read once to show you a morning. Nothing is kept.</span></button>
+      </div>
+      <div class="row"><button class="btn main" data-next>Continue</button></div>
+    </section>
+
+    <!-- 4 · plug in -->
+    <section class="step" data-step="3">
+      <span class="truth real">Real: the plugs ready now are built and tested</span>
+      <h2>Plug in</h2>
+      <p class="quiet">Choose what your system already speaks. Several can run together.</p>
+      <div class="plugs" id="plugs">
+        <button class="plug" aria-pressed="true" data-plug="otel"><span class="ph"><b>OpenTelemetry GenAI traces</b><i class="chip now">Ready now</i></span><span class="pd">Agents, workflows, tools and MCP calls as one span tree under the gen_ai conventions (still marked Development in 2026). Read: tokens, durations, request settings, calls per tool. Never: messages.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="jsonl"><span class="ph"><b>Log export, JSONL or CSV</b><i class="chip now">Ready now</i></span><span class="pd">One line per action, dropped daily in a folder. Any numeric field becomes a lever; text is dropped unread.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="platform"><span class="ph"><b>Your observability platform</b><i class="chip now">Ready now</i></span><span class="pd">Any platform that forwards OpenTelemetry (OTLP) sends the reader the same span tree, with no new instrumentation.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="mcp"><span class="ph"><b>MCP gateway mirror</b><i class="chip req">On request</i></span><span class="pd">Under the 2026-07-28 specification each request names its method and tool in its headers, so a read-only mirror at your gateway counts tool use without opening a call.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="stream"><span class="ph"><b>Event stream</b><i class="chip req">On request</i></span><span class="pd">Kafka, Kinesis or Pub/Sub, through a read-only consumer group of its own.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="weights"><span class="ph"><b>Settings store and open weights</b><i class="chip req">On request</i></span><span class="pd">A daily snapshot of your configuration, and safetensors weights for open models. Read, never written.</span></button>
+        <button class="plug" aria-pressed="false" data-plug="features"><span class="ph"><b>Interpretable features</b><i class="chip next">Next</i></span><span class="pd">For open models: activations read as named features through sparse autoencoders, each one a lever the reading can follow.</span></button>
+      </div>
+      <p class="quiet" style="margin-top:12px" id="plug-hint"></p>
+      <div class="row"><button class="btn main" data-next id="plug-next">Continue</button></div>
+    </section>
+
+    <!-- 5 · how the AI hears it -->
+    <section class="step" data-step="4">
+      <span class="truth real">Real: your choice, in this page</span>
+      <h2>How your AI hears it</h2>
+      <p class="quiet">The fix goes to your AI; it re-runs its own simulation and applies it only inside the limits you set. The diagnosis goes to a person. Choose the way in.</p>
+      <div class="profiles" id="hear">
+        <button aria-pressed="true" data-hear="outbox"><b>A signed file in your outbox</b><span>Your AI or your team picks it up. Nothing travels. Ready now.</span></button>
+        <button aria-pressed="false" data-hear="thread"><b>This invitation's email thread</b><span>Data packets, never instructions; replies go only to the person who invited you. Ready now.</span></button>
+        <button aria-pressed="false" data-hear="mcp"><b>An MCP server your AI can query</b><span>Read-only: your AI asks for its fix and its morning box. On request.</span></button>
+        <button aria-pressed="false" data-hear="a2a"><b>Agent to agent, A2A 1.0</b><span>Esther speaks to your agent under the Linux Foundation protocol, with a signed Agent Card on each side. On request.</span></button>
+      </div>
+      <div class="row"><button class="btn main" data-next>Continue</button></div>
+    </section>
+
+    <!-- 6 · the kit -->
+    <section class="step" data-step="5">
+      <span class="truth real">Real: these commands run the tested kit</span>
+      <h2>Your kit</h2>
+      <p class="quiet" id="kit-lead"></p>
+      <pre class="cmd" id="cmd"></pre>
+      <div class="snap">Read
+        <select id="cadence" aria-label="How often">
+          <option>Every morning</option><option>Every hour</option><option>Every week</option><option>On demand</option>
+        </select>
+        <span id="cadence-note"></span>
+      </div>
+      <dl class="facts">
+        <dt>Stays with you</dt><dd>The keyring (the salt that hides names, the key that signs), every name, every message, every reading.</dd>
+        <dt>Can leave</dt><dd id="leaves"></dd>
+        <dt>Never</dt><dd>A write into your system. A change to a limit. Only a person moves a limit.</dd>
+      </dl>
+      <div class="row"><button class="btn main" data-next>See a morning</button></div>
+    </section>
+
+    <!-- 7 · morning reading -->
+    <section class="step" data-step="6">
+      <span class="truth">Demo: a synthetic support agent, 900 invocations over two days</span>
+      <h2>The morning reading</h2>
+      <p class="quiet">What a person receives at seven, before anything breaks.</p>
+      <div class="box">
+        <div class="bh">Drives, strongest first</div>
+        <div class="br"><span>1</span><b>gen_ai.request.temperature</b><em>86 %</em><span class="st">moved by the fix</span></div>
+        <div class="br"><span>2</span><b>tool:retrieve_docs</b><em>4 %</em><span class="st">read, not a setting · modulated by temperature</span></div>
+        <div class="bh">Since yesterday</div>
+        <div class="br climb"><span>↑</span><b>gen_ai.request.temperature</b><em>#2 → #1</em><span class="st">drifting away from its best</span></div>
+        <div class="bh">Fix for your AI, inside your limits</div>
+        <div class="br"><span></span><b>temperature</b><em>0.92 → 0.31</em><span class="st">re-run on your side before it applies</span></div>
+        <div class="bh">Named, not guessed</div>
+        <div class="br"><span></span><b>calls:chat</b><em>never moves</em><span class="st">its effect cannot be read</span></div>
+        <div class="br"><span></span><b>7 of 9 levers</b><em>idle</em><span class="st">they move but touch no drive</span></div>
+      </div>
+      <p class="quiet" style="margin-top:12px">In the test, the reading found both drivers and their coupling and read no message. Eleven checks run before anything leaves.</p>
+      <div class="row"><button class="btn main" data-next>Keep it alive</button></div>
+    </section>
+
+    <!-- 8 · buffet -->
+    <section class="step" data-step="7">
+      <span class="truth">Demo: offerings are being set; nothing is sold here</span>
+      <h2>Keep it alive, your way</h2>
+      <p class="quiet">Free things first; everything else on request.</p>
+      <div class="shelf"><h3>Try now, free</h3>
+        <div class="item"><b>The kit</b><span class="act ondemand">Ready</span><span class="d">The reader, its two plugs and its checks, to run inside your walls.</span></div>
+        <div class="item"><b>A first reading</b><span class="act ondemand">Ready</span><span class="d">Your own record, read once, with the morning box it produces.</span></div>
+      </div>
+      <div class="shelf"><h3>On request</h3>
+        <div class="item"><b>Installed with you</b><span class="act ondemand">On request</span><span class="d">The closed vessel set up on your side, with your limits declared.</span></div>
+        <div class="item"><b>MCP and A2A delivery</b><span class="act ondemand">On request</span><span class="d">The fix reaches your AI by the protocol it already speaks.</span></div>
+        <div class="item"><b>The scene</b><span class="act ondemand">On request</span><span class="d">Your agents in the Manifestation engine: the walk, the ladder, the drift over weeks.</span></div>
+        <div class="item"><b>Agents that watch with you</b><span class="act ondemand">On request</span><span class="d">Miriamphobots that keep the reading and talk with your own agents in the thread.</span></div>
+      </div>
+      <div class="row"><button class="btn main" id="talk">Talk to us</button><button class="btn" data-go="0">Back to the start</button></div>
+      <p class="quiet" id="talk-note" hidden style="margin-top:12px">A person from Universal Metaphor will follow up with you. In this demonstration, nothing is sent.</p>
+    </section>
+  </main>
+</div>
+<div class="kbd">← → to move between steps</div>
+<script>
+(() => {
+  "use strict";
+  const $ = (q, r = document) => r.querySelector(q);
+  const $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const steps = $$(".step"), rail = $$("#rail li");
+  const state = { step: 0, levels: new Set(), where: "vessel", plugs: new Set(["otel"]), hear: "outbox" };
+
+  // ---------- steps ----------
+  function go(n) {
+    n = Math.max(0, Math.min(steps.length - 1, n));
+    if (n > 1 && state.levels.size === 0) n = 1;           // nothing opens before a level is allowed
+    state.step = n;
+    steps.forEach((s, i) => s.classList.toggle("on", i === n));
+    rail.forEach((li, i) => {
+      li.classList.toggle("now", i === n);
+      li.classList.toggle("done", i < n);
+    });
+    if (n === 5) kit();
+    $("#panel").scrollTop = 0;
+  }
+  $$("[data-next]").forEach(b => b.addEventListener("click", () => go(state.step + 1)));
+  $$("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input,select")) return;
+    if (e.key === "ArrowRight") go(state.step + 1);
+    if (e.key === "ArrowLeft") go(state.step - 1);
+  });
+
+  // ---------- what you allow ----------
+  $$("[data-level]").forEach(sw => sw.addEventListener("change", () => {
+    sw.checked ? state.levels.add(+sw.dataset.level) : state.levels.delete(+sw.dataset.level);
+    $("#allow-next").disabled = state.levels.size === 0;
+    $("#allow-hint").hidden = state.levels.size > 0;
+  }));
+
+  // ---------- single choices ----------
+  function single(group, key) {
+    $$(`#${group} button`).forEach(b => b.addEventListener("click", () => {
+      $$(`#${group} button`).forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+      state[key] = b.dataset[key];
+    }));
+  }
+  single("where", "where");
+  single("hear", "hear");
+
+  // ---------- plugs (several) ----------
+  const ready = new Set(["otel", "jsonl", "platform"]);
+  function plugHint() {
+    const chosen = [...state.plugs];
+    const later = chosen.filter(p => !ready.has(p));
+    $("#plug-next").disabled = chosen.length === 0;
+    $("#plug-hint").textContent = chosen.length === 0 ? "Choose at least one plug." :
+      later.length ? "Plugs on request are set up with you; the kit starts with the ones ready now." : "";
+  }
+  $$("#plugs .plug").forEach(b => b.addEventListener("click", () => {
+    const p = b.dataset.plug, on = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", String(on));
+    on ? state.plugs.add(p) : state.plugs.delete(p);
+    plugHint();
+  }));
+  plugHint();
+
+  // ---------- the kit ----------
+  const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  function kit() {
+    const lines = [];
+    const c = t => lines.push(`<span class="c"># ${esc(t)}</span>`);
+    const k = t => lines.push(`<span class="k">$</span> ${esc(t)}`);
+    const otel = state.plugs.has("otel") || state.plugs.has("platform");
+    c("once: the keyring is made here and never leaves");
+    if (otel) k("python3 connect/bbb_connect.py init --kind otel --source ./otlp-export --outcome app.outcome.score");
+    else if (state.plugs.has("jsonl")) k("python3 connect/bbb_connect.py init --kind jsonl --source ./actions --outcome quality");
+    else { c("your plugs are set up with you; the kit waits for them"); }
+    if (state.levels.has(2)) c("optional: your limits, so every fix stays inside them");
+    if (state.levels.has(2)) k("  … --fences ./limits.csv          (lever,lo,hi)");
+    c(({ "Every morning": "every morning", "Every hour": "every hour", "Every week": "every week", "On demand": "when you ask" })[$("#cadence").value] + ": the reading");
+    k("python3 connect/bbb_connect.py read");
+    if (state.hear === "thread") c("the signed FLAG is sent into this thread, to the person who invited you");
+    if (state.hear === "mcp") c("your AI asks the read-only MCP server for its fix (set up with you)");
+    if (state.hear === "a2a") c("Esther sends the fix agent to agent under A2A 1.0 (set up with you)");
+    if (state.hear === "outbox") c("the signed FIX and FLAG wait in .bbb/outbox/");
+    $("#cmd").innerHTML = lines.join("\n");
+    const where = { vessel: "inside your own infrastructure", park: "in Universal Metaphor's park", cloud: "in the cloud, once, for a trial" }[state.where];
+    const lv = ["traffic", "decisions", "settings"].filter((_, i) => state.levels.has(i)).join(", ");
+    $("#kit-lead").textContent = `Runs ${where}, reading ${lv || "nothing yet"}. Python 3.10+ with numpy; the core is Fortran with a C gatekeeper.`;
+    $("#leaves").textContent = state.hear === "outbox"
+      ? "Nothing. The signed packets stay in your outbox."
+      : "One signed packet per reading, by the way you chose, and only to you.";
+  }
+  $("#cadence").addEventListener("change", () => { kit(); $("#cadence-note").textContent = ""; });
+
+  // ---------- talk ----------
+  $("#talk").addEventListener("click", () => { $("#talk-note").hidden = false; });
+
+  // ---------- the sky: rings, the box, the one thin line ----------
+  const cv = $("#sky"), ctx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w, h, dpr, stars = [];
+  function size() {
+    dpr = Math.min(2, devicePixelRatio || 1);
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w * dpr; cv.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    let s = 7;
+    const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    stars = Array.from({ length: 140 }, () => [rnd() * w, rnd() * h, rnd() * 0.9 + 0.2, rnd()]);
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, w, h);
+    for (const [x, y, r, a] of stars) {
+      ctx.fillStyle = `rgba(200,205,212,${0.10 + 0.25 * a})`;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    }
+    const narrow = w < 760, cx = narrow ? w * 0.5 : w * 0.36, cy = narrow ? h * 0.22 : h * 0.5;
+    const R = Math.min(w, h) * (narrow ? 0.16 : 0.22);
+    ctx.lineWidth = 1;
+    [0.35, 0.62, 0.9, 1.2, 1.55].forEach((k, i) => {
+      ctx.strokeStyle = `rgba(232,217,176,${0.20 - i * 0.03})`;
+      ctx.beginPath(); ctx.arc(cx, cy, R * k, 0, 7); ctx.stroke();
+    });
+    const b = R * 0.2;
+    ctx.strokeStyle = "rgba(232,217,176,.75)"; ctx.fillStyle = "rgba(232,217,176,.08)";
+    ctx.fillRect(cx - b, cy - b, 2 * b, 2 * b); ctx.strokeRect(cx - b, cy - b, 2 * b, 2 * b);
+    // the shadows: dots that orbit and return (the cohort and the legion)
+    const n = 18;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * 6.283 + (still ? 0 : t / 9000) * (i % 2 ? 1 : -1);
+      const rr = R * (0.62 + 0.28 * ((i * 37) % 10) / 10);
+      ctx.fillStyle = `rgba(200,205,212,${0.25 + 0.2 * ((i * 13) % 5) / 5})`;
+      ctx.beginPath(); ctx.arc(cx + rr * Math.cos(ang), cy + rr * Math.sin(ang), 1.6, 0, 7); ctx.fill();
+    }
+    // the thin line: one signed packet leaves, once a cycle
+    const L = R * 1.55, ph = still ? 1 : ((t / 4200) % 1);
+    ctx.strokeStyle = "rgba(232,217,176,.55)"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(cx + b, cy); ctx.lineTo(cx + L, cy); ctx.stroke();
+    const px = cx + b + (L - b) * ph;
+    ctx.fillStyle = "rgba(232,217,176,.95)";
+    ctx.beginPath(); ctx.arc(px, cy, 2.6, 0, 7); ctx.fill();
+    if (!still) requestAnimationFrame(draw);
+  }
+  addEventListener("resize", () => { size(); if (still) draw(0); });
+  size(); requestAnimationFrame(draw);
+
+  go(0);
+})();
+</script>
+</body>
+</html>
