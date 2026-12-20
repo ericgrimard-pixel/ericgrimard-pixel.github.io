@@ -325,6 +325,7 @@
     <div class="sub" id="meta-pipeline">Loading Fortran → C++ → HTML state…</div>
   </div>
   <div class="top-controls">
+    <a class="btn" id="btn-back-hub" href="../#ndx100" title="Retour au Hub (cadre principal)" style="text-decoration:none;display:inline-flex;align-items:center;color:var(--text,#e6eef8);border-color:rgba(245,185,66,.55)">← Retour au Hub</a>
     <span class="pill verified" id="meta-checks">CHECKS: --</span>
     <span class="pill verified" id="meta-parity">JS PARITY: LIVE</span>
     <button class="btn active" id="btn-chrome-alien" data-chrome="alien">Chrome: Alien</button>
@@ -594,41 +595,54 @@
     pill.textContent = base.status;
     pill.className = "pill " + (base.status.indexOf("VERIFIED") >= 0 ? "verified" : "proposed");
 
-    // Draw SVG plot
-    const W = 480, H = 175, padL = 36, padR = 14, padT = 14, padB = 22;
-    const pts1 = [], pts2 = [];
+    // Draw SVG plot — v21.92 : échelle symétrique autour de 0, charnière y = 0, mouvement positif ET mouvement négatif
+    const W = 480, H = 210, padL = 36, padR = 14, padT = 46, padB = 22;
+    const pts1 = [], pts2 = [], pts3 = [];
     const mid = 0.5 * (x0 + x1);
     let ymin = Infinity, ymax = -Infinity;
     const N = 80;
-    const y1Arr = [], y2Arr = [];
+    const y1Arr = [], y2Arr = [], y3Arr = [];
     for (let i = 0; i <= N; i++) {
       const t = i / N;
       const y1 = K.fcurveEval(x0, x1, t, fcFam);
+      const y3 = K.fcurveEval(-x0, -x1, t, fcFam); // mouvement négatif (miroir négatif)
       const y2 = (fcMode === "mot")
         ? (K.fcurveEval(-x0, -x1, 1.0 - t, fcFam) + 2.0 * mid)
         : (-K.fcurveEval(-x0, -x1, t, fcFam));
       y1Arr.push(y1);
       y2Arr.push(y2);
-      ymin = Math.min(ymin, y1, y2);
-      ymax = Math.max(ymax, y1, y2);
+      y3Arr.push(y3);
+      ymin = Math.min(ymin, y1, y2, y3, 0);
+      ymax = Math.max(ymax, y1, y2, y3, 0);
     }
-    const span = Math.max(ymax - ymin, 1e-6);
+    const amp = Math.max(Math.abs(ymin), Math.abs(ymax), 1e-6) * 1.08;
+    ymin = -amp; ymax = amp;
+    const span = ymax - ymin;
     const sx = i => padL + (i / N) * (W - padL - padR);
     const sy = y => H - padB - ((y - ymin) / span) * (H - padT - padB);
     for (let i = 0; i <= N; i++) {
       pts1.push(sx(i).toFixed(1) + "," + sy(y1Arr[i]).toFixed(1));
       pts2.push(sx(i).toFixed(1) + "," + sy(y2Arr[i]).toFixed(1));
+      pts3.push(sx(i).toFixed(1) + "," + sy(y3Arr[i]).toFixed(1));
     }
+    const y0 = sy(0).toFixed(1);
     const svg = document.getElementById("fcurve-svg");
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
     svg.innerHTML =
       '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#263042" />' +
       '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="#263042" />' +
-      '<polyline fill="none" stroke="#52d1b2" stroke-width="2.4" points="' + pts1.join(" ") + '" />' +
-      '<polyline fill="none" stroke="#f5b942" stroke-width="1.8" stroke-dasharray="5,4" points="' + pts2.join(" ") + '" />' +
-      '<text x="' + (padL + 6) + '" y="22" fill="#52d1b2" font-family="monospace" font-size="10">f(x0,x1,t) fold=' + a.toFixed(3) + '</text>' +
-      '<text x="' + (padL + 6) + '" y="35" fill="#f5b942" font-family="monospace" font-size="10">' +
+      '<line id="fcurve-hinge0" x1="' + padL + '" y1="' + y0 + '" x2="' + (W - padR) + '" y2="' + y0 + '" stroke="#c9d4e5" stroke-width="1" stroke-dasharray="4,3" opacity="0.75" />' +
+      '<text x="' + (padL - 5) + '" y="' + (sy(0) + 3.5).toFixed(1) + '" text-anchor="end" fill="#c9d4e5" font-family="monospace" font-size="10">0</text>' +
+      '<text x="' + (padL - 5) + '" y="' + (sy(amp / 1.08) + 3.5).toFixed(1) + '" text-anchor="end" fill="#6b7a90" font-family="monospace" font-size="9">+</text>' +
+      '<text x="' + (padL - 5) + '" y="' + (sy(-amp / 1.08) + 3.5).toFixed(1) + '" text-anchor="end" fill="#6b7a90" font-family="monospace" font-size="9">−</text>' +
+      '<polyline id="fcurve-pos" fill="none" stroke="#52d1b2" stroke-width="2.4" points="' + pts1.join(" ") + '" />' +
+      '<polyline id="fcurve-neg" fill="none" stroke="#ff6b6b" stroke-width="2.4" points="' + pts3.join(" ") + '" />' +
+      '<polyline id="fcurve-dual" fill="none" stroke="#f5b942" stroke-width="1.8" stroke-dasharray="5,4" points="' + pts2.join(" ") + '" />' +
+      '<text x="' + (padL + 6) + '" y="13" fill="#52d1b2" font-family="monospace" font-size="10">━ Mouvement + : f(x0,x1,t) · fold=' + a.toFixed(3) + '</text>' +
+      '<text x="' + (padL + 6) + '" y="25" fill="#ff6b6b" font-family="monospace" font-size="10">━ Mouvement − : f(−x0,−x1,t)</text>' +
+      '<text x="' + (padL + 6) + '" y="37" fill="#f5b942" font-family="monospace" font-size="10">┄ ' +
         (fcMode === "mot" ? "M∘T dual (max err " + fmtSci(res.mirrorTimeErr) + ")" : "Spatial M (max err " + fmtSci(res.spatialErr) + ")") +
-      '</text>';
+        ' · ┄ charnière y = 0</text>';
   }
 
   document.querySelectorAll("#fcurve-family-btns .btn").forEach(b => {
@@ -1142,6 +1156,23 @@
   fillScopeOptions(activeDs);
   renderCatz();
   renderClass3();
+})();
+</script>
+<script>
+/* v21.92 : ← Retour au Hub — si ouvert depuis le Hub dans un onglet popup, revenir à l'onglet du Hub ; sinon naviguer vers ../#ndx100 */
+(function () {
+  var a = document.getElementById("btn-back-hub");
+  if (!a) return;
+  a.addEventListener("click", function (e) {
+    try {
+      if (window.opener && !window.opener.closed) {
+        e.preventDefault();
+        window.opener.focus();
+        window.close();
+        setTimeout(function () { if (!window.closed) window.location.href = "../#ndx100"; }, 300);
+      }
+    } catch (err) { /* opener inaccessible : navigation normale */ }
+  });
 })();
 </script>
 </body>
