@@ -2827,8 +2827,17 @@ function pickAt(e){
   h.sort((a,b)=>a.distance-b.distance);
   /* Exact hover (Éric, v20.2): a Class 1 object answers first, even inside a Class 2, 3 or 4 object or the Z0 marker. */
   const f=h[0];
+  const kd=x=>x.object.userData.ref?x.object.userData.ref.kind:null;
+  const perp=x=>{const c=x.object.getWorldPosition(new THREE.Vector3());return ray.ray.distanceSqToPoint(c)};
+  const c1=h.filter(x=>kd(x)===1);
+  if(c1.length){ /* v21.92 (YB-141): among the Class 1 hit-spheres crossed by the ray, the one whose centre is closest to the ray */
+    c1.sort((a,b)=>perp(a)-perp(b)||a.distance-b.distance);return c1[0].object.userData.ref}
   if(f.object.userData.ref.kind!==1){const c=f.object.getWorldPosition(new THREE.Vector3()),rr=f.object.geometry.parameters.radius*f.object.getWorldScale(new THREE.Vector3()).x;
-    const o1=h.find(x=>x.object.userData.ref.kind===1&&x.object.getWorldPosition(new THREE.Vector3()).distanceTo(c)<=rr);if(o1)return o1.object.userData.ref}
+    const o1=h.find(x=>kd(x)===1&&x.object.getWorldPosition(new THREE.Vector3()).distanceTo(c)<=rr);if(o1)return o1.object.userData.ref}
+  /* v21.92 (YB-141, Éric 20 déc. 2026 16 h 16 : « it's never very precise ») : in a dense bunch, the oversized Class 2 hit-spheres (1.55·R)
+     overlap; the sphere whose outer boundary is nearest the camera is often a neighbour. Among the Class 2 hit-spheres crossed by the ray,
+     answer with the one whose centre is closest to the ray (smallest perpendicular ray-to-centre distance). */
+  if(kd(f)===2){const c2=h.filter(x=>kd(x)===2);c2.sort((a,b)=>perp(a)-perp(b)||a.distance-b.distance);return c2[0].object.userData.ref}
   return f.object.userData.ref;
 }
 let hovKey='';
@@ -2893,6 +2902,20 @@ function cardC2(t){try{if(HK||!t||!FSC())return '';let rows=[];
    draws it under the name, inside the left half of the 460 × 196 card (the card keeps its size; the category and the former lines follow
    under the work, in the half's own scroll). Empty on every other floor and on a plain hover: nothing else on the card changes. */
 function cardArt(t,pinned){try{return window.UM_ARTWORK?window.UM_ARTWORK.panel(SYS.id,t,pinned):''}catch(er){return ''}}
+/* v21.92 (Éric, voix, 20 déc. 2026, 16 h 17) : fenêtre de survol verticale, compacte, SANS défilement : l'en-tête (logement du logo +
+   symbole) et les 10 résultats des 10 attributs, tous visibles d'un coup. Rien d'autre au survol simple. */
+function vtipHTML(ref,v,pinned){
+  let sym='',nm='',logo='';
+  if(ref.kind===1){const t=TK[ref.idx];if(!t)return '';sym=t.s;nm=t.n||t.name||'';logo=t.logo||''}
+  else if(ref.kind===2){const c=CARDS[ref.idx];if(!c)return '';sym=c.ty==='mine'?'★ '+c.name:c.name;nm='Classe 2 · '+(CTYPE[c.ty]?CTYPE[c.ty].label.toLowerCase():'')}
+  else return '';
+  const mono=String(sym).replace(/[^A-Za-z0-9]/g,'').slice(0,2).toUpperCase()||'·';
+  const lg=logo?`<img class="um-vlogo" src="${esc(logo)}" alt="">`:`<span class="um-vlogo um-vmono" aria-hidden="true">${esc(mono)}</span>`;
+  let rows='';
+  rows=ATTR.map((A,k)=>{const ok=v&&Number.isFinite(v[k]),z=ok?zoneOf(v[k]):2,pc=ok?pc100(v[k]):0;
+    return `<div class="um-vr" title="${esc((k+1)+'. '+A.name)}"><img src="${ICO[k]}" alt="${k+1}"><span class="um-vn">${esc(A.name)}</span><span class="um-vb"><i style="width:${pc}%;background:${ok?ZCOL[z]:'#9aa3b8'}"></i></span><b style="color:${ok?ZCOL[z]:'#9aa3b8'}">${ok?pc+' %':'—'}</b></div>`}).join('');
+  return `<div class="um-vtip"><div class="um-vhd">${lg}<b class="um-vtk">${esc(sym)}</b>${nm&&nm!==sym?`<span class="um-vnm">${esc(nm)}</span>`:''}<button type="button" class="um-vx" title="Dégeler / fermer (Échap)" aria-label="Dégeler la fenêtre" onpointerdown="event.preventDefault();event.stopPropagation();if(window.__umCardUnpin)window.__umCardUnpin()">×</button></div><div class="um-vrows">${rows}</div></div>`;
+}
 function cardHTML(ref,pinned){
   if(!ref||ref.side||!(ref.kind===1||ref.kind===2||ref.kind===3))return tipHTML(ref);
   const d=curD(),body=h=>h.replace(/^<div class="t">[\s\S]*?<\/div>/,'');
@@ -2901,6 +2924,7 @@ function cardHTML(ref,pinned){
     return cardRink(`<div class="t">${esc(C3SYM[z])} · ${esc(ZNL[z])}</div><div class="ck">${lamEmpty(z)?'Classe 3 · λ non armé':'Conteneur de Classe 3'}${C3ON[z]?'':' · non activé'} · ${HK?'saison':GC?'prise':'séance du'} ${esc(DATA.dates[d])}</div>`
       +cardList('c2','Classe 2',c2,pinned)+cardList('c1','Classe 1',c1,pinned),`<div class="cold">${body(tipHTML(ref))}</div>`);}
   const v=vals(ref,d);
+  if(cardTerrain(ref)!=='rink'){const vt=vtipHTML(ref,v,pinned);if(vt)return vt} /* v21.92: vertical zero-scroll hover window outside the hockey rink */
   if(ref.kind===1){const i=ref.idx,j=i*F+d,t=TK[i],zb=v?boxOf(v[0],v[1],v[2]):null,tz=TRAPZ[j];
     const cat='Classe 1 · '+(HK?'joueur':GC?'objet':'titre')+(zb!=null?' · '+ZNL[zb]:'')+(tz>=0?' · dans le piège '+C3SYM[tz]:'');
     return cardRink(`<div class="t">${esc(t.s)}</div>${cardArt(t,pinned)}<div class="ck">${esc(cat)}</div><div class="cold">${HK||!FSC()?body(tipHTML(ref)):body(tipHTML(ref)).replace(/^<div class="k">Classe 1 · [\s\S]*?<\/div>/,"")}</div>`,cardAttrs(v),cardField(ref,t));} /* v21.72: the basic information (former tip lines) sits on the left half, under the Class 2 line (outside hockey; the repeated « Classe 1 » line is dropped in Finance and sports); the ten lines alone on the right; the sport field frame carries the position (Claude patch 13ZamAIW) */
@@ -2966,6 +2990,7 @@ function showCard(ref,pinned,cx,cy){
   const card=!!(ref&&!ref.side&&(ref.kind===1||ref.kind===2||ref.kind===3));
   const tk=card?cardTerrain(ref):'';if(tk)tip.dataset.terrain=tk;else delete tip.dataset.terrain;
   tip.classList.toggle('um-card',card);tip.classList.toggle('pinned',!!pinned);tip.innerHTML=h;
+  tip.classList.toggle('um-vtip-on',/^<div class="um-vtip">/.test(h));if(!pinned){tip.style.width='';tip.style.height=''}
   tip.style.display='block';placeCard(cx,cy); /* v21.72: the position is a layer (.cpos) inside the card's own frame, built in cardHTML (Claude patch 13ZamAIW): one mechanism */
   return
 }
@@ -3127,7 +3152,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
     if(ref&&ref.kind===1)ACTWAS={idx:ref.idx,was:ACT.has(ref.idx)};
     const hit=FIRST.top&&!(ref&&(ref.kind===1||ref.kind===2))?{kind:4,idx:0}:ref;
     window.__umAct({clicks:1,ref:hit||null,top:FIRST.top,toggle:!!hit});
-    if(hit&&hit===ref&&!ref.side&&(ref.kind===1||ref.kind===2||ref.kind===3))pinCard(ref,e.clientX,e.clientY);else unpinCard(); /* v21.66: a click pins the card; a click on nothing unpins */
+    if(hit&&hit===ref&&!ref.side&&(ref.kind===1||ref.kind===2||ref.kind===3)){if((ref.kind===1||ref.kind===2)&&!pickHas(ref))unpinCard(); /* v21.92: re-click destacks and unfreezes */else pinCard(ref,e.clientX,e.clientY)}else unpinCard(); /* v21.66: a click pins the card; a click on nothing unpins */
   }
   const now=e.timeStamp,prev=tapMark;tapMark={t:now,x:e.clientX,y:e.clientY,type:e.pointerType||'mouse'};
   if(!prev||prev.type!==tapMark.type||now-prev.t<40||now-prev.t>520)return;
@@ -3813,3 +3838,121 @@ window.__umRingAt=function(kind, idx){
   }
 })();
 
+
+/* v21.92 (YB-141) — Éric, voix, 20 déc. 2026, 16 h 16 – 16 h 32 (Toronto). Couche extérieure, dans engine.js.
+   (1) Fenêtre de diagnostic (#fiche) : elle revient DANS la colonne droite, en tête, collante ; elle ne disparaît plus quand on observe
+       une Classe 2 / Classe 3 (v21.48 la masquait). Le bouton existant « Fiche ▣ » la montre / la masque. Aucune fenêtre flottante sur la scène.
+   (2) Bande « Empilés » en tête de la colonne droite : tout ce qui est empilé (S.pickSet), un clic sur un élément le désempile.
+   (3) Plus de saut de la colonne droite au survol : le survol n'y fait défiler rien ; elle ne change que sur un clic voulu.
+   (4) Recherche / listes : un clic empile, un re-clic désempile (même bascule que la scène).
+   (5) Fenêtre de survol verticale sans défilement ; au clic elle se fige, se redimensionne (agrandir / réduire), × la dégèle. */
+(function(){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const R=$('right'); if(!R) return;
+  const css=document.createElement('style'); css.id='um-v92-css';
+  css.textContent=[
+    /* vertical hover window */
+    '#tip.um-card.um-vtip-on{width:auto!important;height:auto!important;max-width:calc(100vw - 8px)!important;max-height:none!important;overflow:visible!important;padding:0!important;border:1px solid #9fb3c8!important;border-radius:10px!important;background:rgba(9,14,22,.96)!important;box-sizing:border-box}',
+    '#tip.um-card.um-vtip-on .um-vtip{box-sizing:border-box;width:256px;min-width:200px;padding:6px 8px 7px;display:flex;flex-direction:column;gap:4px;overflow:visible}',
+    '#tip.um-card.um-vtip-on .um-vhd{display:flex;align-items:center;gap:7px;min-height:26px;border-bottom:1px solid rgba(159,179,200,.35);padding-bottom:4px}',
+    '#tip.um-card.um-vtip-on .um-vlogo{flex:0 0 auto;width:24px;height:24px;border-radius:6px;object-fit:contain}',
+    '#tip.um-card.um-vtip-on .um-vmono{display:inline-flex;align-items:center;justify-content:center;font:700 10px/1 var(--f-mono,monospace);color:#e8c872;background:#141c2b;border:1px dashed rgba(232,200,114,.55)}',
+    '#tip.um-card.um-vtip-on .um-vtk{font:700 17px/1.1 var(--f-display,system-ui);color:#f2f5fa;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
+    '#tip.um-card.um-vtip-on .um-vnm{font:11px/1.1 system-ui,sans-serif;color:#9aa3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}',
+    '#tip.um-card.um-vtip-on .um-vx{display:none;margin-left:auto;flex:0 0 auto;width:22px;height:22px;padding:0;border:1px solid rgba(232,200,114,.6);border-radius:6px;background:transparent;color:#e8c872;font:700 14px/1 system-ui;cursor:pointer}',
+    '#tip.um-card.um-vtip-on.pinned .um-vx{display:inline-flex;align-items:center;justify-content:center}',
+    '#tip.um-card.um-vtip-on .um-vrows{display:flex;flex-direction:column;gap:1px}',
+    '#tip.um-card.um-vtip-on .um-vr{display:grid;grid-template-columns:16px minmax(0,1fr) 44px 40px;align-items:center;gap:5px;font-size:12px;line-height:1.25;min-height:18px}',
+    '#tip.um-card.um-vtip-on .um-vr img{width:16px;height:16px;opacity:.9}',
+    '#tip.um-card.um-vtip-on .um-vn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe3ee}',
+    '#tip.um-card.um-vtip-on .um-vb{display:block;height:5px;border-radius:3px;background:rgba(159,179,200,.18);overflow:hidden}',
+    '#tip.um-card.um-vtip-on .um-vb i{display:block;height:100%}',
+    '#tip.um-card.um-vtip-on .um-vr b{font:600 12px var(--f-mono,monospace);text-align:right}',
+    '#tip.um-card.um-vtip-on.pinned .um-vtip{resize:both;overflow:auto;scrollbar-width:none;max-width:calc(100vw - 8px);max-height:calc(100vh - 8px);min-height:120px}',
+    '#tip.um-card.um-vtip-on.pinned .um-vtip::-webkit-scrollbar{display:none}',
+    /* right panel: diagnostic dock + stack strip */
+    '#um-fiche-win{display:none!important}',
+    '#right>#um-diag-dock{position:sticky;top:0;z-index:6;order:-3000!important;flex:0 0 auto;border:1px solid #2c3448;border-radius:8px;background:#0a1019;padding:4px 8px 6px}',
+    '#um-diag-dock>.um-diag-h{font:700 12px/1.4 system-ui,sans-serif;color:#ffe9a8;margin:0 0 2px}',
+    '#um-diag-dock>.um-diag-b{max-height:30vh;overflow:auto;overscroll-behavior:contain}',
+    '#um-diag-dock #fiche{display:block!important;border:0;margin:0;padding:0;background:transparent}',
+    '#um-diag-dock[hidden]{display:none!important}',
+    '#right>#um-stack-strip{position:sticky;top:0;z-index:7;order:-4000!important;flex:0 0 auto;border:1px solid #e8c872;border-radius:8px;background:#0a1019;padding:4px 8px 6px}',
+    '#um-stack-strip[hidden]{display:none!important}',
+    '#um-stack-strip .um-st-h{font:700 12px/1.4 system-ui,sans-serif;color:#e8c872}',
+    '#um-stack-strip .um-st-l{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}',
+    '#um-stack-strip button{font:600 12px/1.2 system-ui,sans-serif;padding:2px 7px;border:1px solid #e8c872;border-radius:999px;background:#1a1608;color:#ffe9a8;cursor:pointer}',
+    '#um-stack-strip button .k{opacity:.7;font-weight:400;margin-right:3px}'
+  ].join('\n');
+  document.head.appendChild(css);
+
+  /* ---------- (1) diagnostic dock ---------- */
+  let dock=null, diagOff=false;
+  function dockDiag(){
+    const f=$('fiche'); if(!f) return;
+    if(!dock){ dock=document.createElement('section'); dock.id='um-diag-dock'; dock.setAttribute('aria-label','Fenêtre de diagnostic');
+      dock.innerHTML='<div class="um-diag-h">Diagnostic · Fiche</div><div class="um-diag-b"></div>'; }
+    if(dock.parentNode!==R) R.insertBefore(dock,R.firstChild);
+    const b=dock.querySelector('.um-diag-b'); if(f.parentNode!==b) b.appendChild(f);
+    if(!dock.__mo){ dock.__mo=new MutationObserver(()=>{ const bb=dock.querySelector('.um-diag-b'); const ff=$('fiche'); if(ff&&bb&&ff.parentNode!==bb) bb.appendChild(ff); });
+      dock.__mo.observe(document.body,{childList:true,subtree:true}); } /* v21.92: hub-v2141 re-adopts #fiche every 600 ms; bring it straight back */
+    const w=$('um-fiche-win'); if(w&&!w.hidden) w.hidden=true;
+    dock.hidden=diagOff;
+    const tg=$('um-fiche-tg'); if(tg) tg.setAttribute('aria-pressed',diagOff?'false':'true');
+  }
+  document.addEventListener('click',e=>{ const t=e.target&&e.target.closest?e.target.closest('#um-fiche-tg'):null; if(!t) return;
+    e.preventDefault(); e.stopImmediatePropagation(); diagOff=!diagOff; dockDiag(); },true);
+
+  /* ---------- (2) stack strip ---------- */
+  let strip=null, stripSig='';
+  function stackList(){ try{ return (window.__umPickList?window.__umPickList():[]).filter(p=>p.kind===1||p.kind===2); }catch(e){ return []; } }
+  function drawStrip(){
+    if(!strip){ strip=document.createElement('section'); strip.id='um-stack-strip'; strip.setAttribute('aria-label','Empilés · ce que je regarde');
+      strip.addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; const [k,i]=b.dataset.k.split(':').map(Number);
+        if(window.__umSetPick) window.__umSetPick({kind:k,idx:i},false); setTimeout(drawStrip,0); }); }
+    if(strip.parentNode!==R) R.insertBefore(strip,R.firstChild);
+    const L=stackList(), sig=L.map(p=>p.kind+':'+p.idx+':'+p.name).join('|');
+    if(sig===stripSig && strip.childNodes.length) { return; } stripSig=sig;
+    strip.hidden=!L.length;
+    const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    strip.innerHTML='<div class="um-st-h">Empilés · ce que je regarde · '+L.length+'</div><div class="um-st-l">'+L.map(p=>'<button type="button" data-k="'+p.kind+':'+p.idx+'" title="Cliquer : désempiler"><span class="k">C'+p.kind+'</span>'+esc(p.name)+' ×</button>').join('')+'</div>';
+  }
+
+  /* ---------- (3) no right-panel scroll on hover ---------- */
+  function scrollers(){ const out=[R]; R.querySelectorAll('*').forEach(e=>{ if(e.scrollHeight>e.clientHeight+1||e.scrollWidth>e.clientWidth+1) out.push(e); }); return out; }
+  function wrapHover(){
+    const prev=window.__umHoverSync; if(prev&&prev.__umV92) return;
+    const fn=function(ref){
+      const sc=scrollers().map(e=>[e,e.scrollTop,e.scrollLeft]);
+      const siv=Element.prototype.scrollIntoView, sif=Element.prototype.scrollIntoViewIfNeeded;
+      Element.prototype.scrollIntoView=function(){}; if(sif) Element.prototype.scrollIntoViewIfNeeded=function(){};
+      try{ if(typeof prev==='function') prev(ref); }
+      finally{ Element.prototype.scrollIntoView=siv; if(sif) Element.prototype.scrollIntoViewIfNeeded=sif;
+        sc.forEach(([e,t,l])=>{ if(e.scrollTop!==t) e.scrollTop=t; if(e.scrollLeft!==l) e.scrollLeft=l; }); }
+    };
+    fn.__umV92=true; window.__umHoverSync=fn;
+  }
+
+  /* ---------- (4) search / list re-click destacks ---------- */
+  const ITEM='.um-pf-sug[data-i],.um-pf-pl[data-i],.um-pf-hn[data-i],.um-roster-sug[data-i],.um-roster-pl[data-i],#um-u-c2 button[data-c1],#um-mine-q ~ * [data-i]';
+  let pend=null;
+  function itemRef(t){
+    if(!t||!t.closest) return null;
+    const c2=t.closest('#um-u-c2 [data-c2]'); if(c2 && !t.closest('.um-c2-exp,[data-exp]')) return null; /* Class 2 rows already toggle via __umAct toggle */
+    const el=t.closest(ITEM); if(!el) return null;
+    const i=+(el.dataset.i!=null?el.dataset.i:el.dataset.c1); if(isNaN(i)) return null;
+    return {kind:1,idx:i};
+  }
+  document.addEventListener('pointerdown',e=>{ const r=itemRef(e.target); pend=r?{ref:r,had:!!(window.__umPicked&&window.__umPicked(r))}:null; },true);
+  document.addEventListener('click',e=>{ const r=itemRef(e.target); if(!r||!pend||pend.ref.kind!==r.kind||pend.ref.idx!==r.idx) return; const had=pend.had; pend=null;
+    if(!had) return;
+    setTimeout(()=>{ if(window.__umPicked&&window.__umPicked(r)&&window.__umSetPick){ window.__umSetPick(r,false); drawStrip(); } },0);
+  },false);
+
+  /* ---------- (5) frozen tip: close × ---------- */
+  function tick(){ dockDiag(); drawStrip(); wrapHover(); }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();
+  setInterval(tick,400);
+  window.__umV92={dock:()=>dock&&!dock.hidden, stack:stackList};
+})();
