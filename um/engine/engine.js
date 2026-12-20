@@ -3944,8 +3944,8 @@ window.__umRingAt=function(kind, idx){
     const i=+(el.dataset.i!=null?el.dataset.i:el.dataset.c1); if(isNaN(i)) return null;
     return {kind:1,idx:i};
   }
-  document.addEventListener('pointerdown',e=>{ const r=itemRef(e.target); pend=r?{ref:r,had:!!(window.__umPicked&&window.__umPicked(r))}:null; },true);
-  document.addEventListener('click',e=>{ const r=itemRef(e.target); if(!r||!pend||pend.ref.kind!==r.kind||pend.ref.idx!==r.idx) return; const had=pend.had; pend=null;
+  _addEL.call(document,'pointerdown',e=>{ const r=itemRef(e.target); pend=r?{ref:r,had:!!(window.__umPicked&&window.__umPicked(r))}:null; },true);
+  _addEL.call(document,'click',e=>{ const r=itemRef(e.target); if(!r||!pend||pend.ref.kind!==r.kind||pend.ref.idx!==r.idx) return; const had=pend.had; pend=null;
     if(!had) return;
     setTimeout(()=>{ if(window.__umPicked&&window.__umPicked(r)&&window.__umSetPick){ window.__umSetPick(r,false); drawStrip(); } },0);
   },false);
@@ -3955,4 +3955,25 @@ window.__umRingAt=function(kind, idx){
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',tick); else tick();
   setInterval(tick,400);
   window.__umV92={dock:()=>dock&&!dock.hidden, stack:stackList};
+})();
+
+/* v21.93: a search suggestion that is already held by the portfolio leaves the pool; keep stacked/held matches visible so a re-click can destack. */
+(function(){
+  function mirror(){
+    const q=document.getElementById('um-pf-q'), sg=document.getElementById('um-pf-sug');
+    if(!q||!sg) return;
+    const n=(q.value||'').trim().toUpperCase(); if(!n) return;
+    const held=[...document.querySelectorAll('#um-portfolio .um-pf-hn[data-i]')];
+    held.forEach(h=>{
+      const sym=(h.textContent||'').trim().split(/\s/)[0].toUpperCase();
+      if(!sym||sym.indexOf(n)<0) return;
+      if(sg.querySelector('.um-pf-sug[data-i="'+h.dataset.i+'"]')) return;
+      const b=document.createElement('button'); b.type='button'; b.className='um-pf-sug um-pf-sug-held'; b.dataset.i=h.dataset.i;
+      b.textContent=sym+' · empilé · re-clic = désempiler';
+      b.setAttribute('onclick',"event.preventDefault();event.stopPropagation();var r={kind:1,idx:"+(+b.dataset.i)+"};if(window.__umPicked&&window.__umPicked(r)){if(window.__umSetPick)window.__umSetPick(r,false)}else if(window.__umSetPick)window.__umSetPick(r,true)");
+      sg.appendChild(b);
+    });
+  }
+  _addEL.call(document,'input',e=>{ if(e.target&&e.target.id==='um-pf-q') setTimeout(mirror,0); },true);
+  setInterval(mirror,500);
 })();
