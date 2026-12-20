@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" /><link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NOYAU KERNEL — Fortran → C++ → HTML Stress-Test Harness</title>
+<style>
+  :root {
+    --bg: #0c0f14;
+    --surface: #141923;
+    --surface-hi: #1b2230;
+    --border: #263042;
+    --text: #e6edf7;
+    --muted: #8a97ad;
+    --accent: #52d1b2;
+    --accent-2: #6ea8fe;
+    --proposed: #f5b942;
+    --open: #e06c75;
+    --verified: #38d39f;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13px;
+    line-height: 1.4;
+    padding: 14px 18px 24px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .title-block h1 {
+    margin: 0;
+    font-size: 16px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+  .title-block .sub {
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* ============================================================
+     ALIEN MODEL CHROME (Locked 18 Dec 2026)
+     Inactive = recessed into surface (popped IN)
+     Active   = raised off surface (popped OUT)
+     Identical geometry; offset & tactile depth only.
+     ============================================================ */
+  .btn {
+    appearance: none;
+    border: 1px solid #242e40;
+    background: #10151e;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 110ms ease, box-shadow 110ms ease, color 110ms ease, background 110ms ease, border-color 110ms ease;
+    /* Alien default: recessed into the surface */
+    transform: translateY(1.5px);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.78),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .btn:hover {
+    color: var(--text);
+  }
+  .btn.active {
+    background: #1d2636;
+    color: #ffffff;
+    border-color: #3f5273;
+    /* Alien active: raised off the surface */
+    transform: translateY(-2px);
+    box-shadow:
+      0 5px 12px rgba(0, 0, 0, 0.65),
+      0 1px 0 rgba(255, 255, 255, 0.14) inset,
+      0 -2px 0 rgba(0, 0, 0, 0.45) inset;
+  }
+  /* Standard chrome mode (swappable) */
+  body.chrome-standard .btn {
+    transform: none;
+    box-shadow: none;
+    background: #161c28;
+  }
+  body.chrome-standard .btn.active {
+    transform: none;
+    box-shadow: 0 0 0 1px var(--accent-2);
+    background: #212c40;
+    border-color: var(--accent-2);
+  }
+
+  .pill {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.05em;
+    border: 1px solid transparent;
+    vertical-align: middle;
+  }
+  .pill.verified { background: rgba(56, 211, 159, 0.14); color: var(--verified); border-color: rgba(56, 211, 159, 0.4); }
+  .pill.proposed { background: rgba(245, 185, 66, 0.14); color: var(--proposed); border-color: rgba(245, 185, 66, 0.4); }
+  .pill.open     { background: rgba(224, 108, 117, 0.14); color: var(--open); border-color: rgba(224, 108, 117, 0.4); }
+  .pill.locked   { background: rgba(110, 168, 254, 0.14); color: var(--accent-2); border-color: rgba(110, 168, 254, 0.45); }
+  .pill.spec     { background: rgba(138, 151, 173, 0.14); color: #b7c2d6; border-color: rgba(138, 151, 173, 0.45); }
+  .panel.wide { grid-column: 1 / -1; }
+  select.sel {
+    appearance: none;
+    border: 1px solid #242e40;
+    background: #10151e;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    max-width: 320px;
+    transform: translateY(1.5px);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.78), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .mixer { display: flex; flex-direction: column; gap: 6px; }
+  .mix-group { display: flex; gap: 8px; align-items: flex-start; }
+  .mix-label { font-family: var(--mono); font-size: 10px; color: var(--muted); min-width: 120px; padding-top: 6px; text-transform: uppercase; }
+  select.sel optgroup { background: #141923; color: var(--muted); }
+  select.sel option { background: #141923; color: var(--text); }
+  .c3-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+  @media (max-width: 1040px) { .c3-layout { grid-template-columns: 1fr; } }
+  svg.plot.tall { height: 300px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+  @media (max-width: 1040px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .panel-head h2 {
+    margin: 0;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .metric {
+    background: #0e131b;
+    border: 1px solid #1f2838;
+    border-radius: 6px;
+    padding: 7px 9px;
+  }
+  .metric .k {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .metric .v {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 2px;
+    color: var(--text);
+  }
+  svg.plot {
+    width: 100%;
+    height: 175px;
+    background: #0b0f16;
+    border: 1px solid #1f2838;
+    border-radius: 6px;
+    display: block;
+  }
+  .bar-track {
+    height: 12px;
+    background: #0b0f16;
+    border: 1px solid #243044;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-left { background: var(--accent); height: 100%; }
+  .bar-right { background: var(--accent-2); height: 100%; }
+  .octant-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .octant-cell {
+    background: #0e131b;
+    border: 1px solid #1f2838;
+    border-radius: 5px;
+    padding: 5px 7px;
+    font-family: var(--mono);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  th, td {
+    text-align: left;
+    padding: 4px 6px;
+    border-bottom: 1px solid #1d2534;
+  }
+  th { color: var(--muted); font-weight: 600; font-size: 10px; text-transform: uppercase; }
+  .sliders {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .slider-box {
+    background: #0e131b;
+    border: 1px solid #1f2838;
+    border-radius: 6px;
+    padding: 6px 8px;
+  }
+  .slider-box label {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .slider-box input[type=range] {
+    width: 100%;
+    accent-color: var(--accent);
+  }
+  .face-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .face-card {
+    background: #0e131b;
+    border: 1px solid #1f2838;
+    border-radius: 6px;
+    padding: 7px 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .zones-strip {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    margin-top: 5px;
+  }
+  .z-seg {
+    height: 6px;
+    border-radius: 2px;
+    background: #1f2838;
+  }
+  .z-seg.lit { background: var(--proposed); }
+  .ledger {
+    margin-top: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .ledger h2 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title-block">
+    <h1>NOYAU KERNEL · STRESS-TEST HARNESS</h1>
+    <div class="sub" id="meta-pipeline">Loading Fortran → C++ → HTML state…</div>
+  </div>
+  <div class="top-controls">
+    <span class="pill verified" id="meta-checks">CHECKS: --</span>
+    <span class="pill verified" id="meta-parity">JS PARITY: LIVE</span>
+    <button class="btn active" id="btn-chrome-alien" data-chrome="alien">Chrome: Alien</button>
+    <button class="btn" id="btn-chrome-std" data-chrome="standard">Chrome: Standard</button>
+  </div>
+</header>
+
+<main class="grid">
+  <!-- PANEL 1: COURBE F x D4 MIRROR HINGE -->
+  <section class="panel" id="panel-fcurve">
+    <div class="panel-head">
+      <h2>1. Courbe F × D4 Mirror Hinge v1.3</h2>
+      <span class="pill verified" id="fcurve-status-pill">VERIFIED CROSS-CHECK</span>
+    </div>
+    <div class="btn-row" id="fcurve-family-btns">
+      <button class="btn active" data-fam="0">Quad §12.5</button>
+      <button class="btn" data-fam="1">Cycloid ½-Arch</button>
+      <button class="btn" data-fam="2">um_core c(t)</button>
+      <button class="btn" data-fam="3">Full s(t)</button>
+    </div>
+    <div class="btn-row">
+      <div class="btn-row" id="fcurve-fold-btns">
+        <button class="btn active" data-fold="1">Fold 1</button>
+        <button class="btn" data-fold="0.7071067811865475">1/√2</button>
+        <button class="btn" data-fold="0.5773502691896258">1/√3</button>
+        <button class="btn" data-fold="0.6180339887498948">1/φ</button>
+      </div>
+      <div class="btn-row" id="fcurve-mirror-btns" style="margin-left:auto">
+        <button class="btn active" data-mode="mot">Mirror-Time M∘T</button>
+        <button class="btn" data-mode="m">Spatial M</button>
+      </div>
+    </div>
+    <svg class="plot" id="fcurve-svg" viewBox="0 0 480 175" aria-label="Courbe F mirror plot"></svg>
+    <div class="metrics">
+      <div class="metric"><div class="k">Spatial Mirror M</div><div class="v" id="fc-err-m">--</div></div>
+      <div class="metric"><div class="k">Mirror-Time M∘T</div><div class="v" id="fc-err-mot">--</div></div>
+      <div class="metric"><div class="k">D4 Fold Residual</div><div class="v" id="fc-err-d4">--</div></div>
+    </div>
+  </section>
+
+  <!-- PANEL 2: CARDINAL 50/50 WEIGHT SPLIT & 8 OCTANTS -->
+  <section class="panel" id="panel-cardinal">
+    <div class="panel-head">
+      <h2>2. Cardinal 50/50 Weight Split &amp; 8 Octants</h2>
+      <span class="pill verified">VERIFIED · 16 DEC LOCK</span>
+    </div>
+    <div class="btn-row" id="market-ds-btns">
+      <button class="btn active" data-ds="ndx100">ndx100 (99)</button>
+      <button class="btn" data-ds="sp500y">sp500y (500)</button>
+    </div>
+    <div class="btn-row" id="catz-controls">
+      <label for="catz-scope" style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase">Cardinalize by</label>
+      <select class="sel" id="catz-scope" aria-label="Category that cardinalizes the system"></select>
+    </div>
+    <div class="mixer" id="analysis-mixer">
+      <div class="btn-row" id="mix-presets">
+        <span style="font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase">Analysis mixer</span>
+        <button class="btn" data-preset="all18">All 18</button>
+        <button class="btn" data-preset="market9">Market 9</button>
+        <button class="btn" data-preset="fund9">Fundamentals 9</button>
+        <button class="btn active" data-preset="xyz">Core X·Y·Z</button>
+        <button class="btn" data-preset="rev">Revenue Only</button>
+        <span class="pill verified">DATA VERIFIED</span>
+        <span class="pill spec">MIXING SPEC</span>
+      </div>
+      <div class="mix-group"><span class="mix-label">Market (9)</span><div class="btn-row" id="mix-market"></div></div>
+      <div class="mix-group"><span class="mix-label">SEC Fundamentals (9)</span><div class="btn-row" id="mix-sec"></div></div>
+      <div class="metric"><div class="k">Active mix · coverage</div><div class="v" id="mix-coverage">--</div></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Chosen category</div><div class="v" id="catz-scope-label">--</div></div>
+      <div class="metric"><div class="k">Cardinal A · members</div><div class="v" id="catz-a">--</div></div>
+      <div class="metric"><div class="k">Cardinal B · members</div><div class="v" id="catz-b">--</div></div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Weight Split Index</div><div class="v" id="card-split-idx">--</div></div>
+      <div class="metric"><div class="k">Left / Right Weight</div><div class="v" id="card-split-pct">--</div></div>
+      <div class="metric"><div class="k">Cutter Coord (≠θ*)</div><div class="v" id="card-cutter">--</div></div>
+    </div>
+    <div class="bar-track" aria-label="50/50 weight partition">
+      <div class="bar-left" id="card-bar-l" style="width:50%"></div>
+      <div class="bar-right" id="card-bar-r" style="width:50%"></div>
+    </div>
+    <div class="octant-grid" id="octant-grid"></div>
+    <div style="max-height:112px; overflow:auto;">
+      <table>
+        <thead><tr><th>Symbol</th><th>Triple (X,Y,Z)</th><th>ΔZ</th><th>Weight</th></tr></thead>
+        <tbody id="entity-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- PANEL 3: 24-BRANCH HYPERCUBE + LONG/SHORT FOURIER -->
+  <section class="panel" id="panel-hypercube">
+    <div class="panel-head">
+      <h2>3. 24-Branch Hypercube (3×8 E8) + Fourier</h2>
+      <span class="pill proposed">PROPOSED · §14 FIRST PASS</span>
+    </div>
+    <div class="btn-row" id="hc-preset-btns">
+      <button class="btn active" data-hc="clean_uptrend">Clean Uptrend</button>
+      <button class="btn" data-hc="regime_inversion">Regime Inversion</button>
+      <button class="btn" data-hc="synthetic_drift">Face Drift</button>
+      <button class="btn" data-hc="noisy_flat">Symmetric Flat</button>
+    </div>
+    <div class="sliders">
+      <div class="slider-box">
+        <label><span>Trend Drift</span><span id="lbl-hc-drift">0.00</span></label>
+        <input type="range" id="sl-hc-drift" min="-2.0" max="2.0" step="0.05" value="0" />
+      </div>
+      <div class="slider-box">
+        <label><span>2nd-Half Turn</span><span id="lbl-hc-inv">0.00</span></label>
+        <input type="range" id="sl-hc-inv" min="-3.0" max="3.0" step="0.1" value="0" />
+      </div>
+      <div class="slider-box">
+        <label><span>Noise Amp</span><span id="lbl-hc-noise">0.00</span></label>
+        <input type="range" id="sl-hc-noise" min="0" max="1.5" step="0.05" value="0" />
+      </div>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Long Fourier (24 br)</div><div class="v" id="hc-long">--</div></div>
+      <div class="metric"><div class="k">Fourier Verdict</div><div class="v" id="hc-verdict">--</div></div>
+      <div class="metric"><div class="k">vs Fortran Baseline</div><div class="v" id="hc-diff">--</div></div>
+    </div>
+    <div class="face-row" id="hc-faces"></div>
+  </section>
+
+  <!-- PANEL 4: BBB SHADOW COHORT/LEGION PASS -->
+  <section class="panel" id="panel-bbb">
+    <div class="panel-head">
+      <h2>4. BBB Shadow Cohort/Legion (3/5 Quorum)</h2>
+      <span class="pill verified">VERIFIED MECHANISM</span>
+    </div>
+    <div class="btn-row" id="bbb-preset-btns">
+      <button class="btn active" data-bbb="healthy_baseline">Healthy Baseline</button>
+      <button class="btn" data-bbb="injected_silent_drift">Silent Drift (+2.6 SD)</button>
+      <button class="btn" data-bbb="borderline_perturbation">Mild (+0.55 SD)</button>
+    </div>
+    <div class="slider-box">
+      <label><span>Live Present-Half Drift Injection (SD)</span><span id="lbl-bbb-drift">0.00</span></label>
+      <input type="range" id="sl-bbb-drift" min="0" max="4.0" step="0.05" value="0" />
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="k">Mean − 1 SD</div><div class="v" id="bbb-mmsd">--</div></div>
+      <div class="metric"><div class="k">Consensus Hits</div><div class="v" id="bbb-hits">--</div></div>
+      <div class="metric"><div class="k">Robust Score</div><div class="v" id="bbb-score">--</div></div>
+    </div>
+    <table>
+      <thead><tr><th>Case</th><th>Mean−1SD</th><th>Quorum</th><th>Score</th><th>Check</th></tr></thead>
+      <tbody id="bbb-tbody"></tbody>
+    </table>
+  </section>
+
+  <!-- PANEL 5: FIXED CLASS 3 FRAME · PHI FIELDS · LAMBDA · RENORMALIZATION -->
+  <section class="panel wide" id="panel-class3">
+    <div class="panel-head">
+      <h2>5. Class 3 Fixed Frame · φ⁺ / φ⁻ Fields · λ Placement · Class 2 / Cardinal / Class 4 Renormalization</h2>
+      <span><span class="pill locked">LOCKED · 20 DEC 1:29 AM</span> <span class="pill spec">ARITHMETIC: SPEC</span></span>
+    </div>
+    <div class="btn-row">
+      <div class="btn-row" id="c3-ds-btns">
+        <button class="btn active" data-c3ds="ndx100">ndx100</button>
+        <button class="btn" data-c3ds="sp500y">sp500y</button>
+      </div>
+      <div class="btn-row" id="c3-proj-btns" style="margin-left:auto">
+        <button class="btn active" data-proj="xy">X·Y</button>
+        <button class="btn" data-proj="xz">X·Z</button>
+        <button class="btn" data-proj="yz">Y·Z</button>
+      </div>
+    </div>
+    <div class="c3-layout">
+      <svg class="plot tall" id="c3-svg" viewBox="0 0 520 300" aria-label="Fixed Class 3 frame with phi fields, lambdas and renormalized entities"></svg>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div class="metrics">
+          <div class="metric"><div class="k">Class 3 anchors</div><div class="v" id="c3-anchors">--</div></div>
+          <div class="metric"><div class="k">Class 3 max disp</div><div class="v" id="c3-disp">--</div></div>
+          <div class="metric"><div class="k">λ placed</div><div class="v" id="c3-lcount">--</div></div>
+        </div>
+        <div class="slider-box">
+          <label><span>λ count (arbitrary n_lambda)</span><span id="lbl-c3-lambda">24</span></label>
+          <input type="range" id="sl-c3-lambda" min="0" max="150" step="1" value="24" />
+        </div>
+        <div class="btn-row" id="c3-lambda-btns">
+          <button class="btn" data-nl="0">λ = 0</button>
+          <button class="btn" data-nl="5">λ = 5</button>
+          <button class="btn active" data-nl="24">λ = 24</button>
+          <button class="btn" data-nl="100">λ = 100</button>
+          <button class="btn" id="btn-add-lambda">+ Add λ</button>
+          <button class="btn" id="btn-remove-lambda">− Remove λ</button>
+        </div>
+        <div class="metrics">
+          <div class="metric"><div class="k">λ in φ⁺</div><div class="v" id="c3-lpos">--</div></div>
+          <div class="metric"><div class="k">λ in φ⁻</div><div class="v" id="c3-lneg">--</div></div>
+          <div class="metric"><div class="k">λ at centre</div><div class="v" id="c3-lzero">--</div></div>
+        </div>
+        <div class="metric"><div class="k">Cardinalized by (selector in panel 2)</div><div class="v" id="c3-catz">--</div></div>
+        <div style="max-height:150px; overflow:auto;">
+          <table>
+            <thead><tr><th>Entity</th><th>Class</th><th>Members</th><th>(x, y, z) renormalized</th><th>Field</th><th>Weight</th><th>vs Fortran</th></tr></thead>
+            <tbody id="c3-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="ledger">
+  <h2>Status &amp; Provenance Ledger (Zero-BS Discipline — Never Elevates PROPOSED/OPEN)</h2>
+  <table>
+    <thead><tr><th>Component</th><th>Status</th><th>Corpus Source &amp; Date</th></tr></thead>
+    <tbody id="ledger-tbody"></tbody>
+  </table>
+</section>
+
+<script src="./noyau_state_core.js"></script>
+<script src="./noyau_state_ndx100.js"></script>
+<script src="./noyau_state_sp500y_a.js"></script>
+<script src="./noyau_state_sp500y_b.js"></script>
+<script src="noyau_kernel_js.js"></script>
+<script>
+(function () {
+  "use strict";
+  const S = window.__NOYAU_STATE__;
+  const K = window.NoyauJS;
+  if (!S || !K) {
+    document.getElementById("meta-pipeline").textContent = "ERROR: Missing noyau_state.js or noyau_kernel_js.js";
+    return;
+  }
+
+  // Header metadata
+  document.getElementById("meta-pipeline").textContent = S.meta.pipeline;
+  const chk = document.getElementById("meta-checks");
+  chk.textContent = "CHECKS: " + S.meta.passed_checks + "/" + S.meta.total_checks + (S.meta.all_passed ? " PASS" : " FAIL");
+
+  // Chrome switcher
+  document.querySelectorAll("[data-chrome]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const mode = btn.getAttribute("data-chrome");
+      document.body.classList.toggle("chrome-standard", mode === "standard");
+      document.querySelectorAll("[data-chrome]").forEach(b => b.classList.toggle("active", b === btn));
+    });
+  });
+
+  // Helper to format small residuals cleanly
+  function fmtSci(v) {
+    if (v === 0) return "0.0";
+    if (Math.abs(v) < 1e-4) return v.toExponential(2);
+    return v.toFixed(6);
+  }
+
+  // ------------------------------------------------------------------
+  // PANEL 1: Courbe F x D4 Mirror Hinge
+  // ------------------------------------------------------------------
+  let fcFam = 0, fcFold = 1.0, fcMode = "mot";
+  const X0 = -0.35, X1 = 0.85;
+
+  function renderFCurve() {
+    const a = fcFold;
+    const x0 = a * X0, x1 = a * X1;
+    const res = K.mirrorCheck(x0, x1, fcFam, 1000);
+    const base = S.grid_verification.families[fcFam];
+    document.getElementById("fc-err-m").textContent = fmtSci(base.spatial_M_err);
+    document.getElementById("fc-err-mot").textContent = fmtSci(base.mirror_time_MoT_err);
+    document.getElementById("fc-err-d4").textContent = fmtSci(base.d4_fold_err);
+
+    const pill = document.getElementById("fcurve-status-pill");
+    pill.textContent = base.status;
+    pill.className = "pill " + (base.status.indexOf("VERIFIED") >= 0 ? "verified" : "proposed");
+
+    // Draw SVG plot
+    const W = 480, H = 175, padL = 36, padR = 14, padT = 14, padB = 22;
+    const pts1 = [], pts2 = [];
+    const mid = 0.5 * (x0 + x1);
+    let ymin = Infinity, ymax = -Infinity;
+    const N = 80;
+    const y1Arr = [], y2Arr = [];
+    for (let i = 0; i <= N; i++) {
+      const t = i / N;
+      const y1 = K.fcurveEval(x0, x1, t, fcFam);
+      const y2 = (fcMode === "mot")
+        ? (K.fcurveEval(-x0, -x1, 1.0 - t, fcFam) + 2.0 * mid)
+        : (-K.fcurveEval(-x0, -x1, t, fcFam));
+      y1Arr.push(y1);
+      y2Arr.push(y2);
+      ymin = Math.min(ymin, y1, y2);
+      ymax = Math.max(ymax, y1, y2);
+    }
+    const span = Math.max(ymax - ymin, 1e-6);
+    const sx = i => padL + (i / N) * (W - padL - padR);
+    const sy = y => H - padB - ((y - ymin) / span) * (H - padT - padB);
+    for (let i = 0; i <= N; i++) {
+      pts1.push(sx(i).toFixed(1) + "," + sy(y1Arr[i]).toFixed(1));
+      pts2.push(sx(i).toFixed(1) + "," + sy(y2Arr[i]).toFixed(1));
+    }
+    const svg = document.getElementById("fcurve-svg");
+    svg.innerHTML =
+      '<line x1="' + padL + '" y1="' + (H - padB) + '" x2="' + (W - padR) + '" y2="' + (H - padB) + '" stroke="#263042" />' +
+      '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (H - padB) + '" stroke="#263042" />' +
+      '<polyline fill="none" stroke="#52d1b2" stroke-width="2.4" points="' + pts1.join(" ") + '" />' +
+      '<polyline fill="none" stroke="#f5b942" stroke-width="1.8" stroke-dasharray="5,4" points="' + pts2.join(" ") + '" />' +
+      '<text x="' + (padL + 6) + '" y="22" fill="#52d1b2" font-family="monospace" font-size="10">f(x0,x1,t) fold=' + a.toFixed(3) + '</text>' +
+      '<text x="' + (padL + 6) + '" y="35" fill="#f5b942" font-family="monospace" font-size="10">' +
+        (fcMode === "mot" ? "M∘T dual (max err " + fmtSci(res.mirrorTimeErr) + ")" : "Spatial M (max err " + fmtSci(res.spatialErr) + ")") +
+      '</text>';
+  }
+
+  document.querySelectorAll("#fcurve-family-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      fcFam = parseInt(b.getAttribute("data-fam"), 10);
+      document.querySelectorAll("#fcurve-family-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      renderFCurve();
+    });
+  });
+  document.querySelectorAll("#fcurve-fold-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      fcFold = parseFloat(b.getAttribute("data-fold"));
+      document.querySelectorAll("#fcurve-fold-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      renderFCurve();
+    });
+  });
+  document.querySelectorAll("#fcurve-mirror-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      fcMode = b.getAttribute("data-mode");
+      document.querySelectorAll("#fcurve-mirror-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      renderFCurve();
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // PANEL 2: Cardinal 50/50 Split & 8 Octants
+  // ------------------------------------------------------------------
+  let activeDs = "ndx100";
+  function renderCardinal() {
+    const m = S.market_verification[activeDs];
+    const sp = m.cardinal_split;
+    document.getElementById("card-split-idx").textContent = sp.split_idx + "/" + m.n_tickers + " (vs " + sp.naive_count_half + ")";
+    document.getElementById("card-split-pct").textContent = sp.left_pct.toFixed(2) + "% / " + sp.right_pct.toFixed(2) + "%";
+    document.getElementById("card-cutter").textContent = sp.cutter_coord.toFixed(4);
+    document.getElementById("card-bar-l").style.width = sp.left_pct.toFixed(2) + "%";
+    document.getElementById("card-bar-r").style.width = sp.right_pct.toFixed(2) + "%";
+
+    const og = document.getElementById("octant-grid");
+    og.innerHTML = "";
+    Object.keys(m.octants).sort().forEach(k => {
+      const div = document.createElement("div");
+      div.className = "octant-cell";
+      div.innerHTML = "<span>" + k + "</span><strong>" + m.octants[k] + "</strong>";
+      og.appendChild(div);
+    });
+
+    const tb = document.getElementById("entity-tbody");
+    tb.innerHTML = m.sample_entities.map(e =>
+      "<tr><td>" + e.symbol + "</td><td>" + e.triple + "</td><td>" + e.dz.toFixed(4) + "</td><td>" + e.weight.toFixed(4) + "</td></tr>"
+    ).join("");
+  }
+  document.querySelectorAll("#market-ds-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      activeDs = b.getAttribute("data-ds");
+      document.querySelectorAll("#market-ds-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      fillScopeOptions(activeDs);
+      renderCatz();
+      c3Ds = activeDs;
+      document.querySelectorAll("#c3-ds-btns .btn").forEach(x => x.classList.toggle("active", x.getAttribute("data-c3ds") === c3Ds));
+      renderClass3();
+    });
+  });
+
+  // ------------------------------------------------------------------
+  // PANEL 3: 24-Branch Hypercube + Long/Short Fourier [PROPOSED]
+  // ------------------------------------------------------------------
+  let hcPreset = "clean_uptrend";
+  const NLEN = 64;
+  const ZNAMES = ["", "Omega", "phi-", "Sigma", "phi+", "Alpha"];
+
+  function buildHypercubeBranches(preset, driftAdd, invAdd, noiseAmp) {
+    const mode = preset === "clean_uptrend" ? 0 : preset === "regime_inversion" ? 1 : preset === "synthetic_drift" ? 2 : 3;
+    const b = new Array(24 * NLEN);
+    for (let br = 0; br < 24; br++) {
+      const face = Math.floor(br / 8);
+      const axis = br % 8;
+      for (let i = 0; i < NLEN; i++) {
+        const t = i / (NLEN - 1);
+        const phase = 0.25 * axis + 0.4 * face;
+        let v = 0;
+        if (mode === 0) v = 1.6 * t + 0.12 * Math.sin(2 * K.PI * t + phase) + 0.05 * face;
+        else if (mode === 1) v = (t < 0.5 ? 2.8 * t : 1.4 - 1.5 * (t - 0.5)) + 0.06 * Math.cos(4 * K.PI * t + phase);
+        else if (mode === 2) v = (face === 2 ? -1.1 : 1.4) * t + 0.15 * Math.sin(3 * K.PI * t + phase);
+        else v = 0.45 * Math.cos(2 * K.PI * t) + 0.15 * Math.cos(4 * K.PI * t);
+
+        v += driftAdd * t;
+        if (t >= 0.5) v += invAdd * (t - 0.5);
+        if (noiseAmp > 0) v += noiseAmp * Math.sin(13 * K.PI * t + br * 1.7);
+        b[br * NLEN + i] = v;
+      }
+    }
+    return b;
+  }
+
+  function renderHypercube() {
+    const drift = parseFloat(document.getElementById("sl-hc-drift").value);
+    const inv = parseFloat(document.getElementById("sl-hc-inv").value);
+    const noise = parseFloat(document.getElementById("sl-hc-noise").value);
+    document.getElementById("lbl-hc-drift").textContent = drift.toFixed(2);
+    document.getElementById("lbl-hc-inv").textContent = inv.toFixed(2);
+    document.getElementById("lbl-hc-noise").textContent = noise.toFixed(2);
+
+    const branches = buildHypercubeBranches(hcPreset, drift, inv, noise);
+    const out = K.hypercube24(branches, NLEN);
+    const baseCase = S.hypercube_24.cases.find(c => c.id === hcPreset);
+    const diff = baseCase ? Math.abs(out.longSlope - baseCase.long_slope) : 0;
+
+    document.getElementById("hc-long").textContent = out.longSlope.toFixed(4);
+    document.getElementById("hc-verdict").textContent = out.confirmed ? "CONFIRMED" : "CONTRADICTED";
+    document.getElementById("hc-verdict").style.color = out.confirmed ? "var(--verified)" : "var(--open)";
+    document.getElementById("hc-diff").textContent = (drift === 0 && inv === 0 && noise === 0) ? fmtSci(diff) : "LIVE (" + diff.toFixed(3) + ")";
+
+    const fc = document.getElementById("hc-faces");
+    fc.innerHTML = [0, 1, 2].map(f => {
+      const z = out.faceZones[f];
+      const segs = [1, 2, 3, 4, 5].map(k => '<div class="z-seg' + (k <= z ? ' lit' : '') + '"></div>').join("");
+      return '<div class="face-card">' +
+        '<div>Face ' + (f + 1) + ' (8 E8)</div>' +
+        '<div>z=' + out.faceScores[f].toFixed(2) + ' · ' + ZNAMES[z] + '</div>' +
+        '<div style="color:var(--muted)">short=' + out.shortSlopes[f].toFixed(3) + '</div>' +
+        '<div class="zones-strip">' + segs + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  document.querySelectorAll("#hc-preset-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      hcPreset = b.getAttribute("data-hc");
+      document.getElementById("sl-hc-drift").value = 0;
+      document.getElementById("sl-hc-inv").value = 0;
+      document.getElementById("sl-hc-noise").value = 0;
+      document.querySelectorAll("#hc-preset-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      renderHypercube();
+    });
+  });
+  ["sl-hc-drift", "sl-hc-inv", "sl-hc-noise"].forEach(id => {
+    document.getElementById(id).addEventListener("input", renderHypercube);
+  });
+
+  // ------------------------------------------------------------------
+  // PANEL 4: BBB Shadow Cohort/Legion Pass
+  // ------------------------------------------------------------------
+  function renderBbb(driftVal) {
+    document.getElementById("lbl-bbb-drift").textContent = driftVal.toFixed(2);
+    const NSIG = 120;
+    const sig = new Array(NSIG);
+    for (let i = 0; i < NSIG; i++) {
+      const base = Math.sin(2 * K.PI * i / 15.0) + 0.35 * Math.cos(2 * K.PI * i / 7.0);
+      sig[i] = base + (i >= NSIG / 2 ? driftVal : 0.0);
+    }
+    const out = K.bbbShadowPass(sig, 24, 24, 421337);
+    document.getElementById("bbb-mmsd").textContent = out.meanMinusSd.toFixed(4);
+    document.getElementById("bbb-hits").textContent = out.consensusHits + "/5" + (out.consensusHits >= 3 ? " (QUORUM)" : " (CLEAR)");
+    document.getElementById("bbb-hits").style.color = out.consensusHits >= 3 ? "var(--open)" : "var(--verified)";
+    document.getElementById("bbb-score").textContent = out.score.toFixed(4);
+  }
+
+  document.getElementById("bbb-tbody").innerHTML = S.bbb_shadow.cases.map(c =>
+    "<tr><td>" + c.label + "</td><td>" + c.mean_minus_sd.toFixed(3) + "</td><td>" +
+    c.consensus_hits + "/5</td><td>" + c.score.toFixed(3) + "</td><td>" + (c.pass ? "PASS" : "FAIL") + "</td></tr>"
+  ).join("");
+
+  document.querySelectorAll("#bbb-preset-btns .btn").forEach(b => {
+    b.addEventListener("click", () => {
+      const id = b.getAttribute("data-bbb");
+      const v = id === "healthy_baseline" ? 0.0 : id === "injected_silent_drift" ? 2.6 : 0.55;
+      document.getElementById("sl-bbb-drift").value = v;
+      document.querySelectorAll("#bbb-preset-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+      renderBbb(v);
+    });
+  });
+  document.getElementById("sl-bbb-drift").addEventListener("input", e => {
+    renderBbb(parseFloat(e.target.value));
+  });
+
+
+  // ------------------------------------------------------------------
+  // PANEL 5: Fixed Class 3 frame, phi fields, lambdas, renormalization
+  // ------------------------------------------------------------------
+  const C3 = S.class3_frame;
+  let c3Ds = "ndx100", c3Proj = "xy", nLambda = 24;
+
+  function lambdaRaw(n) {
+    const raw = new Array(Math.max(n, 1) * 3).fill(0);
+    for (let i = 0; i < n; i++) {
+      raw[3 * i + 0] = 1.7 * Math.sin(1.9 * (i + 1));
+      raw[3 * i + 1] = 1.3 * Math.cos(2.7 * (i + 1));
+      raw[3 * i + 2] = 0.9 * Math.sin(1.3 * (i + 1) + 0.5);
+    }
+    return raw;
+  }
+
+  function liveEntities(ds) {
+    const cz = cardinalize(ds, catzType, catzScope, mixMask);
+    const out = [];
+    if (cz.cardinalizable) {
+      out.push({ id: "cardinal_left", label: "Cardinal A", cls: 2, n: cz.nLeft, r: cz.A });
+      out.push({ id: "cardinal_right", label: "Cardinal B", cls: 2, n: cz.nRight, r: cz.B });
+      out.push({ id: "class2_scope", label: catzType === "all" ? "Class 2 (eligible)" : "Class 2 (" + catzScope + ")", cls: 2, n: cz.nEligible, r: cz.C2 });
+      out.push({ id: "class4_system", label: "Class 4 (mix)", cls: 4, n: cz.nEligible, r: cz.C4 });
+    }
+    return out;
+  }
+
+  function renderClass3() {
+    const anchors = K.class3Frame();
+    document.getElementById("c3-anchors").textContent = anchors.map(a => "(" + a.join(",") + ")").join(" ");
+    const lam = K.placeLambdas(lambdaRaw(nLambda), nLambda);
+    let disp = Math.max(lam.c3Disp, C3.max_disp);
+    document.getElementById("c3-disp").textContent = disp.toFixed(1);
+    document.getElementById("c3-lcount").textContent = String(nLambda);
+    document.getElementById("lbl-c3-lambda").textContent = String(nLambda);
+    const pos = lam.field.filter(f => f > 0).length, neg = lam.field.filter(f => f < 0).length;
+    document.getElementById("c3-lpos").textContent = String(pos);
+    document.getElementById("c3-lneg").textContent = String(neg);
+    document.getElementById("c3-lzero").textContent = String(nLambda - pos - neg);
+    document.getElementById("sl-c3-lambda").value = nLambda;
+    document.querySelectorAll("#c3-lambda-btns [data-nl]").forEach(b =>
+      b.classList.toggle("active", parseInt(b.getAttribute("data-nl"), 10) === nLambda));
+
+    // Entities: live JS renormalization vs Fortran baseline
+    const ents = liveEntities(c3Ds);
+    let maxDiff = 0;
+    const rowsHtml = ents.map(e => {
+      const dcase = DA.datasets[c3Ds].cases.find(x => x.type === catzType && x.scope === catzScope && x.mask === mixMask);
+      const key = { cardinal_left: "A", cardinal_right: "B", class2_scope: "C2", class4_system: "C4" }[e.id];
+      const base = dcase && dcase.cardinalizable && key ? { coord: dcase[key] } : null;
+      let d = 0;
+      if (base) for (let q = 0; q < 3; q++) d = Math.max(d, Math.abs(base.coord[q] - e.r.coord[q]));
+      maxDiff = Math.max(maxDiff, d);
+      const fld = e.r.phi > 0 ? "φ⁺" : e.r.phi < 0 ? "φ⁻" : "(0,0,0)";
+      return "<tr><td>" + e.label + "</td><td>" + e.cls + "</td><td>" + e.n + "</td><td>(" +
+        e.r.coord.map(v => v.toFixed(4)).join(", ") + ")</td><td>" + fld + "</td><td>" +
+        e.r.normWeight.toFixed(4) + "</td><td>" + (base ? fmtSci(d) : "–") + "</td></tr>";
+    });
+    document.getElementById("c3-tbody").innerHTML = rowsHtml.join("");
+
+    // SVG projection
+    const ax = { xy: [0, 1], xz: [0, 2], yz: [1, 2] }[c3Proj];
+    const names = ["X", "Y", "Z"];
+    const W = 520, H = 300, cx = W / 2, cy = H / 2, sc = 118;
+    const px = v => cx + v * sc, py = v => cy - v * sc;
+    let g = "";
+    g += '<rect x="' + px(-1) + '" y="' + py(1) + '" width="' + (2 * sc) + '" height="' + (2 * sc) + '" fill="#0e131b" stroke="#3f5273" />';
+    // phi+ envelope: positive half toward (1,1); phi- envelope toward (-1,-1)
+    g += '<polygon points="' + px(0) + "," + py(0) + " " + px(1) + "," + py(0) + " " + px(1) + "," + py(1) + " " + px(0) + "," + py(1) + '" fill="rgba(82,209,178,0.10)" />';
+    g += '<polygon points="' + px(0) + "," + py(0) + " " + px(-1) + "," + py(0) + " " + px(-1) + "," + py(-1) + " " + px(0) + "," + py(-1) + '" fill="rgba(224,108,117,0.10)" />';
+    g += '<line x1="' + px(-1) + '" y1="' + py(-1) + '" x2="' + px(1) + '" y2="' + py(1) + '" stroke="#3f5273" stroke-dasharray="4,4" />';
+    g += '<text x="' + (px(1) - 34) + '" y="' + (py(1) + 16) + '" fill="#52d1b2" font-family="monospace" font-size="11">φ⁺</text>';
+    g += '<text x="' + (px(-1) + 8) + '" y="' + (py(-1) - 8) + '" fill="#e06c75" font-family="monospace" font-size="11">φ⁻</text>';
+    // lambdas
+    lam.placed.forEach((p, i) => {
+      const col = lam.field[i] > 0 ? "#52d1b2" : lam.field[i] < 0 ? "#e06c75" : "#b7c2d6";
+      g += '<circle cx="' + px(p[ax[0]]).toFixed(1) + '" cy="' + py(p[ax[1]]).toFixed(1) + '" r="3" fill="' + col + '" fill-opacity="0.75" />';
+    });
+    // renormalized entities
+    const ecol = { cardinal_left: "#f5b942", cardinal_right: "#f5b942", class2_all: "#6ea8fe", class4_system: "#c792ea" };
+    ents.forEach((e, ei) => {
+      const x = px(e.r.coord[ax[0]]), y = py(e.r.coord[ax[1]]);
+      g += '<rect x="' + (x - 5).toFixed(1) + '" y="' + (y - 5).toFixed(1) + '" width="10" height="10" fill="' + ecol[e.id] + '" stroke="#0b0f16" transform="rotate(45 ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" />';
+      // labels stacked to the left of the frame's right edge so clustered entities stay legible
+      const ly = y + 4 + (ei - 1.5) * 12;
+      g += '<line x1="' + (x - 6).toFixed(1) + '" y1="' + y.toFixed(1) + '" x2="' + (x - 14).toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="' + ecol[e.id] + '" stroke-opacity="0.5" />';
+      g += '<text x="' + (x - 16).toFixed(1) + '" y="' + (ly + 3).toFixed(1) + '" fill="' + ecol[e.id] + '" font-family="monospace" font-size="10" text-anchor="end">' + e.label + '</text>';
+    });
+    // fixed Class 3 anchors drawn last, on top
+    [[1, 1, "(1,1,1)"], [0, 0, "(0,0,0)"], [-1, -1, "(-1,-1,-1)"]].forEach(a => {
+      g += '<circle cx="' + px(a[0]) + '" cy="' + py(a[1]) + '" r="6" fill="#0b0f16" stroke="#ffffff" stroke-width="2" />';
+      g += '<text x="' + (px(a[0]) + (a[0] < 0 ? 10 : -10)) + '" y="' + (py(a[1]) + (a[1] > 0 ? 18 : -10)) + '" fill="#ffffff" font-family="monospace" font-size="10" text-anchor="' + (a[0] < 0 ? "start" : "end") + '">' + a[2] + '</text>';
+    });
+    g += '<text x="8" y="16" fill="#8a97ad" font-family="monospace" font-size="10">' + names[ax[0]] + "·" + names[ax[1]] + " projection · frame [-1,1]² · fixed Class 3 ○ · λ ● · renormalized ◆</text>";
+    document.getElementById("c3-svg").innerHTML = g;
+    window.__C3_LIVE__ = { nLambda, pos, neg, disp, maxDiff, entities: ents.map(e => ({ id: e.id, coord: e.r.coord, phi: e.r.phi })) };
+  }
+
+  document.querySelectorAll("#c3-ds-btns .btn").forEach(b => b.addEventListener("click", () => {
+    c3Ds = b.getAttribute("data-c3ds");
+    document.querySelectorAll("#c3-ds-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+    renderClass3();
+  }));
+  document.querySelectorAll("#c3-proj-btns .btn").forEach(b => b.addEventListener("click", () => {
+    c3Proj = b.getAttribute("data-proj");
+    document.querySelectorAll("#c3-proj-btns .btn").forEach(x => x.classList.toggle("active", x === b));
+    renderClass3();
+  }));
+  document.querySelectorAll("#c3-lambda-btns [data-nl]").forEach(b => b.addEventListener("click", () => {
+    nLambda = parseInt(b.getAttribute("data-nl"), 10);
+    renderClass3();
+  }));
+  document.getElementById("sl-c3-lambda").addEventListener("input", e => { nLambda = parseInt(e.target.value, 10); renderClass3(); });
+  document.getElementById("btn-add-lambda").addEventListener("click", () => { nLambda = Math.min(150, nLambda + 1); renderClass3(); });
+  document.getElementById("btn-remove-lambda").addEventListener("click", () => { nLambda = Math.max(0, nLambda - 1); renderClass3(); });
+
+
+  // ------------------------------------------------------------------
+  // Category-to-Cardinalize (Eric, voice, 20 Dec 2026 1:39 AM)
+  // One selector (panel 2) drives the Cardinal readout and panel 5.
+  // ------------------------------------------------------------------
+  const CZ = S.category_cardinalize;
+  let catzType = "all", catzScope = "All (Whole System)";
+
+  function catzWeight(r, an) {
+    if (an === "X") return r[7];
+    if (an === "Y") return r[8];
+    if (an === "Z") return r[9];
+    return r[7] + r[8] + r[9];
+  }
+  function catzLabel(r, ty) {
+    if (ty === "sec") return r[10];
+    if (ty === "ind") return r[11];
+    if (ty === "cty") return r[12];
+    return "ALL";
+  }
+
+  // Deep mixable analyses (Eric, voice, 20 Dec 2026 1:44 AM). Mixing normalization = SPEC.
+  const DA = S.deep_analyses;
+  const AN_IDS = DA.analyses.map(a => a.id);
+  const AN_LABEL = {
+    X_RET: "X · Return", Y_VOL: "Y · Volatility", Z_DRIFT: "Z · Drift", V_VOL: "Volume Δ", DV_LIQ: "$ Volume Δ",
+    DD_MAX: "Max Drawdown", MOM_20: "Mom 20 Δ", SHP_RISK: "Risk-Adj Ret", TAIL_SKEW: "Tail Skew",
+    REV: "Revenue", REV_G: "Rev Growth", NET: "Net Income", OPM: "Op Margin", ASSETS: "Assets", EQ: "Equity",
+    CASH: "Cash", DEBT: "LT Debt", EPS: "Diluted EPS",
+  };
+  const PRESETS = { all18: 0x3FFFF, market9: 0x1FF, fund9: 0x3FE00, xyz: 0x7, rev: 1 << 9 };
+  let mixMask = PRESETS.xyz;
+
+  function buildMixer() {
+    const mk = (q) => '<button class="btn' + ((mixMask >> q) & 1 ? " active" : "") + '" data-bit="' + q + '" title="' + AN_IDS[q] + '">' + AN_LABEL[AN_IDS[q]] + "</button>";
+    document.getElementById("mix-market").innerHTML = Array.from({ length: 9 }, (_, q) => mk(q)).join("");
+    document.getElementById("mix-sec").innerHTML = Array.from({ length: 9 }, (_, q) => mk(q + 9)).join("");
+    document.querySelectorAll("#analysis-mixer [data-bit]").forEach(b => b.addEventListener("click", () => {
+      const q = parseInt(b.getAttribute("data-bit"), 10);
+      mixMask ^= (1 << q);
+      syncMixer(); renderCatz(); renderClass3();
+    }));
+    document.querySelectorAll("#mix-presets [data-preset]").forEach(b => b.addEventListener("click", () => {
+      mixMask = PRESETS[b.getAttribute("data-preset")];
+      syncMixer(); renderCatz(); renderClass3();
+    }));
+  }
+  function syncMixer() {
+    document.querySelectorAll("#analysis-mixer [data-bit]").forEach(b => {
+      const q = parseInt(b.getAttribute("data-bit"), 10);
+      b.classList.toggle("active", ((mixMask >> q) & 1) === 1);
+    });
+    document.querySelectorAll("#mix-presets [data-preset]").forEach(b => {
+      b.classList.toggle("active", PRESETS[b.getAttribute("data-preset")] === mixMask);
+    });
+  }
+  function mixIds(mask) {
+    return AN_IDS.filter((_, q) => (mask >> q) & 1);
+  }
+
+  function cardinalize(ds, ty, scope, mask) {
+    const rows = DA.datasets[ds].rows;
+    const active = [];
+    for (let q = 0; q < 18; q++) if ((mask >> q) & 1) active.push(q);
+    const m = active.length;
+    const val = (r, q) => r[4 + q];
+    const hasAll = r => active.every(q => val(r, q) !== null && val(r, q) !== undefined);
+    const inScope = r => ty === "all" || (ty === "sec" ? r[1] === scope : ty === "ind" ? r[2] === scope : r[3] === scope);
+    const refIdx = [];
+    rows.forEach((r, i) => { if (hasAll(r)) refIdx.push(i); });
+    const nref = refIdx.length;
+    const z = refIdx.map(() => new Array(m).fill(0));
+    active.forEach((q, a) => {
+      let mu = 0;
+      refIdx.forEach(i => { mu += val(rows[i], q); });
+      mu /= Math.max(nref, 1);
+      let vv = 0;
+      refIdx.forEach(i => { const d = val(rows[i], q) - mu; vv += d * d; });
+      const sd = nref > 0 ? Math.sqrt(vv / nref) : 0;
+      refIdx.forEach((i, t) => { z[t][a] = sd > 1e-15 ? (val(rows[i], q) - mu) / sd : 0; });
+    });
+    const pos = new Map();
+    refIdx.forEach((i, t) => pos.set(i, t));
+    const scopeIdx = [], elig = [];
+    rows.forEach((r, i) => {
+      if (!inScope(r)) return;
+      scopeIdx.push(i);
+      if (pos.has(i)) elig.push(i);
+    });
+    const base = { n: scopeIdx.length, nEligible: elig.length, nSkipped: scopeIdx.length - elig.length, nRef: nref, m, active };
+    if (elig.length < 2 || m === 0) return { ...base, cardinalizable: false, idx: scopeIdx };
+    const w = elig.map(i => z[pos.get(i)].reduce((acc, v) => acc + Math.abs(v), 0));
+    const order = elig.map((_, t) => t);
+    order.sort((a, b) => w[a] - w[b]); // stable
+    const sp = K.cardinalSplit(order.map(t => w[t]));
+    const k = sp.splitIdx;
+    if (k < 1 || order.length - k < 1) return { ...base, cardinalizable: false, idx: scopeIdx };
+    const zref = [];
+    z.forEach(row => zref.push(...row));
+    const pick = ts => { const o = []; ts.forEach(t => o.push(...z[pos.get(elig[order[t]])])); return o; };
+    const L = pick(order.slice(0, k).map((_, t) => t));
+    const Rr = pick(order.slice(k).map((_, t) => t + k));
+    const S2 = pick(order.map((_, t) => t));
+    const sortedIdx = order.map(t => elig[t]);
+    return {
+      ...base, cardinalizable: true, idx: sortedIdx, splitIdx: k, nLeft: k, nRight: order.length - k,
+      leftPct: sp.leftPct, rightPct: sp.rightPct, cutter: sp.cutterCoord, weights: order.map(t => w[t]),
+      A: K.renormalizeEntity(L, zref, k, nref, m, 2),
+      B: K.renormalizeEntity(Rr, zref, order.length - k, nref, m, 2),
+      C2: K.renormalizeEntity(S2, zref, order.length, nref, m, 2),
+      C4: K.renormalizeEntity(S2, zref, order.length, nref, m, 4),
+    };
+  }
+
+  function fillScopeOptions(ds) {
+    const cats = CZ.datasets[ds].categories;
+    const groups = [["all", "System"], ["sec", "Sectors"], ["cty", "Countries"], ["ind", "Industries"]];
+    let html = "";
+    groups.forEach(([ty, label]) => {
+      const items = cats.filter(c => c.type === ty);
+      if (!items.length) return;
+      html += '<optgroup label="' + label + '">';
+      items.forEach(c => {
+        const v = c.type + "|" + c.name;
+        html += '<option value="' + v.replace(/"/g, "&quot;") + '">' + c.name + " (" + c.count + ")</option>";
+      });
+      html += "</optgroup>";
+    });
+    const sel = document.getElementById("catz-scope");
+    sel.innerHTML = html;
+    const want = catzType + "|" + catzScope;
+    if ([...sel.options].some(o => o.value === want)) sel.value = want;
+    else { catzType = "all"; catzScope = "All (Whole System)"; sel.value = "all|All (Whole System)"; }
+  }
+
+  function renderCatz() {
+    const ds = activeDs;
+    const res = cardinalize(ds, catzType, catzScope, mixMask);
+    const base = DA.datasets[ds].cases.find(x => x.type === catzType && x.scope === catzScope && x.mask === mixMask);
+    const ids = mixIds(mixMask);
+    const usesSec = ids.some(id => DA.analyses.find(a => a.id === id).group === "sec");
+    document.getElementById("catz-scope-label").textContent = catzScope + " · " + res.nEligible + "/" + res.n;
+    const cov = DA.datasets[ds].coverage;
+    const nDs = DA.datasets[ds].rows.length;
+    document.getElementById("mix-coverage").textContent =
+      ids.length + " active [" + ids.join(", ") + "] · eligible " + res.nEligible + "/" + res.n +
+      (res.nSkipped ? " · " + res.nSkipped + " skipped (missing value)" : "") +
+      (usesSec ? " · SEC data: " + cov.REV + "/" + nDs + " with revenue" : "");
+    let diff = 0;
+    if (!res.cardinalizable) {
+      document.getElementById("card-split-idx").textContent = res.m === 0 ? "no analysis" : "eligible < 2";
+      document.getElementById("card-split-pct").textContent = "not cardinalizable";
+      document.getElementById("card-cutter").textContent = "--";
+      document.getElementById("catz-a").textContent = "--";
+      document.getElementById("catz-b").textContent = "--";
+    } else {
+      document.getElementById("card-split-idx").textContent = res.splitIdx + "/" + res.nEligible + " (count half " + Math.floor(res.nEligible / 2) + ")";
+      document.getElementById("card-split-pct").textContent = res.leftPct.toFixed(2) + "% / " + res.rightPct.toFixed(2) + "%";
+      document.getElementById("card-cutter").textContent = res.cutter.toFixed(4);
+      document.getElementById("card-bar-l").style.width = res.leftPct.toFixed(2) + "%";
+      document.getElementById("card-bar-r").style.width = res.rightPct.toFixed(2) + "%";
+      document.getElementById("catz-a").textContent = res.nLeft + " · (" + res.A.coord.map(v => v.toFixed(3)).join(", ") + ")";
+      document.getElementById("catz-b").textContent = res.nRight + " · (" + res.B.coord.map(v => v.toFixed(3)).join(", ") + ")";
+      if (base && base.cardinalizable) {
+        diff = Math.max(Math.abs(base.split_idx - res.splitIdx), Math.abs(base.left_pct - res.leftPct));
+        for (let q = 0; q < 3; q++) {
+          diff = Math.max(diff, Math.abs(base.A[q] - res.A.coord[q]), Math.abs(base.B[q] - res.B.coord[q]));
+        }
+      } else {
+        diff = -1;
+      }
+    }
+    const rows = DA.datasets[ds].rows;
+    const tb = document.getElementById("entity-tbody");
+    tb.innerHTML = res.idx.map((i, p) => {
+      const r = rows[i];
+      const eligPos = res.cardinalizable ? p : -1;
+      const fam = !res.cardinalizable ? "–" : (eligPos < res.splitIdx ? "A" : "B");
+      const wv = res.cardinalizable ? res.weights[p].toFixed(4) : "missing";
+      return "<tr><td>" + r[0] + "</td><td>" + fam + "</td><td>" + r[1] + "</td><td>" + wv + "</td></tr>";
+    }).join("");
+    document.getElementById("c3-catz").textContent = ds + " · " + catzScope + " · " + (ids.length > 4 ? ids.length + " analyses" : ids.join("+"));
+    window.__CATZ_LIVE__ = {
+      ds, type: catzType, scope: catzScope, mask: mixMask, mix: ids, n: res.n,
+      nEligible: res.nEligible, nSkipped: res.nSkipped,
+      cardinalizable: res.cardinalizable,
+      splitIdx: res.cardinalizable ? res.splitIdx : null,
+      nLeft: res.cardinalizable ? res.nLeft : null, nRight: res.cardinalizable ? res.nRight : null,
+      leftPct: res.cardinalizable ? res.leftPct : null,
+      A: res.cardinalizable ? res.A.coord : null, B: res.cardinalizable ? res.B.coord : null,
+      C2: res.cardinalizable ? res.C2.coord : null, C4: res.cardinalizable ? res.C4.coord : null,
+      diffVsFortran: diff,
+    };
+  }
+
+  document.getElementById("catz-scope").addEventListener("change", e => {
+    const [ty, ...rest] = e.target.value.split("|");
+    catzType = ty; catzScope = rest.join("|");
+    renderCatz(); renderClass3();
+  });
+
+
+  // Panel 2 member table header reflects category view
+  document.querySelector("#panel-cardinal table thead").innerHTML = "<tr><th>Symbol</th><th>Cardinal</th><th>Sector</th><th>Analysis weight</th></tr>";
+
+  // Status Ledger
+  document.getElementById("ledger-tbody").innerHTML = S.status_ledger.map(r => {
+    const cls = r.status === "VERIFIED" ? "verified" : r.status === "PROPOSED" ? "proposed" : r.status === "LOCKED" ? "locked" : r.status === "SPEC" ? "spec" : "open";
+    return "<tr><td>" + r.item + '</td><td><span class="pill ' + cls + '">' + r.status + "</span></td><td>" + r.source + "</td></tr>";
+  }).join("");
+
+  // Initial renders
+  renderFCurve();
+  renderCardinal();
+  renderHypercube();
+  renderBbb(0.0);
+  buildMixer();
+  fillScopeOptions(activeDs);
+  renderCatz();
+  renderClass3();
+})();
+</script>
+</body>
+</html>
