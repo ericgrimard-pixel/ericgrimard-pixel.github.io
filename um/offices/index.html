@@ -733,7 +733,6 @@ let prev=performance.now();
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(0.05,(now-prev)/1000); prev=now; const s=now*0.001;
-  // Smooth framing shift so the 3D Office vessel centers cleanly beside any docked panel and relaxes to 0 in pure vessel mode
   const dxFrame = (stageTargetOffsetX - controls.target.x) * Math.min(1, dt * 5.5);
   if (Math.abs(dxFrame) > 0.0005) {
     controls.target.x += dxFrame;
@@ -1154,3 +1153,66 @@ document.getElementById('fp-dl-json')?.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(LAST_PACKET, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
+  a.download = LAST_PACKET.cycleId + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+try {
+  const [opRes, regRes] = await Promise.all([
+    fetch('data/operational-bbb-esmeralda.json'),
+    fetch('data/offices-registre.json')
+  ]);
+  OP_LIVE = await opRes.json();
+  REG_LIVE = await regRes.json();
+  renderSnapshotBadges();
+  updateHumidityBadge();
+  let LAST_3D_OBJ = null;
+  function inject3DObjectIntoIntake(meta, switchToIntake) {
+    if (!meta) return;
+    if (switchToIntake && typeof window.setOfficeMode === 'function') window.setOfficeMode('intake');
+    const doms = Array.isArray(meta.domains) && meta.domains.length ? meta.domains : ['lettres'];
+    document.querySelectorAll('#fp-domains input[type="checkbox"]').forEach(cb => {
+      cb.checked = doms.includes(cb.value);
+    });
+    updateHumidityBadge();
+    if (meta.pointingText) {
+      document.getElementById('fp-pointing').value = meta.pointingText;
+    }
+    eqCtrl.perturb({
+      alias: document.getElementById('fp-alias').value,
+      domains: getSelectedDomains(),
+      pointing: document.getElementById('fp-pointing').value,
+      askBridget: document.getElementById('fp-ask-bridget').checked
+    });
+  }
+  window.addEventListener('office:object-selected', ev => {
+    const meta = ev.detail;
+    if (!meta) return;
+    LAST_3D_OBJ = meta;
+    const bar = document.getElementById('fp-selected-obj-bar');
+    const txt = document.getElementById('fp-selected-obj-text');
+    if (bar && txt) {
+      txt.textContent = 'Objet 3D : ' + meta.label + ' [' + (meta.domains || []).join(', ') + ']';
+      bar.classList.add('on');
+    }
+    if (document.body.classList.contains('mode-intake') && Array.isArray(meta.domains) && meta.domains.length) {
+      document.querySelectorAll('#fp-domains input[type="checkbox"]').forEach(cb => {
+        cb.checked = meta.domains.includes(cb.value);
+      });
+      updateHumidityBadge();
+    }
+  });
+  window.addEventListener('office:inject-object', ev => {
+    inject3DObjectIntoIntake(ev.detail, true);
+  });
+  document.getElementById('fp-inject-obj-btn')?.addEventListener('click', () => {
+    if (LAST_3D_OBJ) inject3DObjectIntoIntake(LAST_3D_OBJ, false);
+  });
+  window.__OFFICE_CORE_READY = true;
+} catch (err) {
+  console.error('office-core init error', err);
+}
+</script>
+</body>
+</html>
