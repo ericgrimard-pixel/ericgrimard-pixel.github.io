@@ -56,9 +56,10 @@
   function ctxBox(){ const right=$('right'), pin=$('um-c2-pin'); if(!right) return null;
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
       b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
-    const sig=slots().map(x=>x[0]).join(','); if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; }
+    const sig=slots().map(x=>x[0]).join(','); let rebuilt=false; if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; rebuilt=true; }
     if(b.parentNode!==right) right.insertBefore(b,right.firstChild); /* v21.73: in the right column; its place at the head is held by CSS order (no tug of war with the scripts that reorder the column) */
     b.classList.toggle('um-v72-open',ctxOpen); const h=$('um-v72-ctxh'); if(h) h.setAttribute('aria-expanded',String(ctxOpen));
+    if(rebuilt && typeof door==='function') door();
     return b; }
   function paintCtx(){ const b=ctxBox(); if(!b) return;
     const by={}; cur.set.forEach(c=>{ const k=slotFor(c.ty); (by[k]=by[k]||[]).push(c); });
@@ -121,15 +122,15 @@
     c2.classList.toggle('um-v70-closed',shown===0); }
   /* les clics passent par le document : le Hub peut recopier la colonne (balisage sans écouteurs), le geste reste */
   window.addEventListener('click',e=>{
-    if(e.target.closest&&e.target.closest('#um-v72-ctxh')){ e.preventDefault(); e.stopPropagation(); ctxOpen=!ctxOpen; ctxBox(); return; }
+    if(e.target.closest&&e.target.closest('#um-v72-ctxh')){ e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); ctxOpen=!ctxOpen; ctxBox(); return; }
     if(e.target.closest&&e.target.closest('#um-v70-c2tg')){ e.preventDefault(); e.stopPropagation(); c2Open=!c2Open; quiet(); return; }
     const nm=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-c[data-c2]');
     if(nm){ e.preventDefault(); e.stopPropagation(); const i=+nm.dataset.c2;
       if(e.detail>=2){ if(window.__umAct) window.__umAct({clicks:2,kind:2,idx:i}); return; } /* deux clics : plonger, même appel que la liste et la scène */
       /* v21.84 RÈGLE ARCHIPOTENTE : un clic = le clic de la scène (allumer dans l'univers + sélection multiple) */
       if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:i,toggle:true}); door(); update(true); return; }
-    const sl=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-s.um-door');
-    if(sl){ e.preventDefault(); e.stopPropagation(); const k=sl.dataset.slot; if(openSlots.has(k)) openSlots.delete(k); else openSlots.add(k); door(); return; }
+    const sl=e.target.closest&&e.target.closest('#um-v70-ctx .um-v70-s[data-slot]:not([data-slot="ana"])');
+    if(sl){ const k=sl.dataset.slot; const sysv=safe(()=>$('sys').value,''); if(sysv!==doorSys) door(); const all=safe(()=>window.__umC2All(),[]); const hasAny=all.some(c=>c&&slotFor(c.ty)===k); if(!hasAny) return; e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation(); if(!ctxOpen){ ctxOpen=true; ctxBox(); } if(openSlots.has(k)) openSlots.delete(k); else openSlots.add(k); door(); return; }
     const ch=e.target.closest&&e.target.closest('#um-v70-c2row .um-v70-c[data-c2]'); if(!ch) return; const i=+ch.dataset.c2;
     /* un clic : la Classe 2 est prise (ou relâchée) dans la sélection du moteur — les prises s'empilent par intersection (v21.70) */
     if(window.__umAct) window.__umAct({clicks:1,kind:2,idx:i,toggle:true}); update(true); } /* v21.84 RÈGLE ARCHIPOTENTE : même clic que la scène */,{capture:true,signal:KEEP}); /* en capture, et hors du signal que le Hub coupe au changement d'étage (comme hub-roster.js) ; : avant tout arrêt de propagation de la colonne */

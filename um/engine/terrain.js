@@ -94,7 +94,7 @@
      Soccer et basket : positions préparées, aucune donnée de joueurs dans le Hub [INCOMPLET]. Schéma nominal, pas un suivi en match.
      Sens : propre but / panier / marbre à gauche. */
   var POS={
-    rink:{spots:{L:[100,21,'ailier gauche'],C:[100,42.5,'centre'],R:[100,64,'ailier droit'],D:[66,42.5,'défenseur'],G:[16,42.5,'gardien']},alias:{LW:'L',RW:'R',F:'C'}},
+    rink:{spots:{L:[100,21,'ailier gauche'],C:[100,42.5,'centre'],R:[100,64,'ailier droit'],D:[66,42.5,'défenseur'],G:[16,42.5,'gardien']},alias:{LW:'L',RW:'R',F:'C',CENTRE:'C','AILIER GAUCHE':'L','AILIER DROIT':'R','DÉFENSEUR':'D',DEFENSEUR:'D',GARDIEN:'G'}},
     gridiron:{spots:{QB:[86,42.5,'quart-arrière'],RB:[75,42.5,'demi offensif'],FB:[80.5,49,'arrière'],C:[96.5,42.5,'centre'],G:[96.5,35.5,'garde'],OT:[96.5,28.5,'bloqueur'],TE:[96.5,20,'ailier rapproché'],WR:[96.5,7,'receveur éloigné'],
       DT:[103.5,38.5,'plaqueur'],NT:[103.5,45,'plaqueur nez'],DE:[103.5,27,'ailier défensif'],LB:[114,42.5,'secondeur'],OLB:[114,26,'secondeur extérieur'],CB:[105,7,'demi de coin'],S:[132,42.5,'maraudeur'],DB:[124,20,'demi défensif'],
       K:[78,66,'botteur'],P:[66,62,'dégageur'],LS:[96.5,56,'centre-arrière']},
@@ -132,5 +132,6 @@
   install();
   /* fs : Finance et sports seulement (ordre d'Éric : art et santé parqués, zéro changement) */
   function fs(sysId){sysId=String(sysId||'');if(FLOOR[sysId]||sysId.indexOf('fb-')===0)return true;var r=root(sysId);return r==='world'||r==='sports'}
-  window.UM_TERRAIN={registry:T,of:of,render:render,css:css,keys:Object.keys(T),positions:POS,field:field,posLabel:label,fs:fs};
+  function isSport(k){return k==='rink'||!!SPORT[k];}
+  window.UM_TERRAIN={registry:T,of:of,render:render,css:css,keys:Object.keys(T),positions:POS,field:field,posLabel:label,fs:fs,isSport:isSport};
 })();

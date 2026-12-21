@@ -2924,13 +2924,16 @@ function cardHTML(ref,pinned){
     return cardRink(`<div class="t">${esc(C3SYM[z])} · ${esc(ZNL[z])}</div><div class="ck">${lamEmpty(z)?'Classe 3 · λ non armé':'Conteneur de Classe 3'}${C3ON[z]?'':' · non activé'} · ${HK?'saison':GC?'prise':'séance du'} ${esc(DATA.dates[d])}</div>`
       +cardList('c2','Classe 2',c2,pinned)+cardList('c1','Classe 1',c1,pinned),`<div class="cold">${body(tipHTML(ref))}</div>`);}
   const v=vals(ref,d);
-  if(cardTerrain(ref)!=='rink'){const vt=vtipHTML(ref,v,pinned);if(vt)return vt} /* v21.92: vertical zero-scroll hover window outside the hockey rink */
+  const _tk=cardTerrain(ref);
+  const _isSportTerr=!!(window.UM_TERRAIN&&UM_TERRAIN.isSport?UM_TERRAIN.isSport(_tk):(_tk==='rink'||_tk==='gridiron'||_tk==='diamond'||_tk==='pitch'||_tk==='court'||_tk==='rugby'||_tk==='oval'));
+  if(!_isSportTerr){const vt=vtipHTML(ref,v,pinned);if(vt)return vt} /* v21.94: sport terrains render field+position card; non-sport universes keep vertical zero-scroll hover window (Semantic-Relevance Gate) */
   if(ref.kind===1){const i=ref.idx,j=i*F+d,t=TK[i],zb=v?boxOf(v[0],v[1],v[2]):null,tz=TRAPZ[j];
     const cat='Classe 1 · '+(HK?'joueur':GC?'objet':'titre')+(zb!=null?' · '+ZNL[zb]:'')+(tz>=0?' · dans le piège '+C3SYM[tz]:'');
     return cardRink(`<div class="t">${esc(t.s)}</div>${cardArt(t,pinned)}<div class="ck">${esc(cat)}</div><div class="cold">${HK||!FSC()?body(tipHTML(ref)):body(tipHTML(ref)).replace(/^<div class="k">Classe 1 · [\s\S]*?<\/div>/,"")}</div>`,cardAttrs(v),cardField(ref,t));} /* v21.72: the basic information (former tip lines) sits on the left half, under the Class 2 line (outside hockey; the repeated « Classe 1 » line is dropped in Finance and sports); the ten lines alone on the right; the sport field frame carries the position (Claude patch 13ZamAIW) */
   const c=CARDS[ref.idx],zb=v?boxOf(v[0],v[1],v[2]):null;
   const cat='Classe 2 · '+CTYPE[c.ty].label.toLowerCase()+(zb!=null?' · '+ZNL[zb]:'');
-  return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`,cardAttrs(v)); /* v21.72: basic information left, the ten lines right */
+  const _c2fld=(_isSportTerr&&c.ty==='pos'&&window.UM_TERRAIN)?window.UM_TERRAIN.field(_tk,c.name):'';
+  return cardRink(`<div class="t">${esc(c.name)}</div><div class="ck">${esc(cat)}</div>`+cardList('m','Membres',c.members.map(i=>({name:TK[i].s})),pinned)+`<div class="cold">${body(tipHTML(ref))}</div>`,cardAttrs(v),_c2fld); /* v21.94: sport Class 2 pos lights its spot on the field */
 }
 const V84=new THREE.Vector3();
 function umV84Pts(r){ /* v21.84: screen positions (relative to the card's area r) of the Class 1 and 2 objects drawn now */
@@ -3453,6 +3456,51 @@ function zoneListHTML(z){
     ${rows.length>20?'<input id="zone-q" type="search" placeholder="Filtrer" aria-label="Filtrer le contenu" style="width:100%;margin:4px 0">':''}
     <div class="members" id="zone-members">${rows.map(r=>`<button type="button" data-zmem="${r.i}">${esc(r.name)} <em>Classe 1</em> <em>${r.ax.map(x=>x.toFixed(2)).join(' ')}</em></button>`).join('')}</div>`;
 }
+/* v21.94: Universal structured diagnostics for all non-Hockey universes (Finance, NFL, MLB, Football, Art, Santé, Voyage) */
+function univDiag4(k,migr){
+  let n0=0,n1=0,nb=0,s0=0,s1=0;
+  const deltas=[];
+  for(let i=0;i<N1;i++){
+    const a=i*F+S.T0,b=i*F+S.T1,p0=!!PRES[a],p1=!!PRES[b];
+    if(p0){n0++;const x=V[a*10+k];if(Number.isFinite(x))s0+=x;}
+    if(p1){n1++;const y=V[b*10+k];if(Number.isFinite(y))s1+=y;}
+    if(p0&&p1){nb++;const x=V[a*10+k],y=V[b*10+k];if(Number.isFinite(x)&&Number.isFinite(y))deltas.push([i,y-x,x,y]);}
+  }
+  const cov=N1?((100*nb/N1).toFixed(1)):'0.0';
+  const m0=n0?(s0/n0):NaN,m1=n1?(s1/n1):NaN,dm=(Number.isFinite(m0)&&Number.isFinite(m1))?(m1-m0):NaN;
+  deltas.sort((u,v)=>v[1]-u[1]);
+  const up=deltas.slice(0,3),dn=deltas.slice(-3).reverse();
+  const chip=r=>'<button class="chip" type="button" data-sel="1:'+r[0]+'"><span>'+esc(TK[r[0]].s)+'</span><em>'+(r[1]>=0?'+':'')+r[1].toFixed(2)+'</em></button>';
+  return '<h2 style="margin-top:12px">Diagnostics T₀ → T₁ <span>'+esc(ATTR[k].name)+'</span></h2>'
+  +'<dl class="kv"><dt>Couverture T₀ ∩ T₁</dt><dd>'+nb+' / '+N1+' ('+cov+' %)</dd>'
+  +'<dt>Effectifs T₀ → T₁</dt><dd>'+n0+' → '+n1+' '+esc(UN)+'</dd>'
+  +'<dt>Classes 2 actives</dt><dd>'+CARDS.length+' ('+Object.keys(CTYPE).length+' familles)</dd>'
+  +'<dt>Migration de zone</dt><dd>'+migr+' / '+nb+' ('+(nb?(100*migr/nb).toFixed(1):'0.0')+' %)</dd>'
+  +'<dt>Moyenne '+esc(ATTR[k].name)+'</dt><dd>'+(Number.isFinite(m0)?m0.toFixed(3):'—')+' → '+(Number.isFinite(m1)?m1.toFixed(3):'—')+(Number.isFinite(dm)?' ('+(dm>=0?'+':'')+dm.toFixed(3)+')':'')+'</dd></dl>'
+  +(up.length?'<div class="chain" style="margin-top:4px">'+up.map(chip).join('')+dn.filter(x=>!up.includes(x)).map(chip).join('')+'</div>':'');
+}
+function univDiag2(ci,k){
+  const c=CARDS[ci]; if(!c) return '';
+  let n0=0,n1=0,nb=0;
+  const vals1=[];
+  for(const i of c.members){
+    const a=i*F+S.T0,b=i*F+S.T1,p0=!!PRES[a],p1=!!PRES[b];
+    if(p0)n0++; if(p1){n1++;const y=V[b*10+k];if(Number.isFinite(y))vals1.push([i,y]);}
+    if(p0&&p1)nb++;
+  }
+  vals1.sort((u,v)=>v[1]-u[1]);
+  const med=vals1.length?vals1[vals1.length>>1][1]:NaN;
+  const mn=vals1.length?vals1[vals1.length-1][1]:NaN,mx=vals1.length?vals1[0][1]:NaN;
+  const cov=c.members.length?((100*n1/c.members.length).toFixed(1)):'0.0';
+  const top=vals1.slice(0,3),bot=vals1.slice(-3).reverse();
+  const chip=r=>'<button class="chip" type="button" data-sel="1:'+r[0]+'"><span>'+esc(TK[r[0]].s)+'</span><em>'+r[1].toFixed(2)+'</em></button>';
+  return '<h2 style="margin-top:10px">Diagnostics · '+esc(CTYPE[c.ty]?CTYPE[c.ty].label:'Classe 2')+' <span>'+esc(ATTR[k].name)+'</span></h2>'
+  +'<dl class="kv"><dt>Membres présents (T₀ → T₁)</dt><dd>'+n0+' → '+n1+' / '+c.members.length+' ('+cov+' %)</dd>'
+  +'<dt>Communs T₀ ∩ T₁</dt><dd>'+nb+'</dd>'
+  +'<dt>Médiane T₁ ('+esc(ATTR[k].name)+')</dt><dd>'+(Number.isFinite(med)?med.toFixed(3):'—')+'</dd>'
+  +'<dt>Étendue [min · max]</dt><dd>'+(Number.isFinite(mn)?mn.toFixed(2)+' · '+mx.toFixed(2):'—')+'</dd></dl>'
+  +(top.length?'<div class="chain" style="margin-top:4px">'+top.map(chip).join('')+bot.filter(x=>!top.includes(x)).map(chip).join('')+'</div>':'');
+}
 function renderFiche(){
   const s=S.sel||{kind:4},d=curD(),k=S.open,id=eff(k);
   if(s.side){
@@ -3479,7 +3527,7 @@ function renderFiche(){
     <dl class="kv"><dt>Z0(T₀) · fil</dt><dd>${z0txt(Z0A)}</dd><dt>Z0(T₁) · fil</dt><dd>${z0txt(Z0B)}</dd></dl>
     <p class="note">singularité : au centre exact du système, un point sombre à liseré clair, où l'on plonge vers l'infini. Le fantôme de l'objet central est le fantôme court : 8 copies sur 35 % du déplacement, en ligne droite derrière T₁. Les marques T₀ et T₁ restent. L'objet central se tient dans son espace réservé, au centre creux de la chambre ; sa position dans l'espace n'est pas établie. Il porte Z-ZERO, sortie scalaire de la chaîne. Le fil Z0 (or pointillé, marqueur or à l'instant) est le repère des mouvements et l'ancre des vecteurs : trois choses distinctes. Pousser et tirer : dans Couches, « Z0 compte la Classe 2 », « Z0 compte la Classe 3 » et les niveaux de Classe 2 changent l'ensemble ; le corps de l'objet central, le fil, les positions, les fantômes et les lancers se recalculent aussitôt.</p>
     ${c4Block()}
-    ${S.ghost&&S.thr?thrBlock4():''}${HK?hkBlock4():''}
+    ${S.ghost&&S.thr?thrBlock4():''}${HK?hkBlock4():univDiag4(k,migr)}
     <h2 style="margin-top:12px">Bibliothèque de Classe 4 <span>${esc(SYS.silo)} · ${LIB.filter(x=>x.data&&x.silo===SYS.silo).length} / ${LIB.filter(x=>x.silo===SYS.silo).length}</span></h2>
     <div class="chain">${LIB.filter(x=>x.silo===SYS.silo).map(x=>`<button class="chip" type="button" data-sys="${x.id}" ${x.data?'':'disabled'}><span>${esc(x.name)}</span><em>${x.id===SYS.id?'affiché':x.data?'chargé · ouvrir':'en attente de YB1'}</em></button>`).join('')}</div>
     <h2 style="margin-top:12px">Migration T₀ → T₁ <span>${esc(ATTR[k].name)}</span></h2>
@@ -3552,7 +3600,7 @@ function renderFiche(){
     h=`<div class="cls">Classe 2 · cardinal · ${esc(CTYPE[c.ty].label.toLowerCase())}</div><h3>${esc(c.name)}</h3>
     <div class="meta">Membres dans le champ : ${CN[q0]} à T₀ → ${CN[q1]} à T₁ · poids ${HK?Math.round(CW[q0]).toLocaleString('fr-CA')+' → '+Math.round(CW[q1]).toLocaleString('fr-CA')+' matchs joués':GC?'égal (un '+UN.replace(/s$/,'')+' = un)':usd(CW[q0])+' → '+usd(CW[q1])+' échangés '+(TWO?'le jour même':'par séance (moyenne 20)')}</div>
     <p class="note">Super-instanciateur : collapse pondéré de tous les résultats spatiaux, physiques et angulaires de ses membres, à chaque prise. Il mène la danse. ${curveTxt(v0,v1)}</p>
-    <div class="chain"><button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>${HK?hkFiche2(s.idx):''}`;
+    <div class="chain"><button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>${HK?hkFiche2(s.idx):univDiag2(s.idx,k)}`;
     if(GC&&c.agg)h+=aggBlock(c); /* v21.38: the Class 2's own weighted values (the ratio, not the mean of its members) */
     if(S.ghost&&S.thr&&THR.nowR){const r=THR.nowR.filter(x=>c.mset.has(x.i)),sm=summarize(r);
       h+=`<h2 style="margin-top:10px">Lancers de ses membres <span>${S.thr} séances depuis le ${DATA.dates[THR.d]}</span></h2><p class="note">${sm?`${sm.n} titres mesurés · habileté médiane <b>${pct(sm.med)}</b> · ${pc0(sm.beat)} battent l'immobile.`:'Pas encore mesurables : la séance d + h n\'existe pas dans les données.'}</p>`}
@@ -3873,7 +3921,9 @@ window.__umRingAt=function(kind, idx){
     '#tip.um-card.um-vtip-on.pinned .um-vtip::-webkit-scrollbar{display:none}',
     /* right panel: diagnostic dock + stack strip */
     '#um-fiche-win{display:none!important}',
-    '#right>#um-diag-dock{position:sticky;top:0;z-index:6;order:-3000!important;flex:0 0 auto;border:1px solid #2c3448;border-radius:8px;background:#0a1019;padding:4px 8px 6px}',
+    '#right>#um-diag-dock{position:relative;z-index:2;order:-3000!important;flex:0 0 auto;border:1px solid #2c3448;border-radius:8px;background:#0a1019;padding:4px 8px 6px}',
+    '#um-diag-dock.um-diag-fold>.um-diag-b{display:none!important}',
+    '#um-diag-dock>.um-diag-h{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}',
     '#um-diag-dock>.um-diag-h{font:700 12px/1.4 system-ui,sans-serif;color:#ffe9a8;margin:0 0 2px}',
     '#um-diag-dock>.um-diag-b{max-height:30vh;overflow:auto;overscroll-behavior:contain}',
     '#um-diag-dock #fiche{display:block!important;border:0;margin:0;padding:0;background:transparent}',
@@ -3891,8 +3941,11 @@ window.__umRingAt=function(kind, idx){
   let dock=null, diagOff=false;
   function dockDiag(){
     const f=$('fiche'); if(!f) return;
-    if(!dock){ dock=document.createElement('section'); dock.id='um-diag-dock'; dock.setAttribute('aria-label','Fenêtre de diagnostic');
-      dock.innerHTML='<div class="um-diag-h">Diagnostic · Fiche</div><div class="um-diag-b"></div>'; }
+    if(!dock){ dock=document.createElement('section'); dock.id='um-diag-dock'; dock.classList.add('um-cr-keep'); dock.setAttribute('aria-label','Fenêtre de diagnostic');
+      dock.innerHTML='<div class="um-diag-h" role="button" tabindex="0" aria-expanded="true"><span>Diagnostic · Fiche</span><span class="um-diag-chv">▾</span></div><div class="um-diag-b"></div>';
+      const hd=dock.querySelector('.um-diag-h');
+      const tog=()=>{ const f=dock.classList.toggle('um-diag-fold'); hd.setAttribute('aria-expanded',String(!f)); const ch=hd.querySelector('.um-diag-chv'); if(ch)ch.textContent=f?'▸':'▾'; };
+      hd.addEventListener('click',tog); hd.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();tog();} }); }
     if(dock.parentNode!==R) R.insertBefore(dock,R.firstChild);
     const b=dock.querySelector('.um-diag-b'); if(f.parentNode!==b) b.appendChild(f);
     if(!dock.__mo){ dock.__mo=new MutationObserver(()=>{ const bb=dock.querySelector('.um-diag-b'); const ff=$('fiche'); if(ff&&bb&&ff.parentNode!==bb) bb.appendChild(ff); });
@@ -3908,7 +3961,7 @@ window.__umRingAt=function(kind, idx){
   let strip=null, stripSig='';
   function stackList(){ try{ return (window.__umPickList?window.__umPickList():[]).filter(p=>p.kind===1||p.kind===2); }catch(e){ return []; } }
   function drawStrip(){
-    if(!strip){ strip=document.createElement('section'); strip.id='um-stack-strip'; strip.setAttribute('aria-label','Empilés · ce que je regarde');
+    if(!strip){ strip=document.createElement('section'); strip.id='um-stack-strip'; strip.classList.add('um-cr-keep'); strip.setAttribute('aria-label','Empilés · ce que je regarde');
       strip.addEventListener('click',e=>{ const b=e.target.closest('button[data-k]'); if(!b) return; const [k,i]=b.dataset.k.split(':').map(Number);
         if(window.__umSetPick) window.__umSetPick({kind:k,idx:i},false); setTimeout(drawStrip,0); }); }
     if(strip.parentNode!==R) R.insertBefore(strip,R.firstChild);

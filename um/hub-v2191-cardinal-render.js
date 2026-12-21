@@ -922,7 +922,7 @@
       'html body #right.um-cardinal-dock>#um-cardinal-rolling{display:block!important}' +
       'html body #right.um-cardinal-dock>#um-cardinal-rolling{flex:1 1 auto!important;height:auto!important;max-height:none!important;min-height:240px}' +
       'html body #right.um-cardinal-dock>#um-cardinal-rolling[hidden]{display:none!important}' +
-      'html body #right.um-cardinal-dock>:not(#um-cardinal-rolling):not(.um-cr-keep){display:none!important}' +
+      'html body #right.um-cardinal-dock>:not(#um-cardinal-rolling):not(.um-cr-keep):not(#um-diag-dock):not(#um-stack-strip){display:none!important}' +
       'html body .app.noR #right.um-cardinal-dock{display:flex!important}' +
       'html body #right #um-cardinal-rolling .um-cr-back{padding:6px 11px;border-radius:7px;border:1px solid rgba(245,216,130,.85);background:rgba(232,200,114,.20);color:#fff0bf;font:700 12px/1.2 system-ui,sans-serif;cursor:pointer;white-space:nowrap}' +
       'html body #right #um-cardinal-rolling .um-cr-back:hover{background:rgba(232,200,114,.36)}' +
