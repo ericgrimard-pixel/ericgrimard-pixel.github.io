@@ -19,6 +19,9 @@
   const fb=LIB.find(function(s){return s.id==='football'&&s.data;}); /* v20.85 SPORT 02 */
   const nfl=LIB.find(function(s){return s.id==='nfl'&&s.data;}); /* v21.54 (Éric, voice, 8 Dec 2026, 23 h 50): American football, its own sport */
   const mlb=LIB.find(function(s){return s.id==='mlb'&&s.data;}); /* v21.55 (Éric, voice, 8 Dec 2026, 23 h 44: fill the empty environments): baseball, MLB */
+  const nba=LIB.find(function(s){return s.id==='nba'&&s.data;}); /* v21.95: Basketball (NBA) */
+  const rugby=LIB.find(function(s){return s.id==='rugby'&&s.data;}); /* v21.95: Rugby Union (Six Nations) */
+  const cricket=LIB.find(function(s){return s.id==='cricket'&&s.data;}); /* v21.95: Cricket (IPL) */
   const moma=LIB.find(function(s){return s.id==='moma'&&s.data;}); /* v21.60 (Éric, voice, 10 Dec 2026, 11 h 13): the Art floor exists; that is where the MoMA goes */
   const cma=LIB.find(function(s){return s.id==='cleveland'&&s.data;}); /* v21.61 (Éric, voice, 10 Dec 2026, 11 h 15): the Cleveland Museum of Art goes in Art too */
   const sp=[];
@@ -55,12 +58,36 @@
           c:[p0, p1], v:[(g0>0)?g0:1, (g1>0)?g1:1], floor:'mlb'
         });
   }
+  if(nba){
+    const rows=nba.data.t||[];
+    const p0=colMean(rows,0,0), p1=colMean(rows,1,0), g0=colMean(rows,0,9), g1=colMean(rows,1,9);
+    if(p0>0&&p1>0) sp.push({
+          s:nba.name, sec:'Sport', ind:'NBA', cty:'Sports', o:0,
+          c:[p0, p1], v:[(g0>0)?g0:1, (g1>0)?g1:1], floor:'nba'
+        });
+  }
+  if(rugby){
+    const rows=rugby.data.t||[];
+    const p0=colMean(rows,0,2), p1=colMean(rows,1,2), g0=colMean(rows,0,9), g1=colMean(rows,1,9);
+    if(p0>0&&p1>0) sp.push({
+          s:rugby.name, sec:'Sport', ind:'Rugby', cty:'Sports', o:0,
+          c:[p0, p1], v:[(g0>0)?g0:1, (g1>0)?g1:1], floor:'rugby'
+        });
+  }
+  if(cricket){
+    const rows=cricket.data.t||[];
+    const p0=colMean(rows,0,0), p1=colMean(rows,1,0), g0=colMean(rows,0,9), g1=colMean(rows,1,9);
+    if(p0>0&&p1>0) sp.push({
+          s:cricket.name, sec:'Sport', ind:'Cricket', cty:'Sports', o:0,
+          c:[p0, p1], v:[(g0>0)?g0:1, (g1>0)?g1:1], floor:'cricket'
+        });
+  }
   if(sp.length){
       LIB.push({
         id:'sports',
         silo:'Sports',
         name:'Sports',
-        source:'Sports — Classe 4 à côté de Finance. Étages : LNH (points moyens et matchs joués, T₀ 2024-25 → T₁ 2025-26)'+(fb?' ; Football (points par match moyens des clubs et matchs joués, T₀ 2024-25 → T₁ 2025-26, Brésil 2024 → 2025)':'')+(nfl?' ; NFL (points produits par match moyens des joueurs et matchs joués, T₀ 2024 → T₁ 2025)':'')+(mlb?' ; MLB (points produits par match — R + RBI − HR — moyens des joueurs et matchs joués, T₀ 2024 → T₁ 2025)':'')+'. Hors de l\'agrégat finance.',
+        source:'Sports — Classe 4 à côté de Finance. Étages : LNH (2024-25 → 2025-26)'+(fb?' ; Football (13 ligues, 2024-25 → 2025-26)':'')+(nfl?' ; NFL (2024 → 2025)':'')+(mlb?' ; MLB (2024 → 2025)':'')+(nba?' ; NBA (points/m et minutes/m, 2023-24 → 2024-25)':'')+(rugby?' ; Rugby (Six Nations & Tests World Rugby, 2021 → 2022)':'')+(cricket?' ; Cricket (IPL Cricsheet, 2025 → 2026)':'')+'. Hors de l\'agrégat finance.',
         data:{dates:['T₀','T₁'], t:sp},
         /* v21.47 (Éric, voice, 7 Dec 2026, 16 h 21, relayed by YB1 1XNjq9tq…, which prevails over the 6 Dec 20 h 17 note): the Sport
            universe shows six single objects, with no Class 2 subdivision: the LNH and FIFA (Football · 13 ligues), and four placeholder
@@ -73,13 +100,13 @@
            sport, then teams, then players. No Class 1 until the whole of the players is available [INCOMPLET]. The envelopes
            « Sport » and « Sports » stay. sportClass2: the engine reads the six sports as Class 2 on this floor. */
         sportClass2:true,
-        visibleSports:['LNH','FIFA'].concat(nfl?['NFL']:[]).concat(mlb?['MLB']:[]), /* v21.54: NFL visible beside LNH and FIFA; v21.55: MLB */
+        visibleSports:['LNH','FIFA'].concat(nfl?['NFL']:[]).concat(mlb?['MLB']:[]).concat(nba?['NBA']:[]).concat(rugby?['Rugby']:[]).concat(cricket?['Cricket']:[]), /* v21.95: all 7 sports live */
         placeholders:[
           {id:'cricket', name:'Cricket', named:true},
           {id:'baseball', name:'Baseball', named:true},
           {id:'basketball', name:'Basketball', named:true},
           {id:'rugby', name:'Rugby', named:true}
-        ].filter(function(p){return !(mlb&&p.id==='baseball');}) /* v21.55: with MLB data, Baseball is a real sport and no longer a placeholder (the entry is kept here) */
+        ].filter(function(p){return !((mlb&&p.id==='baseball')||(nba&&p.id==='basketball')||(rugby&&p.id==='rugby')||(cricket&&p.id==='cricket'));}) /* v21.95: all 4 former placeholders now populated with verified data */
       });
   }
   /* v20.80 (Éric, 18-19 Nov 2026): Santé, a third Class 4 beside Finance. Placeholder only: no floor, no data yet. */

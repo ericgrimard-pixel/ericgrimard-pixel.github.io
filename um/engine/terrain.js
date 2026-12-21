@@ -75,11 +75,11 @@
       bg:'radial-gradient(ellipse at 50% 50%,#17222f 0%,#111a25 62%,#0b121b 100%)'}
   };
   /* étage → terrain (sports : le sport ; champs : un cadre thématique ou neutre ; Finance : aucun cadre (nu) depuis v21.72) */
-  var FLOOR={nhl:'rink',nfl:'gridiron',mlb:'diamond',football:'pitch'};
+  var FLOOR={nhl:'rink',nfl:'gridiron',mlb:'diamond',football:'pitch',nba:'court',rugby:'rugby',cricket:'oval'};
   function root(id){var by=window.UM_FLOOR_BY||{},x=id,n=0;while(x&&n++<40){if(x==='art'||x==='music'||x==='moma'||x==='cleveland')return 'art';if(x==='health'||String(x).indexOf('sante')===0)return 'health';if(String(x).indexOf('travel')===0)return 'travel';if(x==='sports')return 'sports';if(x==='world')return 'world';var f=by[x];if(!f||!f.parent)break;x=f.parent}return ''}
   function sportByName(n){n=String(n||'');
     if(/\b(LNH|NHL)\b|hockey/i.test(n))return 'rink';if(/\bNFL\b|football am[ée]ricain/i.test(n))return 'gridiron';if(/\b(FIFA)\b|^football|soccer/i.test(n))return 'pitch';
-    if(/\bMLB\b|baseball/i.test(n))return 'diamond';if(/basket/i.test(n))return 'court';if(/rugby/i.test(n))return 'rugby';if(/cricket/i.test(n))return 'oval';return ''}
+    if(/\bMLB\b|baseball/i.test(n))return 'diamond';if(/\bNBA\b|basket/i.test(n))return 'court';if(/rugby/i.test(n))return 'rugby';if(/\bIPL\b|cricket/i.test(n))return 'oval';return ''}
   function of(sysId,ref){sysId=String(sysId||'');
     if(FLOOR[sysId])return FLOOR[sysId];if(sysId.indexOf('fb-')===0)return 'pitch';
     var r=root(sysId);
@@ -101,7 +101,9 @@
       alias:{OL:'C',DL:'DT',ILB:'LB',MLB:'LB',SAF:'S',FS:'S',SS:'S'}},
     diamond:{spots:{P:[38,42.5,'lanceur'],C:[8,42.5,'receveur'],'1B':[42,66,'premier but'],'2B':[61,53,'deuxième but'],SS:[61,32,'arrêt-court'],'3B':[42,19,'troisième but'],OF:[128,42.5,'voltigeur'],DH:[16,52,'frappeur désigné']},alias:{LF:'OF',CF:'OF',RF:'OF'}},
     pitch:{spots:{GK:[6,42.5,'gardien'],DF:[30,42.5,'défenseur'],MF:[60,42.5,'milieu'],FW:[86,42.5,'attaquant']},alias:{G:'GK',D:'DF',M:'MF',F:'FW',GOA:'GK',DEF:'DF',MID:'MF',FWD:'FW'}},
-    court:{spots:{PG:[64,42.5,'meneur'],SG:[46,14,'arrière'],SF:[46,71,'ailier'],PF:[28,62,'ailier fort'],C:[18,42.5,'pivot']},alias:{G:'SG',F:'SF'}}
+    court:{spots:{PG:[64,42.5,'meneur'],SG:[46,14,'arrière'],SF:[46,71,'ailier'],PF:[28,62,'ailier fort'],C:[18,42.5,'pivot']},alias:{G:'SG',F:'SF'}},
+    rugby:{spots:{PROP:[94,30,'pilier'],HOOKER:[94,42.5,'talonneur'],LOCK:[82,42.5,'deuxième ligne'],'BACK ROW':[74,56,'troisième ligne'],'SCRUM-HALF':[66,42.5,'demi de mêlée'],'FLY-HALF':[58,34,'demi d\'ouverture'],CENTRE:[46,24,'centre'],WING:[40,74,'ailier'],FULLBACK:[24,42.5,'arrière']},alias:{PR:'PROP',HK:'HOOKER',LK:'LOCK',FL:'BACK ROW',FLANKER:'BACK ROW','NUMBER 8':'BACK ROW',N8:'BACK ROW',SH:'SCRUM-HALF',FH:'FLY-HALF',CT:'CENTRE',WG:'WING',FB:'FULLBACK'}},
+    oval:{spots:{BAT:[92,42.5,'batteur'],BWL:[116,42.5,'lanceur'],AR:[104,24,'polyvalent'],WK:[78,42.5,'gardien de guichet']},alias:{BATTER:'BAT',BOWLER:'BWL','ALL-ROUNDER':'AR','WICKET-KEEPER':'WK'}}
   };
   function posKey(key,code){var P=POS[key];if(!P||!code)return '';code=String(code).toUpperCase();return P.spots[code]?code:(P.alias[code]||'')}
   /* 14 déc. 2026, 15 h 15 – 15 h 22 (Éric, carte de choix) : le point de position va « on the rink frame itself », pas dans une boîte.

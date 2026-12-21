@@ -251,7 +251,7 @@
   const nhl=sys('nhl'), music=sys('music');
   addFloor({id:'art', name:'Art', level:'silo', parent:'world', children:(music?['music']:[]).concat(sys('moma')?['moma']:[]).concat(sys('cleveland')?['cleveland']:[]), n:1}); /* v21.60: MoMA under Art; v21.61: Cleveland Museum of Art */
   const fbs=LIB.filter(x=>x.fbParent&&x.data); /* v20.85 SPORT 02: football floors, parent chain from the data */
-  addFloor({id:'sports', name:'Sports', level:'silo', parent:'world', children:(nhl?['nhl']:[]).concat(sys('football')?['football']:[]).concat(sys('nfl')?['nfl']:[]).concat(sys('mlb')?['mlb']:[]), n:1}); /* v21.54: NFL; v21.55: MLB */
+  addFloor({id:'sports', name:'Sports', level:'silo', parent:'world', children:(nhl?['nhl']:[]).concat(sys('football')?['football']:[]).concat(sys('nfl')?['nfl']:[]).concat(sys('mlb')?['mlb']:[]).concat(sys('nba')?['nba']:[]).concat(sys('rugby')?['rugby']:[]).concat(sys('cricket')?['cricket']:[]), n:1}); /* v21.95: NBA, Rugby, Cricket */
   const santeKids=['sante-pays','sante-villes','sante-provinces'].filter(id=>sys(id)&&sys(id).data); /* v21.57 (Éric, voice, 9 Dec 2026, 21 h 51): Santé · Countries, three analyses X / Y / Z, built like MLB */
   addFloor({id:'health', name:'Santé', level:'silo', parent:'world', children:santeKids.slice(), n:santeKids.length}); /* v21.06 : deux coupes Classe 2 sous Santé */
   santeKids.forEach(id=>{ const s=sys(id); addFloor({id:id, name:s.name, level:'index', parent:'health', children:[], n:(s.data.t&&s.data.t.length)||0, source:id}); });
