@@ -1,0 +1,79 @@
+{
+  "id": "pair:68",
+  "n": 68,
+  "domain": "sons",
+  "choir": "Anges",
+  "displayName": "Habuhiah · Belial",
+  "goetie": {
+    "name": "Belial",
+    "aka": [
+      "Baalial"
+    ],
+    "ranks": [
+      "roi"
+    ],
+    "legions": 80,
+    "direction": "septentrion",
+    "appearance": "Deux anges beaux dans un char de feu.",
+    "powers": "Dignités, faveurs, excellents familiers. Exige des offrandes. Créé après Lucifer.",
+    "offices": [
+      "honneurs",
+      "familiers",
+      "fortune"
+    ],
+    "levi": "Bélial, « sans joug » : type de l'anarchie spirituelle.",
+    "notes": "Voix agréable / présence séduisante — audio cue soft pleasant when selected.",
+    "goetiaEn": {
+      "title": "King of Hell",
+      "appearance": "two beautiful angels sitting in a chariot of fire",
+      "voice": "pleasant voice",
+      "gifts": "excellent familiars",
+      "legions": 80,
+      "qliphoth": "shell of the earth; worthlessness / materiality"
+    }
+  },
+  "qliphoth": {
+    "theme": "earth_materiality",
+    "keywords": [
+      "terre",
+      "matérialité",
+      "sans-joug",
+      "indépendance",
+      "offrande",
+      "légions"
+    ],
+    "symbols": [
+      "cube-terre",
+      "anneau-80",
+      "char-de-feu",
+      "double-silhouette",
+      "pièce-offrande"
+    ],
+    "notes": "Qliphoth / matérialité terrestre : Belial ancré dans le monde physique (dignités, faveurs, offrandes). Habuhiah polarise la même terre en fécondité et agriculture. Symétrie duale ange/démon au même bureau — pas de portail."
+  },
+  "visualBrief": {
+    "mustHave": [
+      "chariot of fire (char de feu)",
+      "dual angelic/demonic presence (deux silhouettes)",
+      "80-legion markers",
+      "earth/materiality Qliphoth symbols",
+      "pleasant-voice audio cue on select"
+    ],
+    "style": "dark cartoon low-poly Three.js primitives"
+  },
+  "sourceText": "Deux anges beaux dans un char de feu. Two beautiful angels sitting in a chariot of fire. Pleasant voice. Dignités, faveurs, excellents familiars. Exige des offrandes. Créé après Lucifer. King of Hell. 80 legions. Qliphoth shell of the earth — worthlessness/materiality. Habuhiah: Agriculture, fécondité de la terre. Dieu qui donne libéralement.",
+  "shem": {
+    "name": "Habuhiah",
+    "root": "HBV",
+    "meaning": "Dieu qui donne libéralement",
+    "psalm": "Ps 106:1",
+    "psalmText": "Louez le Seigneur, car il est bon, car sa miséricorde dure à jamais.",
+    "virtue": "Agriculture, fécondité de la terre.",
+    "offices": [
+      "agriculture",
+      "fortune",
+      "guerison"
+    ],
+    "notes": "Pôle terrestre fertile — don, croissance, guérison par la matière vivante."
+  }
+}
