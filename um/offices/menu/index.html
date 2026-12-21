@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230e0d0c'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23d9b468' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d9b468'/%3E%3C/svg%3E">
 <title>Ministry of Agents · The Offices — 4-Branch Free-Agent Role Menu &amp; Protocol Bench-Test</title>
 <style>
   :root {
@@ -629,9 +630,9 @@
     // Wire real binary artifacts from media_bundle.js
     if (window.OFFICES_BENCH_MEDIA) {
       const m = window.OFFICES_BENCH_MEDIA;
-      const chartUrl = b64ToBlobUrl(m.chart_png_b64, "image/png");
-      const mp3Url = b64ToBlobUrl(m.mp3_b64, "audio/mpeg");
-      const xlsxUrl = b64ToBlobUrl(m.xlsx_b64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      const chartUrl = "data:image/png;base64," + m.chart_png_b64;
+      const mp3Url = "data:audio/mpeg;base64," + m.mp3_b64;
+      const xlsxUrl = "data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64," + m.xlsx_b64;
       document.getElementById("benchChartImg").src = chartUrl;
       document.getElementById("benchAudio").src = mp3Url;
       document.getElementById("dlMp3Btn").href = mp3Url;
