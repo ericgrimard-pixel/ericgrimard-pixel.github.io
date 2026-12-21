@@ -1559,7 +1559,7 @@ void main(){
       const ix=per[z],n=ix.length,P=pools[z];
       set.n+=n;
       if(n===0){
-        set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=0;ob.geometry._maxInstanceCount=undefined});
+        set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=0;ob.geometry._maxInstanceCount=0});
         continue;
       }
       if(!P.attrs||n>P.cap){
@@ -1580,7 +1580,7 @@ void main(){
         A.aOrg.array[m]=scratch.org;A.aVol.array[m]=scratch.vol;A.aScale.array[m]=scratch.sc||1;A.aPick.array[m]=scratch.pick||0;
       }
       ATKEYS.forEach(key=>{A[key].needsUpdate=true});
-      set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=n;ob.geometry._maxInstanceCount=undefined});
+      /* v22.01: three.js draws min(instanceCount, _maxInstanceCount); undefined made it NaN, so pooled ghost buffers were never drawn */ set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=n;ob.geometry._maxInstanceCount=P.cap});
     }
   };
   return set;
@@ -1679,6 +1679,43 @@ function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
   const r=CY(ca[0],cb[0],u),g=CY(ca[1],cb[1],u),bl=CY(ca[2],cb[2],u);
   return {pos:[posA[0],posA[1],posA[2]],q:[_sgQ.x,_sgQ.y,_sgQ.z,_sgQ.w],rot:[pit,yaw,-rol,spin],s:stretch,col:[r,g,bl],shape,day:tk,dA,dB,u};
 }
+/* v22.01 (Eric: five objects, exactly one behind the other; the maximum is the length of ten objects):
+   slots are spaced by arc length along the object's own cycloidal F-curve behind its current position, about one
+   ghost diameter apart, so the trail is at most N object lengths long and copies sit one behind the other instead
+   of collapsing inside the head when the object moves slowly. If the object has not yet travelled N lengths, the
+   copies spread evenly over the path it has travelled since T0. */
+const SG_SAMPLES=48;
+function sgDiameter(kind,idx){
+  const R=(kind===2?.2:.1)*DENS;
+  let sc=1;try{sc=ghostMeshAScale(kind,idx)||1}catch(e){}
+  const vol=(S.volAll||1)*(S.gAll||1);
+  return Math.max(1e-4,2*R*sc*vol*.92);
+}
+function sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess){
+  const out=new Array(nCopy);
+  const fallback=()=>{const span=Math.min(cur,nCopy*SG.step);for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur-span*(k/nCopy));return out};
+  const M=SG_SAMPLES,ts=new Array(M+1),cum=new Array(M+1);
+  let prev=null,total=0;
+  for(let m=0;m<=M;m++){
+    const t=cur*m/M;ts[m]=t;
+    const ev=sgSlotEval(kind,idx,t,d0,d1,multiSess);
+    if(!ev)return fallback();
+    if(prev)total+=Math.hypot(ev.pos[0]-prev[0],ev.pos[1]-prev[1],ev.pos[2]-prev[2]);
+    cum[m]=total;prev=ev.pos;
+  }
+  if(!(total>1e-6))return fallback();
+  const diam=sgDiameter(kind,idx);
+  const look=Math.min(total,nCopy*diam);
+  for(let k=1;k<=nCopy;k++){
+    const target=total-look*k/nCopy;
+    let m=M;while(m>0&&cum[m]>target)m--;
+    let t;
+    if(m>=M)t=ts[M];
+    else{const seg=cum[m+1]-cum[m],f=seg>1e-12?(target-cum[m])/seg:0;t=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,f))}
+    out[k-1]=Math.max(0,Math.min(cur,t));
+  }
+  return out;
+}
 function sgHasChange(src,A,B){
   for(let k=0;k<10;k++){if(Math.abs(src[B+k]-src[A+k])>1e-5)return true}
   return false;
@@ -1705,8 +1742,9 @@ function buildShortGhost(){
     const src=kind===2?CV:V,b=idx*F;
     if(!multiSess&&!sgHasChange(src,(b+d0)*10,(b+d1)*10))return 0;
     let added=0;
+    const tks=sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess);
     for(let k=1;k<=nCopy;k++){
-      const tk=Math.max(0,cur-span*(k/nCopy));
+      const tk=tks[k-1];
       const ev=sgSlotEval(kind,idx,tk,d0,d1,multiSess);
       if(!ev)continue;
       ev.kind=kind;ev.idx=idx;ev.k=k;ev.org=org;ev.vol=SG.vol;
@@ -1719,7 +1757,7 @@ function buildShortGhost(){
       const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;
       const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(activeFlag&&hostOn(1))))continue;
       if(LAZY1&&!lazyOn(i))continue;
-      if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
+      if(HUBW&&TK[i]&&TK[i].bloom&&bloomK(TK[i].bloom)<0.02)continue; /* v22.01: no ghosts for objects the bloom keeps hidden */
       if(HUBW&&TK[i]&&TK[i].floor&&window.UM_CARDINAL&&UM_CARDINAL[TK[i].floor])continue;
       const n=emit(1,i);copyN[1][i]=n;c1n+=n;
     }
@@ -1727,6 +1765,7 @@ function buildShortGhost(){
   for(let ci=0;ci<NC;ci++){
     const j0=ci*F+d0,j1=ci*F+d1;if(!CP[j0]||!CP[j1])continue;
     if(!S.layers[CARDS[ci].ty])continue;
+    if(HUBW&&!(window.__umShowAllC2&&window.__umShowAllC2[SYS.id])&&bloomK(cardBloom(ci))<0.02)continue; /* v22.01: no ghosts for Class 2 cards the bloom keeps hidden */
     const st=aggOf(2,ci);if(st==='off'||(st!=='ghost'&&!(activeFlag&&hostOn(2))))continue;
     const n=emit(2,ci);copyN[2][ci]=n;c2n+=n;
   }
