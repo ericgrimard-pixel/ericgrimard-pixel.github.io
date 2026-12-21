@@ -2352,7 +2352,7 @@ ATTR.forEach((A,k)=>{
   d.addEventListener('click',()=>{if(APPEL.classList.contains('gOpen')&&S.open===k){setGOpen(false);return}
     S.open=k;refreshRack();setGOpen(true);drawGauss();placeFly();renderFiche()});
 });
-$('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche()});
+$('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche();hoverAnaRefresh()});
 function refreshRack(){
   ATTR.forEach((A,k)=>rack.children[k].setAttribute('aria-pressed',S.open===k?'true':'false'));
   const k=S.open,id=eff(k),sel=$('asel');
@@ -2746,7 +2746,7 @@ window.__umSelVol=function(r){if(r!=null&&selCount()){S.selVol=VOL_LIM((S.selVol
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
 paintVol();
-function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche()}
+function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche();hoverAnaRefresh()}
 const mF=$('mFourier'),mFr=$('mFree'),kmEl=$('km');
 if(mF)mF.addEventListener('click',()=>setMode('fourier'));
 if(mFr)mFr.addEventListener('click',()=>setMode('free'));
@@ -2862,10 +2862,48 @@ renderer.domElement.addEventListener('pointerleave',()=>{if(!PIN)tip.style.displ
 let PIN=null,CEXP={};
 const CARDN=10,CSORT=(a,b)=>a.name.localeCompare(b.name,'fr',{sensitivity:'base'});
 const pc100=v=>Math.round((Math.max(-1,Math.min(1,v))+1)/2*100);
+/* v21.97 (Éric, voix, 21 déc. 2026, 14 h 39) : dans la fenêtre de survol, chaque ligne porte le nom de l'analyse affectée à l'attribut (eff(k) → LINEINFO),
+   pas le nom de l'attribut — l'icône identifie déjà l'attribut. Nom court = libellé sans ses parenthèses ni sa source après « · » ; le libellé complet reste dans title avec l'attribut. */
+const HOVER_ABBR={ /* v21.97: abréviations courtes lisibles pour tenir sur une ligne (libellé complet dans title) */
+  'Rendement depuis janvier':'Rend. depuis janvier','Volatilité 20 séances, annualisée':'Volatilité 20 séances','Valeur échangée, moyenne 20 séances':'Valeur éch. moy. 20 s',
+  'Temps de glace par match':'Glace/m','Âge au 1er octobre de la saison':'Âge',
+  'Offensive yards per game':'Off. yards/g','Defensive plays per game':'Def. plays/g','Points produced per game':'Points prod./g','Return yards per game':'Return yds/g','Fantasy points per game':'Fantasy pts/g',
+  'Runs produced per game':'Runs prod./g','Outs recorded as a pitcher per game':'Pitcher outs/g','Fielding chances per game':'Fielding ch./g','Strikeouts thrown per game':'K thrown/g','Earned runs allowed per game':'ER allowed/g',
+  'Différence de buts par match':'Diff. buts/m','Buts marqués par match':'Buts marqués/m','Buts encaissés par match':'Buts encaissés/m',
+  'Total rebounds per game':'Rebounds/g','3-Pointers made per game':'3PM/g',
+  'Test Caps at tournament':'Test caps','Nation Test points scored / match':'Nat. pts scored/m','Nation Test points conceded / match':'Nat. pts conceded/m','Nation Test point differential / match':'Nat. pt diff./m','Caps per year since age 18':'Caps/an depuis 18',
+  'Expected points added per game':'EPA/g','Tackles for loss per game':'TFL/g','Kobayashi Maru · collapse des neuf D₄ contre Z-ZERO':'K. Maru',
+  'Age at tournament':'Age','Nation Test points scored / match':'Pts scored/m','Nation Test points conceded / match':'Pts conceded/m','Nation Test win rate':'Nat. win rate','Caps per year since age 18':'Caps/an','Career Test tries':'Career tries','Career Test points':'Career pts',
+  'Batting strike rate':'Bat. strike rate','Bowling economy':'Bowl. economy','Bowling dot-ball %':'Dot-ball %',
+  'Boundaries per match':'Boundaries/m',
+  'Kobayashi Maru':'K. Maru','Rang final normalisé':'Rang final norm.','Pts conceded/m':'Pts conc./m','Nation Test points conceded / match':'Pts conc./m',
+  'Objects held in the collection':'Objects held','Median creation year of the objects':'Median creation yr','Objects with at least one citation':'Objects cited',
+  'Works held by the MoMA':'MoMA works','Median height of the artist’s works':'Median height','Median acquisition year of the artist’s works':'Median acq. year',
+  "Median height of the artist's works":'Median height',"Median acquisition year of the artist's works":'Median acq. year',
+  'Life expectancy at birth, both sexes':'Life exp. (both sexes)','Life expectancy at birth, females':'Life exp. (females)','Life expectancy at birth, males':'Life exp. (males)','Adult obesity, BMI ≥ 30, age-standardised':'Adult obesity','Median age of the population':'Median age',
+  'Average fare per passenger':'Avg fare/pax','Passenger-miles per day':'Pax-miles/d',"Cheapest flow: fare per passenger of the airport's cheapest market":'Cheapest flow',"Richest flow: share of the airport's money paid going to its richest market":'Richest flow','Change of fare per passenger T₀ → T₁':'Δ fare/pax T₀→T₁','Change of fare per mile T₀ → T₁':'Δ fare/mile T₀→T₁',
+  'Valence, humeur positive':'Valence','Intensité sonore moyenne':'Intensité sonore'
+};
+function hoverAna(k){
+  const id=eff(k),li=LINEINFO[id],full=li&&li.label?String(li.label):(id?String(id):'[INCOMPLET]');
+  const parts=full.replace(/\s*\([^)]*\)/g,'').split(' · ').map(x=>x.trim()).filter(Boolean);
+  let s=parts[0]||'';
+  const ax=parts.slice(1).find(x=>/^axe\s/i.test(x));if(ax)s+=' · '+ax; /* Fourier court/long · axe X/Y/Z restent distincts */
+  if(HOVER_ABBR[s])s=HOVER_ABBR[s];
+  else s=s.replace(/\s+per game\b/gi,'/g').replace(/\s+(per match|par match)\b/gi,'/m').replace(/\s+per day\b/gi,'/d').replace(/\s+\/ match\b/gi,'/m');
+  s=s.replace(/\s+/g,' ').trim();
+  if(!s)s=full;
+  return {id,full,short:s};
+}
+function hoverAnaRefresh(){ /* la carte épinglée (ou affichée au survol) suit aussitôt une réaffectation */
+  try{const tip=$('tip');if(!tip||tip.style.display==='none')return;
+    if(PIN){showCard(PIN.ref,true,PIN.x,PIN.y);return}
+    if(typeof hover!=='undefined'&&hover&&tip.classList.contains('um-card')){const b=tip.getBoundingClientRect();showCard(hover,false,b.left,b.top)}}catch(er){}
+}
 function cardAttrs(v){
   if(!v)return '<div class="ck">[INCOMPLET] aucune valeur à cette prise</div>';
   return '<div class="cattr">'+ATTR.map((A,k)=>{const id=eff(k),li=LINEINFO[id],ok=Number.isFinite(v[k]),z=ok?zoneOf(v[k]):2,lab=li?li.label:'[INCOMPLET]';
-    return `<div class="ca" title="${esc((k+1)+'. '+A.name+' · '+lab)}"><img src="${ICO[k]}" alt="${k+1}"><span class="cn">${esc(A.name)} <em>${esc(lab)}</em></span><b style="color:${ok?ZCOL[z]:'#9aa3b8'}">${ok?pc100(v[k])+' %':'[INCOMPLET]'}</b></div>`}).join('')+'</div>';
+    const HA=hoverAna(k);return `<div class="ca" data-ana="${esc(HA.id)}" title="${esc(HA.full+' ('+A.name+')')}"><img src="${ICO[k]}" alt="${esc((k+1)+'. '+A.name)}" title="${esc(A.name)}"><span class="cn">${esc(HA.short)}</span><b style="color:${ok?ZCOL[z]:'#9aa3b8'}">${ok?pc100(v[k])+' %':'[INCOMPLET]'}</b></div>`}).join('')+'</div>';
 }
 function cardList(key,title,items,pinned){
   const all=items.slice().sort(CSORT),full=!!(pinned&&CEXP[key]),show=full?all:all.slice(0,CARDN),rest=all.length-show.length;
@@ -2913,7 +2951,7 @@ function vtipHTML(ref,v,pinned){
   const lg=logo?`<img class="um-vlogo" src="${esc(logo)}" alt="">`:`<span class="um-vlogo um-vmono" aria-hidden="true">${esc(mono)}</span>`;
   let rows='';
   rows=ATTR.map((A,k)=>{const ok=v&&Number.isFinite(v[k]),z=ok?zoneOf(v[k]):2,pc=ok?pc100(v[k]):0;
-    return `<div class="um-vr" title="${esc((k+1)+'. '+A.name)}"><img src="${ICO[k]}" alt="${k+1}"><span class="um-vn">${esc(A.name)}</span><span class="um-vb"><i style="width:${pc}%;background:${ok?ZCOL[z]:'#9aa3b8'}"></i></span><b style="color:${ok?ZCOL[z]:'#9aa3b8'}">${ok?pc+' %':'—'}</b></div>`}).join('');
+    const HA=hoverAna(k);return `<div class="um-vr" data-ana="${esc(HA.id)}" title="${esc(HA.full+' ('+A.name+')')}"><img src="${ICO[k]}" alt="${esc((k+1)+'. '+A.name)}" title="${esc(A.name)}"><span class="um-vn">${esc(HA.short)}</span><span class="um-vb"><i style="width:${pc}%;background:${ok?ZCOL[z]:'#9aa3b8'}"></i></span><b style="color:${ok?ZCOL[z]:'#9aa3b8'}">${ok?pc+' %':'—'}</b></div>`}).join('');
   return `<div class="um-vtip"><div class="um-vhd">${lg}<b class="um-vtk">${esc(sym)}</b>${nm&&nm!==sym?`<span class="um-vnm">${esc(nm)}</span>`:''}<button type="button" class="um-vx" title="Dégeler / fermer (Échap)" aria-label="Dégeler la fenêtre" onpointerdown="event.preventDefault();event.stopPropagation();if(window.__umCardUnpin)window.__umCardUnpin()">×</button></div><div class="um-vrows">${rows}</div></div>`;
 }
 function cardHTML(ref,pinned){
@@ -3914,6 +3952,7 @@ window.__umRingAt=function(kind, idx){
     '#tip.um-card.um-vtip-on .um-vr{display:grid;grid-template-columns:16px minmax(0,1fr) 44px 40px;align-items:center;gap:5px;font-size:12px;line-height:1.25;min-height:18px}',
     '#tip.um-card.um-vtip-on .um-vr img{width:16px;height:16px;opacity:.9}',
     '#tip.um-card.um-vtip-on .um-vn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#dbe3ee}',
+    '#tip.um-card .crk-r .ca .cn{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}', /* v21.97: analysis name on one line */
     '#tip.um-card.um-vtip-on .um-vb{display:block;height:5px;border-radius:3px;background:rgba(159,179,200,.18);overflow:hidden}',
     '#tip.um-card.um-vtip-on .um-vb i{display:block;height:100%}',
     '#tip.um-card.um-vtip-on .um-vr b{font:600 12px var(--f-mono,monospace);text-align:right}',
