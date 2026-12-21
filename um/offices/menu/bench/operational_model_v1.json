@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Ministry of Agents · The Offices — 144-Office Operational Model (v1)",
-    "version": "1.0.0",
+    "title": "Ministry of Agents · The Offices — 144-Office Operational Model (v1.1 · Alchemical Principles & Operations Layer)",
+    "version": "1.1",
     "generated_at": "2026-12-21T06:17:44.678Z",
     "canonical_source": {
       "app_name": "Ministry of Agents · The Offices",
@@ -10,7 +10,9 @@
       "preservation_rule": "All 72 celestial Shemhamphorasch angels, 72 infernal Goetia demons, 9 choirs, 7 ranks, 36 decan influences, and Sephirothic/elemental placements extracted verbatim and preserved intact."
     },
     "tool_inventory_source": "/workspace/offices-free-agent-menu.json",
-    "template_note": "Every office-to-tool mapping is a reversible structural placeholder anchored to established Goetia, Agrippa (De Occulta Philosophia), Kircher (Oedipus Aegyptiacus), and Dee correspondences, ready for bench-testing under our protocol."
+    "template_note": "Every office-to-tool mapping is a reversible structural placeholder anchored to established Goetia, Agrippa (De Occulta Philosophia), Kircher (Oedipus Aegyptiacus), and Dee correspondences, ready for bench-testing under our protocol.",
+    "alchemical_layer_added_at": "2026-12-21T06:24:53Z",
+    "alchemical_layer_rule": "Alchemical Principles & Operations Layer (Éric, voice, 21 Dec 2026 ~1:22 AM): decompose all 144 Offices into primary qualities (Hot/Cold × Humid/Dry), Paracelsian Tria Prima on the 3 native lines, the 12 Zodiacal alchemical operations, and 4×4 bridge phase transitions. Zero invented offices — built 100% on the existing 144-office roster."
   },
   "governance": {
     "human_activation": {
@@ -350,7 +352,33 @@
       "Sounds → Sounds": 12,
       "Sounds → Text": 6,
       "Sounds → Numbers": 6
-    }
+    },
+    "primary_qualities": {
+      "Hot": 72,
+      "Cold": 72,
+      "Humid": 72,
+      "Dry": 72
+    },
+    "tria_prima": {
+      "Sulfur": 63,
+      "Mercury": 51,
+      "Salt": 30
+    },
+    "alchemical_operations": {
+      "Calcination": 12,
+      "Congelation": 12,
+      "Fixation": 12,
+      "Dissolution": 12,
+      "Digestion": 12,
+      "Distillation": 12,
+      "Sublimation": 12,
+      "Separation": 12,
+      "Ceration": 12,
+      "Precipitation": 12,
+      "Multiplication": 12,
+      "Projection": 12
+    },
+    "bridge_phase_transitions_assigned": 144
   },
   "offices": [
     {
@@ -385,7 +413,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-01",
@@ -420,7 +460,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-02",
@@ -454,7 +506,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-02",
@@ -489,7 +553,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-03",
@@ -523,7 +599,19 @@
         "platform": "Hugging Face",
         "license": "OpenRAIL++",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "infernal-03",
@@ -558,7 +646,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "celestial-04",
@@ -592,7 +692,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "infernal-04",
@@ -627,7 +739,19 @@
         "platform": "Hugging Face",
         "license": "LTX-Video Open Weights",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "celestial-05",
@@ -661,7 +785,19 @@
         "platform": "Hugging Face",
         "license": "CogVideoX License",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-05",
@@ -696,7 +832,19 @@
         "platform": "Hugging Face",
         "license": "Tencent Hunyuan Community",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-06",
@@ -730,7 +878,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-06",
@@ -765,7 +925,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Calcination",
+      "alchemical_operation_order": 1,
+      "alchemical_operation_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-07",
@@ -799,7 +971,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-07",
@@ -834,7 +1018,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-08",
@@ -868,7 +1064,19 @@
         "platform": "GitHub",
         "license": "See repo LICENSE",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-08",
@@ -903,7 +1111,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-09",
@@ -937,7 +1157,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "infernal-09",
@@ -972,7 +1204,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "celestial-10",
@@ -1006,7 +1250,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "infernal-10",
@@ -1041,7 +1297,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "celestial-11",
@@ -1075,7 +1343,19 @@
         "platform": "GitHub",
         "license": "GPL-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-11",
@@ -1110,7 +1390,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-12",
@@ -1144,7 +1436,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-12",
@@ -1179,7 +1483,19 @@
         "platform": "GitHub",
         "license": "PSF-based (Matplotlib)",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Congelation",
+      "alchemical_operation_order": 2,
+      "alchemical_operation_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-13",
@@ -1213,7 +1529,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-13",
@@ -1248,7 +1576,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-14",
@@ -1282,7 +1622,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-14",
@@ -1317,7 +1669,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-15",
@@ -1351,7 +1715,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "infernal-15",
@@ -1386,7 +1762,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "celestial-16",
@@ -1420,7 +1808,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "infernal-16",
@@ -1455,7 +1855,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "celestial-17",
@@ -1489,7 +1901,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-17",
@@ -1525,7 +1949,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-18",
@@ -1559,7 +1995,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-18",
@@ -1594,7 +2042,19 @@
         "platform": "Hugging Face",
         "license": "CC-BY-NC-SA-4.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Fixation",
+      "alchemical_operation_order": 3,
+      "alchemical_operation_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-19",
@@ -1628,7 +2088,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-19",
@@ -1663,7 +2135,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-20",
@@ -1697,7 +2181,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-20",
@@ -1732,7 +2228,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "celestial-21",
@@ -1766,7 +2274,19 @@
         "platform": "Hugging Face",
         "license": "CC-BY-NC-4.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "infernal-21",
@@ -1802,7 +2322,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "celestial-22",
@@ -1836,7 +2368,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "infernal-22",
@@ -1872,7 +2416,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "celestial-23",
@@ -1906,7 +2462,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-23",
@@ -1941,7 +2509,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-24",
@@ -1975,7 +2555,19 @@
         "platform": "GitHub",
         "license": "BSD-2-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-24",
@@ -2010,7 +2602,19 @@
         "platform": "GitHub",
         "license": "ISC",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Dissolution",
+      "alchemical_operation_order": 4,
+      "alchemical_operation_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "celestial-25",
@@ -2044,7 +2648,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-25",
@@ -2080,7 +2696,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-26",
@@ -2114,7 +2742,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-26",
@@ -2149,7 +2789,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-27",
@@ -2183,7 +2835,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "infernal-27",
@@ -2219,7 +2883,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "celestial-28",
@@ -2253,7 +2929,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "infernal-28",
@@ -2288,7 +2976,19 @@
         "platform": "GitHub",
         "license": "GPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "celestial-29",
@@ -2322,7 +3022,19 @@
         "platform": "GitHub",
         "license": "LGPL-2.1+ / GPL-2.0+",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-29",
@@ -2357,7 +3069,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-30",
@@ -2391,7 +3115,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-30",
@@ -2426,7 +3162,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Digestion",
+      "alchemical_operation_order": 5,
+      "alchemical_operation_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-31",
@@ -2460,7 +3208,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-31",
@@ -2495,7 +3255,19 @@
         "platform": "GitHub",
         "license": "LGPL-2.1",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-32",
@@ -2529,7 +3301,19 @@
         "platform": "GitHub",
         "license": "GPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-32",
@@ -2564,7 +3348,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-33",
@@ -2598,7 +3394,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "infernal-33",
@@ -2634,7 +3442,19 @@
         "platform": "GitHub",
         "license": "See repo LICENSE",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "celestial-34",
@@ -2668,7 +3488,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "infernal-34",
@@ -2703,7 +3535,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "celestial-35",
@@ -2737,7 +3581,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-35",
@@ -2772,7 +3628,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-36",
@@ -2806,7 +3674,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-36",
@@ -2841,7 +3721,19 @@
         "platform": "GitHub",
         "license": "GPL-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Distillation",
+      "alchemical_operation_order": 6,
+      "alchemical_operation_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-37",
@@ -2875,7 +3767,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-37",
@@ -2910,7 +3814,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-38",
@@ -2944,7 +3860,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-38",
@@ -2979,7 +3907,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-39",
@@ -3013,7 +3953,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "infernal-39",
@@ -3048,7 +4000,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "celestial-40",
@@ -3082,7 +4046,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "infernal-40",
@@ -3117,7 +4093,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "celestial-41",
@@ -3151,7 +4139,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-41",
@@ -3186,7 +4186,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-42",
@@ -3220,7 +4232,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-42",
@@ -3255,7 +4279,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Sublimation",
+      "alchemical_operation_order": 7,
+      "alchemical_operation_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-43",
@@ -3289,7 +4325,19 @@
         "platform": "GitHub",
         "license": "AGPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-43",
@@ -3324,7 +4372,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-44",
@@ -3358,7 +4418,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-44",
@@ -3393,7 +4465,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "celestial-45",
@@ -3427,7 +4511,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "infernal-45",
@@ -3463,7 +4559,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "celestial-46",
@@ -3497,7 +4605,19 @@
         "platform": "GitHub",
         "license": "MIT / Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "infernal-46",
@@ -3532,7 +4652,19 @@
         "platform": "GitHub",
         "license": "GPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "celestial-47",
@@ -3566,7 +4698,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-47",
@@ -3601,7 +4745,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-48",
@@ -3635,7 +4791,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-48",
@@ -3670,7 +4838,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Separation",
+      "alchemical_operation_order": 8,
+      "alchemical_operation_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "celestial-49",
@@ -3704,7 +4884,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-49",
@@ -3739,7 +4931,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-50",
@@ -3773,7 +4977,19 @@
         "platform": "Hugging Face",
         "license": "OpenRAIL++",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-50",
@@ -3808,7 +5024,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-51",
@@ -3842,7 +5070,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "infernal-51",
@@ -3877,7 +5117,19 @@
         "platform": "Hugging Face",
         "license": "LTX-Video Open Weights",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination (refinement)",
+      "bridge_physical_transition": "Dry fixed form → Dry fixed form"
     },
     {
       "id": "celestial-52",
@@ -3911,7 +5163,19 @@
         "platform": "Hugging Face",
         "license": "CogVideoX License",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "infernal-52",
@@ -3946,7 +5210,19 @@
         "platform": "Hugging Face",
         "license": "Tencent Hunyuan Community",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Dry fixed form → Fluid"
     },
     {
       "id": "celestial-53",
@@ -3980,7 +5256,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "infernal-53",
@@ -4015,7 +5303,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Dry fixed form → Vapor (extracted signal)"
     },
     {
       "id": "celestial-54",
@@ -4049,7 +5349,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "infernal-54",
@@ -4085,7 +5397,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Dry",
+        "label": "Hot · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Ceration",
+      "alchemical_operation_order": 9,
+      "alchemical_operation_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+      "bridge_phase_transition": "Calcination → Congelation",
+      "bridge_physical_transition": "Dry fixed form → Solid (ash → crystal)"
     },
     {
       "id": "celestial-55",
@@ -4119,7 +5443,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-55",
@@ -4154,7 +5490,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-56",
@@ -4188,7 +5536,19 @@
         "platform": "GitHub",
         "license": "PSF-based (Matplotlib)",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-56",
@@ -4223,7 +5583,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-57",
@@ -4257,7 +5629,19 @@
         "platform": "GitHub",
         "license": "LGPL-2.1",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "infernal-57",
@@ -4292,7 +5676,19 @@
         "platform": "GitHub",
         "license": "GPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Sublimation",
+      "bridge_physical_transition": "Solid → Vapor"
     },
     {
       "id": "celestial-58",
@@ -4326,7 +5722,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "infernal-58",
@@ -4361,7 +5769,19 @@
         "platform": "GitHub",
         "license": "BSD-3-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Solid → Solid (crystallized)"
     },
     {
       "id": "celestial-59",
@@ -4395,7 +5815,19 @@
         "platform": "GitHub",
         "license": "See repo LICENSE",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "infernal-59",
@@ -4430,7 +5862,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Calcination",
+      "bridge_physical_transition": "Solid → Dry fixed form (ash)"
     },
     {
       "id": "celestial-60",
@@ -4464,7 +5908,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "infernal-60",
@@ -4499,7 +5955,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Dry",
+        "label": "Cold · Dry"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Precipitation",
+      "alchemical_operation_order": 10,
+      "alchemical_operation_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+      "bridge_phase_transition": "Dissolution",
+      "bridge_physical_transition": "Solid → Fluid"
     },
     {
       "id": "celestial-61",
@@ -4533,7 +6001,19 @@
         "platform": "Hugging Face",
         "license": "CC-BY-NC-SA-4.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-61",
@@ -4569,7 +6049,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-62",
@@ -4603,7 +6095,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Starter Quartet"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-62",
@@ -4638,7 +6142,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-63",
@@ -4672,7 +6188,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "infernal-63",
@@ -4707,7 +6235,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation → Congelation",
+      "bridge_physical_transition": "Vapor → Dry fixed form"
     },
     {
       "id": "celestial-64",
@@ -4741,7 +6281,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "infernal-64",
@@ -4776,7 +6328,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Condensation",
+      "bridge_physical_transition": "Vapor → Fluid"
     },
     {
       "id": "celestial-65",
@@ -4810,7 +6374,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "infernal-65",
@@ -4845,7 +6421,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Fixation",
+      "bridge_physical_transition": "Vapor → Vapor (fixed)"
     },
     {
       "id": "celestial-66",
@@ -4879,7 +6467,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "infernal-66",
@@ -4914,7 +6514,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Hot",
+        "moisture": "Humid",
+        "label": "Hot · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Multiplication",
+      "alchemical_operation_order": 11,
+      "alchemical_operation_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+      "bridge_phase_transition": "Coagulation / Fixation",
+      "bridge_physical_transition": "Vapor → Solid"
     },
     {
       "id": "celestial-67",
@@ -4948,7 +6560,19 @@
         "platform": "Hugging Face",
         "license": "CC-BY-NC-4.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-67",
@@ -4983,7 +6607,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-68",
@@ -5017,7 +6653,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-68",
@@ -5052,7 +6700,19 @@
         "platform": "Hugging Face",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "celestial-69",
@@ -5086,7 +6746,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "infernal-69",
@@ -5121,7 +6793,19 @@
         "platform": "Hugging Face",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Mercury",
+      "tria_prima_fr": "Mercure",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Distillation",
+      "bridge_physical_transition": "Fluid → Vapor"
     },
     {
       "id": "celestial-70",
@@ -5155,7 +6839,19 @@
         "platform": "GitHub",
         "license": "BSD-2-Clause",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "infernal-70",
@@ -5190,7 +6886,19 @@
         "platform": "GitHub",
         "license": "ISC",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Precipitation",
+      "bridge_physical_transition": "Fluid → Solid"
     },
     {
       "id": "celestial-71",
@@ -5224,7 +6932,19 @@
         "platform": "GitHub",
         "license": "AGPL-3.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "infernal-71",
@@ -5259,7 +6979,19 @@
         "platform": "GitHub",
         "license": "MIT",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Sulfur",
+      "tria_prima_fr": "Soufre",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Congelation",
+      "bridge_physical_transition": "Fluid → Dry fixed form"
     },
     {
       "id": "celestial-72",
@@ -5293,7 +7025,19 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     },
     {
       "id": "infernal-72",
@@ -5328,7 +7072,589 @@
         "platform": "GitHub",
         "license": "Apache-2.0",
         "status": "Placeholder"
-      }
+      },
+      "primary_qualities": {
+        "heat": "Cold",
+        "moisture": "Humid",
+        "label": "Cold · Humid"
+      },
+      "tria_prima": "Salt",
+      "tria_prima_fr": "Sel",
+      "alchemical_operation": "Projection",
+      "alchemical_operation_order": 12,
+      "alchemical_operation_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+      "bridge_phase_transition": "Dissolution (circulation)",
+      "bridge_physical_transition": "Fluid → Fluid"
     }
-  ]
+  ],
+  "alchemical_layer": {
+    "version": "1.1",
+    "primary_qualities": {
+      "axes": [
+        "Heat (Hot / Cold)",
+        "Moisture (Humid / Dry)"
+      ],
+      "source": "Aristotle (De Generatione et Corruptione II) / Agrippa, De Occulta Philosophia I",
+      "by_element": [
+        {
+          "element": "Fire",
+          "information_domain": "Images",
+          "heat": "Hot",
+          "moisture": "Dry",
+          "label": "Hot · Dry",
+          "character": "luminous cut, high thermal activation, dry precision",
+          "phase_analog": "Dry solid / igneous body (fixed form)",
+          "offices_count": 36
+        },
+        {
+          "element": "Air",
+          "information_domain": "Text",
+          "heat": "Hot",
+          "moisture": "Humid",
+          "label": "Hot · Humid",
+          "character": "volatile diffusion, semantic binding, linguistic flow",
+          "phase_analog": "Vapor",
+          "offices_count": 36
+        },
+        {
+          "element": "Water",
+          "information_domain": "Sounds",
+          "heat": "Cold",
+          "moisture": "Humid",
+          "label": "Cold · Humid",
+          "character": "wave resonance, dissolution, acoustic continuity",
+          "phase_analog": "Fluid",
+          "offices_count": 36
+        },
+        {
+          "element": "Earth",
+          "information_domain": "Numbers",
+          "heat": "Cold",
+          "moisture": "Dry",
+          "label": "Cold · Dry",
+          "character": "crystallization, ledger structure, exact weight & measure",
+          "phase_analog": "Solid",
+          "offices_count": 36
+        }
+      ],
+      "counts": {
+        "Hot": 72,
+        "Cold": 72,
+        "Humid": 72,
+        "Dry": 72
+      }
+    },
+    "tria_prima": {
+      "source": "Paracelsus — Tria Prima (Sulfur · Mercury · Salt), mapped 1:1 to the app's 3 native structural lines",
+      "mapping": [
+        {
+          "line": "Governance",
+          "tria_prima": "Sulfur",
+          "tria_prima_fr": "Soufre",
+          "nature": "Active Principle / Will / Ignition",
+          "offices_count": 63,
+          "by_polarity": {
+            "celestial": 24,
+            "infernal": 39
+          }
+        },
+        {
+          "line": "Sub-governance",
+          "tria_prima": "Mercury",
+          "tria_prima_fr": "Mercure",
+          "nature": "Mediating Principle / Flux / Bridge",
+          "offices_count": 51,
+          "by_polarity": {
+            "infernal": 27,
+            "celestial": 24
+          }
+        },
+        {
+          "line": "Labor",
+          "tria_prima": "Salt",
+          "tria_prima_fr": "Sel",
+          "nature": "Fixed Principle / Body / Ledger",
+          "offices_count": 30,
+          "by_polarity": {
+            "infernal": 6,
+            "celestial": 24
+          }
+        }
+      ],
+      "counts": {
+        "Sulfur": 63,
+        "Mercury": 51,
+        "Salt": 30
+      }
+    },
+    "zodiacal_operations": {
+      "source": "Twelve classical alchemical operations, one per Zodiac sign (Ripley / Norton tradition; 12 × 12 = 144)",
+      "operations": [
+        {
+          "order": 1,
+          "zodiac_sign": "Aries",
+          "zodiac_glyph": "♈",
+          "operation": "Calcination",
+          "element": "Fire",
+          "information_domain": "Images",
+          "qualities": "Hot · Dry",
+          "heat": "Hot",
+          "moisture": "Dry",
+          "pipeline_meaning": "Burn off unstructured noise; reduce raw documents/images/media to pure extracted signal & features.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Sulfur": 10,
+            "Mercury": 2
+          }
+        },
+        {
+          "order": 2,
+          "zodiac_sign": "Taurus",
+          "zodiac_glyph": "♉",
+          "operation": "Congelation",
+          "element": "Earth",
+          "information_domain": "Numbers",
+          "qualities": "Cold · Dry",
+          "heat": "Cold",
+          "moisture": "Dry",
+          "pipeline_meaning": "Freeze extracted values into rigid schemas, DuckDB tables, and reconciled accounting ledgers.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Sulfur": 10,
+            "Mercury": 2
+          }
+        },
+        {
+          "order": 3,
+          "zodiac_sign": "Gemini",
+          "zodiac_glyph": "♊",
+          "operation": "Fixation",
+          "element": "Air",
+          "information_domain": "Text",
+          "qualities": "Hot · Humid",
+          "heat": "Hot",
+          "moisture": "Humid",
+          "pipeline_meaning": "Stabilize volatile language into canonical terms, named entities, and verified citations.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Sulfur": 10,
+            "Mercury": 2
+          }
+        },
+        {
+          "order": 4,
+          "zodiac_sign": "Cancer",
+          "zodiac_glyph": "♋",
+          "operation": "Dissolution",
+          "element": "Water",
+          "information_domain": "Sounds",
+          "qualities": "Cold · Humid",
+          "heat": "Cold",
+          "moisture": "Humid",
+          "pipeline_meaning": "Dissolve rigid records into fluid narrative scripts, spoken cadence, and receptive streams.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Sulfur": 10,
+            "Mercury": 2
+          }
+        },
+        {
+          "order": 5,
+          "zodiac_sign": "Leo",
+          "zodiac_glyph": "♌",
+          "operation": "Digestion",
+          "element": "Fire",
+          "information_domain": "Images",
+          "qualities": "Hot · Dry",
+          "heat": "Hot",
+          "moisture": "Dry",
+          "pipeline_meaning": "Slow-heat multi-source synthesis, visual composition, and executive chart generation.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Mercury": 9,
+            "Sulfur": 3
+          }
+        },
+        {
+          "order": 6,
+          "zodiac_sign": "Virgo",
+          "zodiac_glyph": "♍",
+          "operation": "Distillation",
+          "element": "Earth",
+          "information_domain": "Numbers",
+          "qualities": "Cold · Dry",
+          "heat": "Cold",
+          "moisture": "Dry",
+          "pipeline_meaning": "Purify, cross-audit, and reconcile numerical variance down to 0.00.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Mercury": 8,
+            "Sulfur": 3,
+            "Salt": 1
+          }
+        },
+        {
+          "order": 7,
+          "zodiac_sign": "Libra",
+          "zodiac_glyph": "♎",
+          "operation": "Sublimation",
+          "element": "Air",
+          "information_domain": "Text",
+          "qualities": "Hot · Humid",
+          "heat": "Hot",
+          "moisture": "Humid",
+          "pipeline_meaning": "Elevate dense facts and numbers into high-altitude summaries, executive memos, poems, and closing Haïku.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Mercury": 8,
+            "Salt": 2,
+            "Sulfur": 2
+          }
+        },
+        {
+          "order": 8,
+          "zodiac_sign": "Scorpio",
+          "zodiac_glyph": "♏",
+          "operation": "Separation",
+          "element": "Water",
+          "information_domain": "Sounds",
+          "qualities": "Cold · Humid",
+          "heat": "Cold",
+          "moisture": "Humid",
+          "pipeline_meaning": "Isolate clean signal from noisy audio/streams: diarization, stem splitting, anomaly isolation.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Mercury": 9,
+            "Sulfur": 2,
+            "Salt": 1
+          }
+        },
+        {
+          "order": 9,
+          "zodiac_sign": "Sagittarius",
+          "zodiac_glyph": "♐",
+          "operation": "Ceration",
+          "element": "Fire",
+          "information_domain": "Images",
+          "qualities": "Hot · Dry",
+          "heat": "Hot",
+          "moisture": "Dry",
+          "pipeline_meaning": "Soften and condition visual/multimodal embeddings so disparate formats bind cleanly.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Salt": 7,
+            "Sulfur": 4,
+            "Mercury": 1
+          }
+        },
+        {
+          "order": 10,
+          "zodiac_sign": "Capricorn",
+          "zodiac_glyph": "♑",
+          "operation": "Precipitation",
+          "element": "Earth",
+          "information_domain": "Numbers",
+          "qualities": "Cold · Dry",
+          "heat": "Cold",
+          "moisture": "Dry",
+          "pipeline_meaning": "Precipitate hard deliverables (invoices, Excel workbooks, KPIs, bills) out of fluid audio/video/text streams.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Salt": 6,
+            "Sulfur": 3,
+            "Mercury": 3
+          }
+        },
+        {
+          "order": 11,
+          "zodiac_sign": "Aquarius",
+          "zodiac_glyph": "♒",
+          "operation": "Multiplication",
+          "element": "Air",
+          "information_domain": "Text",
+          "qualities": "Hot · Humid",
+          "heat": "Hot",
+          "moisture": "Humid",
+          "pipeline_meaning": "Scale, localize, cross-translate, and replicate verified briefs across formats and channels.",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Salt": 6,
+            "Sulfur": 2,
+            "Mercury": 4
+          }
+        },
+        {
+          "order": 12,
+          "zodiac_sign": "Pisces",
+          "zodiac_glyph": "♓",
+          "operation": "Projection",
+          "element": "Water",
+          "information_domain": "Sounds",
+          "qualities": "Cold · Humid",
+          "heat": "Cold",
+          "moisture": "Humid",
+          "pipeline_meaning": "Final transmutation into live multi-modal manifestation (narrated right-panel dossier + live 3D trajectory + standalone Haïku).",
+          "offices_count": 12,
+          "celestial_count": 6,
+          "infernal_count": 6,
+          "tria_prima_counts": {
+            "Salt": 7,
+            "Sulfur": 4,
+            "Mercury": 1
+          }
+        }
+      ]
+    },
+    "bridge_phase_transitions": {
+      "phase_model": "Air/Text = Vapor · Water/Sounds = Fluid · Earth/Numbers = Solid · Fire/Images = Dry fixed (igneous) form",
+      "bridges": [
+        {
+          "cross_modal_bridge": "Images → Text",
+          "from_domain": "Images",
+          "to_domain": "Text",
+          "from_element": "Fire",
+          "to_element": "Air",
+          "from_qualities": "Hot · Dry",
+          "to_qualities": "Hot · Humid",
+          "from_phase": "Dry solid / igneous body (fixed form)",
+          "to_phase": "Vapor",
+          "phase_transition": "Calcination",
+          "physical_transition": "Dry fixed form → Vapor (extracted signal)",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Images → Numbers",
+          "from_domain": "Images",
+          "to_domain": "Numbers",
+          "from_element": "Fire",
+          "to_element": "Earth",
+          "from_qualities": "Hot · Dry",
+          "to_qualities": "Cold · Dry",
+          "from_phase": "Dry solid / igneous body (fixed form)",
+          "to_phase": "Solid",
+          "phase_transition": "Calcination → Congelation",
+          "physical_transition": "Dry fixed form → Solid (ash → crystal)",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Images → Images",
+          "from_domain": "Images",
+          "to_domain": "Images",
+          "from_element": "Fire",
+          "to_element": "Fire",
+          "from_qualities": "Hot · Dry",
+          "to_qualities": "Hot · Dry",
+          "from_phase": "Dry solid / igneous body (fixed form)",
+          "to_phase": "Dry solid / igneous body (fixed form)",
+          "phase_transition": "Calcination (refinement)",
+          "physical_transition": "Dry fixed form → Dry fixed form",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Images → Sounds",
+          "from_domain": "Images",
+          "to_domain": "Sounds",
+          "from_element": "Fire",
+          "to_element": "Water",
+          "from_qualities": "Hot · Dry",
+          "to_qualities": "Cold · Humid",
+          "from_phase": "Dry solid / igneous body (fixed form)",
+          "to_phase": "Fluid",
+          "phase_transition": "Dissolution",
+          "physical_transition": "Dry fixed form → Fluid",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Numbers → Images",
+          "from_domain": "Numbers",
+          "to_domain": "Images",
+          "from_element": "Earth",
+          "to_element": "Fire",
+          "from_qualities": "Cold · Dry",
+          "to_qualities": "Hot · Dry",
+          "from_phase": "Solid",
+          "to_phase": "Dry solid / igneous body (fixed form)",
+          "phase_transition": "Calcination",
+          "physical_transition": "Solid → Dry fixed form (ash)",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Numbers → Sounds",
+          "from_domain": "Numbers",
+          "to_domain": "Sounds",
+          "from_element": "Earth",
+          "to_element": "Water",
+          "from_qualities": "Cold · Dry",
+          "to_qualities": "Cold · Humid",
+          "from_phase": "Solid",
+          "to_phase": "Fluid",
+          "phase_transition": "Dissolution",
+          "physical_transition": "Solid → Fluid",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Numbers → Text",
+          "from_domain": "Numbers",
+          "to_domain": "Text",
+          "from_element": "Earth",
+          "to_element": "Air",
+          "from_qualities": "Cold · Dry",
+          "to_qualities": "Hot · Humid",
+          "from_phase": "Solid",
+          "to_phase": "Vapor",
+          "phase_transition": "Sublimation",
+          "physical_transition": "Solid → Vapor",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Numbers → Numbers",
+          "from_domain": "Numbers",
+          "to_domain": "Numbers",
+          "from_element": "Earth",
+          "to_element": "Earth",
+          "from_qualities": "Cold · Dry",
+          "to_qualities": "Cold · Dry",
+          "from_phase": "Solid",
+          "to_phase": "Solid",
+          "phase_transition": "Congelation",
+          "physical_transition": "Solid → Solid (crystallized)",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Text → Text",
+          "from_domain": "Text",
+          "to_domain": "Text",
+          "from_element": "Air",
+          "to_element": "Air",
+          "from_qualities": "Hot · Humid",
+          "to_qualities": "Hot · Humid",
+          "from_phase": "Vapor",
+          "to_phase": "Vapor",
+          "phase_transition": "Fixation",
+          "physical_transition": "Vapor → Vapor (fixed)",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Text → Numbers",
+          "from_domain": "Text",
+          "to_domain": "Numbers",
+          "from_element": "Air",
+          "to_element": "Earth",
+          "from_qualities": "Hot · Humid",
+          "to_qualities": "Cold · Dry",
+          "from_phase": "Vapor",
+          "to_phase": "Solid",
+          "phase_transition": "Coagulation / Fixation",
+          "physical_transition": "Vapor → Solid",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Text → Images",
+          "from_domain": "Text",
+          "to_domain": "Images",
+          "from_element": "Air",
+          "to_element": "Fire",
+          "from_qualities": "Hot · Humid",
+          "to_qualities": "Hot · Dry",
+          "from_phase": "Vapor",
+          "to_phase": "Dry solid / igneous body (fixed form)",
+          "phase_transition": "Fixation → Congelation",
+          "physical_transition": "Vapor → Dry fixed form",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Text → Sounds",
+          "from_domain": "Text",
+          "to_domain": "Sounds",
+          "from_element": "Air",
+          "to_element": "Water",
+          "from_qualities": "Hot · Humid",
+          "to_qualities": "Cold · Humid",
+          "from_phase": "Vapor",
+          "to_phase": "Fluid",
+          "phase_transition": "Condensation",
+          "physical_transition": "Vapor → Fluid",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Sounds → Images",
+          "from_domain": "Sounds",
+          "to_domain": "Images",
+          "from_element": "Water",
+          "to_element": "Fire",
+          "from_qualities": "Cold · Humid",
+          "to_qualities": "Hot · Dry",
+          "from_phase": "Fluid",
+          "to_phase": "Dry solid / igneous body (fixed form)",
+          "phase_transition": "Congelation",
+          "physical_transition": "Fluid → Dry fixed form",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Sounds → Sounds",
+          "from_domain": "Sounds",
+          "to_domain": "Sounds",
+          "from_element": "Water",
+          "to_element": "Water",
+          "from_qualities": "Cold · Humid",
+          "to_qualities": "Cold · Humid",
+          "from_phase": "Fluid",
+          "to_phase": "Fluid",
+          "phase_transition": "Dissolution (circulation)",
+          "physical_transition": "Fluid → Fluid",
+          "offices_count": 12
+        },
+        {
+          "cross_modal_bridge": "Sounds → Text",
+          "from_domain": "Sounds",
+          "to_domain": "Text",
+          "from_element": "Water",
+          "to_element": "Air",
+          "from_qualities": "Cold · Humid",
+          "to_qualities": "Hot · Humid",
+          "from_phase": "Fluid",
+          "to_phase": "Vapor",
+          "phase_transition": "Distillation",
+          "physical_transition": "Fluid → Vapor",
+          "offices_count": 6
+        },
+        {
+          "cross_modal_bridge": "Sounds → Numbers",
+          "from_domain": "Sounds",
+          "to_domain": "Numbers",
+          "from_element": "Water",
+          "to_element": "Earth",
+          "from_qualities": "Cold · Humid",
+          "to_qualities": "Cold · Dry",
+          "from_phase": "Fluid",
+          "to_phase": "Solid",
+          "phase_transition": "Precipitation",
+          "physical_transition": "Fluid → Solid",
+          "offices_count": 6
+        }
+      ]
+    }
+  }
 }

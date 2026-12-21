@@ -595,6 +595,52 @@
   .opm-st-place { background: var(--cand-bg); color: var(--cand); border: 1px solid rgba(154, 144, 128, 0.3); }
   .opm-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
 
+  /* PART 6 · v1.1 Alchemical Principles & Operations Layer */
+  .opm-ver-badge {
+    display: inline-block; margin-left: 8px; padding: 2px 9px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    background: rgba(217, 180, 104, 0.14); border: 1px solid var(--border-gold); color: var(--gold-bright);
+  }
+  .opm-alch { border: 1px solid var(--border-gold); border-radius: 12px; background: rgba(217, 180, 104, 0.04); padding: 14px; margin-bottom: 18px; }
+  .opm-alch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; margin-bottom: 10px; }
+  .opm-alch-head h3 { margin: 0; font-size: 15px; color: var(--gold-bright); }
+  .opm-alch-head .hint { font-size: 11.5px; color: var(--muted); }
+  .opm-alch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .opm-alch-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 13px; }
+  .opm-alch-card .k { font-size: 10px; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 8px; }
+  .opm-q-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .opm-q-cell { border-radius: 8px; padding: 7px 9px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); font-size: 12px; }
+  .opm-q-cell strong { color: var(--parchment); }
+  .opm-q-cell span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .opm-axis-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .opm-axis { font-size: 11.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--border); color: var(--parchment); background: var(--bg); }
+  .opm-tp-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .opm-tp { border-radius: 8px; padding: 7px 9px; border: 1px solid var(--border); background: rgba(255,255,255,0.02); font-size: 12px; }
+  .opm-tp strong { display: block; color: var(--parchment); }
+  .opm-tp .n { font-size: 18px; font-weight: 700; color: var(--gold-bright); }
+  .opm-tp span { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+  .opm-ops-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 8px; }
+  .opm-op-card {
+    text-align: left; cursor: pointer; font: inherit; color: var(--parchment);
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px;
+    transition: border-color .15s, background .15s;
+  }
+  .opm-op-card:hover, .opm-op-card:focus-visible { border-color: var(--border-gold); outline: none; }
+  .opm-op-card.active { border-color: var(--gold-bright); background: rgba(217, 180, 104, 0.16); box-shadow: 0 0 0 1px rgba(217, 180, 104, 0.35) inset; }
+  .opm-op-card .op-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+  .opm-op-card .op-name { font-size: 13px; font-weight: 700; color: var(--gold-bright); }
+  .opm-op-card .op-cnt { font-size: 10.5px; color: var(--muted); white-space: nowrap; }
+  .opm-op-card .op-sign { display: block; font-size: 11px; color: var(--parchment); margin-top: 2px; }
+  .opm-op-card .op-mean { display: block; font-size: 10.5px; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+  .opm-alch-foot { font-size: 11px; color: var(--muted); margin-top: 8px; }
+  .opm-op-pill { background: rgba(217, 180, 104, 0.14); color: var(--gold-bright); border: 1px solid rgba(217, 180, 104, 0.35); }
+  .opm-q-pill { background: rgba(255,255,255,0.05); color: var(--parchment); border: 1px solid var(--border); }
+  .opm-tp-Sulfur  { background: rgba(214, 120, 60, 0.18); color: #f2b183; }
+  .opm-tp-Mercury { background: rgba(170, 190, 210, 0.16); color: #cfdbe8; }
+  .opm-tp-Salt    { background: rgba(220, 214, 196, 0.14); color: #e6e0cf; }
+  .opm-reset-btn { background: var(--bg); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 7px 11px; font-size: 12px; cursor: pointer; }
+  .opm-reset-btn:hover { color: var(--parchment); border-color: var(--border-gold); }
+
 </style>
 </head>
 <body>
@@ -603,7 +649,7 @@
   <div class="nav-links">
     <a class="nav-btn" href="../">← The Offices</a>
     <a class="nav-btn" href="../../">← Hub</a>
-    <a class="nav-btn" href="#operationalModelSection" style="border-color:var(--border-gold);color:var(--gold-bright);">144-Office Model (v1) ↓</a>
+    <a class="nav-btn" href="#operationalModelSection" style="border-color:var(--border-gold);color:var(--gold-bright);">144-Office Model (v1.1) ↓</a>
   </div>
   <div style="text-align:right">
     <div class="brand-title">MINISTRY OF AGENTS · THE OFFICES</div>
@@ -808,9 +854,10 @@
   <section class="chains-grid" id="chainsGrid"></section>
 
 
-  <!-- PART 6: 144-OFFICE OPERATIONAL MODEL (v1) -->
+  <!-- PART 6: 144-OFFICE OPERATIONAL MODEL (v1.1 — Alchemical Principles & Operations Layer) -->
   <div class="sec-head" id="operationalModelSection">
-    <h2>6. 144-Office Operational Model (v1) — Archetypal Element ↔ Domain Map &amp; Tool Spread</h2>
+    <h2>6. 144-Office Operational Model (v1.1) — Archetypal Element ↔ Domain &amp; Alchemical Operations</h2>
+    <span class="opm-ver-badge" id="opmVerBadge">v1.1 · Alchemical Layer</span>
     <span class="hint">Canonical roster from sail-breeze-plaza-civic.grok.me · Goetia / Agrippa / Kircher / Dee placeholder template</span>
   </div>
   <section class="opm-wrap" aria-labelledby="operationalModelSection">
@@ -860,6 +907,27 @@
       </table>
     </div>
 
+    <div class="opm-alch" id="opmAlchPanel" aria-label="Alchemical Principles and Operations Breakdown">
+      <div class="opm-alch-head">
+        <h3>⚗ Alchemical Breakdown — Principles &amp; Operations (v1.1)</h3>
+        <span class="hint">Primary qualities (Aristotle / Agrippa) · Paracelsian Tria Prima on the 3 native lines · 12 Zodiacal operations × 12 offices · phase transitions on the 16 bridges</span>
+      </div>
+      <div class="opm-alch-grid">
+        <div class="opm-alch-card" id="opmQualCard">
+          <div class="k">Primary Qualities — Heat × Moisture (2×2)</div>
+          <div class="opm-q-grid" id="opmQualGrid"></div>
+          <div class="opm-axis-row" id="opmAxisRow"></div>
+        </div>
+        <div class="opm-alch-card" id="opmTriaCard">
+          <div class="k">Tria Prima — Sulfur · Mercury · Salt (3 Native Lines)</div>
+          <div class="opm-tp-row" id="opmTriaRow"></div>
+        </div>
+      </div>
+      <div class="k" style="font-size:10px;text-transform:uppercase;letter-spacing:0.14em;color:var(--muted);margin-bottom:8px;">12 Classical Zodiacal Alchemical Operations — click a card to filter the 144-office table</div>
+      <div class="opm-ops-grid" id="opmOpsGrid"></div>
+      <div class="opm-alch-foot" id="opmBridgeFoot"></div>
+    </div>
+
     <div class="opm-controls">
       <select id="opmPolFilter" aria-label="Filter by Polarity">
         <option value="all">Polarity: All (144)</option>
@@ -880,6 +948,22 @@
         <option value="Images">Images (36)</option>
         <option value="Sounds">Sounds / Sons (36)</option>
       </select>
+      <select id="opmQualFilter" aria-label="Filter by Primary Quality">
+        <option value="all">Quality: All</option>
+        <option value="Hot">Hot (72)</option>
+        <option value="Cold">Cold (72)</option>
+        <option value="Humid">Humid (72)</option>
+        <option value="Dry">Dry (72)</option>
+      </select>
+      <select id="opmTriaFilter" aria-label="Filter by Tria Prima">
+        <option value="all">Tria Prima: All</option>
+        <option value="Sulfur">Sulfur · Governance</option>
+        <option value="Mercury">Mercury · Sub-governance</option>
+        <option value="Salt">Salt · Labor</option>
+      </select>
+      <select id="opmOpFilter" aria-label="Filter by Alchemical Operation">
+        <option value="all">Operation: All (12)</option>
+      </select>
       <input type="search" id="opmSearch" placeholder="Search office, rank/choir, principle, bridge, or tool…" aria-label="Search 144 offices" />
       <span class="opm-count" id="opmCount">Loading 144 offices…</span>
       <a class="opm-dl-btn" href="bench/operational_model_v1.json" download="operational_model_v1.json">⬇ operational_model_v1.json</a>
@@ -896,6 +980,7 @@
             <th>Principle &amp; Zodiac</th>
             <th>Element</th>
             <th>Domain &amp; 4×4 Bridge</th>
+            <th>Alchemical Operation &amp; Qualities</th>
             <th>Archetypal Placeholder Role</th>
             <th>Assigned Verified Tool</th>
           </tr>
@@ -1317,23 +1402,87 @@
     ).join("");
   }
 
+  function renderAlchemy() {
+    const al = opmData.alchemical_layer;
+    if (!al) return;
+    const qg = document.getElementById("opmQualGrid");
+    qg.innerHTML = al.primary_qualities.by_element.map(e =>
+      '<div class="opm-q-cell"><span class="opm-pill opm-el-' + escH(e.element) + '">' + escH(e.element) + "</span> → <strong>" + escH(e.information_domain) + "</strong>" +
+      "<span><strong>" + escH(e.label) + "</strong> · " + escH(e.character) + "</span>" +
+      "<span>" + e.offices_count + " offices</span></div>"
+    ).join("");
+    const c = al.primary_qualities.counts;
+    document.getElementById("opmAxisRow").innerHTML =
+      '<span class="opm-axis">Heat axis: <strong>Hot ' + c.Hot + "</strong> / <strong>Cold " + c.Cold + "</strong></span>" +
+      '<span class="opm-axis">Moisture axis: <strong>Humid ' + c.Humid + "</strong> / <strong>Dry " + c.Dry + "</strong></span>";
+    document.getElementById("opmTriaRow").innerHTML = al.tria_prima.mapping.map(t =>
+      '<div class="opm-tp"><strong><span class="opm-pill opm-tp-' + escH(t.tria_prima) + '">' + escH(t.tria_prima) + "</span> <span style=\"display:inline;font-size:11px\">" + escH(t.tria_prima_fr) + "</span></strong>" +
+      '<div class="n">' + t.offices_count + "</div>" +
+      "<span>" + escH(t.line) + " line · " + t.by_polarity.celestial + " ☉ / " + t.by_polarity.infernal + " ☾</span>" +
+      "<span>" + escH(t.nature) + "</span></div>"
+    ).join("");
+    const grid = document.getElementById("opmOpsGrid");
+    grid.innerHTML = al.zodiacal_operations.operations.map(op =>
+      '<button type="button" class="opm-op-card" data-op="' + escH(op.operation) + '" aria-pressed="false" title="Filter to the ' + op.offices_count + " " + escH(op.operation) + ' offices">' +
+        '<span class="op-top"><span class="op-name">' + op.order + ". " + escH(op.operation) + '</span><span class="op-cnt">' + op.offices_count + " offices</span></span>" +
+        '<span class="op-sign">' + escH(op.zodiac_glyph) + " " + escH(op.zodiac_sign) + " · " + escH(op.element) + " · " + escH(op.qualities) + " · " + op.celestial_count + " ☉ / " + op.infernal_count + " ☾</span>" +
+        '<span class="op-mean">' + escH(op.pipeline_meaning) + "</span>" +
+      "</button>"
+    ).join("");
+    const sel = document.getElementById("opmOpFilter");
+    al.zodiacal_operations.operations.forEach(op => {
+      const o = document.createElement("option");
+      o.value = op.operation;
+      o.textContent = op.operation + " · " + op.zodiac_sign + " (" + op.offices_count + ")";
+      sel.appendChild(o);
+    });
+    grid.querySelectorAll(".opm-op-card").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const op = btn.getAttribute("data-op");
+        sel.value = (sel.value === op) ? "all" : op;
+        renderRows();
+      });
+    });
+    const bl = al.bridge_phase_transitions.bridges;
+    document.getElementById("opmBridgeFoot").textContent =
+      "Phase transitions on the " + bl.length + " cross-modal bridges (" + al.bridge_phase_transitions.phase_model + "): " +
+      bl.map(b => b.cross_modal_bridge + " = " + b.phase_transition).join(" · ");
+  }
+
+  function syncOpCards() {
+    const v = document.getElementById("opmOpFilter").value;
+    document.querySelectorAll("#opmOpsGrid .opm-op-card").forEach(btn => {
+      const on = btn.getAttribute("data-op") === v;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
   function renderRows() {
     if (!opmData) return;
     const pol = document.getElementById("opmPolFilter").value;
     const el = document.getElementById("opmElFilter").value;
     const dom = document.getElementById("opmDomFilter").value;
     const q = (document.getElementById("opmSearch").value || "").trim().toLowerCase();
+    const qual = document.getElementById("opmQualFilter").value;
+    const tria = document.getElementById("opmTriaFilter").value;
+    const oper = document.getElementById("opmOpFilter").value;
+    syncOpCards();
 
     const filtered = opmData.offices.filter(o => {
       if (pol !== "all" && o.polarity !== pol) return false;
       if (el !== "all" && o.element !== el) return false;
       if (dom !== "all" && o.information_domain !== dom) return false;
+      if (qual !== "all" && (!o.primary_qualities || (o.primary_qualities.heat !== qual && o.primary_qualities.moisture !== qual))) return false;
+      if (tria !== "all" && o.tria_prima !== tria) return false;
+      if (oper !== "all" && o.alchemical_operation !== oper) return false;
       if (q) {
         const hay = [
           o.number, o.name, o.aka, o.counterpart, o.choir, o.sephirah,
           (o.ranks || []).join(" "), o.line, o.principle, o.zodiac_sign,
           o.element, o.information_domain, o.cross_modal_bridge,
-          o.archetypal_role, o.assigned_tool.tool_name, o.assigned_tool.status
+          o.archetypal_role, o.assigned_tool.tool_name, o.assigned_tool.status,
+          o.alchemical_operation, o.tria_prima, o.primary_qualities && o.primary_qualities.label, o.bridge_phase_transition
         ].join(" ").toLowerCase();
         if (!hay.includes(q)) return false;
       }
@@ -1358,6 +1507,9 @@
         "<td>" + escH(o.principle) + '<span class="opm-sub">' + escH(o.zodiac_sign) + " · " + escH(o.quinary_dates) + "</span></td>" +
         '<td><span class="opm-pill opm-el-' + escH(o.element) + '">' + escH(o.element) + "</span></td>" +
         "<td><strong>" + escH(o.information_domain) + '</strong><span class="opm-sub">' + escH(o.cross_modal_bridge) + "</span></td>" +
+        '<td><span class="opm-pill opm-op-pill">' + escH(o.alchemical_operation || "—") + "</span>" +
+          '<span class="opm-sub"><span class="opm-pill opm-q-pill">' + escH(o.primary_qualities ? o.primary_qualities.label : "—") + '</span> <span class="opm-pill opm-tp-' + escH(o.tria_prima) + '">' + escH(o.tria_prima || "—") + "</span></span>" +
+          '<span class="opm-sub">Bridge phase: ' + escH(o.bridge_phase_transition || "—") + "</span></td>" +
         "<td>" + escH(o.archetypal_role) + "</td>" +
         '<td><a href="' + escH(o.assigned_tool.tool_url) + '" target="_blank" rel="noopener"><strong>' + escH(o.assigned_tool.tool_name) + "</strong></a>" +
           '<span class="opm-sub"><span class="opm-pill ' + stCls + '">' + escH(o.assigned_tool.status) + "</span> · " + escH(o.assigned_tool.license) + "</span></td>" +
@@ -1375,8 +1527,9 @@
     document.getElementById("opmStatTools").textContent = cs.unique_tools_deployed + " / " + cs.total_verified_tools + " Verified Tools";
     document.getElementById("opmStatBridges").textContent = cs.cross_modal_bridges_covered + " / " + cs.total_cross_modal_bridges + " Bridges Covered";
     renderCorr(opmData.governance.elemental_governors);
+    renderAlchemy();
     renderRows();
-    ["opmPolFilter", "opmElFilter", "opmDomFilter", "opmSearch"].forEach(id => {
+    ["opmPolFilter", "opmElFilter", "opmDomFilter", "opmSearch", "opmQualFilter", "opmTriaFilter", "opmOpFilter"].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
         el.addEventListener("input", renderRows);
