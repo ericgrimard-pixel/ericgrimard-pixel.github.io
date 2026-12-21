@@ -34,7 +34,7 @@ canvas{display:block}
 #repo .tag{opacity:.7;font-size:10px}
 #hint{position:absolute;left:14px;bottom:12px;z-index:4;font-size:11px;opacity:.75;background:rgba(8,7,12,.7);padding:7px 10px;border:1px solid #3a3028}
 #canvas-wrap{position:absolute;inset:0;z-index:0}
-body.mode-repo #canvas-wrap,body.mode-repo #hud,body.mode-repo #hint{visibility:hidden}
+/* 3D Office vessel stage remains permanently visible & interactive in all modes */
 body.mode-repo #repo{display:block}
 
 #top{gap:6px;padding:8px 12px;flex-wrap:wrap}
@@ -42,13 +42,32 @@ body.mode-repo #repo{display:block}
 .triad-link{text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
 #ee-launch{margin-left:2px;padding:5px 9px;font-size:10px;white-space:nowrap;cursor:pointer}
 .mode,.btn,.dom{padding:5px 9px;font-size:10.5px;white-space:nowrap}
-body.mode-repo #canvas-wrap,body.mode-repo #hud,body.mode-repo #hint,
-body.mode-diagram #canvas-wrap,body.mode-diagram #hud,body.mode-diagram #hint,
-body.mode-intake #canvas-wrap,body.mode-intake #hud,body.mode-intake #hint{visibility:hidden}
+:root{--panel-alpha:0.72;--top-h:74px}
 body.mode-diagram #diagram,body.mode-intake #intake{display:block}
-body.mode-diagram #plate,body.mode-intake #plate{display:none!important}
-body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-flip,body.mode-intake #btn-night,body.mode-intake #btn-day,body.mode-intake #btn-flip{display:none}
-.panel-view{display:none;position:absolute;inset:52px 14px 14px 14px;z-index:3;background:rgba(8,7,12,.97);border:1px solid #4a3a28;overflow:auto;padding:18px 22px}
+/* Permanent 3D Office Vessel Stage + Translucent Right-Docked Glassmorphic Panels */
+#canvas-wrap{position:fixed;inset:0;z-index:0}
+#hud{position:fixed;left:14px;top:var(--top-h,74px);z-index:12;max-width:320px;pointer-events:none}
+#hud .card{pointer-events:auto;background:rgba(8,10,16,.74);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);border:1px solid rgba(196,165,116,.34)}
+#hint{position:fixed;left:14px;bottom:12px;z-index:12;background:rgba(8,10,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(196,165,116,.28);pointer-events:none}
+#plate{position:fixed;right:14px;top:var(--top-h,74px);z-index:16;width:min(330px,90vw);max-height:64vh;overflow:auto;background:rgba(10,11,18,.82);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(196,165,116,.48);box-shadow:0 8px 26px rgba(0,0,0,.45)}
+body.mode-repo #plate,body.mode-diagram #plate,body.mode-intake #plate{left:14px;right:auto;top:auto;bottom:44px;width:min(310px,34vw);max-height:40vh}
+#plate-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:4px}
+#plate-close{cursor:pointer;border:1px solid rgba(196,165,116,.4);background:rgba(20,16,24,.7);color:#e8d4a8;padding:1px 7px;font:12px Georgia,serif;line-height:1.3}
+#plate-close:hover{border-color:#c4a574;background:rgba(48,38,24,.9)}
+#plate-actions{margin-top:8px;padding-top:8px;border-top:1px solid rgba(196,165,116,.25);display:none;gap:6px;flex-wrap:wrap}
+#plate-actions.on{display:flex}
+#repo,.panel-view{display:none;position:fixed;top:var(--top-h,74px);right:14px;bottom:14px;left:auto;width:min(560px,45vw);z-index:20;background:rgba(8,10,16,var(--panel-alpha,.72));backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(196,165,116,.42);box-shadow:-10px 0 30px rgba(0,0,0,.48);overflow-y:auto;overflow-x:hidden;padding:0 18px 18px 18px;box-sizing:border-box;transition:width .22s ease}
+#repo.wide,.panel-view.wide{width:min(860px,66vw)}
+@media(max-width:900px){#repo,.panel-view,#repo.wide,.panel-view.wide{width:calc(100vw - 28px)}}
+.dock-bar{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin:0 -18px 12px -18px;padding:9px 14px;background:rgba(8,10,16,calc(min(.96,var(--panel-alpha,.72) + .14)));border-bottom:1px solid rgba(196,165,116,.3)}
+.dock-title{font-size:11px;letter-spacing:.1em;color:#f0e0ba;text-transform:uppercase;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-opacity{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:#c4a574;white-space:nowrap}
+.dock-opacity input[type="range"]{width:76px;accent-color:#c4a574;cursor:pointer;margin:0}
+.dock-ctrl{cursor:pointer;border:1px solid rgba(196,165,116,.42);background:rgba(20,16,24,.75);color:#e8d4a8;padding:3px 8px;font:11px Georgia,serif;line-height:1.25}
+.dock-ctrl:hover{border-color:#c4a574;background:rgba(46,36,24,.92)}
+.repo-table-wrap{overflow-x:auto}
+.obj-pick-bar{display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:0 0 10px;background:rgba(24,20,12,.68);border:1px solid rgba(216,180,106,.55);font-size:11.5px;color:#f0dfc0}
+.obj-pick-bar.on{display:flex}
 .panel-view h2{margin:0 0 6px;font-size:17px;letter-spacing:.1em;color:#f0e0ba;font-weight:normal}
 .panel-view .lead{font-size:12.5px;color:#b8aa8e;margin:0 0 16px;max-width:920px}
 .badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
@@ -56,20 +75,20 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
 .pill.ok{border-color:#4c8a66;color:#9de8be;background:#0b1a12}
 .pill.prop{border-color:#8a6b3e;color:#f0cf92;background:#1a150c}
 .pill.lock{border-color:#8a4a4a;color:#f2b0b0;background:#1b0e10}
-.svg-wrap{background:#09080f;border:1px solid #3c3022;padding:14px;overflow-x:auto;margin-bottom:18px}
+.svg-wrap{background:rgba(9,8,15,.55);border:1px solid rgba(196,165,116,.28);padding:12px;overflow-x:auto;margin-bottom:14px}
 .svg-wrap svg{width:100%;max-width:1160px;height:auto;display:block;margin:0 auto}
-.vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 18px}
-.vcard{background:#0e0c14;border:1px solid #3c3022;padding:11px 13px}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:0 0 14px}
+.vcard{background:rgba(14,12,20,.56);border:1px solid rgba(196,165,116,.25);padding:10px 12px}
 .vcard h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;color:#e8d4a8;text-transform:uppercase;font-weight:normal}
 .vcard ul{margin:0;padding-left:16px;font-size:11.5px;color:#c8b896;line-height:1.5}
-.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
-.qa-card{background:#0d0b13;border:1px solid #3a2e20;padding:13px 15px}
-.qa-card h3{margin:0 0 3px;font-size:13.5px;color:#f0dfc0;font-weight:normal}
-.qa-card .sub{font-size:10.5px;color:#8f8068;margin-bottom:7px;font-style:italic}
-.qa-card p{margin:0;font-size:12px;color:#c8b896;line-height:1.55}
-.intake-grid{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:16px;align-items:start}
-@media(max-width:960px){.intake-grid{grid-template-columns:1fr}}
-.icard{background:#0d0b13;border:1px solid #3e3123;padding:14px 16px;margin-bottom:12px}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.qa-card{background:rgba(13,11,19,.56);border:1px solid rgba(196,165,116,.24);padding:12px 13px}
+.qa-card h3{margin:0 0 3px;font-size:13px;color:#f0dfc0;font-weight:normal}
+.qa-card .sub{font-size:10.5px;color:#8f8068;margin-bottom:6px;font-style:italic}
+.qa-card p{margin:0;font-size:11.8px;color:#c8b896;line-height:1.52}
+.intake-grid{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
+#intake.wide .intake-grid{grid-template-columns:minmax(310px,400px) 1fr}
+.icard{background:rgba(13,11,19,.56);border:1px solid rgba(196,165,116,.26);padding:12px 14px;margin-bottom:10px}
 .icard h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:#e8d4a8;font-weight:normal;text-transform:uppercase}
 .field-lbl{display:block;font-size:11px;color:#b8a586;margin:10px 0 4px;letter-spacing:.04em}
 .icard input[type="text"],.icard textarea{width:100%;box-sizing:border-box;background:#13101a;border:1px solid #52422d;color:#f0e4c8;padding:8px 10px;font:12.5px/1.45 Georgia,serif}
@@ -80,7 +99,7 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
 .ex-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .ex-btn{cursor:pointer;border:1px solid #463928;background:#121019;color:#b9a480;padding:4px 8px;font:10.5px Georgia,serif}
 .ex-btn:hover{border-color:#c4a574;color:#f0e4c8}
-.fp-pre{background:#08070d;border:1px solid #362c20;padding:11px 12px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#dfd2b5;white-space:pre-wrap;word-break:break-word;max-height:290px;overflow:auto;margin:6px 0 10px}
+.fp-pre{background:rgba(8,7,13,.62);border:1px solid rgba(196,165,116,.25);padding:10px 11px;font:11.2px/1.48 ui-monospace,SFMono-Regular,Menlo,monospace;color:#dfd2b5;white-space:pre-wrap;word-break:break-word;max-height:250px;overflow:auto;margin:6px 0 10px}
 .btn-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
 .bridget-box{background:#0e1218;border:1px solid #4b617a;padding:11px 13px;margin:10px 0;font-size:12px;color:#cde0f5}
 .journal-list{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b6a88f;max-height:170px;overflow:auto}
@@ -121,14 +140,32 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
     </div>
   </div>
 </div>
-<div id="plate"><div class="t" id="pt">—</div><div class="m" id="pm"></div></div>
+<div id="plate"><div id="plate-head"><div class="t" id="pt">—</div><button type="button" id="plate-close" title="Fermer la fiche">×</button></div><div class="m" id="pm"></div><div id="plate-actions"><button type="button" class="btn on" id="plate-point-btn">→ Pointer cet objet dans le 1er Prompt</button></div></div>
 <div id="repo">
+  <div class="dock-bar">
+    <span class="dock-title">RÉPERTOIRE · 72 PAIRES · 8 ROUAGES</span>
+    <label class="dock-opacity" title="Régler la transparence du panneau (25%–95%)">Opacité
+      <input type="range" class="panel-opacity-slider" min="25" max="95" value="72"/>
+      <span class="panel-opacity-val">72%</span>
+    </label>
+    <button type="button" class="dock-ctrl panel-wide-btn" title="Élargir / réduire le panneau">◧</button>
+    <button type="button" class="dock-ctrl panel-close-btn" title="Replier vers le vaisseau 3D">×</button>
+  </div>
   <input id="seek" type="search" placeholder="Chercher ange, démon, chœur, n°…"/>
-  <table><thead><tr><th>#</th><th>Ange (messager)</th><th>Démon (travailleur)</th><th>Domaine</th><th>Chœur</th></tr></thead>
-  <tbody id="repo-body"></tbody></table>
+  <div class="repo-table-wrap"><table><thead><tr><th>#</th><th>Ange (messager)</th><th>Démon (travailleur)</th><th>Domaine</th><th>Chœur</th></tr></thead>
+  <tbody id="repo-body"></tbody></table></div>
 </div>
 
 <div id="diagram" class="panel-view" aria-label="Diagramme canonique et Questions/Réponses">
+  <div class="dock-bar">
+    <span class="dock-title">DIAGRAMME & Q/R · ESTHER × ESMERALDA</span>
+    <label class="dock-opacity" title="Régler la transparence du panneau (25%–95%)">Opacité
+      <input type="range" class="panel-opacity-slider" min="25" max="95" value="72"/>
+      <span class="panel-opacity-val">72%</span>
+    </label>
+    <button type="button" class="dock-ctrl panel-wide-btn" title="Élargir / réduire le panneau">◧</button>
+    <button type="button" class="dock-ctrl panel-close-btn" title="Replier vers le vaisseau 3D">×</button>
+  </div>
   <h2>ESTHER × ESMERALDA · THE OFFICE — DIAGRAMME CANONIQUE &amp; Q/R</h2>
   <p class="lead">Boucle fermée canonique (« boucler la boucle ») reliant <b>Invitation</b>, <b>Black Box Buster</b> et <b>The Office</b> sur le roc canonique : séparation stricte des trois vocabulaires, auto-pré-prompting vivant, hôte Bridget non-intrusive, relaxation d’équilibre par défaut et frontière humaine <b>G-2</b>.</p>
   <div class="badge-row">
@@ -257,6 +294,15 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
 </div>
 
 <div id="intake" class="panel-view" aria-label="Accueil client et Premier Prompt vivant">
+  <div class="dock-bar">
+    <span class="dock-title">ACCUEIL CLIENT · 1ER PROMPT</span>
+    <label class="dock-opacity" title="Régler la transparence du panneau (25%–95%)">Opacité
+      <input type="range" class="panel-opacity-slider" min="25" max="95" value="72"/>
+      <span class="panel-opacity-val">72%</span>
+    </label>
+    <button type="button" class="dock-ctrl panel-wide-btn" title="Élargir / réduire le panneau">◧</button>
+    <button type="button" class="dock-ctrl panel-close-btn" title="Replier vers le vaisseau 3D">×</button>
+  </div>
   <h2>ACCUEIL CLIENT (« CONTACT OUR OFFICE ») · PREMIER PROMPT VIVANT</h2>
   <p class="lead">Strictement initié par l’humain (<b>G-2</b>). À chaque cycle, le moteur durci (<code>js/office-core.js</code>) lit l’état vivant du bureau, prépare les agents de réception puis d’exécution/bouclage, et relaxe vers le dernier état d’équilibre après l’exploration.</p>
 
@@ -268,6 +314,10 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
     <div>
       <div class="icard">
         <h3>1. Entrée Client · Pointage Humain</h3>
+        <div id="fp-selected-obj-bar" class="obj-pick-bar">
+          <span id="fp-selected-obj-text">Objet 3D sélectionné sur le vaisseau</span>
+          <button type="button" class="btn on" id="fp-inject-obj-btn">Injecter ce pointage</button>
+        </div>
         <label class="field-lbl" for="fp-alias">Demandeur / alias (optionnel — anonyme par défaut, hygiène 0-fuite)</label>
         <input type="text" id="fp-alias" placeholder="Client anonyme (0-fuite)"/>
 
@@ -332,7 +382,7 @@ body.mode-diagram #btn-night,body.mode-diagram #btn-day,body.mode-diagram #btn-f
   </div>
 </div>
 
-<div id="hint">App fusionnée · http://127.0.0.1:8770/</div>
+<div id="hint">Vaisseau 3D interactif · Orbit · Zoom · Clic sur un sceau, siège de la Cour ou Z17</div>
 <script type="importmap">
 {"imports":{
   "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
@@ -351,6 +401,11 @@ const PARTICLE_CAP = 420;
 let filterDomain = 'all';
 let night = true;
 let selectedN = null;
+let selectedCourtName = null;
+let selectedZ17 = false;
+let currentMode = 'vessel';
+let selectedObjectMeta = null;
+let stageTargetOffsetX = 0;
 
 /* —— Répertoire (CLAVIS logic) —— */
 const tbody = document.getElementById('repo-body');
@@ -371,13 +426,52 @@ function fillRepo(q='') {
 fillRepo();
 document.getElementById('seek').oninput = e => fillRepo(e.target.value);
 
+function updateStageFraming(){
+  if (currentMode === 'vessel') {
+    stageTargetOffsetX = 0;
+  } else {
+    const activePanel = document.getElementById(currentMode);
+    stageTargetOffsetX = activePanel && activePanel.classList.contains('wide') ? 1.85 : 1.35;
+  }
+}
 function setOfficeMode(mode){
   const m = ['vessel','repo','diagram','intake'].includes(mode) ? mode : 'vessel';
+  currentMode = m;
   document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   document.body.classList.toggle('mode-repo', m === 'repo');
   document.body.classList.toggle('mode-diagram', m === 'diagram');
   document.body.classList.toggle('mode-intake', m === 'intake');
+  updateStageFraming();
 }
+function setPanelOpacity(pct){
+  const clamped = Math.max(25, Math.min(95, Number(pct) || 72));
+  document.documentElement.style.setProperty('--panel-alpha', (clamped / 100).toFixed(2));
+  document.querySelectorAll('.panel-opacity-slider').forEach(el => { el.value = String(clamped); });
+  document.querySelectorAll('.panel-opacity-val').forEach(el => { el.textContent = clamped + '%'; });
+}
+document.querySelectorAll('.panel-opacity-slider').forEach(el => {
+  el.addEventListener('input', e => setPanelOpacity(e.target.value));
+});
+document.querySelectorAll('.panel-wide-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const panel = btn.closest('#repo, .panel-view');
+    if (panel) {
+      panel.classList.toggle('wide');
+      updateStageFraming();
+    }
+  });
+});
+document.querySelectorAll('.panel-close-btn').forEach(btn => {
+  btn.addEventListener('click', () => setOfficeMode('vessel'));
+});
+document.getElementById('plate-close')?.addEventListener('click', () => {
+  document.getElementById('plate').classList.remove('on');
+});
+document.getElementById('plate-point-btn')?.addEventListener('click', () => {
+  if (selectedObjectMeta) {
+    window.dispatchEvent(new CustomEvent('office:inject-object', { detail: selectedObjectMeta }));
+  }
+});
 window.setOfficeMode = setOfficeMode;
 document.querySelectorAll('.mode').forEach(btn => {
   btn.onclick = () => setOfficeMode(btn.dataset.mode);
@@ -395,13 +489,23 @@ window.addEventListener('hashchange', () => {
   if (['vessel','repo','diagram','intake'].includes(h)) setOfficeMode(h);
 });
 
-function showPlate(title, html) {
+function showPlate(title, html, objMeta = null) {
   document.getElementById('pt').textContent = title;
   document.getElementById('pm').innerHTML = html;
   document.getElementById('plate').classList.add('on');
+  const act = document.getElementById('plate-actions');
+  if (objMeta) {
+    selectedObjectMeta = objMeta;
+    if (act) act.classList.add('on');
+    window.dispatchEvent(new CustomEvent('office:object-selected', { detail: objMeta }));
+  } else {
+    if (act) act.classList.remove('on');
+  }
 }
 function selectPair(p) {
   selectedN = p.n;
+  selectedCourtName = null;
+  selectedZ17 = false;
   const sh = p.opposition?.softHard || '—';
   const ci = p.opposition?.cogitareIntelligio || '—';
   showPlate(`${p.n}. ${p.angel.name} · ${p.demon.name}`,
@@ -411,7 +515,14 @@ function selectPair(p) {
      <br/><b>Ange</b> ${p.angel.name}${p.angel.root? ' · '+p.angel.root:''}<br/>${p.angel.virtue||''}<br/>
      <br/><b>Démon</b> ${p.demon.name}${p.demon.ranks? ' · '+(p.demon.ranks||[]).join(', '):''}
      ${p.demon.legions!=null? ' · '+p.demon.legions+' légions':''}<br/>
-     ${p.demon.appearance||''}<br/>${p.demon.powers||''}`);
+     ${p.demon.appearance||''}<br/>${p.demon.powers||''}`,
+    {
+      kind: 'pair',
+      n: p.n,
+      label: 'Paire #' + p.n + ' · ' + p.angel.name + ' ↔ ' + p.demon.name,
+      domains: [p.domain || 'lettres'],
+      pointingText: "Pointage sur l'objet 3D Paire #" + p.n + ' (' + p.angel.name + ' ↔ ' + p.demon.name + ', domaine ' + p.domain + ', chœur ' + (p.choir || '—') + ') : préparer les agents de réception et boucler la boucle sous G-2.'
+    });
   // highlight in 3D
   deskSlots.forEach((s,i) => {
     const pulse = (s.n===p.n) ? 1.35 : 1;
@@ -491,6 +602,13 @@ deskSlots.forEach((s,i)=>{
 });
 seals.instanceMatrix.needsUpdate=true; seals.instanceColor.needsUpdate=true; scene.add(seals);
 const sealMat=seals.material;
+const selectRing = new THREE.Mesh(
+  new THREE.RingGeometry(0.145, 0.19, 32),
+  new THREE.MeshBasicMaterial({ color: 0xf4d48c, transparent: true, opacity: 0.92, side: THREE.DoubleSide })
+);
+selectRing.rotation.x = -Math.PI / 2;
+selectRing.visible = false;
+scene.add(selectRing);
 
 function tower(x,z,col,em){
   const g=new THREE.Group();
@@ -552,24 +670,61 @@ setNight(true);
 let flipT=0, flipping=false, flipPage=0;
 document.getElementById('btn-flip').onclick=()=>{ if(!flipping){ flipping=true; flipT=0; flipPage=(flipPage+1)%pageLeaves.length; }};
 
+function selectCourt(courtObj){
+  selectedN = null;
+  selectedCourtName = courtObj.name;
+  selectedZ17 = false;
+  showPlate('Cour · ' + courtObj.name,
+    'Pôle · ' + courtObj.pole + '<br/>Quartier · ' + courtObj.quarter + '<br/>Kerub · ' + (courtObj.kerub||'—') + '<br/><i>Poste vacant (gouverneur)</i>',
+    {
+      kind: 'court',
+      courtName: courtObj.name,
+      label: 'Cour des 8 · ' + courtObj.name + ' (' + courtObj.pole + ' · ' + courtObj.quarter + ')',
+      domains: ['lettres', 'nombres'],
+      pointingText: "Pointage sur le siège de la Cour des 8 · " + courtObj.name + ' (' + courtObj.pole + ', quartier ' + courtObj.quarter + ") : orienter l'accueil client et préparer la boucle Esmeralda → ESTHER sous G-2."
+    });
+}
+function selectZ17Object(){
+  selectedN = null;
+  selectedCourtName = null;
+  selectedZ17 = true;
+  showPlate('Z17 — Cœur',
+    'Singularité · activation G-2 humaine<br/>Jour Esmeralda ↔ Nuit Esther<br/><i>L’opposition engendre le classement…</i>',
+    {
+      kind: 'z17',
+      label: 'Z17 — Cœur (Tiphareth [PROPOSÉ] · G-2)',
+      domains: ['lettres', 'nombres', 'images', 'sons'],
+      pointingText: "Pointage central sur Z17 (Cœur · Triple Collapse · porte Humidité) : nourrir Z17 en premier avec un pointage multimodal et boucler la boucle sous G-2."
+    });
+}
 const raycaster=new THREE.Raycaster(); const mouse=new THREE.Vector2();
-renderer.domElement.addEventListener('pointerdown', e=>{
+let downPos = null;
+renderer.domElement.addEventListener('pointerdown', e => { downPos = { x: e.clientX, y: e.clientY }; });
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!downPos || Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+  downPos = null;
   mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
   raycaster.setFromCamera(mouse,camera);
   const hits=raycaster.intersectObjects(pickables,false);
   if(hits.length){
     const s=hits[0].object.userData;
     if(s.kind==='pair') selectPair(s.pair);
-    else if(s.kind==='court') showPlate(`Cour · ${s.court.name}`, `Pôle · ${s.court.pole}<br/>Quartier · ${s.court.quarter}<br/>Kerub · ${s.court.kerub||'—'}<br/><i>Poste vacant (gouverneur)</i>`);
+    else if(s.kind==='court') selectCourt(s.court);
   } else {
     const zh=raycaster.intersectObject(z17,false);
-    if(zh.length) showPlate('Z17 — Cœur', 'Singularité · activation G-2 humaine<br/>Jour Esmeralda ↔ Nuit Esther<br/><i>L’opposition engendre le classement…</i>');
+    if(zh.length) { selectZ17Object(); return; }
     const ph=raycaster.intersectObjects(pageLeaves,false);
     if(ph.length && !flipping){ flipping=true; flipT=0; flipPage=ph[0].object.userData.idx; }
   }
 });
 
+function syncTopOffset(){
+  const topEl = document.getElementById('top');
+  if (topEl) document.documentElement.style.setProperty('--top-h', (topEl.offsetHeight + 6) + 'px');
+}
+syncTopOffset();
 addEventListener('resize',()=>{
+  syncTopOffset();
   camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
 });
@@ -578,14 +733,33 @@ let prev=performance.now();
 function tick(now){
   requestAnimationFrame(tick);
   const dt=Math.min(0.05,(now-prev)/1000); prev=now; const s=now*0.001;
+  // Smooth framing shift so the 3D Office vessel centers cleanly beside any docked panel and relaxes to 0 in pure vessel mode
+  const dxFrame = (stageTargetOffsetX - controls.target.x) * Math.min(1, dt * 5.5);
+  if (Math.abs(dxFrame) > 0.0005) {
+    controls.target.x += dxFrame;
+    camera.position.x += dxFrame;
+  }
   z17.rotation.y+=0.01; z17.position.y=0.85+Math.sin(s*1.2)*0.03;
+  const zScale = selectedZ17 ? 1.22 + Math.sin(s * 3.5) * 0.08 : 1;
+  z17.scale.setScalar(zScale);
+  let ringPos = null;
   deskSlots.forEach((slot,i)=>{
     if(filterDomain!=='all' && slot.kind==='pair' && slot.domain!==filterDomain) return;
-    const base = selectedN && slot.n===selectedN ? 1.25 : 1;
+    const isSel = (selectedN && slot.n===selectedN) || (selectedCourtName && slot.kind==='court' && slot.name===selectedCourtName);
+    const base = isSel ? 1.32 : 1;
     const pulse=base+Math.sin(s*2.2+i*0.17)*0.06;
     dummy.position.set(slot.x,slot.y,slot.z); dummy.rotation.x=-Math.PI/2; dummy.scale.setScalar(pulse);
     dummy.updateMatrix(); seals.setMatrixAt(i,dummy.matrix);
+    if (isSel) ringPos = { x: slot.x, y: slot.y + 0.012, z: slot.z, sc: 1 + Math.sin(s * 4) * 0.1 };
   });
+  if (selectedZ17) ringPos = { x: 0, y: 0.56, z: 0, sc: 1.55 + Math.sin(s * 4) * 0.12 };
+  if (ringPos) {
+    selectRing.visible = true;
+    selectRing.position.set(ringPos.x, ringPos.y, ringPos.z);
+    selectRing.scale.setScalar(ringPos.sc);
+  } else {
+    selectRing.visible = false;
+  }
   seals.instanceMatrix.needsUpdate=true;
   sealMat.emissiveIntensity=0.55+Math.sin(s*2)*0.15;
   if(flipping){
@@ -781,6 +955,26 @@ try {
   s.onclick = showOverview;
   card.appendChild(s);
   showOverview();
+  window.__OFFICE_STAGE = {
+    getMode: () => currentMode,
+    getSelectedObject: () => selectedObjectMeta,
+    setPanelOpacity,
+    getObjectScreenPos: (kind, id) => {
+      let wp = null;
+      if (kind === 'z17') wp = z17.position.clone();
+      else if (kind === 'pair') {
+        const sl = deskSlots.find(s => s.kind === 'pair' && s.n === id);
+        if (sl) wp = new THREE.Vector3(sl.x, sl.y, sl.z);
+      } else if (kind === 'court') {
+        const sl = deskSlots.find(s => s.kind === 'court' && s.name === id);
+        if (sl) wp = new THREE.Vector3(sl.x, sl.y, sl.z);
+      }
+      if (!wp) return null;
+      camera.updateMatrixWorld();
+      const v = wp.project(camera);
+      return { x: (v.x * 0.5 + 0.5) * innerWidth, y: (-v.y * 0.5 + 0.5) * innerHeight };
+    }
+  };
   window.__OP_READY = true;
 } catch(e) { console.error('operational overlay', e); }
 
@@ -960,24 +1154,3 @@ document.getElementById('fp-dl-json')?.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(LAST_PACKET, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = LAST_PACKET.cycleId + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-});
-
-try {
-  const [opRes, regRes] = await Promise.all([
-    fetch('data/operational-bbb-esmeralda.json'),
-    fetch('data/offices-registre.json')
-  ]);
-  OP_LIVE = await opRes.json();
-  REG_LIVE = await regRes.json();
-  renderSnapshotBadges();
-  updateHumidityBadge();
-  window.__OFFICE_CORE_READY = true;
-} catch (err) {
-  console.error('office-core init error', err);
-}
-</script>
-</body>
-</html>
