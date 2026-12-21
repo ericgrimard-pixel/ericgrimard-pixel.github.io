@@ -1,0 +1,150 @@
+{
+  "company": {
+    "name": "NVIDIA Corporation",
+    "ticker": "NASDAQ: NVDA",
+    "hq": "2788 San Tomas Expressway, Santa Clara, CA 95051",
+    "website": "https://www.nvidia.com/en-us/",
+    "leadership_url": "https://investor.nvidia.com/governance/management-team/default.aspx",
+    "annual_report_url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+    "sec_filings_url": "https://investor.nvidia.com/financial-info/sec-filings/default.aspx",
+    "sec_cik": "0001045810",
+    "fiscal_period": "FY2026 (ended January 25, 2026)",
+    "leadership": [
+      {
+        "name": "Jensen Huang",
+        "title": "Founder, President and Chief Executive Officer"
+      },
+      {
+        "name": "Chris A. Malachowsky",
+        "title": "Founder and NVIDIA Fellow"
+      },
+      {
+        "name": "Colette Kress",
+        "title": "EVP, Chief Financial Officer"
+      },
+      {
+        "name": "Nick Parker",
+        "title": "Chief Commercial Officer"
+      },
+      {
+        "name": "Debora Shoquist",
+        "title": "EVP, Operations"
+      },
+      {
+        "name": "Tim Teter",
+        "title": "EVP, General Counsel and Secretary"
+      }
+    ],
+    "media_references": [
+      {
+        "source": "NVIDIA Newsroom (Official FY2026 Release)",
+        "title": "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2026 (Feb 25, 2026)",
+        "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-fourth-quarter-and-fiscal-2026",
+        "type": "Official IR Release"
+      },
+      {
+        "source": "NVIDIA Investor Relations",
+        "title": "Events, Presentations & Earnings Webcasts",
+        "url": "https://investor.nvidia.com/events-and-presentations/events-and-presentations/default.aspx",
+        "type": "Official Webcast"
+      },
+      {
+        "source": "NVIDIA Official YouTube",
+        "title": "NVIDIA Keynotes, GTC & Product Briefings (@NVIDIA)",
+        "url": "https://www.youtube.com/@NVIDIA",
+        "type": "Video Channel"
+      },
+      {
+        "source": "CNBC",
+        "title": "Nvidia halts China shipments of several AI chips that meet U.S. export rules (Dec 15, 2026)",
+        "url": "https://www.cnbc.com/2026/12/15/nvidia-halts-china-shipments-of-ai-chips-that-comply-with-us-export-rules-sources-say.html",
+        "type": "TV / Financial News"
+      },
+      {
+        "source": "CNBC",
+        "title": "Nvidia's Huang forfeited up to $189 million, will take $1 salary (Dec 10, 2026)",
+        "url": "https://www.cnbc.com/2026/12/10/nvidia-huang-pay-cut.html",
+        "type": "TV / Financial News"
+      },
+      {
+        "source": "Reuters",
+        "title": "Nvidia board consulted US national security officials before Huang's return (Dec 18, 2026)",
+        "url": "https://www.reuters.com/world/china/nvidia-board-consulted-us-national-security-officials-before-huangs-return-2026-12-18/",
+        "type": "Wire / News"
+      }
+    ]
+  },
+  "run_at_utc": "2026-12-21T05:02:06.597148+00:00",
+  "run_at_local": "2026-12-21T00:02:06.597182-05:00",
+  "steps": {
+    "numbers": {
+      "branch": "Numbers",
+      "starter_agent": "DuckDB",
+      "actual_runner": "DuckDB 2.0.1 + openpyxl 3.1.5",
+      "status": "Kept Winner",
+      "passed": true,
+      "elapsed_ms": 54.7,
+      "artifact": "bench/duckdb_result.json",
+      "input_artifact": "bench/finance_annual_report.xlsx",
+      "notes": "Ingested real NVDA FY2025/FY2026 GAAP annual report & segment tables from .xlsx; reconciled segment sum ($215,938M) to GAAP revenue ($215,938M) with 0.00 variance."
+    },
+    "images": {
+      "branch": "Images",
+      "starter_agent": "Qwen2.5-VL-7B-Instruct (GPU candidate) \u00b7 Local Runner: Matplotlib + Tesseract 5.5.0",
+      "actual_runner": "matplotlib 3.11.2 + Tesseract 5.5.0",
+      "status": "Testing",
+      "passed": true,
+      "elapsed_ms": 1238.2,
+      "artifact": "bench/finance_dossier_chart.png",
+      "extract_artifact": "bench/image_extract.json",
+      "notes": "Rendered 1612x884 financial chart from DuckDB output; Tesseract 5.5.0 round-trip OCR verified 9/9 KPI tokens (100.0%). Qwen2.5-VL-7B-Instruct remains Candidate pending GPU inference."
+    },
+    "text": {
+      "branch": "Text",
+      "starter_agent": "Qwen2.5-32B-Instruct (GPU candidate) \u00b7 Governing Dyad Synthesis",
+      "actual_runner": "Governing Agent Dyad (Grok/Claude) from verified DuckDB JSON",
+      "status": "Testing",
+      "passed": true,
+      "elapsed_ms": 0.1,
+      "artifact": "bench/finance_dossier.md",
+      "haiku": [
+        "Silicon climbs high,",
+        "Two hundred fifteen billion,",
+        "Data lights the world."
+      ],
+      "notes": "Structured multi-modal Finance Dossier + 5-7-5 closing Haiku grounded verbatim in DuckDB FY2026 outputs. Qwen2.5-32B-Instruct remains Candidate pending GPU/API weights."
+    },
+    "sounds": {
+      "branch": "Sounds",
+      "starter_agent": "Kokoro-82M (neural candidate) \u00b7 Local Runner: eSpeak NG 1.52.0 + FFmpeg",
+      "actual_runner": "eSpeak NG 1.52.0 + FFmpeg (libmp3lame 48kbps mono)",
+      "status": "Testing",
+      "passed": true,
+      "elapsed_ms": 1149.2,
+      "artifact": "bench/dossier_briefing.mp3",
+      "duration_sec": 61.06,
+      "file_bytes": 366572,
+      "script": "Ministry of Agents, The Offices, Protocol Bench Test. Executive Finance Briefing for NVIDIA Corporation, ticker N V D A, Fiscal Year twenty twenty six. Led by Founder and C E O Jensen Huang and Chief Financial Officer Colette Kress, NVIDIA delivered record full year GAAP revenue of two hundred fifteen point nine billion dollars, up sixty five point five percent year over year. Operating income reached one hundred thirty point four billion dollars at a sixty point four percent margin, while GAAP net income climbed sixty four point seven percent to one hundred twenty point one billion dollars. Data Center led all segments at one hundred ninety three point seven billion dollars, representing eighty nine point seven percent of total revenue. Closing Haiku. Silicon climbs high. Two hundred fifteen billion. Data lights the world.",
+      "notes": "Synthesized real playable executive audio briefing + closing 5-7-5 Haiku (61.06s, 366,572 bytes, verified by ffprobe). Kokoro-82M remains Candidate pending ONNX voice weights download."
+    }
+  },
+  "summary": {
+    "total_elapsed_ms": 2442.2,
+    "branches_executed": 4,
+    "all_4_verified": true,
+    "kept_winners_this_run": [
+      "DuckDB"
+    ],
+    "local_runners_passed": [
+      "DuckDB 2.0.1",
+      "Matplotlib + Tesseract 5.5.0",
+      "Governing Dyad Text",
+      "eSpeak NG 1.52.0 + FFmpeg"
+    ],
+    "gpu_or_weight_candidates_pending": [
+      "Qwen2.5-32B-Instruct",
+      "Qwen2.5-VL-7B-Instruct",
+      "Kokoro-82M"
+    ]
+  }
+}

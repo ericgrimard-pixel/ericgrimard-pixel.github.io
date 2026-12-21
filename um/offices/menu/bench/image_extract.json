@@ -1,0 +1,34 @@
+{
+  "chart_artifact": "bench/finance_dossier_chart.png",
+  "image_dimensions": [
+    1612,
+    884
+  ],
+  "image_bytes": 152997,
+  "ocr_engine": "Tesseract 5.5.0 (pytesseract)",
+  "elapsed_ms": 1238.2,
+  "expected_kpis": [
+    "NVIDIA",
+    "NVDA",
+    "215.9",
+    "130.4",
+    "120.1",
+    "193.7",
+    "60.4%",
+    "55.6%",
+    "89.7%"
+  ],
+  "matched_kpis": [
+    "NVIDIA",
+    "NVDA",
+    "215.9",
+    "130.4",
+    "120.1",
+    "193.7",
+    "60.4%",
+    "55.6%",
+    "89.7%"
+  ],
+  "match_rate_pct": 100.0,
+  "raw_ocr_excerpt": "USD Billions ($B)\n\nNVIDIA CORPORATION (NASDAQ: NVDA) \u2014 FY2026 GAAP DOSSIER\n\n250 4\n\n200 -\n\n150 -\n\n100 -\n\no-\n\nFY26 REVENUE OPERATING INCOME NET INCOME DATA CENTER SHARE\n$215.9B (+65.5%) $130.4B (60.4% MARGIN) $120.1B (55.6% MARGIN) 89.7% ($193.7B)\nGAAP Annual Performance (FY25 vs FY26) FY2026 Revenue by Segment ($B & Share)\n\nmm FY2025 ($B)\npda =e Data Center Po gnas.re (e-7%)\n\nGaming & ] $16.0B (7.4%)\nAL PC\n\n$130.4B |\n$120.1B Professional | \u00a23 2B (1.5%)\nVisualization\nAutomotive &\n~) $2.3B (1.1%)\nRobotics a G y\nOEM & Other ~ $0.7B (0.3%)\nRevenue Operating Net 0 50 100 150 200 250\nIncome Income USD Billions ($B)\n\nSource: NVIDIA FY2026 GAAP Financial Results (nvidianews.nvidia.com, Feb 25, 2026) - Computed by DuckDB 2.0.1"
+}

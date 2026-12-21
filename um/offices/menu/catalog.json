@@ -1,0 +1,2215 @@
+{
+  "meta": {
+    "title": "Ministry of Agents \u00b7 The Offices \u2014 4-Branch Free-Agent Role Menu",
+    "version": "1.0.0",
+    "verified_date": "2026-12-20",
+    "canonical_app": {
+      "name": "Ministry of Agents \u00b7 The Offices",
+      "url": "https://sail-breeze-plaza-civic.grok.me",
+      "project_id": "01a0c193-54fd-7cf0-bba2-3d3b8f992f5f",
+      "offices_total": 144,
+      "celestial_offices": 72,
+      "infernal_offices": 72,
+      "preservation_rule": "All 144 sigils, angel/demon names, and Sephirothic placements stay 100% intact."
+    },
+    "governance": {
+      "governing_agents": [
+        "Grok",
+        "Claude"
+      ],
+      "non_intrusive_host": {
+        "name": "Bridget",
+        "contract": "Human initiates first under G-2 activation; Bridget responds only when addressed."
+      },
+      "activation_gate": "G-2 (human-only activation)",
+      "bench_test_protocol": {
+        "stages": [
+          "Candidate",
+          "Testing",
+          "Kept Winner"
+        ],
+        "rule": "Start with the minimum Starter Quartet (4 free agents \u2014 one per branch), then bench-test candidate agents from the full menu on real tasks under our own protocol and keep the winners."
+      }
+    },
+    "counts": {
+      "total_agents": 70,
+      "github_agents": 42,
+      "huggingface_agents": 28,
+      "bridges_covered": 16,
+      "bridges_total": 16,
+      "dead_links": 0
+    },
+    "last_bench_test": {
+      "date": "2026-12-20",
+      "target_company": "NVIDIA Corporation (NASDAQ: NVDA) \u2014 FY2026 GAAP Dossier",
+      "total_elapsed_ms": 2373.5,
+      "report_url": "bench/bench_report.json",
+      "kept_winners": [
+        "duckdb"
+      ]
+    }
+  },
+  "branches": [
+    {
+      "id": "Text",
+      "label_fr": "Lettres",
+      "focus": "Prose, poetry, prompts, reasoning, orchestration, structured extraction"
+    },
+    {
+      "id": "Numbers",
+      "label_fr": "Chiffres",
+      "focus": "Spreadsheets, SQL, accounting ledgers, forecasting, math, charts, MIDI"
+    },
+    {
+      "id": "Images",
+      "label_fr": "Images",
+      "focus": "Still imagery, short animation/video, diagrams, visual documents, OCR"
+    },
+    {
+      "id": "Sounds",
+      "label_fr": "Sons",
+      "focus": "Voice/TTS, speech transcription, music, foley, acoustic DSP & stems"
+    }
+  ],
+  "starter_quartet": [
+    {
+      "branch": "Text",
+      "agent_id": "qwen25-32b",
+      "name": "Qwen2.5-32B-Instruct",
+      "platform": "Hugging Face",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-32B-Instruct",
+      "office_role": "Chief Scribe & Poetic Synthesizer (Starter Quartet \u2014 Text)",
+      "bench_status": "Candidate",
+      "bench_note": "Awaiting GPU/API inference; dossier + 5-7-5 Haiku synthesized by Governing Dyad"
+    },
+    {
+      "branch": "Numbers",
+      "agent_id": "duckdb",
+      "name": "DuckDB",
+      "platform": "GitHub",
+      "license": "MIT",
+      "url": "https://github.com/duckdb/duckdb",
+      "office_role": "In-Process Treasury & Analytical Engine (Starter Quartet \u2014 Numbers)",
+      "bench_status": "Kept Winner",
+      "bench_note": "Verified live on NVDA FY2026 .xlsx (DuckDB 2.0.1, 54.7 ms, 0.00 variance)"
+    },
+    {
+      "branch": "Images",
+      "agent_id": "qwen25-vl",
+      "name": "Qwen2.5-VL-7B-Instruct",
+      "platform": "Hugging Face",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "office_role": "Chief Vision & Video-to-Text Observer (Starter Quartet \u2014 Images)",
+      "bench_status": "Candidate",
+      "bench_note": "Awaiting GPU inference; local Matplotlib + Tesseract 5.5.0 passed 100% OCR (9/9 KPIs)"
+    },
+    {
+      "branch": "Sounds",
+      "agent_id": "kokoro",
+      "name": "Kokoro-82M",
+      "platform": "Hugging Face",
+      "license": "Apache-2.0",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "office_role": "Chief Herald & Natural Voice Synthesizer (Starter Quartet \u2014 Sounds)",
+      "bench_status": "Candidate",
+      "bench_note": "Awaiting ONNX voice weights; local eSpeak NG 1.52.0 + FFmpeg passed (61.06s MP3)"
+    }
+  ],
+  "matrix_4x4": {
+    "Text->Text": {
+      "source": "Text",
+      "target": "Text",
+      "count": 16,
+      "agent_ids": [
+        "qwen25-32b",
+        "deepseek-r1",
+        "qwen25-7b",
+        "mistral-nemo",
+        "phi-4",
+        "langgraph",
+        "crewai",
+        "smolagents",
+        "outlines",
+        "gliner",
+        "duckdb",
+        "pandas-ai",
+        "tapas-wtq",
+        "sympy",
+        "beancount",
+        "qwen2-audio"
+      ]
+    },
+    "Text->Numbers": {
+      "source": "Text",
+      "target": "Numbers",
+      "count": 14,
+      "agent_ids": [
+        "qwen25-32b",
+        "deepseek-r1",
+        "phi-4",
+        "smolagents",
+        "outlines",
+        "nuextract",
+        "gliner",
+        "finbert",
+        "vanna",
+        "duckdb",
+        "pandas-ai",
+        "tapas-wtq",
+        "sympy",
+        "beancount"
+      ]
+    },
+    "Text->Images": {
+      "source": "Text",
+      "target": "Images",
+      "count": 12,
+      "agent_ids": [
+        "pandas-ai",
+        "flux-schnell",
+        "sdxl-base",
+        "wan21-t2v",
+        "wan21-i2v",
+        "ltx-video",
+        "cogvideox",
+        "hunyuan-video",
+        "manim",
+        "mermaid",
+        "comfyui",
+        "controlnet"
+      ]
+    },
+    "Text->Sounds": {
+      "source": "Text",
+      "target": "Sounds",
+      "count": 7,
+      "agent_ids": [
+        "kokoro",
+        "f5-tts",
+        "piper",
+        "chatterbox",
+        "musicgen",
+        "bark",
+        "mmaudio"
+      ]
+    },
+    "Numbers->Text": {
+      "source": "Numbers",
+      "target": "Text",
+      "count": 11,
+      "agent_ids": [
+        "qwen25-32b",
+        "deepseek-r1",
+        "qwen25-7b",
+        "phi-4",
+        "smolagents",
+        "duckdb",
+        "pandas",
+        "pandas-ai",
+        "tapas-wtq",
+        "sympy",
+        "beancount"
+      ]
+    },
+    "Numbers->Numbers": {
+      "source": "Numbers",
+      "target": "Numbers",
+      "count": 13,
+      "agent_ids": [
+        "qwen25-32b",
+        "deepseek-r1",
+        "phi-4",
+        "smolagents",
+        "duckdb",
+        "pandas",
+        "pandas-ai",
+        "tapas-wtq",
+        "chronos-t5",
+        "timesfm",
+        "scipy",
+        "sympy",
+        "beancount"
+      ]
+    },
+    "Numbers->Images": {
+      "source": "Numbers",
+      "target": "Images",
+      "count": 5,
+      "agent_ids": [
+        "pandas-ai",
+        "vega-lite",
+        "plotly",
+        "matplotlib",
+        "manim"
+      ]
+    },
+    "Numbers->Sounds": {
+      "source": "Numbers",
+      "target": "Sounds",
+      "count": 3,
+      "agent_ids": [
+        "mido",
+        "fluidsynth",
+        "supercollider"
+      ]
+    },
+    "Images->Text": {
+      "source": "Images",
+      "target": "Text",
+      "count": 7,
+      "agent_ids": [
+        "smolagents",
+        "qwen25-vl",
+        "internvl25",
+        "llava-video",
+        "docling",
+        "paddleocr",
+        "donut-cord"
+      ]
+    },
+    "Images->Numbers": {
+      "source": "Images",
+      "target": "Numbers",
+      "count": 11,
+      "agent_ids": [
+        "smolagents",
+        "qwen25-vl",
+        "internvl25",
+        "docling",
+        "paddleocr",
+        "donut-cord",
+        "table-transformer",
+        "deplot",
+        "sam2",
+        "opencv",
+        "librosa"
+      ]
+    },
+    "Images->Images": {
+      "source": "Images",
+      "target": "Images",
+      "count": 11,
+      "agent_ids": [
+        "sdxl-base",
+        "wan21-i2v",
+        "ltx-video",
+        "sam2",
+        "opencv",
+        "comfyui",
+        "ffmpeg",
+        "controlnet",
+        "librosa",
+        "sadtalker",
+        "liveportrait"
+      ]
+    },
+    "Images->Sounds": {
+      "source": "Images",
+      "target": "Sounds",
+      "count": 3,
+      "agent_ids": [
+        "ffmpeg",
+        "mmaudio",
+        "librosa"
+      ]
+    },
+    "Sounds->Text": {
+      "source": "Sounds",
+      "target": "Text",
+      "count": 5,
+      "agent_ids": [
+        "smolagents",
+        "whisper-turbo",
+        "faster-whisper",
+        "qwen2-audio",
+        "whisperx"
+      ]
+    },
+    "Sounds->Numbers": {
+      "source": "Sounds",
+      "target": "Numbers",
+      "count": 6,
+      "agent_ids": [
+        "smolagents",
+        "whisperx",
+        "librosa",
+        "essentia",
+        "pyannote-audio",
+        "basic-pitch"
+      ]
+    },
+    "Sounds->Images": {
+      "source": "Sounds",
+      "target": "Images",
+      "count": 4,
+      "agent_ids": [
+        "ffmpeg",
+        "librosa",
+        "sadtalker",
+        "liveportrait"
+      ]
+    },
+    "Sounds->Sounds": {
+      "source": "Sounds",
+      "target": "Sounds",
+      "count": 8,
+      "agent_ids": [
+        "ffmpeg",
+        "f5-tts",
+        "chatterbox",
+        "musicgen",
+        "librosa",
+        "demucs",
+        "deepfilternet",
+        "pedalboard"
+      ]
+    }
+  },
+  "benchmark_chains": [
+    {
+      "id": "excel-to-poem",
+      "title": "Excel Sheet \u2192 Poem",
+      "modality_flow": "Numbers \u2192 Text (+ optional Voice)",
+      "steps": [
+        {
+          "step": 1,
+          "branch_transition": "Numbers \u2192 Numbers",
+          "agents": [
+            "duckdb",
+            "pandas"
+          ],
+          "action": "Ingest the .xlsx workbook, clean sheets, and compute key totals, deltas, outliers, and rhythmic trends."
+        },
+        {
+          "step": 2,
+          "branch_transition": "Numbers \u2192 Text",
+          "agents": [
+            "tapas-wtq",
+            "pandas-ai"
+          ],
+          "action": "Translate quantitative anomalies and column relationships into a concise semantic brief."
+        },
+        {
+          "step": 3,
+          "branch_transition": "Text \u2192 Text",
+          "agents": [
+            "qwen25-32b",
+            "deepseek-r1"
+          ],
+          "action": "Transpose the semantic brief into a structured poem (meter, metaphor, exact figures woven in)."
+        },
+        {
+          "step": 4,
+          "branch_transition": "Text \u2192 Sounds (Optional)",
+          "agents": [
+            "kokoro",
+            "chatterbox"
+          ],
+          "action": "Recite the finished poem aloud as natural spoken voice."
+        }
+      ]
+    },
+    {
+      "id": "movie-to-accounting-bill",
+      "title": "Movie \u2192 Accounting Bill",
+      "modality_flow": "Images + Sounds \u2192 Numbers + Text",
+      "steps": [
+        {
+          "step": 1,
+          "branch_transition": "Images + Sounds \u2192 Split Streams",
+          "agents": [
+            "ffmpeg",
+            "demucs"
+          ],
+          "action": "Demux the movie into scene keyframes and an isolated dialogue/soundtrack audio stream."
+        },
+        {
+          "step": 2,
+          "branch_transition": "Images \u2192 Text + Numbers",
+          "agents": [
+            "qwen25-vl",
+            "donut-cord",
+            "docling"
+          ],
+          "action": "Read on-screen invoices, price tags, props, and visual scene durations into structured notes."
+        },
+        {
+          "step": 3,
+          "branch_transition": "Sounds \u2192 Text + Numbers",
+          "agents": [
+            "whisper-turbo",
+            "whisperx",
+            "pyannote-audio"
+          ],
+          "action": "Transcribe spoken rates, hours, and line items with speaker-attributed timestamps."
+        },
+        {
+          "step": 4,
+          "branch_transition": "Text \u2192 Numbers",
+          "agents": [
+            "nuextract",
+            "outlines"
+          ],
+          "action": "Merge visual and spoken evidence into strict typed JSON line items (qty, unit price, tax, currency)."
+        },
+        {
+          "step": 5,
+          "branch_transition": "Numbers \u2192 Balanced Bill",
+          "agents": [
+            "beancount",
+            "duckdb"
+          ],
+          "action": "Validate double-entry debits/credits and emit a clean, auditable accounting bill."
+        }
+      ]
+    },
+    {
+      "id": "in-the-middle-4branch-loop",
+      "title": "\u201cIn the Middle\u201d Full 4-Branch Synthesis Loop",
+      "modality_flow": "Text \u2194 Voice \u2194 Image/Animation \u2194 Numbers (Closed Loop)",
+      "steps": [
+        {
+          "step": 1,
+          "branch_transition": "Text \u2192 Voice",
+          "agents": [
+            "qwen25-32b",
+            "kokoro",
+            "f5-tts",
+            "piper",
+            "chatterbox"
+          ],
+          "action": "Draft a story or Office brief in Text, then voice it with Kokoro-82M, F5-TTS, Piper, or Chatterbox."
+        },
+        {
+          "step": 2,
+          "branch_transition": "Story / Text \u2192 Image & Short Animation",
+          "agents": [
+            "flux-schnell",
+            "sdxl-base",
+            "wan21-t2v",
+            "wan21-i2v",
+            "ltx-video",
+            "cogvideox",
+            "hunyuan-video",
+            "mmaudio"
+          ],
+          "action": "Illustrate keyframes with FLUX.1-schnell or SDXL, animate short clips via Wan2.1 / LTX-Video / CogVideoX / HunyuanVideo, and add frame-synced foley via MMAudio."
+        },
+        {
+          "step": 3,
+          "branch_transition": "Short Animation / Video \u2192 Text",
+          "agents": [
+            "qwen25-vl",
+            "internvl25",
+            "llava-video",
+            "whisper-turbo",
+            "qwen2-audio"
+          ],
+          "action": "Re-read the finished animation and audio track back into rich descriptive text and critique."
+        },
+        {
+          "step": 4,
+          "branch_transition": "Text & Media \u2192 Numbers \u2192 Back to Text",
+          "agents": [
+            "nuextract",
+            "deplot",
+            "librosa",
+            "duckdb",
+            "chronos-t5",
+            "smolagents"
+          ],
+          "action": "Measure pacing, acoustic energy, counts, and structured metrics in Numbers, then feed the delta back into Text to close the loop (boucler la boucle)."
+        }
+      ]
+    }
+  ],
+  "agents": [
+    {
+      "id": "qwen25-32b",
+      "name": "Qwen2.5-32B-Instruct",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-32B-Instruct",
+      "license": "Apache-2.0",
+      "popularity": "372 likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Transformer",
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Chief Scribe & Poetic Synthesizer (Starter Quartet \u2014 Text)",
+      "starter_quartet": true,
+      "bench_status": "Candidate",
+      "highlight_tag": "Starter Quartet",
+      "summary": "Apache-2.0 open-weight LLM for long-context reasoning, multilingual drafting, poetry from structured data, and JSON/table synthesis."
+    },
+    {
+      "id": "deepseek-r1",
+      "name": "DeepSeek-R1",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-R1",
+      "license": "MIT",
+      "popularity": "13.7k likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Deep Reasoning & Formal Proof Counsel",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT-licensed open reasoning model excelling at multi-step logic, quantitative auditing, and complex narrative/analytical synthesis."
+    },
+    {
+      "id": "qwen25-7b",
+      "name": "Qwen2.5-7B-Instruct",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+      "license": "Apache-2.0",
+      "popularity": "1.6k likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Lightweight Local Clerk & Fast Drafter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Compact 7B Apache-2.0 model ideal for fast local drafting, summarization, and low-latency Office routing."
+    },
+    {
+      "id": "mistral-nemo",
+      "name": "Mistral-Nemo-Instruct-2407",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/mistralai/Mistral-Nemo-Instruct-2407",
+      "license": "Apache-2.0",
+      "popularity": "1.7k likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Bilingual French/English Literary & Diplomatic Scribe",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "12B Apache-2.0 multilingual model with strong French/English fluency and 128k context for literary and cross-lingual Office tasks."
+    },
+    {
+      "id": "phi-4",
+      "name": "Phi-4",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/microsoft/phi-4",
+      "license": "MIT",
+      "popularity": "2.3k likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Compact Mathematical & Technical Analyst",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "14B MIT-licensed model tuned for dense STEM reasoning, structured logic, and crisp technical prose."
+    },
+    {
+      "id": "langgraph",
+      "name": "LangGraph",
+      "platform": "GitHub",
+      "url": "https://github.com/langchain-ai/langgraph",
+      "license": "MIT",
+      "popularity": "46.6k stars",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Transposer",
+        "Conserver",
+        "\u00c9mettre"
+      ],
+      "office_role": "Stateful Multi-Office Workflow Conductor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Graph-based stateful agent orchestration engine for cyclic multi-hop pipelines with human-in-the-loop G-2 checkpoints."
+    },
+    {
+      "id": "crewai",
+      "name": "CrewAI",
+      "platform": "GitHub",
+      "url": "https://github.com/crewAIInc/crewAI",
+      "license": "MIT",
+      "popularity": "62.1k stars",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Role-Based Council & Delegation Coordinator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Role-playing multi-agent framework mapping explicit titles, goals, and tools onto collaborative Office teams."
+    },
+    {
+      "id": "smolagents",
+      "name": "smolagents",
+      "platform": "GitHub",
+      "url": "https://github.com/huggingface/smolagents",
+      "license": "Apache-2.0",
+      "popularity": "30.9k stars",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text",
+        "Numbers",
+        "Images",
+        "Sounds"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Code-Acting Cross-Modal Envoy",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Minimalist Hugging Face code-agent library that writes and runs Python to bridge spreadsheets, media, and text models cleanly."
+    },
+    {
+      "id": "outlines",
+      "name": "Outlines",
+      "platform": "GitHub",
+      "url": "https://github.com/dottxt-ai/outlines",
+      "license": "Apache-2.0",
+      "popularity": "16.1k stars",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Transposer",
+        "Conserver"
+      ],
+      "office_role": "Strict Schema & Numeric-Field Enforcer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Structured generation engine guaranteeing valid JSON, regex, and typed numeric schemas from any open LLM."
+    },
+    {
+      "id": "nuextract",
+      "name": "NuExtract-1.5",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/numind/NuExtract-1.5",
+      "license": "MIT",
+      "popularity": "252 likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Line-Item & Structured Data Extractor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Dedicated MIT-licensed extraction model converting raw transcripts or documents into clean typed JSON and numeric fields."
+    },
+    {
+      "id": "gliner",
+      "name": "GLiNER Medium v2.1",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/urchade/gliner_medium-v2.1",
+      "license": "Apache-2.0",
+      "popularity": "54 likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Zero-Shot Entity, Rate & Currency Spotter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Fast zero-shot named-entity recognizer pulling arbitrary entities, dates, quantities, and monetary amounts from text."
+    },
+    {
+      "id": "finbert",
+      "name": "FinBERT",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/ProsusAI/finbert",
+      "license": "CC-BY-NC-SA-4.0",
+      "popularity": "1.3k likes",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Financial Tone & Sentiment Scorer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Domain-tuned financial NLP model scoring prose, filings, and transcripts into quantitative sentiment probabilities."
+    },
+    {
+      "id": "vanna",
+      "name": "Vanna",
+      "platform": "GitHub",
+      "url": "https://github.com/vanna-ai/vanna",
+      "license": "MIT",
+      "popularity": "23.8k stars",
+      "primary_branch": "Text",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Natural-Language-to-SQL Query Steward",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "RAG-powered Text-to-SQL agent translating plain-language questions into executable analytical database queries."
+    },
+    {
+      "id": "duckdb",
+      "name": "DuckDB",
+      "platform": "GitHub",
+      "url": "https://github.com/duckdb/duckdb",
+      "license": "MIT",
+      "popularity": "44.2k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer",
+        "Conserver"
+      ],
+      "office_role": "In-Process Treasury & Analytical Engine (Starter Quartet \u2014 Numbers)",
+      "starter_quartet": true,
+      "bench_status": "Kept Winner",
+      "highlight_tag": "Starter Quartet",
+      "summary": "Zero-dependency MIT analytical SQL engine that queries Excel, CSV, Parquet, and JSON directly at memory speed."
+    },
+    {
+      "id": "pandas",
+      "name": "pandas",
+      "platform": "GitHub",
+      "url": "https://github.com/pandas-dev/pandas",
+      "license": "BSD-3-Clause",
+      "popularity": "50.9k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer",
+        "Conserver"
+      ],
+      "office_role": "Spreadsheet & Tabular Ledger Workhorse",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Standard Python DataFrame library for ingesting Excel workbooks, pivoting tables, and computing statistical summaries."
+    },
+    {
+      "id": "pandas-ai",
+      "name": "PandasAI",
+      "platform": "GitHub",
+      "url": "https://github.com/sinaptik-ai/pandas-ai",
+      "license": "See repo LICENSE",
+      "popularity": "24.0k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "output_branches": [
+        "Text",
+        "Images",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Conversational Spreadsheet Interpreter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Conversational data agent turning Excel sheets and DataFrames into plain-language narratives, summaries, and charts."
+    },
+    {
+      "id": "tapas-wtq",
+      "name": "TAPAS (Table QA)",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/google/tapas-base-finetuned-wtq",
+      "license": "Apache-2.0",
+      "popularity": "240 likes",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Direct Table Question-Answering Auditor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Google's Apache-2.0 tabular transformer that answers natural-language questions directly over raw spreadsheet cells."
+    },
+    {
+      "id": "chronos-t5",
+      "name": "Chronos-T5-Base",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/amazon/chronos-t5-base",
+      "license": "Apache-2.0",
+      "popularity": "45 likes",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Zero-Shot Time-Series Forecaster",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Pretrained Apache-2.0 time-series foundation model generating probabilistic forecasts from any numeric sequence."
+    },
+    {
+      "id": "timesfm",
+      "name": "TimesFM 2.0 (500M)",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/google/timesfm-2.0-500m-pytorch",
+      "license": "Apache-2.0",
+      "popularity": "269 likes",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Macro Horizon & Demand Projection Oracle",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Google's 500M-parameter Apache-2.0 foundation model for long-horizon quantitative forecasting."
+    },
+    {
+      "id": "scipy",
+      "name": "SciPy",
+      "platform": "GitHub",
+      "url": "https://github.com/scipy/scipy",
+      "license": "BSD-3-Clause",
+      "popularity": "15.3k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Transformer"
+      ],
+      "office_role": "Optimization, Fourier & Statistical Solver",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Core scientific computing toolkit for linear programming, signal transforms, equilibrium relaxation, and statistics."
+    },
+    {
+      "id": "sympy",
+      "name": "SymPy",
+      "platform": "GitHub",
+      "url": "https://github.com/sympy/sympy",
+      "license": "BSD-3-Clause",
+      "popularity": "15.2k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Transformer",
+        "Transposer"
+      ],
+      "office_role": "Exact Symbolic Algebra & Proof Verifier",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Pure-Python symbolic mathematics engine for exact algebraic simplification, calculus, and LaTeX formula generation."
+    },
+    {
+      "id": "beancount",
+      "name": "Beancount",
+      "platform": "GitHub",
+      "url": "https://github.com/beancount/beancount",
+      "license": "GPL-2.0",
+      "popularity": "6.3k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Conserver",
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Double-Entry Accounting & Invoice Ledger Keeper",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Plain-text double-entry accounting engine that validates debits/credits and emits balanced accounting bills and statements."
+    },
+    {
+      "id": "vega-lite",
+      "name": "Vega-Lite",
+      "platform": "GitHub",
+      "url": "https://github.com/vega/vega-lite",
+      "license": "BSD-3-Clause",
+      "popularity": "5.6k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Declarative Data-to-Chart Cartographer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "High-level JSON grammar of interactive graphics compiling numeric tables directly into clean SVG/PNG visualizations."
+    },
+    {
+      "id": "plotly",
+      "name": "Plotly.py",
+      "platform": "GitHub",
+      "url": "https://github.com/plotly/plotly.py",
+      "license": "MIT",
+      "popularity": "19.0k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Interactive 2D/3D Quantitative Visualizer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT-licensed plotting library turning numerical series and 3D lattices into interactive charts and exported figures."
+    },
+    {
+      "id": "matplotlib",
+      "name": "Matplotlib",
+      "platform": "GitHub",
+      "url": "https://github.com/matplotlib/matplotlib",
+      "license": "PSF-based (Matplotlib)",
+      "popularity": "23.6k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Publication-Grade Figure & Diagram Engraver",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Foundational Python plotting engine for deterministic static figures, heatmaps, and scientific diagrams."
+    },
+    {
+      "id": "mido",
+      "name": "Mido",
+      "platform": "GitHub",
+      "url": "https://github.com/mido/mido",
+      "license": "MIT",
+      "popularity": "1.7k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer"
+      ],
+      "office_role": "Numeric-Series-to-MIDI Score Transposer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Clean MIT Python MIDI library mapping spreadsheet columns, time-series, or lattice coordinates into musical note streams."
+    },
+    {
+      "id": "fluidsynth",
+      "name": "FluidSynth",
+      "platform": "GitHub",
+      "url": "https://github.com/FluidSynth/fluidsynth",
+      "license": "LGPL-2.1",
+      "popularity": "2.6k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "SoundFont MIDI-to-Audio Renderer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Real-time SoundFont software synthesizer rendering numeric MIDI scores directly into WAV/audio waveforms."
+    },
+    {
+      "id": "supercollider",
+      "name": "SuperCollider",
+      "platform": "GitHub",
+      "url": "https://github.com/supercollider/supercollider",
+      "license": "GPL-3.0",
+      "popularity": "6.9k stars",
+      "primary_branch": "Numbers",
+      "input_branches": [
+        "Numbers"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Algorithmic Data Sonification Synthesizer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Programmable real-time audio synthesis platform for mathematical sonification of live datasets and signals."
+    },
+    {
+      "id": "qwen25-vl",
+      "name": "Qwen2.5-VL-7B-Instruct",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct",
+      "license": "Apache-2.0",
+      "popularity": "1.8k likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Chief Vision & Video-to-Text Observer (Starter Quartet \u2014 Images)",
+      "starter_quartet": true,
+      "bench_status": "Candidate",
+      "highlight_tag": "Starter Quartet \u00b7 Video \u2192 Text",
+      "summary": "Apache-2.0 vision-language model reading images, invoices, charts, AND short animations/videos into structured text and numbers."
+    },
+    {
+      "id": "internvl25",
+      "name": "InternVL2.5-8B",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/OpenGVLab/InternVL2_5-8B",
+      "license": "MIT",
+      "popularity": "108 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Multi-Frame Animation & Document Reader",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Video \u2192 Text",
+      "summary": "MIT-licensed multimodal model supporting multi-image and short video/animation understanding with strong OCR and reasoning."
+    },
+    {
+      "id": "llava-video",
+      "name": "LLaVA-Video-7B-Qwen2",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/lmms-lab/LLaVA-Video-7B-Qwen2",
+      "license": "Apache-2.0",
+      "popularity": "129 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Dedicated Short-Video & Scene Narrator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Video \u2192 Text",
+      "summary": "Purpose-built Apache-2.0 video-language model turning short animations and movie clips into detailed temporal descriptions."
+    },
+    {
+      "id": "flux-schnell",
+      "name": "FLUX.1-schnell",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/black-forest-labs/FLUX.1-schnell",
+      "license": "Apache-2.0",
+      "popularity": "7.2k likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Rapid Story-to-Image Illustrator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Image",
+      "summary": "Fast 4-step Apache-2.0 text-to-image diffusion model turning stories, prompts, and visual briefs into crisp keyframes."
+    },
+    {
+      "id": "sdxl-base",
+      "name": "Stable Diffusion XL 1.0",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+      "license": "OpenRAIL++",
+      "popularity": "8.5k likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text",
+        "Images"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Controllable Studio Concept Illustrator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Image",
+      "summary": "Widely supported open-weights image generator with deep ControlNet and LoRA ecosystem compatibility."
+    },
+    {
+      "id": "wan21-t2v",
+      "name": "Wan2.1-T2V-1.3B",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Wan-AI/Wan2.1-T2V-1.3B",
+      "license": "Apache-2.0",
+      "popularity": "722 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Story-to-Short-Animation Director",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Animation",
+      "summary": "Consumer-GPU Apache-2.0 text-to-video model generating coherent short animations directly from written story beats."
+    },
+    {
+      "id": "wan21-i2v",
+      "name": "Wan2.1-I2V-14B-480P",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Wan-AI/Wan2.1-I2V-14B-480P",
+      "license": "Apache-2.0",
+      "popularity": "248 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images",
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Still-Keyframe-to-Animation Animator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Image \u2192 Animation",
+      "summary": "Apache-2.0 image-to-video model bringing FLUX/SDXL illustrations to life as fluid short animated clips."
+    },
+    {
+      "id": "ltx-video",
+      "name": "LTX-Video",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Lightricks/LTX-Video",
+      "license": "LTX-Video Open Weights",
+      "popularity": "2.5k likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text",
+        "Images"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Real-Time Short-Clip & Storyboard Animator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Animation",
+      "summary": "DiT-based real-time video generator supporting both Text \u2192 Short Video and Image \u2192 Short Video workflows."
+    },
+    {
+      "id": "cogvideox",
+      "name": "CogVideoX-5b",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/THUDM/CogVideoX-5b",
+      "license": "CogVideoX License",
+      "popularity": "714 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Narrative Scene Video Generator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Animation",
+      "summary": "Open 5B text-to-video transformer producing structured multi-second animated scenes from descriptive prompts."
+    },
+    {
+      "id": "hunyuan-video",
+      "name": "HunyuanVideo",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/tencent/HunyuanVideo",
+      "license": "Tencent Hunyuan Community",
+      "popularity": "2.4k likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Cinematic Open-Weights Video Synthesizer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story \u2192 Animation",
+      "summary": "High-fidelity open-weights cinematic text-to-video model for rich motion, lighting, and visual storytelling."
+    },
+    {
+      "id": "manim",
+      "name": "Manim Community",
+      "platform": "GitHub",
+      "url": "https://github.com/ManimCommunity/manim",
+      "license": "MIT",
+      "popularity": "44.6k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Programmatic Mathematical & Conceptual Animator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Story/Numbers \u2192 Animation",
+      "summary": "MIT animation engine turning Python scripts, equations, and geometric structures into crisp explanatory videos."
+    },
+    {
+      "id": "mermaid",
+      "name": "Mermaid",
+      "platform": "GitHub",
+      "url": "https://github.com/mermaid-js/mermaid",
+      "license": "MIT",
+      "popularity": "91.6k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Text-to-Architecture Diagram Scribe",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT diagramming engine compiling plain-text specifications into flowcharts, sequence diagrams, and system maps."
+    },
+    {
+      "id": "docling",
+      "name": "Docling",
+      "platform": "GitHub",
+      "url": "https://github.com/docling-project/docling",
+      "license": "MIT",
+      "popularity": "72.2k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Visual Document, PDF & Invoice Archivist",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT document parser converting scanned PDFs, receipts, and slide decks into clean Markdown and structured tables."
+    },
+    {
+      "id": "paddleocr",
+      "name": "PaddleOCR",
+      "platform": "GitHub",
+      "url": "https://github.com/PaddlePaddle/PaddleOCR",
+      "license": "Apache-2.0",
+      "popularity": "94.8k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "High-Speed Multilingual OCR & Layout Scanner",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Apache-2.0 OCR suite extracting printed text, prices, and table structures from images and video frames."
+    },
+    {
+      "id": "donut-cord",
+      "name": "Donut (Receipt/Invoice)",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/naver-clova-ix/donut-base-finetuned-cord-v2",
+      "license": "MIT",
+      "popularity": "122 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "OCR-Free Receipt & Accounting Line-Item Parser",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT end-to-end visual document model mapping receipt/invoice images directly to itemized JSON and totals."
+    },
+    {
+      "id": "table-transformer",
+      "name": "Table Transformer",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/microsoft/table-transformer-detection",
+      "license": "MIT",
+      "popularity": "435 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Visual Table Boundary & Cell Detector",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Microsoft's MIT transformer locating financial and scientific tables inside scanned pages and screenshots."
+    },
+    {
+      "id": "deplot",
+      "name": "DePlot (Chart \u2192 Table)",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/google/deplot",
+      "license": "Apache-2.0",
+      "popularity": "327 likes",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Chart-Image-to-Numeric-Table Reverse Engineer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Google's Apache-2.0 visual model recovering underlying numeric CSV/data tables directly from chart images."
+    },
+    {
+      "id": "sam2",
+      "name": "SAM 2",
+      "platform": "GitHub",
+      "url": "https://github.com/facebookresearch/sam2",
+      "license": "Apache-2.0",
+      "popularity": "20.4k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Images",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Video Object Segmentation & Prop Counter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Meta's Apache-2.0 model segmenting and tracking objects across images and video frames for counting and masking."
+    },
+    {
+      "id": "opencv",
+      "name": "OpenCV",
+      "platform": "GitHub",
+      "url": "https://github.com/opencv/opencv",
+      "license": "Apache-2.0",
+      "popularity": "92.1k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images"
+      ],
+      "output_branches": [
+        "Images",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transformer"
+      ],
+      "office_role": "Frame Metrology & Optical-Flow Inspector",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Classic Apache-2.0 computer vision engine for scene-cut detection, pixel measurement, geometry, and frame transforms."
+    },
+    {
+      "id": "comfyui",
+      "name": "ComfyUI",
+      "platform": "GitHub",
+      "url": "https://github.com/Comfy-Org/ComfyUI",
+      "license": "GPL-3.0",
+      "popularity": "152.2k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Text",
+        "Images"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transformer",
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Node-Based Visual & Video Studio Pipeline",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Modular visual workflow engine chaining FLUX, SDXL, ControlNet, Wan2.1, and LTX-Video in reproducible graphs."
+    },
+    {
+      "id": "ffmpeg",
+      "name": "FFmpeg",
+      "platform": "GitHub",
+      "url": "https://github.com/FFmpeg/FFmpeg",
+      "license": "LGPL-2.1+ / GPL-2.0+",
+      "popularity": "70.0k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images",
+        "Sounds"
+      ],
+      "output_branches": [
+        "Images",
+        "Sounds"
+      ],
+      "operations": [
+        "Transformer",
+        "Transposer",
+        "Conserver"
+      ],
+      "office_role": "Universal Movie Demuxer, Frame & Audio Cutter",
+      "starter_quartet": false,
+      "bench_status": "Kept Winner",
+      "summary": "Indispensable media swiss-army knife splitting movies into keyframes and audio streams or muxing animations with sound."
+    },
+    {
+      "id": "controlnet",
+      "name": "ControlNet",
+      "platform": "GitHub",
+      "url": "https://github.com/lllyasviel/ControlNet",
+      "license": "Apache-2.0",
+      "popularity": "34.2k stars",
+      "primary_branch": "Images",
+      "input_branches": [
+        "Images",
+        "Text"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transformer"
+      ],
+      "office_role": "Structure-Locked Image Restyler",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Apache-2.0 spatial conditioning adapter preserving poses, edges, or architectural lines during image transformation."
+    },
+    {
+      "id": "kokoro",
+      "name": "Kokoro-82M",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+      "license": "Apache-2.0",
+      "popularity": "7.6k likes",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Chief Herald & Natural Voice Synthesizer (Starter Quartet \u2014 Sounds)",
+      "starter_quartet": true,
+      "bench_status": "Candidate",
+      "highlight_tag": "Starter Quartet \u00b7 Text \u2192 Voice",
+      "summary": "Lightweight 82M Apache-2.0 neural TTS delivering remarkably natural, fast Text \u2192 Voice narration on CPU or GPU."
+    },
+    {
+      "id": "f5-tts",
+      "name": "F5-TTS",
+      "platform": "GitHub",
+      "url": "https://github.com/SWivid/F5-TTS",
+      "license": "MIT",
+      "popularity": "15.8k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text",
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Zero-Shot Voice Cloning & Expressive Narrator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Text \u2192 Voice",
+      "summary": "MIT flow-matching TTS model enabling fluent Text \u2192 Voice generation and zero-shot vocal timbre transfer."
+    },
+    {
+      "id": "piper",
+      "name": "Piper TTS",
+      "platform": "GitHub",
+      "url": "https://github.com/rhasspy/piper",
+      "license": "MIT",
+      "popularity": "11.3k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Offline Edge Voice Announcer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Text \u2192 Voice",
+      "summary": "Ultra-fast local MIT neural Text \u2192 Voice engine supporting dozens of languages including French and English on low-power hardware."
+    },
+    {
+      "id": "chatterbox",
+      "name": "Chatterbox TTS",
+      "platform": "GitHub",
+      "url": "https://github.com/resemble-ai/chatterbox",
+      "license": "MIT",
+      "popularity": "29.1k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text",
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Emotion-Controlled Dramatic Voice Actor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Text \u2192 Voice",
+      "summary": "Resemble AI's MIT-licensed expressive Text \u2192 Voice model with fine-grained emotion exaggeration and voice conversion."
+    },
+    {
+      "id": "musicgen",
+      "name": "MusicGen-Medium",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/facebook/musicgen-medium",
+      "license": "CC-BY-NC-4.0",
+      "popularity": "181 likes",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text",
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Text-to-Music & Soundtrack Composer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Meta's controllable open music generation model composing instrumentals and ambient scores from text descriptions."
+    },
+    {
+      "id": "bark",
+      "name": "Bark",
+      "platform": "GitHub",
+      "url": "https://github.com/suno-ai/bark",
+      "license": "MIT",
+      "popularity": "39.4k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Text"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Speech, Laughter & Non-Verbal Audio Actor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT transformer audio model generating multilingual speech, sighs, laughter, music cues, and simple sound effects."
+    },
+    {
+      "id": "mmaudio",
+      "name": "MMAudio (Video \u2192 Foley)",
+      "platform": "GitHub",
+      "url": "https://github.com/hkchengrex/MMAudio",
+      "license": "MIT",
+      "popularity": "2.4k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Images",
+        "Text"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Synchronized Animation-to-Foley Sound Designer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "highlight_tag": "Animation \u2192 Foley",
+      "summary": "MIT multimodal audio generator synthesizing frame-accurate foley and soundscapes directly from silent video or animations."
+    },
+    {
+      "id": "whisper-turbo",
+      "name": "Whisper Large v3 Turbo",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/openai/whisper-large-v3-turbo",
+      "license": "MIT",
+      "popularity": "3.6k likes",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Multilingual Dialogue & Movie Transcriber",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Fast MIT-licensed automatic speech recognition model transcribing 99+ languages from calls, podcasts, and movie soundtracks."
+    },
+    {
+      "id": "faster-whisper",
+      "name": "faster-whisper",
+      "platform": "GitHub",
+      "url": "https://github.com/SYSTRAN/faster-whisper",
+      "license": "MIT",
+      "popularity": "27.7k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "High-Throughput Production Speech Transcriber",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "CTranslate2-accelerated MIT Whisper engine running up to 4\u00d7 faster with lower memory for batch audio-to-text pipelines."
+    },
+    {
+      "id": "qwen2-audio",
+      "name": "Qwen2-Audio-7B-Instruct",
+      "platform": "Hugging Face",
+      "url": "https://huggingface.co/Qwen/Qwen2-Audio-7B-Instruct",
+      "license": "Apache-2.0",
+      "popularity": "576 likes",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds",
+        "Text"
+      ],
+      "output_branches": [
+        "Text"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "General Audio, Music & Acoustic Scene Reasoner",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Apache-2.0 audio-language model reasoning over speech, environmental sounds, emotion, and music directly into text."
+    },
+    {
+      "id": "whisperx",
+      "name": "WhisperX",
+      "platform": "GitHub",
+      "url": "https://github.com/m-bain/whisperX",
+      "license": "BSD-2-Clause",
+      "popularity": "27.0k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Text",
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Word-Timestamped & Speaker-Attributed Court Reporter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "BSD-2 speech pipeline combining forced alignment and speaker diarization for exact timestamps and speaker-level duration counts."
+    },
+    {
+      "id": "librosa",
+      "name": "librosa",
+      "platform": "GitHub",
+      "url": "https://github.com/librosa/librosa",
+      "license": "ISC",
+      "popularity": "10.3k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds",
+        "Images"
+      ],
+      "output_branches": [
+        "Numbers",
+        "Images",
+        "Sounds"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Acoustic Feature, Spectrogram & Signal Analyst",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "ISC-licensed Python audio library extracting tempo, pitch, MFCC matrices, spectrogram images, and Griffin-Lim audio reconstructions."
+    },
+    {
+      "id": "essentia",
+      "name": "Essentia",
+      "platform": "GitHub",
+      "url": "https://github.com/MTG/essentia",
+      "license": "AGPL-3.0",
+      "popularity": "3.9k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Musicological & Rhythmic Metrics Extractor",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "C++/Python audio analysis library computing loudness, key, BPM, harmonicity, and mood descriptors as structured numbers."
+    },
+    {
+      "id": "pyannote-audio",
+      "name": "pyannote-audio",
+      "platform": "GitHub",
+      "url": "https://github.com/pyannote/pyannote-audio",
+      "license": "MIT",
+      "popularity": "10.9k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Explorer",
+        "Transposer"
+      ],
+      "office_role": "Speaker Diarization & Billable-Time Meter",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "MIT neural diarization toolkit measuring who spoke when and for how long across meetings, films, and recordings."
+    },
+    {
+      "id": "basic-pitch",
+      "name": "Basic Pitch",
+      "platform": "GitHub",
+      "url": "https://github.com/spotify/basic-pitch",
+      "license": "Apache-2.0",
+      "popularity": "6.3k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Numbers"
+      ],
+      "operations": [
+        "Transposer"
+      ],
+      "office_role": "Polyphonic Audio-to-MIDI Note Transcriber",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Spotify's lightweight Apache-2.0 model turning raw musical audio into pitch-bent MIDI numeric note tables."
+    },
+    {
+      "id": "sadtalker",
+      "name": "SadTalker",
+      "platform": "GitHub",
+      "url": "https://github.com/OpenTalker/SadTalker",
+      "license": "Apache-2.0",
+      "popularity": "14.3k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds",
+        "Images"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Voice-Driven Talking Portrait Animator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Audio-driven 3D motion model animating a still portrait image into a lip-synced speaking video from any voice clip."
+    },
+    {
+      "id": "liveportrait",
+      "name": "LivePortrait",
+      "platform": "GitHub",
+      "url": "https://github.com/KlingAIResearch/LivePortrait",
+      "license": "MIT",
+      "popularity": "19.8k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds",
+        "Images"
+      ],
+      "output_branches": [
+        "Images"
+      ],
+      "operations": [
+        "Transposer",
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Expressive Portrait & Character Animator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Fast open portrait animation engine transferring facial motion and audio-synced expressions onto still characters."
+    },
+    {
+      "id": "demucs",
+      "name": "Demucs",
+      "platform": "GitHub",
+      "url": "https://github.com/facebookresearch/demucs",
+      "license": "MIT",
+      "popularity": "10.5k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transformer",
+        "Explorer"
+      ],
+      "office_role": "Soundtrack Stem & Dialogue Isolator",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Meta's MIT hybrid waveform/spectrogram separator splitting movie mixes into clean vocals, drums, bass, and ambience."
+    },
+    {
+      "id": "deepfilternet",
+      "name": "DeepFilterNet",
+      "platform": "GitHub",
+      "url": "https://github.com/Rikorose/DeepFilterNet",
+      "license": "MIT / Apache-2.0",
+      "popularity": "5.3k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transformer"
+      ],
+      "office_role": "Real-Time Speech Denoiser & Restorer",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Low-complexity Rust/Python neural speech enhancer stripping background noise from field or film audio before transcription."
+    },
+    {
+      "id": "pedalboard",
+      "name": "Pedalboard",
+      "platform": "GitHub",
+      "url": "https://github.com/spotify/pedalboard",
+      "license": "GPL-3.0",
+      "popularity": "6.6k stars",
+      "primary_branch": "Sounds",
+      "input_branches": [
+        "Sounds"
+      ],
+      "output_branches": [
+        "Sounds"
+      ],
+      "operations": [
+        "Transformer",
+        "\u00c9mettre"
+      ],
+      "office_role": "Studio Mastering & Audio DSP Rack",
+      "starter_quartet": false,
+      "bench_status": "Candidate",
+      "summary": "Spotify's Python studio audio effects and mastering library for EQ, compression, reverb, and format rendering."
+    }
+  ]
+}

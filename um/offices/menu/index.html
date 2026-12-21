@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ministry of Agents · The Offices — 4-Branch Free-Agent Role Menu &amp; Protocol Bench-Test</title>
+<style>
+  :root {
+    --bg: #0e0d0c;
+    --bg-elev: #151311;
+    --bg-card: #1b1815;
+    --bg-card-hover: #221e1a;
+    --border: #332c23;
+    --border-gold: #8c6f3e;
+    --gold: #d9b468;
+    --gold-bright: #f0d394;
+    --parchment: #efe5d1;
+    --muted: #a69984;
+    --dim: #756a59;
+    --ok: #5db882;
+    --ok-bg: rgba(93, 184, 130, 0.14);
+    --test: #e0b04f;
+    --test-bg: rgba(224, 176, 79, 0.14);
+    --cand: #9a9080;
+    --cand-bg: rgba(154, 144, 128, 0.14);
+    --accent-text: #d9b468;
+    --accent-numbers: #6cb8a6;
+    --accent-images: #c88463;
+    --accent-sounds: #9b88c9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg);
+    color: var(--parchment);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--gold); text-decoration: none; }
+  a:hover { color: var(--gold-bright); text-decoration: underline; }
+
+  /* Top bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(14, 13, 12, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .nav-links { display: flex; align-items: center; gap: 10px; }
+  .nav-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 6px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--parchment); font-size: 13px; font-weight: 500;
+    transition: border-color .15s, background .15s;
+  }
+  .nav-btn:hover { border-color: var(--border-gold); background: var(--bg-card-hover); text-decoration: none; color: var(--gold-bright); }
+  .brand-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 16px; letter-spacing: 0.04em; color: var(--gold);
+    font-weight: 600;
+  }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+
+  .wrap { max-width: 1380px; margin: 0 auto; padding: 24px; }
+
+  /* Hero & Governance strip */
+  .hero {
+    background: radial-gradient(ellipse at top left, rgba(217,180,104,0.11), transparent 55%), var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px; font-weight: 600; color: var(--gold-bright);
+    letter-spacing: 0.01em;
+  }
+  .hero p { margin: 0 0 16px; color: var(--muted); max-width: 900px; font-size: 14.5px; }
+
+  .gov-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .gov-pill {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 8px; padding: 10px 14px;
+  }
+  .gov-pill .k { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .gov-pill .v { font-size: 14px; font-weight: 600; color: var(--parchment); margin-top: 2px; }
+  .gov-pill .s { font-size: 12px; color: var(--dim); margin-top: 2px; }
+
+  /* Section headings */
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    margin: 28px 0 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+  }
+  .sec-head h2 {
+    margin: 0; font-family: Georgia, "Times New Roman", serif;
+    font-size: 20px; color: var(--gold); font-weight: 600;
+  }
+  .sec-head .hint { font-size: 12.5px; color: var(--muted); }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 2px 9px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+  .b-winner { background: var(--ok-bg); color: var(--ok); border-color: rgba(93,184,130,0.35); }
+  .b-testing { background: var(--test-bg); color: var(--test); border-color: rgba(224,176,79,0.35); }
+  .b-candidate { background: var(--cand-bg); color: var(--cand); border-color: rgba(154,144,128,0.3); }
+  .b-branch { background: rgba(217,180,104,0.1); color: var(--gold); border-color: rgba(217,180,104,0.28); }
+  .b-plat { background: rgba(255,255,255,0.05); color: var(--muted); border-color: var(--border); }
+
+  /* Bench-test panel */
+  .bench-panel {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    padding: 22px;
+    margin-bottom: 24px;
+  }
+  .bench-top {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .bench-top h3 { margin: 0 0 4px; font-size: 19px; color: var(--gold-bright); font-family: Georgia, serif; }
+  .bench-top .sub { font-size: 13px; color: var(--muted); }
+  .kpi-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px; margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px 14px;
+  }
+  .kpi-card .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+  .kpi-card .val { font-size: 20px; font-weight: 700; color: var(--parchment); margin-top: 3px; }
+  .kpi-card .delta { font-size: 12px; color: var(--ok); margin-top: 2px; }
+
+  .bench-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 960px) { .bench-grid { grid-template-columns: 1fr; } }
+  .bench-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .bench-card-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .bench-card-head .title { font-weight: 600; font-size: 14.5px; color: var(--gold-bright); }
+  .bench-meta { font-size: 12px; color: var(--muted); }
+  .bench-chart {
+    width: 100%; border-radius: 8px; border: 1px solid var(--border);
+    display: block; background: #0e0d0c;
+  }
+  .haiku-box {
+    background: linear-gradient(135deg, rgba(217,180,104,0.12), rgba(217,180,104,0.03));
+    border: 1px solid var(--border-gold);
+    border-radius: 8px; padding: 14px 18px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic; font-size: 16px; color: var(--gold-bright);
+    line-height: 1.7;
+  }
+  .haiku-box .h-lbl {
+    font-family: -apple-system, sans-serif; font-style: normal;
+    font-size: 11px; text-transform: uppercase; letter-spacing: 0.09em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  audio {
+    width: 100%; height: 42px; border-radius: 6px;
+    filter: sepia(20%) saturate(75%) contrast(95%);
+  }
+  pre.code-box {
+    margin: 0; padding: 10px 12px; border-radius: 7px;
+    background: #0b0a09; border: 1px solid var(--border);
+    color: #d7ccb8; font-size: 11.5px; line-height: 1.45;
+    overflow-x: auto; max-height: 210px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 12px; border-radius: 6px;
+    background: var(--bg-elev); border: 1px solid var(--border-gold);
+    color: var(--gold-bright); font-size: 12.5px; font-weight: 500;
+    transition: background .15s, color .15s;
+  }
+  .btn:hover { background: rgba(217,180,104,0.16); text-decoration: none; }
+  .btn-ghost {
+    border-color: var(--border); color: var(--parchment);
+  }
+  .btn-ghost:hover { border-color: var(--border-gold); background: var(--bg-card-hover); }
+
+  .dossier-cols {
+    display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px;
+    margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+  }
+  @media (max-width: 900px) { .dossier-cols { grid-template-columns: 1fr; } }
+  .mini-list { margin: 6px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--parchment); }
+  .mini-list li { margin-bottom: 5px; }
+  .mini-list .dim { color: var(--muted); }
+
+  /* Starter Quartet */
+  .quartet-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 14px;
+  }
+  .q-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-top: 3px solid var(--gold);
+    border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .q-card h4 { margin: 0; font-size: 16px; color: var(--gold-bright); }
+  .q-card .role { font-size: 13px; color: var(--parchment); }
+  .q-card .note { font-size: 12px; color: var(--muted); }
+
+  /* 4x4 Matrix */
+  .matrix-wrap {
+    overflow-x: auto;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  table.matrix {
+    width: 100%; border-collapse: separate; border-spacing: 6px;
+    min-width: 680px;
+  }
+  table.matrix th {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--gold); padding: 8px; text-align: center;
+  }
+  table.matrix th.row-h { text-align: left; width: 110px; }
+  .m-cell {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px;
+    cursor: pointer; transition: border-color .15s, background .15s, transform .1s;
+    vertical-align: top;
+  }
+  .m-cell:hover { border-color: var(--border-gold); background: var(--bg-card-hover); }
+  .m-cell.active {
+    border-color: var(--gold-bright);
+    background: rgba(217, 180, 104, 0.16);
+    box-shadow: 0 0 0 1px var(--gold-bright) inset;
+  }
+  .m-cell .m-cnt { font-size: 18px; font-weight: 700; color: var(--gold-bright); }
+  .m-cell .m-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .m-cell .m-ex { font-size: 11px; color: var(--dim); margin-top: 4px; }
+
+  /* Filters & Agent Catalog */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 10px; padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .filter-bar input, .filter-bar select {
+    background: var(--bg-card); border: 1px solid var(--border);
+    color: var(--parchment); border-radius: 6px; padding: 7px 10px;
+    font-size: 13px;
+  }
+  .filter-bar input { flex: 1 1 220px; }
+  .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--gold); }
+  .active-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(217,180,104,0.18); border: 1px solid var(--gold);
+    color: var(--gold-bright); padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+
+  .agent-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 12px;
+  }
+  .ag-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .ag-card:hover { border-color: #4f4232; }
+  .ag-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .ag-name { font-size: 15px; font-weight: 600; color: var(--gold-bright); }
+  .ag-role { font-size: 12.5px; color: var(--parchment); font-weight: 500; }
+  .ag-sum { font-size: 12px; color: var(--muted); }
+  .ag-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .ag-assign {
+    margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);
+    display: flex; gap: 6px; align-items: center; flex-wrap: wrap;
+  }
+  .ag-assign select {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    color: var(--parchment); border-radius: 5px; padding: 4px 7px; font-size: 11.5px;
+    flex: 1 1 120px;
+  }
+
+  /* Chains */
+  .chains-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 14px;
+  }
+  .chain-card {
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 16px;
+  }
+  .chain-card h4 { margin: 0 0 4px; color: var(--gold-bright); font-family: Georgia, serif; font-size: 16px; }
+  .chain-card .flow { font-size: 12px; color: var(--gold); margin-bottom: 10px; }
+  .chain-step {
+    padding: 8px 10px; border-left: 2px solid var(--border-gold);
+    background: var(--bg-elev); border-radius: 0 6px 6px 0;
+    margin-bottom: 8px; font-size: 12.5px;
+  }
+  .chain-step .st-h { font-weight: 600; color: var(--parchment); }
+  .chain-step .st-a { color: var(--muted); font-size: 12px; margin-top: 2px; }
+
+  footer {
+    margin-top: 36px; padding: 18px 0 32px;
+    border-top: 1px solid var(--border);
+    color: var(--dim); font-size: 12px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="nav-links">
+    <a class="nav-btn" href="../">← The Offices</a>
+    <a class="nav-btn" href="../../">← Hub</a>
+  </div>
+  <div style="text-align:right">
+    <div class="brand-title">MINISTRY OF AGENTS · THE OFFICES</div>
+    <div class="brand-sub">4-Branch Free-Agent Role Menu &amp; Live Protocol Bench-Test Workbench</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>4-Branch Free-Agent Role Menu &amp; Protocol Bench-Test</h1>
+    <p>
+      Operational role-assignment workbench for the <strong>144 offices</strong> of
+      <a href="https://sail-breeze-plaza-civic.grok.me" target="_blank" rel="noopener">Ministry of Agents · The Offices</a>
+      (72 Celestial + 72 Infernal — every sigil, angel/demon name, and Sephirothic placement kept 100% intact).
+      Spanning <strong>70 verified open-source agents</strong> across <strong>Text, Numbers, Images, and Sounds</strong> (all 16/16 cross-modal bridges covered).
+    </p>
+    <div class="gov-strip">
+      <div class="gov-pill">
+        <div class="k">Two Governing Agents</div>
+        <div class="v">Grok &amp; Claude</div>
+        <div class="s">Supervise protocol, bench-tests &amp; cross-modal loops</div>
+      </div>
+      <div class="gov-pill">
+        <div class="k">Non-Intrusive Host</div>
+        <div class="v">Bridget</div>
+        <div class="s">Responds only when addressed; never initiates unprompted</div>
+      </div>
+      <div class="gov-pill">
+        <div class="k">Activation Gate</div>
+        <div class="v">Human G-2 Only</div>
+        <div class="s">Default equilibrium relaxation until human commits</div>
+      </div>
+      <div class="gov-pill">
+        <div class="k">Verified Catalog</div>
+        <div class="v" id="heroCounts">70 Agents · 16/16 Bridges</div>
+        <div class="s">42 GitHub · 28 Hugging Face · 0 dead links</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 1: LIVE PROTOCOL BENCH-TEST -->
+  <div class="sec-head">
+    <h2>1. Live Protocol Bench-Test — Real Finance Dossier (NVIDIA · NASDAQ: NVDA)</h2>
+    <span class="hint" id="benchTimingSummary">Loading live bench-test artifacts…</span>
+  </div>
+
+  <section class="bench-panel" id="benchPanel">
+    <div class="bench-top">
+      <div>
+        <h3 id="benchCompanyTitle">NVIDIA Corporation (NASDAQ: NVDA) — FY2026 GAAP Multi-Modal Dossier</h3>
+        <div class="sub" id="benchCompanySub">Real verified public sources · DuckDB 2.0.1 · Matplotlib + Tesseract 5.5.0 OCR · Governing Dyad Synthesis · eSpeak NG 1.52.0 + FFmpeg</div>
+      </div>
+      <div class="btn-row">
+        <a class="btn" id="dlXlsxBtn" download="nvidia_fy2026_annual_report.xlsx" href="#">⬇ Download .xlsx Ledger</a>
+        <a class="btn" id="dlMp3Btn" download="nvidia_fy2026_briefing.mp3" href="#">⬇ Download .mp3 Briefing</a>
+        <a class="btn btn-ghost" href="bench/bench_report.json" target="_blank">View bench_report.json</a>
+      </div>
+    </div>
+
+    <div class="kpi-row" id="benchKpis"></div>
+
+    <div class="bench-grid">
+      <!-- NUMBERS -->
+      <div class="bench-card">
+        <div class="bench-card-head">
+          <span class="title">Branch 1 · Numbers — DuckDB 2.0.1 (.xlsx → SQL JSON)</span>
+          <span class="badge b-winner" id="statusNumbers">Kept Winner</span>
+        </div>
+        <div class="bench-meta" id="metaNumbers"></div>
+        <pre class="code-box" id="duckSqlBox"></pre>
+        <pre class="code-box" id="duckJsonBox"></pre>
+      </div>
+
+      <!-- IMAGES -->
+      <div class="bench-card">
+        <div class="bench-card-head">
+          <span class="title">Branch 2 · Images — Financial Chart + Tesseract 5.5.0 OCR</span>
+          <span class="badge b-testing" id="statusImages">Testing</span>
+        </div>
+        <div class="bench-meta" id="metaImages"></div>
+        <img class="bench-chart" id="benchChartImg" alt="NVIDIA FY2026 GAAP Financial Dossier Chart" />
+        <pre class="code-box" id="ocrJsonBox"></pre>
+      </div>
+
+      <!-- TEXT + HAIKU -->
+      <div class="bench-card">
+        <div class="bench-card-head">
+          <span class="title">Branch 3 · Text — Structured Finance Dossier + 5–7–5 Haiku</span>
+          <span class="badge b-testing" id="statusText">Testing</span>
+        </div>
+        <div class="bench-meta" id="metaText"></div>
+        <div class="haiku-box" id="haikuBox">
+          <div class="h-lbl">Closing Haiku (5 · 7 · 5)</div>
+          <div id="haikuLines"></div>
+        </div>
+        <pre class="code-box" id="dossierMdBox"></pre>
+      </div>
+
+      <!-- SOUNDS -->
+      <div class="bench-card">
+        <div class="bench-card-head">
+          <span class="title">Branch 4 · Sounds — Playable Executive Audio Briefing + Haiku</span>
+          <span class="badge b-testing" id="statusSounds">Testing</span>
+        </div>
+        <div class="bench-meta" id="metaSounds"></div>
+        <audio id="benchAudio" controls preload="metadata"></audio>
+        <div class="bench-meta" id="audioScriptBox" style="line-height:1.55; color: var(--parchment); background:#110f0d; padding:10px 12px; border-radius:7px; border:1px solid var(--border);"></div>
+      </div>
+    </div>
+
+    <div class="dossier-cols">
+      <div>
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold); font-weight:600;">Verified Executive Leadership (investor.nvidia.com)</div>
+        <ul class="mini-list" id="leadershipList"></ul>
+      </div>
+      <div>
+        <div style="font-size:12px; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold); font-weight:600;">Verified Public Sources, SEC Filings, Webcasts &amp; TV/News</div>
+        <ul class="mini-list" id="sourcesList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PART 2: STARTER QUARTET -->
+  <div class="sec-head">
+    <h2>2. Starter Quartet (Minimum 4 Free Agents to Furnish the Field)</h2>
+    <span class="hint">One core open-source agent per branch · Honest live bench-test status</span>
+  </div>
+  <section class="quartet-grid" id="quartetGrid"></section>
+
+  <!-- PART 3: 4x4 CROSS-MODAL MATRIX -->
+  <div class="sec-head">
+    <h2>3. Interactive 4×4 Cross-Modal Transposition Matrix (16/16 Bridges)</h2>
+    <span class="hint">Click any cell to filter the 70-agent catalog below to that exact Input → Output bridge</span>
+  </div>
+  <section class="matrix-wrap">
+    <table class="matrix" id="matrixTable"></table>
+  </section>
+
+  <!-- PART 4: FILTERABLE 70-AGENT CATALOG + OFFICE ASSIGNMENT -->
+  <div class="sec-head">
+    <h2>4. Full 70-Agent Free-Agent Menu &amp; Tryable Office Assignment (#1–144)</h2>
+    <div class="btn-row">
+      <button class="btn" id="exportAssignBtn" type="button">⬇ Export Assignments JSON</button>
+      <button class="btn btn-ghost" id="resetAssignBtn" type="button">Reset Local Assignments</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <input type="search" id="searchInput" placeholder="Search 70 agents by name, role, license, capability…" />
+    <select id="branchFilter">
+      <option value="">All Branches</option>
+      <option value="Text">Text (Lettres)</option>
+      <option value="Numbers">Numbers (Chiffres)</option>
+      <option value="Images">Images</option>
+      <option value="Sounds">Sounds (Sons)</option>
+    </select>
+    <select id="opFilter">
+      <option value="">All Operations</option>
+      <option value="Capter">Capter</option>
+      <option value="Transformer">Transformer</option>
+      <option value="Transposer">Transposer</option>
+      <option value="Émettre">Émettre</option>
+    </select>
+    <select id="platFilter">
+      <option value="">GitHub &amp; Hugging Face</option>
+      <option value="GitHub">GitHub</option>
+      <option value="Hugging Face">Hugging Face</option>
+    </select>
+    <select id="statusFilter">
+      <option value="">All Bench Statuses</option>
+      <option value="Kept Winner">Kept Winner</option>
+      <option value="Testing">Testing</option>
+      <option value="Candidate">Candidate</option>
+    </select>
+    <span id="matrixChipWrap"></span>
+    <span id="resultCount" style="font-size:12.5px; color:var(--gold); font-weight:600; margin-left:auto;"></span>
+  </div>
+
+  <section class="agent-grid" id="agentGrid"></section>
+
+  <!-- PART 5: 3 CROSS-MODAL CHAIN BLUEPRINTS -->
+  <div class="sec-head">
+    <h2>5. Cross-Modal Chain Blueprints (“Something Very Special in the Middle”)</h2>
+    <span class="hint">Complete multi-agent transposition pipelines across all 4 branches</span>
+  </div>
+  <section class="chains-grid" id="chainsGrid"></section>
+
+  <footer>
+    <div>Ministry of Agents · The Offices — Canonical App: <a href="https://sail-breeze-plaza-civic.grok.me" target="_blank" rel="noopener">sail-breeze-plaza-civic.grok.me</a> · Route: <a href="../">/um/offices/</a></div>
+    <div>Governance: Grok &amp; Claude · Host: Bridget (Non-Intrusive) · Human G-2 Activation · 100% Honest Bench-Test</div>
+  </footer>
+</main>
+
+<script src="bench/media_bundle.js"></script>
+<script>
+(function() {
+  const STORAGE_KEY = "offices_role_assignments_v1";
+  const BRANCHES = ["Text", "Numbers", "Images", "Sounds"];
+  let catalog = null;
+  let activeMatrix = null; // { from, to }
+  let assignments = {};
+
+  try {
+    assignments = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+  } catch (_) { assignments = {}; }
+
+  function saveAssignments() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(assignments)); } catch (_) {}
+  }
+
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function statusBadgeClass(st) {
+    if (st === "Kept Winner") return "b-winner";
+    if (st === "Testing") return "b-testing";
+    return "b-candidate";
+  }
+
+  function b64ToBlobUrl(b64, mime) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return URL.createObjectURL(new Blob([bytes], { type: mime }));
+  }
+
+  async function loadBenchTest() {
+    const [rep, duck, ocr, mdText] = await Promise.all([
+      fetch("bench/bench_report.json").then(r => r.json()),
+      fetch("bench/duckdb_result.json").then(r => r.json()),
+      fetch("bench/image_extract.json").then(r => r.json()),
+      fetch("bench/finance_dossier.md").then(r => r.text())
+    ]);
+
+    const s = rep.steps;
+    document.getElementById("benchTimingSummary").textContent =
+      "Executed live · Total " + rep.summary.total_elapsed_ms + " ms across 4 branches · All 4 verified: " + (rep.summary.all_4_verified ? "YES" : "NO");
+
+    const ym = duck.yoy_metrics;
+    const kpiData = [
+      { lbl: "FY26 GAAP Revenue", val: "$" + (ym.fy26_revenue_m / 1000).toFixed(1) + "B", delta: "+" + ym.revenue_yoy_pct + "% YoY (vs $" + (ym.fy25_revenue_m / 1000).toFixed(1) + "B)" },
+      { lbl: "Operating Income", val: "$" + (ym.fy26_op_income_m / 1000).toFixed(1) + "B", delta: ym.fy26_op_margin_pct + "% margin (+" + ym.op_income_yoy_pct + "% YoY)" },
+      { lbl: "GAAP Net Income", val: "$" + (ym.fy26_net_income_m / 1000).toFixed(1) + "B", delta: ym.fy26_net_margin_pct + "% margin (+" + ym.net_income_yoy_pct + "% YoY)" },
+      { lbl: "Diluted EPS (GAAP)", val: "$" + ym.fy26_eps.toFixed(2), delta: "+" + ym.eps_yoy_pct + "% YoY (vs $" + ym.fy25_eps.toFixed(2) + ")" },
+      { lbl: "Data Center Share", val: duck.segments_fy26[0].share_of_total_pct + "%", delta: "$193.7B (+68% YoY) · Reconciled 0.00 var" }
+    ];
+    document.getElementById("benchKpis").innerHTML = kpiData.map(k =>
+      '<div class="kpi-card"><div class="lbl">' + esc(k.lbl) + '</div><div class="val">' + esc(k.val) + '</div><div class="delta">' + esc(k.delta) + '</div></div>'
+    ).join("");
+
+    // Step 1: Numbers
+    document.getElementById("statusNumbers").className = "badge " + statusBadgeClass(s.numbers.status);
+    document.getElementById("statusNumbers").textContent = s.numbers.status + " · " + s.numbers.elapsed_ms + " ms";
+    document.getElementById("metaNumbers").textContent = s.numbers.actual_runner + " — " + s.numbers.notes;
+    document.getElementById("duckSqlBox").textContent = duck.sql_yoy;
+    document.getElementById("duckJsonBox").textContent = JSON.stringify({
+      yoy_metrics: duck.yoy_metrics,
+      segments_fy26: duck.segments_fy26,
+      reconciled_to_gaap_revenue: duck.reconciled_to_gaap_revenue
+    }, null, 2);
+
+    // Step 2: Images
+    document.getElementById("statusImages").className = "badge " + statusBadgeClass(s.images.status);
+    document.getElementById("statusImages").textContent = "Local Passed · " + s.images.elapsed_ms + " ms";
+    document.getElementById("metaImages").textContent = s.images.actual_runner + " — " + s.images.notes;
+    document.getElementById("ocrJsonBox").textContent = JSON.stringify({
+      ocr_engine: ocr.ocr_engine,
+      dimensions: ocr.image_dimensions,
+      matched_kpis: ocr.matched_kpis,
+      match_rate_pct: ocr.match_rate_pct + "%"
+    }, null, 2);
+
+    // Step 3: Text + Haiku
+    document.getElementById("statusText").className = "badge " + statusBadgeClass(s.text.status);
+    document.getElementById("statusText").textContent = "Local Passed · " + s.text.elapsed_ms + " ms";
+    document.getElementById("metaText").textContent = s.text.actual_runner + " — " + s.text.notes;
+    document.getElementById("haikuLines").innerHTML = s.text.haiku.map(l => "<div>" + esc(l) + "</div>").join("");
+    document.getElementById("dossierMdBox").textContent = mdText;
+
+    // Step 4: Sounds
+    document.getElementById("statusSounds").className = "badge " + statusBadgeClass(s.sounds.status);
+    document.getElementById("statusSounds").textContent = "Local Passed · " + s.sounds.duration_sec + "s (" + s.sounds.elapsed_ms + " ms)";
+    document.getElementById("metaSounds").textContent = s.sounds.actual_runner + " — " + s.sounds.notes;
+    document.getElementById("audioScriptBox").innerHTML = "<strong>Spoken Briefing Script (+ Closing Haiku):</strong><br>" + esc(s.sounds.script);
+
+    // Wire real binary artifacts from media_bundle.js
+    if (window.OFFICES_BENCH_MEDIA) {
+      const m = window.OFFICES_BENCH_MEDIA;
+      const chartUrl = b64ToBlobUrl(m.chart_png_b64, "image/png");
+      const mp3Url = b64ToBlobUrl(m.mp3_b64, "audio/mpeg");
+      const xlsxUrl = b64ToBlobUrl(m.xlsx_b64, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      document.getElementById("benchChartImg").src = chartUrl;
+      document.getElementById("benchAudio").src = mp3Url;
+      document.getElementById("dlMp3Btn").href = mp3Url;
+      document.getElementById("dlXlsxBtn").href = xlsxUrl;
+    }
+
+    // Leadership & Verified Public Sources
+    document.getElementById("leadershipList").innerHTML = rep.company.leadership.map(p =>
+      '<li><strong>' + esc(p.name) + '</strong> — <span class="dim">' + esc(p.title) + '</span></li>'
+    ).join("");
+    document.getElementById("sourcesList").innerHTML = rep.company.media_references.map(r =>
+      '<li><span class="badge b-plat" style="margin-right:6px;">' + esc(r.type) + '</span><a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.source) + ': ' + esc(r.title) + '</a></li>'
+    ).join("");
+  }
+
+  function renderQuartet() {
+    const el = document.getElementById("quartetGrid");
+    el.innerHTML = catalog.starter_quartet.map(sq => {
+      const st = sq.bench_status || "Candidate";
+      return '<div class="q-card">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">' +
+          '<span class="badge b-branch">' + esc(sq.branch) + '</span>' +
+          '<span class="badge ' + statusBadgeClass(st) + '">' + esc(st) + '</span>' +
+        '</div>' +
+        '<h4><a href="' + esc(sq.url) + '" target="_blank" rel="noopener">' + esc(sq.name) + '</a></h4>' +
+        '<div class="role">' + esc(sq.office_role) + '</div>' +
+        '<div class="note">' + esc(sq.platform) + ' · ' + esc(sq.license) + (sq.bench_note ? ' — ' + esc(sq.bench_note) : '') + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function renderMatrix() {
+    const tbl = document.getElementById("matrixTable");
+    let html = '<thead><tr><th class="row-h">Input ↓ / Output →</th>' +
+      BRANCHES.map(b => '<th>' + esc(b) + '</th>').join("") +
+      '</tr></thead><tbody>';
+
+    for (const from of BRANCHES) {
+      html += '<tr><th class="row-h">' + esc(from) + '</th>';
+      for (const to of BRANCHES) {
+        const matches = catalog.agents.filter(a =>
+          (a.input_branches || []).includes(from) && (a.output_branches || []).includes(to)
+        );
+        const isActive = activeMatrix && activeMatrix.from === from && activeMatrix.to === to;
+        const sampleNames = matches.slice(0, 2).map(a => a.name).join(", ");
+        html += '<td class="m-cell' + (isActive ? ' active' : '') + '" data-from="' + from + '" data-to="' + to + '">' +
+          '<div class="m-cnt">' + matches.length + '</div>' +
+          '<div class="m-lbl">' + from + ' → ' + to + '</div>' +
+          '<div class="m-ex">' + esc(sampleNames) + '</div>' +
+        '</td>';
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+    tbl.innerHTML = html;
+
+    tbl.querySelectorAll(".m-cell").forEach(cell => {
+      cell.addEventListener("click", () => {
+        const f = cell.dataset.from, t = cell.dataset.to;
+        if (activeMatrix && activeMatrix.from === f && activeMatrix.to === t) {
+          activeMatrix = null;
+        } else {
+          activeMatrix = { from: f, to: t };
+        }
+        renderMatrix();
+        renderAgents();
+      });
+    });
+  }
+
+  function getAgentStatus(ag) {
+    return (assignments[ag.id] && assignments[ag.id].status) || ag.bench_status || "Candidate";
+  }
+
+  function getAgentOffice(ag) {
+    return (assignments[ag.id] && assignments[ag.id].office) || "";
+  }
+
+  function renderAgents() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const br = document.getElementById("branchFilter").value;
+    const op = document.getElementById("opFilter").value;
+    const pl = document.getElementById("platFilter").value;
+    const st = document.getElementById("statusFilter").value;
+
+    const chipWrap = document.getElementById("matrixChipWrap");
+    if (activeMatrix) {
+      chipWrap.innerHTML = '<span class="active-chip" id="clearMatrixChip">Bridge: ' + activeMatrix.from + ' → ' + activeMatrix.to + ' ✕</span>';
+      document.getElementById("clearMatrixChip").addEventListener("click", () => {
+        activeMatrix = null;
+        renderMatrix();
+        renderAgents();
+      });
+    } else {
+      chipWrap.innerHTML = "";
+    }
+
+    const list = catalog.agents.filter(a => {
+      const curSt = getAgentStatus(a);
+      if (activeMatrix) {
+        if (!(a.input_branches || []).includes(activeMatrix.from) || !(a.output_branches || []).includes(activeMatrix.to)) return false;
+      }
+      if (br && a.primary_branch !== br) return false;
+      if (op && !(a.operations || []).includes(op)) return false;
+      if (pl && a.platform !== pl) return false;
+      if (st && curSt !== st) return false;
+      if (q) {
+        const hay = [a.name, a.office_role, a.summary, a.license, a.platform, a.primary_branch, (a.operations || []).join(" ")].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("resultCount").textContent = list.length + " / " + catalog.agents.length + " agents";
+
+    const officeOptions = ['<option value="">Assign Office (#1–144)…</option>'];
+    for (let i = 1; i <= 72; i++) officeOptions.push('<option value="Celestial #' + i + '">Celestial Office #' + i + '</option>');
+    for (let i = 73; i <= 144; i++) officeOptions.push('<option value="Infernal #' + i + '">Infernal Office #' + i + '</option>');
+    const officeOptsHtml = officeOptions.join("");
+
+    const grid = document.getElementById("agentGrid");
+    grid.innerHTML = list.map(a => {
+      const curSt = getAgentStatus(a);
+      const curOff = getAgentOffice(a);
+      return '<article class="ag-card" data-id="' + esc(a.id) + '">' +
+        '<div class="ag-top">' +
+          '<a class="ag-name" href="' + esc(a.url) + '" target="_blank" rel="noopener">' + esc(a.name) + '</a>' +
+          '<span class="badge ' + statusBadgeClass(curSt) + '">' + esc(curSt) + '</span>' +
+        '</div>' +
+        '<div class="ag-role">' + esc(a.office_role) + '</div>' +
+        '<div class="ag-sum">' + esc(a.summary) + '</div>' +
+        '<div class="ag-tags">' +
+          '<span class="badge b-branch">' + esc(a.primary_branch) + '</span>' +
+          '<span class="badge b-plat">' + esc(a.platform) + '</span>' +
+          '<span class="badge b-plat">' + esc(a.license) + '</span>' +
+          (a.popularity ? '<span class="badge b-plat">' + esc(a.popularity) + '</span>' : '') +
+        '</div>' +
+        '<div class="ag-assign">' +
+          '<select class="office-sel" aria-label="Assign Office for ' + esc(a.name) + '" data-id="' + esc(a.id) + '">' + officeOptsHtml + '</select>' +
+          '<select class="status-sel" aria-label="Bench Status for ' + esc(a.name) + '" data-id="' + esc(a.id) + '">' +
+            '<option value="Candidate"' + (curSt === "Candidate" ? " selected" : "") + '>Candidate</option>' +
+            '<option value="Testing"' + (curSt === "Testing" ? " selected" : "") + '>Testing</option>' +
+            '<option value="Kept Winner"' + (curSt === "Kept Winner" ? " selected" : "") + '>Kept Winner</option>' +
+          '</select>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+
+    grid.querySelectorAll(".office-sel").forEach(sel => {
+      const id = sel.dataset.id;
+      sel.value = (assignments[id] && assignments[id].office) || "";
+      sel.addEventListener("change", () => {
+        assignments[id] = Object.assign({}, assignments[id], { office: sel.value });
+        saveAssignments();
+      });
+    });
+
+    grid.querySelectorAll(".status-sel").forEach(sel => {
+      const id = sel.dataset.id;
+      sel.addEventListener("change", () => {
+        assignments[id] = Object.assign({}, assignments[id], { status: sel.value });
+        saveAssignments();
+        renderAgents();
+      });
+    });
+  }
+
+  function renderChains() {
+    const el = document.getElementById("chainsGrid");
+    el.innerHTML = (catalog.benchmark_chains || []).map(ch =>
+      '<div class="chain-card">' +
+        '<h4>' + esc(ch.title) + '</h4>' +
+        '<div class="flow">' + esc(ch.modality_flow) + '</div>' +
+        ch.steps.map(st =>
+          '<div class="chain-step">' +
+            '<div class="st-h">Step ' + st.step + ' · ' + esc(st.branch_transition) + '</div>' +
+            '<div class="st-a">' + esc(st.action) + ' <span style="color:var(--gold);">[' + esc((st.agents || []).join(", ")) + ']</span></div>' +
+          '</div>'
+        ).join("") +
+      '</div>'
+    ).join("");
+  }
+
+  async function init() {
+    const [catRes] = await Promise.all([
+      fetch("catalog.json").then(r => r.json()),
+      loadBenchTest()
+    ]);
+    catalog = catRes;
+    const c = catalog.meta.counts;
+    document.getElementById("heroCounts").textContent = c.total_agents + " Agents · " + c.bridges_covered + "/" + c.bridges_total + " Bridges";
+    renderQuartet();
+    renderMatrix();
+    renderAgents();
+    renderChains();
+
+    ["searchInput", "branchFilter", "opFilter", "platFilter", "statusFilter"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderAgents);
+      document.getElementById(id).addEventListener("change", renderAgents);
+    });
+
+    document.getElementById("exportAssignBtn").addEventListener("click", () => {
+      const payload = {
+        exported_at: new Date().toISOString(),
+        canonical_app: catalog.meta.canonical_app.url,
+        governance: catalog.meta.governance,
+        assignments: assignments
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "offices_role_assignments.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    document.getElementById("resetAssignBtn").addEventListener("click", () => {
+      assignments = {};
+      saveAssignments();
+      renderAgents();
+    });
+  }
+
+  init().catch(err => {
+    console.error("Workbench init failed:", err);
+    document.getElementById("benchTimingSummary").textContent = "Error loading artifacts: " + String(err);
+  });
+})();
+</script>
+</body>
+</html>
