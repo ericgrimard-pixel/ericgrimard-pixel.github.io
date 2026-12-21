@@ -10,10 +10,23 @@
 html,body{margin:0;padding:0;height:100%;background:#0e0d0c;overflow:hidden}
 iframe{display:block;width:100vw;height:100dvh;border:0;background:#0e0d0c}
 noscript a{color:#e8dcc8;font-family:Georgia,serif}
+/* Escape navigation (top-right, over empty dark space above the clock) */
+.escape-bar{position:fixed;top:14px;right:20px;z-index:9999;display:flex;gap:8px;pointer-events:none}
+.escape-pill{pointer-events:auto;display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;
+  background:rgba(16,15,13,0.86);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  border:1px solid rgba(214,178,102,0.42);color:#ecdcb8;
+  font:500 13px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.02em;text-decoration:none;white-space:nowrap;
+  box-shadow:0 2px 10px rgba(0,0,0,.35);transition:border-color .15s,background .15s,color .15s}
+.escape-pill:hover,.escape-pill:focus-visible{border-color:rgba(232,196,120,.9);background:rgba(30,26,19,.95);color:#f6e3b0;outline:none}
+@media (max-width:520px){.escape-bar{top:10px;right:10px;gap:6px}.escape-pill{padding:5px 10px;font-size:12px}}
 </style>
 </head>
 <body>
 <iframe src="https://sail-breeze-plaza-civic.grok.me" title="The Offices" allow="fullscreen"></iframe>
+<nav class="escape-bar" aria-label="Navigation de sortie">
+  <a class="escape-pill" href="../" aria-label="Retour au Hub">← Hub</a>
+  <a class="escape-pill" href="./menu/" aria-label="Menu des agents et Haïku">Agent Menu &amp; Haïku →</a>
+</nav>
 <noscript><p style="padding:16px"><a href="https://sail-breeze-plaza-civic.grok.me">The Offices</a></p></noscript>
 </body>
 </html>
