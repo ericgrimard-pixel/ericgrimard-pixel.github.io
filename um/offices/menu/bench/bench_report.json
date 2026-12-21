@@ -146,5 +146,23 @@
       "Qwen2.5-VL-7B-Instruct",
       "Kokoro-82M"
     ]
+  },
+  "haiku_audio": {
+    "artifact": "bench/haiku_only.mp3",
+    "delivery": "Embedded as haiku_mp3_b64 inside bench/media_bundle.js (same lossless path as dossier_briefing.mp3) so GitHub Pages serves it with 0 errors",
+    "duration_sec": 7.85,
+    "file_bytes": 47324,
+    "text": [
+      "Silicon climbs high,",
+      "Two hundred fifteen billion,",
+      "Data lights the world."
+    ],
+    "spoken_script": "Silicon climbs high. [650 ms pause] Two hundred fifteen billion. [650 ms pause] Data lights the world.",
+    "actual_runner": "eSpeak NG 1.52.0 + FFmpeg (libmp3lame 48kbps mono, 48 kHz)",
+    "elapsed_ms": 488,
+    "standalone_card": "Ha\u00efku",
+    "independent_playback": true,
+    "mutual_exclusion": "Starting the Ha\u00efku pauses the executive briefing and vice versa.",
+    "passed": true
   }
 }
