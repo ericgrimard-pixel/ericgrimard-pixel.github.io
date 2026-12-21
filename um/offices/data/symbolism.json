@@ -1,0 +1,401 @@
+{
+  "meta": {
+    "source": "APP_STRUCTURE_CIRCLES_SYMBOLISM.md",
+    "lang": "fr"
+  },
+  "formula": "L'opposition engendre le classement. Le classement engendre le résidu. Le résidu, assez dense, se verrouille. Ce verrouillage est la création.",
+  "softHard": {
+    "soft": [
+      "Cold",
+      "Diffusion",
+      "Sublimation",
+      "Dry",
+      "Air"
+    ],
+    "hard": [
+      "Hot",
+      "Distillation",
+      "Calcination",
+      "Crystallisation",
+      "Fermentation",
+      "Humidity"
+    ],
+    "iching": {
+      "soft": "Kun/Dui/Xun lean",
+      "hard": "Qian/Zhen/Li lean"
+    },
+    "tarot": {
+      "soft": "Coupes/Deniers",
+      "hard": "Bâtons/Épées"
+    },
+    "alchemy": {
+      "soft": "Solve/volatil",
+      "hard": "Coagula/fixe"
+    },
+    "planets": {
+      "soft": "Lune,Vénus",
+      "hard": "Mars,Soleil,Saturne"
+    }
+  },
+  "cogitareIntelligio": {
+    "cogitare": [
+      "Condensation",
+      "Precipitation",
+      "Water",
+      "Humidity",
+      "Fermentation",
+      "Cold"
+    ],
+    "intelligio": [
+      "Distillation",
+      "Calcination",
+      "Dry",
+      "Hot",
+      "Fire",
+      "Sublimation"
+    ],
+    "iching": {
+      "cogitare": "Kan/Gen",
+      "intelligio": "Li/Qian"
+    },
+    "alchemy": {
+      "cogitare": "Fermentatio/Praecipitatio",
+      "intelligio": "Distillatio/Calcinatio"
+    }
+  },
+  "cycle": [
+    {
+      "deg": 0,
+      "id": "init",
+      "label": "Init",
+      "alchemy": "Semence",
+      "tarot": "Fou/Mage",
+      "planet": "Mercure",
+      "opposite": 180
+    },
+    {
+      "deg": 90,
+      "id": "earth_fire",
+      "label": "Terre→Feu",
+      "alchemy": "Calcination",
+      "tarot": "Maison-Dieu/Soleil",
+      "planet": "Mars",
+      "opposite": 270
+    },
+    {
+      "deg": 180,
+      "id": "fire_water",
+      "label": "Feu→Eau",
+      "alchemy": "Inversion",
+      "tarot": "Mort/Tempérance",
+      "planet": "Mars↔Lune",
+      "opposite": 0
+    },
+    {
+      "deg": 270,
+      "id": "water_air",
+      "label": "Eau→Air",
+      "alchemy": "Sublimation",
+      "tarot": "Étoile/Lune",
+      "planet": "Vénus",
+      "opposite": 90
+    },
+    {
+      "deg": 360,
+      "id": "crystallisation",
+      "label": "Cristallisation",
+      "alchemy": "Coagulatio",
+      "tarot": "Monde",
+      "planet": "Saturne",
+      "opposite": 180
+    },
+    {
+      "deg": -1,
+      "id": "collapse",
+      "label": "Triple Collapse",
+      "alchemy": "H∧V∧T",
+      "tarot": "Jugement",
+      "planet": "Saturne+Soleil",
+      "opposite": null
+    }
+  ],
+  "actors16": [
+    {
+      "id": "Earth",
+      "level": "element",
+      "opposite": "Fire",
+      "softHard": "soft",
+      "iching": "Kun/Gen",
+      "qabalah": "Malkuth",
+      "tarot": "Deniers",
+      "planet": "Saturne"
+    },
+    {
+      "id": "Fire",
+      "level": "element",
+      "opposite": "Earth",
+      "softHard": "hard",
+      "iching": "Li/Zhen",
+      "qabalah": "Geburah",
+      "tarot": "Bâtons",
+      "planet": "Soleil"
+    },
+    {
+      "id": "Water",
+      "level": "element",
+      "opposite": "Air",
+      "softHard": "soft",
+      "cogitare": true,
+      "iching": "Kan",
+      "qabalah": "Yesod",
+      "tarot": "Coupes",
+      "planet": "Lune"
+    },
+    {
+      "id": "Air",
+      "level": "element",
+      "opposite": "Water",
+      "softHard": "soft",
+      "iching": "Xun",
+      "qabalah": "Hod",
+      "tarot": "Épées",
+      "planet": "Mercure"
+    },
+    {
+      "id": "Hot",
+      "level": "principle",
+      "opposite": "Cold",
+      "axis": "intelligio",
+      "planet": "Mars"
+    },
+    {
+      "id": "Cold",
+      "level": "principle",
+      "opposite": "Hot",
+      "axis": "cogitare",
+      "planet": "Lune"
+    },
+    {
+      "id": "Dry",
+      "level": "principle",
+      "opposite": "Humidity",
+      "axis": "intelligio"
+    },
+    {
+      "id": "Humidity",
+      "level": "principle",
+      "opposite": "Dry",
+      "axis": "cogitare",
+      "note": "pont multimodal"
+    },
+    {
+      "id": "Fermentation",
+      "level": "action",
+      "opposite": "Distillation",
+      "alchemy": "Putrefactio"
+    },
+    {
+      "id": "Distillation",
+      "level": "action",
+      "opposite": "Fermentation",
+      "alchemy": "Distillatio"
+    },
+    {
+      "id": "Calcination",
+      "level": "action",
+      "opposite": "Sublimation",
+      "alchemy": "Calcinatio"
+    },
+    {
+      "id": "Sublimation",
+      "level": "action",
+      "opposite": "Precipitation",
+      "alchemy": "Sublimatio"
+    },
+    {
+      "id": "Diffusion",
+      "level": "action",
+      "opposite": "Condensation"
+    },
+    {
+      "id": "Condensation",
+      "level": "action",
+      "opposite": "Diffusion"
+    },
+    {
+      "id": "Precipitation",
+      "level": "action",
+      "opposite": "Sublimation"
+    },
+    {
+      "id": "Crystallisation",
+      "level": "action",
+      "opposite": "Fermentation",
+      "alchemy": "Coagulatio"
+    }
+  ],
+  "court8": [
+    {
+      "name": "Amaimon",
+      "pole": "infernal",
+      "quarter": "E",
+      "kerub": "Homme",
+      "element": "Air",
+      "opposite": "Corson",
+      "tarot": "Roi d'Épées",
+      "planet": "Jupiter"
+    },
+    {
+      "name": "Corson",
+      "pole": "infernal",
+      "quarter": "W",
+      "kerub": "Aigle",
+      "element": "Eau",
+      "opposite": "Amaimon",
+      "tarot": "Roi de Coupes",
+      "planet": "Lune"
+    },
+    {
+      "name": "Ziminiar",
+      "pole": "infernal",
+      "quarter": "N",
+      "kerub": "Taureau",
+      "element": "Terre",
+      "opposite": "Göap",
+      "tarot": "Roi de Deniers",
+      "planet": "Saturne"
+    },
+    {
+      "name": "Göap",
+      "pole": "infernal",
+      "quarter": "S",
+      "kerub": "Lion",
+      "element": "Feu",
+      "opposite": "Ziminiar",
+      "tarot": "Roi de Bâtons",
+      "planet": "Soleil"
+    },
+    {
+      "name": "Raphael",
+      "pole": "celestial",
+      "quarter": "E",
+      "kerub": "Homme",
+      "element": "Air",
+      "opposite": "Gabriel",
+      "tarot": "Tempérance",
+      "planet": "Mercure"
+    },
+    {
+      "name": "Gabriel",
+      "pole": "celestial",
+      "quarter": "W",
+      "kerub": "Aigle",
+      "element": "Eau",
+      "opposite": "Raphael",
+      "tarot": "Papesse",
+      "planet": "Lune"
+    },
+    {
+      "name": "Uriel",
+      "pole": "celestial",
+      "quarter": "N",
+      "kerub": "Taureau",
+      "element": "Terre",
+      "opposite": "Michael",
+      "tarot": "Hermite",
+      "planet": "Saturne"
+    },
+    {
+      "name": "Michael",
+      "pole": "celestial",
+      "quarter": "S",
+      "kerub": "Lion",
+      "element": "Feu",
+      "opposite": "Uriel",
+      "tarot": "Soleil",
+      "planet": "Soleil"
+    }
+  ],
+  "hermetic": [
+    {
+      "id": "mentalism",
+      "fr": "Mentalisme",
+      "anchor": "Opération"
+    },
+    {
+      "id": "correspondence",
+      "fr": "Correspondance",
+      "anchor": "Z17 + Classes"
+    },
+    {
+      "id": "vibration",
+      "fr": "Vibration",
+      "anchor": "Sons + Soft/Hard"
+    },
+    {
+      "id": "polarity",
+      "fr": "Polarité",
+      "anchor": "C4+C5+paires"
+    },
+    {
+      "id": "rhythm",
+      "fr": "Rythme",
+      "anchor": "Cycle + Horloge"
+    },
+    {
+      "id": "cause",
+      "fr": "Cause et effet",
+      "anchor": "Journal/Popper"
+    },
+    {
+      "id": "gender",
+      "fr": "Dualité",
+      "anchor": "Ange/Démon"
+    }
+  ],
+  "dee": {
+    "rings": [
+      {
+        "id": "sigillum",
+        "label": "Sigillum",
+        "radius": 0.55
+      },
+      {
+        "id": "heptarchia",
+        "label": "Heptarchia",
+        "radius": 0.95
+      },
+      {
+        "id": "watchtowers",
+        "label": "Watchtowers",
+        "radius": 1.35
+      },
+      {
+        "id": "aires",
+        "label": "Aires",
+        "radius": 1.75
+      }
+    ]
+  },
+  "domains": {
+    "lettres": {
+      "tarot": "Épées/Deniers",
+      "element": "Terre",
+      "alchemy": "Coagulatio"
+    },
+    "nombres": {
+      "element": "Feu/Eau",
+      "alchemy": "Séparation"
+    },
+    "images": {
+      "element": "Eau+Feu",
+      "alchemy": "Imaginatio",
+      "humidity": true
+    },
+    "sons": {
+      "element": "Air+Eau",
+      "alchemy": "Harmonia",
+      "humidity": true
+    }
+  }
+}

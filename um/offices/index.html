@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<link rel="icon" href="data:,"/>
+<title>CLAVIS · The Offices</title>
+<style>
+html,body{margin:0;height:100%;background:#07060a;color:#c8b896;font:13px/1.45 Georgia,serif;overflow:hidden}
+canvas{display:block}
+#top{position:absolute;left:0;right:0;top:0;z-index:100;display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(180deg,rgba(8,7,12,.95),rgba(8,7,12,.55),transparent);pointer-events:none}
+#top *{pointer-events:auto}
+#top h1{margin:0;font-size:14px;letter-spacing:.16em;font-weight:normal;color:#e8d4a8}
+#ee-launch{margin-left:8px;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid #6ee0a8;color:#6ee0a8;text-decoration:none;font-size:10px;letter-spacing:.1em;background:#0a1812}
+#ee-launch:hover{background:#143028;color:#b8ffe0}
+#ee-launch .dot{width:8px;height:8px;border-radius:50%;background:#6ee0a8}
+#top .modes{display:flex;gap:6px;margin-left:12px}
+.mode,.btn,.dom{cursor:pointer;border:1px solid #5a4a32;background:#141018;color:#c4a574;padding:6px 11px;font:11px Georgia;letter-spacing:.06em}
+.mode.on,.btn.on,.dom.on{background:#2a2218;border-color:#c4a574;color:#f0e6d2}
+#hud{position:absolute;left:14px;top:52px;z-index:4;max-width:360px}
+#hud .card{background:rgba(8,7,12,.88);border:1px solid #4a3a28;padding:10px 12px;margin-bottom:8px}
+#domains{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#plate{position:absolute;right:14px;top:52px;z-index:4;width:min(340px,92vw);max-height:70vh;overflow:auto;background:rgba(10,9,14,.94);border:1px solid #6a5535;padding:12px 14px;display:none}
+#plate.on{display:block}
+#plate .t{color:#e8d4a8;font-size:14px;margin-bottom:4px}
+#plate .m{font-size:11px;opacity:.9}
+#repo{display:none;position:absolute;inset:52px 14px 14px 14px;z-index:3;background:rgba(8,7,12,.96);border:1px solid #4a3a28;overflow:auto;padding:12px}
+#repo.on{display:block}
+#repo input{width:100%;max-width:420px;background:#121018;border:1px solid #5a4a32;color:#e8d4a8;padding:8px;font:13px Georgia;margin-bottom:10px}
+#repo table{width:100%;border-collapse:collapse;font-size:12px}
+#repo th,#repo td{border-bottom:1px solid #2a2430;padding:7px 6px;text-align:left}
+#repo tr{cursor:pointer}
+#repo tr:hover{background:#1a1520}
+#repo .tag{opacity:.7;font-size:10px}
+#hint{position:absolute;left:14px;bottom:12px;z-index:4;font-size:11px;opacity:.75;background:rgba(8,7,12,.7);padding:7px 10px;border:1px solid #3a3028}
+#canvas-wrap{position:absolute;inset:0;z-index:0}
+body.mode-repo #canvas-wrap,body.mode-repo #hud,body.mode-repo #hint{visibility:hidden}
+body.mode-repo #repo{display:block}
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>CLAVIS · THE OFFICES</h1>
+  <a class="btn" id="btn-back-hub" href="../#ndx100" title="Retour au Hub (cadre principal)" style="text-decoration:none;display:inline-flex;align-items:center">← Retour au Hub</a>
+  <a id="ee-launch" data-app-url="https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/" style="position:relative;z-index:1001;pointer-events:auto" href="https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/" title="Ouvrir Esther × Esmeralda">
+    <span class="dot"></span> ESTHER × ESMERALDA
+  </a>
+  <div class="modes">
+    <button class="mode on" data-mode="vessel">VAISSEAU 3D</button>
+    <button class="mode" data-mode="repo">RÉPERTOIRE</button>
+  </div>
+  <button class="btn" id="btn-night" style="margin-left:auto">ESTHER · NUIT</button>
+  <button class="btn" id="btn-day">ESMERALDA · JOUR</button>
+  <button class="btn" id="btn-flip">↺ PAGE</button>
+</div>
+<div id="canvas-wrap"></div>
+<div id="hud">
+  <div class="card">
+    <b>Fusion</b> — catalogue CLAVIS (144 sceaux / 72 paires) + vaisseau Offices (80 postes, 4 domaines Esther, Z17, Cour des 8).<br/>
+    <span style="opacity:.8">Orbit · clic sceau · filtres domaines</span>
+    <div id="domains">
+      <div class="dom on" data-d="all">TOUS</div>
+      <div class="dom" data-d="lettres">LETTRES</div>
+      <div class="dom" data-d="nombres">NOMBRES</div>
+      <div class="dom" data-d="images">IMAGES</div>
+      <div class="dom" data-d="sons">SONS</div>
+    </div>
+  </div>
+</div>
+<div id="plate"><div class="t" id="pt">—</div><div class="m" id="pm"></div></div>
+<div id="repo">
+  <input id="seek" type="search" placeholder="Chercher ange, démon, chœur, n°…"/>
+  <table><thead><tr><th>#</th><th>Ange (messager)</th><th>Démon (travailleur)</th><th>Domaine</th><th>Chœur</th></tr></thead>
+  <tbody id="repo-body"></tbody></table>
+</div>
+<div id="hint">App fusionnée · http://127.0.0.1:8770/</div>
+<script type="importmap">
+{"imports":{
+  "three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const DATA = {"meta": {"app": "CLAVIS · The Offices", "postes": 80, "pairs": 72, "court": 8, "seals": 144, "domains": ["lettres", "nombres", "images", "sons"], "source": "offices.ts + CLAVIS catalogue"}, "pairs": [{"n": 1, "domain": "lettres", "angle": -87.5, "choir": "Séraphins", "col": 0, "floor": 1, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Vehuiah", "root": "VHV", "virtue": "Volonté, entreprise, science des arts."}, "demon": {"name": "Bael", "ranks": ["roi"], "legions": 66, "appearance": "Chat, crapaud ou homme — parfois les trois à la fois — à la voix rauque.", "powers": "Confère l'invisibilité et la sagesse. Premier roi de l'Orient."}}, {"n": 2, "domain": "nombres", "angle": -82.5, "choir": "Séraphins", "col": 1, "floor": 1, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Jeliel", "root": "YLY", "virtue": "Amour conjugal, paix des rois, fidélité."}, "demon": {"name": "Agares", "ranks": ["duc"], "legions": 31, "appearance": "Vieillard doux, monté sur un crocodile, un épervier au poing.", "powers": "Enseigne les langues, fait revenir les fuyards, ébranle les esprits de la terre."}}, {"n": 3, "domain": "images", "angle": -77.5, "choir": "Séraphins", "col": 2, "floor": 1, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Sitael", "root": "SYT", "virtue": "Contre l'adversité, magnanimité."}, "demon": {"name": "Vassago", "ranks": ["prince"], "legions": 26, "appearance": "Bon génie de forme humaine, de nature conciliante.", "powers": "Déclare le passé et l'avenir, découvre ce qui est perdu ou caché."}}, {"n": 4, "domain": "sons", "angle": -72.5, "choir": "Séraphins", "col": 3, "floor": 1, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Elemiah", "root": "ELM", "virtue": "Voyages, découvertes, contre les troubles d'esprit."}, "demon": {"name": "Gamigin", "ranks": ["marquis"], "legions": 30, "appearance": "Petit cheval ou âne ; prend figure humaine à la demande.", "powers": "Enseigne les sciences libérales et évoque les âmes des noyés."}}, {"n": 5, "domain": "lettres", "angle": -67.5, "choir": "Séraphins", "col": 4, "floor": 1, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mahasiah", "root": "MHS", "virtue": "Harmonie, théologie vivante, rectitude."}, "demon": {"name": "Marbas", "ranks": ["president"], "legions": 36, "appearance": "Grand lion ; se change en homme.", "powers": "Révèle les choses cachées, cause et guérit les maladies, enseigne les métiers."}}, {"n": 6, "domain": "nombres", "angle": -62.5, "choir": "Séraphins", "col": 5, "floor": 1, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Lelahel", "root": "LLH", "virtue": "Arts, lumière, renommée, médecine des âmes."}, "demon": {"name": "Valefor", "ranks": ["duc"], "legions": 10, "appearance": "Lion à tête d'âne.", "powers": "Familier utile, mais tentateur au vol. Donne de bons serviteurs."}}, {"n": 7, "domain": "images", "angle": -57.5, "choir": "Séraphins", "col": 6, "floor": 1, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Achaiah", "root": "AKA", "virtue": "Patience, secrets de la nature."}, "demon": {"name": "Amon", "ranks": ["marquis"], "legions": 40, "appearance": "Loup à queue de serpent crachant le feu ; puis homme aux crocs de chien, tête de corbeau.", "powers": "Dit le passé et l'avenir, provoque l'amour, réconcilie les amis."}}, {"n": 8, "domain": "sons", "angle": -52.5, "choir": "Séraphins", "col": 7, "floor": 1, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Cahetel", "root": "KHT", "virtue": "Bénédiction des récoltes, chasse les esprits mauvais."}, "demon": {"name": "Barbatos", "ranks": ["duc"], "legions": 30, "appearance": "Apparaît avec quatre rois, en archer des bois.", "powers": "Parle le langage des animaux, ouvre les trésors enchantés, connaît passé et futur."}}, {"n": 9, "domain": "lettres", "angle": -47.5, "choir": "Chérubins", "col": 0, "floor": 2, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Haziel", "root": "HZY", "virtue": "Amitié des grands, pardon, bonne foi."}, "demon": {"name": "Paimon", "ranks": ["roi"], "legions": 200, "appearance": "Homme couronné sur un dromadaire, précédé de musiciens.", "powers": "Enseigne tous les arts et sciences, révèle les secrets, confère les dignités."}}, {"n": 10, "domain": "nombres", "angle": -42.5, "choir": "Chérubins", "col": 1, "floor": 2, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Aladiah", "root": "ALD", "virtue": "Grâce après la chute, santé cachée."}, "demon": {"name": "Buer", "ranks": ["president"], "legions": 50, "appearance": "Sagittaire — figure en étoile, parfois à cinq sabots rayonnants.", "powers": "Philosophie morale et naturelle, herbes, guérison, familiers."}}, {"n": 11, "domain": "images", "angle": -37.5, "choir": "Chérubins", "col": 2, "floor": 2, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Lauviah", "root": "LAV", "virtue": "Victoire, renommée, contre la foudre."}, "demon": {"name": "Gusion", "ranks": ["duc"], "legions": 40, "appearance": "Xénophile, visage extraordinaire.", "powers": "Dit passé, présent et futur ; réconcilie, donne honneur et amitié."}}, {"n": 12, "domain": "sons", "angle": -32.5, "choir": "Chérubins", "col": 3, "floor": 2, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Hahaiah", "root": "HHH", "virtue": "Songes, mystères, contre l'adversité."}, "demon": {"name": "Sitri", "ranks": ["prince"], "legions": 60, "appearance": "Léopard à ailes de griffon ; puis bel homme.", "powers": "Enflamme l'amour des deux sexes, force à se montrer sans voile."}}, {"n": 13, "domain": "lettres", "angle": -27.5, "choir": "Chérubins", "col": 4, "floor": 2, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Iezalel", "root": "YZL", "virtue": "Amitié, fidélité conjugale, réconciliation."}, "demon": {"name": "Beleth", "ranks": ["roi"], "legions": 85, "appearance": "Cavalier terrible sur cheval pâle, précédé de trompettes.", "powers": "Obtient l'amour de toutes créatures. Exige le cercle et l'anneau."}}, {"n": 14, "domain": "nombres", "angle": -22.5, "choir": "Chérubins", "col": 5, "floor": 2, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mebahel", "root": "MBH", "virtue": "Vérité, liberté, contre ceux qui usurpent."}, "demon": {"name": "Leraje", "ranks": ["marquis"], "legions": 30, "appearance": "Archer vêtu de vert, portant arc et carquois.", "powers": "Provoque les batailles, infecte les plaies d'une gangrène."}}, {"n": 15, "domain": "images", "angle": -17.5, "choir": "Chérubins", "col": 6, "floor": 2, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Hariel", "root": "HRY", "virtue": "Arts, sciences, contre les impies."}, "demon": {"name": "Eligos", "ranks": ["duc"], "legions": 60, "appearance": "Chevalier portant lance, enseigne et sceptre.", "powers": "Découvre les choses cachées, connaît les guerres, gagne la faveur des soldats."}}, {"n": 16, "domain": "sons", "angle": -12.5, "choir": "Chérubins", "col": 7, "floor": 2, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Hakamiah", "root": "HQM", "virtue": "Loyauté, victoire contre les traîtres."}, "demon": {"name": "Zepar", "ranks": ["duc"], "legions": 26, "appearance": "Soldat vêtu de rouge.", "powers": "Fait que les femmes aiment les hommes ; peut rendre stérile."}}, {"n": 17, "domain": "lettres", "angle": -7.5, "choir": "Trônes", "col": 0, "floor": 3, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Lauviah", "root": "LAV", "virtue": "Musique, philosophie, sommeil réparateur."}, "demon": {"name": "Botis", "ranks": ["president", "comte"], "legions": 60, "appearance": "Vipère ; puis homme aux crocs et à l'épée.", "powers": "Dit passé et futur, réconcilie amis et ennemis."}}, {"n": 18, "domain": "nombres", "angle": -2.5, "choir": "Trônes", "col": 1, "floor": 3, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Caliel", "root": "KLY", "virtue": "Justice manifeste, confusion des calomniateurs."}, "demon": {"name": "Bathin", "ranks": ["duc"], "legions": 30, "appearance": "Homme robuste à queue de serpent, sur un cheval pâle.", "powers": "Connaît herbes et pierres, transporte d'un pays à l'autre en un instant."}}, {"n": 19, "domain": "images", "angle": 2.5, "choir": "Trônes", "col": 2, "floor": 3, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Leuviah", "root": "LVV", "virtue": "Mémoire, joie, intelligence reçue."}, "demon": {"name": "Sallos", "ranks": ["duc"], "legions": 30, "appearance": "Soldat galant, couronne ducale, monté sur un crocodile.", "powers": "Provoque l'amour des deux sexes."}}, {"n": 20, "domain": "sons", "angle": 7.5, "choir": "Trônes", "col": 3, "floor": 3, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Pahaliah", "root": "PHL", "virtue": "Vocation, théologie, contre l'ennemi."}, "demon": {"name": "Purson", "ranks": ["roi"], "legions": 22, "appearance": "Homme à face de lion, sur un ours, une vipère à la main, précédé de trompettes.", "powers": "Dit les choses cachées, passé et futur, révèle les trésors, donne de bons familiers."}}, {"n": 21, "domain": "lettres", "angle": 12.5, "choir": "Trônes", "col": 4, "floor": 3, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Nelchael", "root": "NLK", "virtue": "Mathématiques, géométrie, contre les calomnies."}, "demon": {"name": "Marax", "ranks": ["president", "comte"], "legions": 30, "appearance": "Taureau à visage d'homme.", "powers": "Astronomie, sciences libérales, familiers, herbes et pierres précieuses."}}, {"n": 22, "domain": "nombres", "angle": 17.5, "choir": "Trônes", "col": 5, "floor": 3, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Yeiayel", "root": "YYY", "virtue": "Renommée, commerce, diplomatie."}, "demon": {"name": "Ipos", "ranks": ["prince", "comte"], "legions": 36, "appearance": "Ange à tête de lion, pieds d'oie, queue de lièvre.", "powers": "Dit passé et futur, rend habile et hardi."}}, {"n": 23, "domain": "images", "angle": 22.5, "choir": "Trônes", "col": 6, "floor": 3, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Melahel", "root": "MLH", "virtue": "Herbes, eaux, voyages sûrs, guérison."}, "demon": {"name": "Aim", "ranks": ["duc"], "legions": 26, "appearance": "Trois têtes — serpent, homme, veau — monté sur une vipère, un tison à la main.", "powers": "Met le feu aux cités, rend l'esprit vif et railleur."}}, {"n": 24, "domain": "sons", "angle": 27.5, "choir": "Trônes", "col": 7, "floor": 3, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Haheuiah", "root": "HHV", "virtue": "Protection des exilés, contre les bêtes et les brigands."}, "demon": {"name": "Naberius", "ranks": ["marquis"], "legions": 19, "appearance": "Corbeau à la voix enrouée.", "powers": "Arts, sciences, rhétorique ; restaure les honneurs perdus."}}, {"n": 25, "domain": "lettres", "angle": 32.5, "choir": "Dominations", "col": 0, "floor": 4, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Nith-Haiah", "root": "NTH", "virtue": "Sagesse occulte, magie sainte, révélation."}, "demon": {"name": "Glasya-Labolas", "ranks": ["president", "comte"], "legions": 36, "appearance": "Chien aux ailes de griffon.", "powers": "Enseigne les arts, excite au meurtre, rend invisible, suscite l'amitié."}}, {"n": 26, "domain": "nombres", "angle": 37.5, "choir": "Dominations", "col": 1, "floor": 4, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Haaiah", "root": "HAA", "virtue": "Politique, ambassades, secrets des conseils."}, "demon": {"name": "Bune", "ranks": ["duc"], "legions": 30, "appearance": "Dragon à trois têtes : chien, griffon, homme — voix douce.", "powers": "Enrichit, donne sagesse et éloquence, fait parler les morts."}}, {"n": 27, "domain": "images", "angle": 42.5, "choir": "Dominations", "col": 2, "floor": 4, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Yeratel", "root": "YRT", "virtue": "Lumière, confusion des impies, diffusion du savoir."}, "demon": {"name": "Ronove", "ranks": ["marquis", "comte"], "legions": 19, "appearance": "Monstre à forme incertaine.", "powers": "Rhétorique, langues, faveur des amis et des ennemis, serviteurs."}}, {"n": 28, "domain": "sons", "angle": 47.5, "choir": "Dominations", "col": 3, "floor": 4, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Seheiah", "root": "SHAH", "virtue": "Santé, longévité, contre la foudre et le feu."}, "demon": {"name": "Berith", "ranks": ["duc"], "legions": 26, "appearance": "Soldat rouge sur cheval rouge, couronne d'or.", "powers": "Dit passé et futur, transmue les métaux, donne les dignités — mais il ment."}}, {"n": 29, "domain": "lettres", "angle": 52.5, "choir": "Dominations", "col": 4, "floor": 4, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Reiyel", "root": "RYY", "virtue": "Contre les ennemis de la religion, délivrance."}, "demon": {"name": "Astaroth", "ranks": ["duc"], "legions": 40, "appearance": "Ange nuisible sur un dragon infernal, une vipère à la main droite. Haleine fétide.", "powers": "Passé et futur, sciences libérales, secrets des esprits. L'exorciste se protège l'anneau au visage."}}, {"n": 30, "domain": "nombres", "angle": 57.5, "choir": "Dominations", "col": 5, "floor": 4, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Omael", "root": "AVM", "virtue": "Chimie, anatomie, multiplication des espèces."}, "demon": {"name": "Forneus", "ranks": ["marquis"], "legions": 29, "appearance": "Monstre marin.", "powers": "Langues, rhétorique, bon nom, amour des ennemis."}}, {"n": 31, "domain": "images", "angle": 62.5, "choir": "Dominations", "col": 6, "floor": 4, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Lecabel", "root": "LKB", "virtue": "Végétation, astronomie, exactitude des comptes."}, "demon": {"name": "Foras", "ranks": ["president"], "legions": 29, "appearance": "Homme fort.", "powers": "Herbes, pierres, logique, éthique ; invisibilité, longévité, choses perdues."}}, {"n": 32, "domain": "sons", "angle": 67.5, "choir": "Dominations", "col": 7, "floor": 4, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Vasariah", "root": "VSR", "virtue": "Mémoire, clemence des juges, éloquence du barreau."}, "demon": {"name": "Asmoday", "ranks": ["roi"], "legions": 72, "appearance": "Trois têtes — taureau, homme, bélier — queue de serpent, pieds d'oie, sur un dragon infernal, lance et enseigne.", "powers": "Arithmétique, astronomie, géométrie, métiers ; invisibilité, gardien des trésors."}}, {"n": 33, "domain": "lettres", "angle": 72.5, "choir": "Puissances", "col": 0, "floor": 5, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Yehuiah", "root": "YHV", "virtue": "Subordonnés reconnus, secrets des cours."}, "demon": {"name": "Gaap", "ranks": ["president", "prince"], "legions": 66, "appearance": "Homme aux grandes ailes de chauve-souris, précédé de quatre rois.", "powers": "Philosophie et sciences ; amour et haine ; transporte ; consacre ; rend ignorant."}}, {"n": 34, "domain": "nombres", "angle": 77.5, "choir": "Puissances", "col": 1, "floor": 5, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Lehahiah", "root": "LHH", "virtue": "Obéissance, calme, contre la colère."}, "demon": {"name": "Furfur", "ranks": ["comte"], "legions": 26, "appearance": "Cerf à queue enflammée ; puis ange si contraint dans le triangle.", "powers": "Amour conjugal, foudre et éclairs, secrets — ne dit vrai que contraint."}}, {"n": 35, "domain": "images", "angle": 82.5, "choir": "Puissances", "col": 2, "floor": 5, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Chavakiah", "root": "KVQ", "virtue": "Testaments, succession, paix des familles."}, "demon": {"name": "Marchosias", "ranks": ["marquis"], "legions": 30, "appearance": "Loup aux ailes de griffon, queue de serpent, crachant le feu ; puis homme.", "powers": "Combattant fidèle. Espère retourner au septième trône après 1 200 ans."}}, {"n": 36, "domain": "sons", "angle": 87.5, "choir": "Puissances", "col": 3, "floor": 5, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Menadel", "root": "MND", "virtue": "Retour d'exil, conservation de l'emploi."}, "demon": {"name": "Stolas", "ranks": ["prince"], "legions": 26, "appearance": "Hibou ou corbeau puissant ; puis homme.", "powers": "Astronomie, herbes et pierres précieuses."}}, {"n": 37, "domain": "lettres", "angle": 92.5, "choir": "Puissances", "col": 4, "floor": 5, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Aniel", "root": "ANY", "virtue": "Sciences, révélation, communication des esprits."}, "demon": {"name": "Phenex", "ranks": ["marquis"], "legions": 20, "appearance": "Phénix à voix d'enfant, chantant des notes merveilleuses.", "powers": "Sciences et poésie. Espère revenir au septième trône."}}, {"n": 38, "domain": "nombres", "angle": 97.5, "choir": "Puissances", "col": 5, "floor": 5, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Haamiah", "root": "HAM", "virtue": "Culte, trésors du temple, contre la fraude."}, "demon": {"name": "Halphas", "ranks": ["comte"], "legions": 26, "appearance": "Colombe ramier à la voix enrouée.", "powers": "Bâtit des tours, envoie des guerriers aux lieux assignés."}}, {"n": 39, "domain": "images", "angle": 102.5, "choir": "Puissances", "col": 6, "floor": 5, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Rehael", "root": "RHO", "virtue": "Santé, amour paternel, longévité."}, "demon": {"name": "Malphas", "ranks": ["president"], "legions": 40, "appearance": "Corbeau ; puis homme.", "powers": "Construit maisons et tours, détruit les pensées ennemies, donne familiers — mais trompe."}}, {"n": 40, "domain": "sons", "angle": 107.5, "choir": "Puissances", "col": 7, "floor": 5, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Ieiazel", "root": "YYZ", "virtue": "Libération, imprimerie, consolation."}, "demon": {"name": "Raum", "ranks": ["comte"], "legions": 30, "appearance": "Corbeau ; puis homme.", "powers": "Vole les trésors, détruit cités, donne dignités, dit passé et futur, réconcilie."}}, {"n": 41, "domain": "lettres", "angle": 112.5, "choir": "Vertus", "col": 0, "floor": 6, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Hahahel", "root": "HHH", "virtue": "Missionnaires, contre l'impiété."}, "demon": {"name": "Focalor", "ranks": ["duc"], "legions": 30, "appearance": "Homme aux ailes de griffon.", "powers": "Tue et noie, chavire les vaisseaux de guerre, commande vents et mer. Espère le retour."}}, {"n": 42, "domain": "nombres", "angle": 117.5, "choir": "Vertus", "col": 1, "floor": 6, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mikael", "root": "MYK", "virtue": "Sûreté des voyages, découvertes politiques."}, "demon": {"name": "Vepar", "ranks": ["duc"], "legions": 29, "appearance": "Sirène.", "powers": "Guide les vaisseaux, soulève les mers, infecte les plaies jusqu'à la putréfaction."}}, {"n": 43, "domain": "images", "angle": 122.5, "choir": "Vertus", "col": 2, "floor": 6, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Veuliah", "root": "VVL", "virtue": "Prospérité des puissants, destruction des ennemis."}, "demon": {"name": "Sabnock", "ranks": ["marquis"], "legions": 50, "appearance": "Soldat armé à tête de lion, sur un cheval pâle.", "powers": "Bâtit tours et châteaux, fournit les armes, afflige de plaies à vers."}}, {"n": 44, "domain": "sons", "angle": 127.5, "choir": "Vertus", "col": 3, "floor": 6, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Yelahiah", "root": "YLH", "virtue": "Guerriers, succès au tribunal, courage."}, "demon": {"name": "Shax", "ranks": ["marquis"], "legions": 30, "appearance": "Colombe ramier à la voix enrouée.", "powers": "Prend vue, ouïe et entendement ; vole argent et chevaux ; rapporte ce qu'on demande — parfois menteur."}}, {"n": 45, "domain": "lettres", "angle": 132.5, "choir": "Vertus", "col": 4, "floor": 6, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Sealiah", "root": "SAL", "virtue": "Sagesse, humiliation des orgueilleux."}, "demon": {"name": "Vine", "ranks": ["roi", "comte"], "legions": 36, "appearance": "Lion sur un cheval noir, une vipère à la main.", "powers": "Découvre caché, sorcières, passé présent futur ; bâtit tours, détruit murailles."}}, {"n": 46, "domain": "nombres", "angle": 137.5, "choir": "Vertus", "col": 5, "floor": 6, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Ariel", "root": "ARY", "virtue": "Découvertes, trésors, secrets de la nature."}, "demon": {"name": "Bifrons", "ranks": ["comte"], "legions": 6, "appearance": "Monstre ; puis homme.", "powers": "Sciences, astrologie, géométrie, herbes et pierres ; déplace les corps, allume les cierges des tombes."}}, {"n": 47, "domain": "images", "angle": 142.5, "choir": "Vertus", "col": 6, "floor": 6, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Asaliah", "root": "ASL", "virtue": "Contemplation, vérité, justice."}, "demon": {"name": "Vual", "ranks": ["duc"], "legions": 37, "appearance": "Dromadaire prodigieux ; puis homme parlant égyptien.", "powers": "Amour des femmes, passé présent futur, amitié des ennemis."}}, {"n": 48, "domain": "sons", "angle": 147.5, "choir": "Vertus", "col": 7, "floor": 6, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mihael", "root": "MYH", "virtue": "Paix conjugale, fécondité."}, "demon": {"name": "Haagenti", "ranks": ["president"], "legions": 33, "appearance": "Taureau aux ailes de griffon ; puis homme.", "powers": "Rend sage, transmue les métaux en or, l'eau en vin."}}, {"n": 49, "domain": "lettres", "angle": 152.5, "choir": "Principautés", "col": 0, "floor": 7, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Vehuel", "root": "VHV", "virtue": "Élévation de l'âme, sensibilité, grandeurs."}, "demon": {"name": "Crocell", "ranks": ["duc"], "legions": 48, "appearance": "Ange.", "powers": "Choses cachées, géométrie, sciences libérales ; échauffe les eaux, imite leur murmure."}}, {"n": 50, "domain": "nombres", "angle": 157.5, "choir": "Principautés", "col": 1, "floor": 7, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Daniel", "root": "DNY", "virtue": "Justice, éloquence, consolation."}, "demon": {"name": "Furcas", "ranks": ["chevalier"], "legions": 20, "appearance": "Vieillard cruel à longue barbe, sur un cheval pâle, une arme aiguë à la main.", "powers": "Philosophie, astrologie, rhétorique, logique, chiromancie, pyromancie."}}, {"n": 51, "domain": "images", "angle": 162.5, "choir": "Principautés", "col": 2, "floor": 7, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Hahasiah", "root": "HHS", "virtue": "Physique, chimie, médecine."}, "demon": {"name": "Balam", "ranks": ["roi"], "legions": 40, "appearance": "Trois têtes — taureau, homme, bélier — queue de serpent, yeux de feu, sur un ours, un épervier au poing.", "powers": "Passé présent futur, invisibilité, esprit vif."}}, {"n": 52, "domain": "sons", "angle": 167.5, "choir": "Principautés", "col": 3, "floor": 7, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Imamiah", "root": "AMM", "virtue": "Force du captif, destruction des ennemis du culte."}, "demon": {"name": "Alloces", "ranks": ["duc"], "legions": 36, "appearance": "Soldat à face de lion rouge, yeux de feu, monté sur un grand cheval.", "powers": "Astronomie et sciences libérales, familiers."}}, {"n": 53, "domain": "lettres", "angle": 172.5, "choir": "Principautés", "col": 4, "floor": 7, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Nanael", "root": "NNA", "virtue": "Hautes sciences, droit, méditation."}, "demon": {"name": "Caim", "ranks": ["president"], "legions": 30, "appearance": "Grive ; puis homme portant une épée.", "powers": "Langage des oiseaux, des chiens, des eaux et des taureaux ; réponses dans les cendres."}}, {"n": 54, "domain": "nombres", "angle": 177.5, "choir": "Principautés", "col": 5, "floor": 7, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Nithael", "root": "NYT", "virtue": "Stabilité des dynasties, empereurs, longévité des États."}, "demon": {"name": "Murmur", "ranks": ["duc", "comte"], "legions": 30, "appearance": "Guerrier couronné sur un griffon, précédé de trompettes.", "powers": "Philosophie ; fait répondre les âmes des morts."}}, {"n": 55, "domain": "images", "angle": 182.5, "choir": "Principautés", "col": 6, "floor": 7, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mebaiah", "root": "MBH", "virtue": "Consolation, morale, postérité."}, "demon": {"name": "Orobas", "ranks": ["prince"], "legions": 20, "appearance": "Cheval ; puis homme.", "powers": "Divinité, passé présent futur, dignités, faveur des amis et ennemis. Ne ment pas, ne trompe pas."}}, {"n": 56, "domain": "sons", "angle": 187.5, "choir": "Principautés", "col": 7, "floor": 7, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Poiel", "root": "PVI", "virtue": "Fortune, réputation, soutien dans l'épreuve."}, "demon": {"name": "Gremory", "ranks": ["duc"], "legions": 26, "appearance": "Belle femme, couronne de duchesse, montée sur un chameau.", "powers": "Passé présent futur, trésors cachés, amour des femmes jeunes et vieilles."}}, {"n": 57, "domain": "lettres", "angle": 192.5, "choir": "Archanges", "col": 0, "floor": 8, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Nemamiah", "root": "NMM", "virtue": "Généraux, prospérité, cause juste."}, "demon": {"name": "Ose", "ranks": ["president"], "legions": 30, "appearance": "Léopard ; puis homme.", "powers": "Sciences libérales, réponses vraies, transmue les hommes en toute forme."}}, {"n": 58, "domain": "nombres", "angle": 197.5, "choir": "Archanges", "col": 1, "floor": 8, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Yeialel", "root": "YYL", "virtue": "Guérison, fer, blessures, droit."}, "demon": {"name": "Amy", "ranks": ["president"], "legions": 36, "appearance": "Flamme ; puis homme.", "powers": "Astrologie, sciences libérales, trésors gardés par des esprits, familiers."}}, {"n": 59, "domain": "images", "angle": 202.5, "choir": "Archanges", "col": 2, "floor": 8, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Harael", "root": "HRH", "virtue": "Trésors, archives, bibliothèques."}, "demon": {"name": "Orias", "ranks": ["marquis"], "legions": 30, "appearance": "Lion à queue de serpent, sur un cheval, deux grands serpents à la main droite.", "powers": "Astres et maisons planétaires, transmutations, dignités, faveur des amis et ennemis."}}, {"n": 60, "domain": "sons", "angle": 207.5, "choir": "Archanges", "col": 3, "floor": 8, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mitzrael", "root": "MTzR", "virtue": "Santé de l'esprit, subordination des grands."}, "demon": {"name": "Vapula", "ranks": ["duc"], "legions": 36, "appearance": "Lion aux ailes de griffon.", "powers": "Métiers, professions, philosophie et sciences."}}, {"n": 61, "domain": "lettres", "angle": 212.5, "choir": "Archanges", "col": 4, "floor": 8, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Umabel", "root": "VMB", "virtue": "Physique, chimie, amitié."}, "demon": {"name": "Zagan", "ranks": ["roi", "president"], "legions": 33, "appearance": "Taureau aux ailes de griffon ; puis homme.", "powers": "Rend spirituel, transmue vin en eau, sang en vin, métal en monnaie, fous en sages."}}, {"n": 62, "domain": "nombres", "angle": 217.5, "choir": "Archanges", "col": 5, "floor": 8, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Iahhel", "root": "YHH", "virtue": "Philosophes, méditation, sagesse retirée."}, "demon": {"name": "Valac", "ranks": ["president"], "legions": 38, "appearance": "Enfant aux ailes d'ange, monté sur un dragon à deux têtes.", "powers": "Révèle les trésors cachés, livre le lieu des serpents."}}, {"n": 63, "domain": "images", "angle": 222.5, "choir": "Archanges", "col": 6, "floor": 8, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Anauel", "root": "ANV", "virtue": "Commerce, banque, subtilité des affaires."}, "demon": {"name": "Andras", "ranks": ["marquis"], "legions": 30, "appearance": "Ange à tête de corbeau, sur un loup noir, une épée brillante à la main.", "powers": "Sème la discorde. Tueur — l'opérateur se tient dans le cercle."}}, {"n": 64, "domain": "sons", "angle": 227.5, "choir": "Archanges", "col": 7, "floor": 8, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mehiel", "root": "MHY", "virtue": "Orateurs, contre les bêtes et les attaques de la langue."}, "demon": {"name": "Haures", "ranks": ["duc"], "legions": 36, "appearance": "Léopard terrible ; puis homme aux yeux de feu.", "powers": "Passé présent futur, brûle les ennemis, parle de la divinité — menteur hors contrainte."}}, {"n": 65, "domain": "lettres", "angle": 232.5, "choir": "Anges", "col": 0, "floor": 9, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Damabiah", "root": "DMB", "virtue": "Mers, sources, marins, contre les naufrages."}, "demon": {"name": "Andrealphus", "ranks": ["marquis"], "legions": 30, "appearance": "Paon au grand bruit ; puis homme.", "powers": "Géométrie, mesures, astronomie ; transmue les hommes en oiseaux."}}, {"n": 66, "domain": "nombres", "angle": 237.5, "choir": "Anges", "col": 1, "floor": 9, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Manakel", "root": "MNQ", "virtue": "Sommeil, connaissance du bien et du mal."}, "demon": {"name": "Cimeies", "ranks": ["marquis"], "legions": 20, "appearance": "Guerrier vaillant sur un cheval noir.", "powers": "Trouve le perdu et le caché, forme le soldat. Règne sur tous les esprits d'Afrique."}}, {"n": 67, "domain": "images", "angle": 242.5, "choir": "Anges", "col": 2, "floor": 9, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Eyael", "root": "AYO", "virtue": "Illumination, changement de fortune, sagesse."}, "demon": {"name": "Amdusias", "ranks": ["duc"], "legions": 29, "appearance": "Licorne ; puis homme à la trompette.", "powers": "Fait entendre les instruments, courbe les arbres, donne familiers."}}, {"n": 68, "domain": "sons", "angle": 247.5, "choir": "Anges", "col": 3, "floor": 9, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Habuhiah", "root": "HBV", "virtue": "Agriculture, fécondité de la terre."}, "demon": {"name": "Belial", "ranks": ["roi"], "legions": 80, "appearance": "Deux anges beaux dans un char de feu.", "powers": "Dignités, faveurs, excellents familiers. Exige des offrandes. Créé après Lucifer."}}, {"n": 69, "domain": "lettres", "angle": 252.5, "choir": "Anges", "col": 4, "floor": 9, "opposition": {"softHard": "soft", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Rochel", "root": "RAH", "virtue": "Choses perdues, héritages, restitution."}, "demon": {"name": "Decarabia", "ranks": ["marquis"], "legions": 30, "appearance": "Étoile dans un pentacle ; puis homme.", "powers": "Vertu des herbes et des pierres ; fait paraître les oiseaux et les entend chanter."}}, {"n": 70, "domain": "nombres", "angle": 257.5, "choir": "Anges", "col": 5, "floor": 9, "opposition": {"softHard": "hard", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Jabamiah", "root": "YBM", "virtue": "Régénération, alchimie, naissance spirituelle."}, "demon": {"name": "Seere", "ranks": ["prince"], "legions": 26, "appearance": "Bel homme sur un cheval ailé.", "powers": "Parcourt la terre en un instant, dit vrai sur le vol et les trésors. Nature bonne."}}, {"n": 71, "domain": "images", "angle": 262.5, "choir": "Anges", "col": 6, "floor": 9, "opposition": {"softHard": "hard", "cogitareIntelligio": "cogitare"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Haiaiel", "root": "HYY", "virtue": "Guerriers, fortifications, confusion des ennemis."}, "demon": {"name": "Dantalion", "ranks": ["duc"], "legions": 36, "appearance": "Homme aux visages multiples d'hommes et de femmes, un livre à la main droite.", "powers": "Tous les arts et sciences, pensées secrètes, les change, inspire l'amour."}}, {"n": 72, "domain": "sons", "angle": 267.5, "choir": "Anges", "col": 7, "floor": 9, "opposition": {"softHard": "soft", "cogitareIntelligio": "intelligio"}, "labour": {"angel": "messenger", "demon": "worker"}, "angel": {"name": "Mumiah", "root": "MVM", "virtue": "Médecine, protection, succès des entreprises, achèvement."}, "demon": {"name": "Andromalius", "ranks": ["comte"], "legions": 36, "appearance": "Homme tenant un grand serpent.", "powers": "Ramène voleurs et biens volés, punit les malfaiteurs, découvre la malice et les trésors."}}], "court": [{"name": "Amaimon", "pole": "infernal", "quarter": "E", "kerub": "Homme", "vacant": true}, {"name": "Corson", "pole": "infernal", "quarter": "W", "kerub": "Aigle", "vacant": true}, {"name": "Ziminiar", "pole": "infernal", "quarter": "N", "kerub": "Taureau", "vacant": true}, {"name": "Göap", "pole": "infernal", "quarter": "S", "kerub": "Lion", "vacant": true}, {"name": "Raphael", "pole": "celestial", "quarter": "E", "kerub": "Homme", "vacant": true}, {"name": "Gabriel", "pole": "celestial", "quarter": "W", "kerub": "Aigle", "vacant": true}, {"name": "Uriel", "pole": "celestial", "quarter": "N", "kerub": "Taureau", "vacant": true}, {"name": "Michael", "pole": "celestial", "quarter": "S", "kerub": "Lion", "vacant": true}]};
+const DOMAIN_COLOR = { lettres:0xc4a574, nombres:0x6a9bb8, images:0xb86a8a, sons:0x7a9b6a, court:0x888899 };
+const DOMAINS = ['lettres','nombres','images','sons'];
+const PARTICLE_CAP = 420;
+
+let filterDomain = 'all';
+let night = true;
+let selectedN = null;
+
+/* —— Répertoire (CLAVIS logic) —— */
+const tbody = document.getElementById('repo-body');
+function fillRepo(q='') {
+  const qq = q.trim().toLowerCase();
+  tbody.innerHTML = '';
+  DATA.pairs.forEach(p => {
+    const an = p.angel.name, dn = p.demon.name;
+    const hay = `${p.n} ${an} ${dn} ${p.domain} ${p.choir||''}`.toLowerCase();
+    if (qq && !hay.includes(qq)) return;
+    if (filterDomain!=='all' && p.domain!==filterDomain) return;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${p.n}</td><td>${an}</td><td>${dn}</td><td><span class="tag">${p.domain}</span></td><td><span class="tag">${p.choir||''}</span></td>`;
+    tr.onclick = () => selectPair(p);
+    tbody.appendChild(tr);
+  });
+}
+fillRepo();
+document.getElementById('seek').oninput = e => fillRepo(e.target.value);
+
+document.querySelectorAll('.mode').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b===btn));
+    document.body.classList.toggle('mode-repo', btn.dataset.mode==='repo');
+  };
+});
+
+function showPlate(title, html) {
+  document.getElementById('pt').textContent = title;
+  document.getElementById('pm').innerHTML = html;
+  document.getElementById('plate').classList.add('on');
+}
+function selectPair(p) {
+  selectedN = p.n;
+  const sh = p.opposition?.softHard || '—';
+  const ci = p.opposition?.cogitareIntelligio || '—';
+  showPlate(`${p.n}. ${p.angel.name} · ${p.demon.name}`,
+    `<b>CLAVIS</b> — messager ↔ travailleur<br/>
+     Domaine · <b>${p.domain}</b> · Chœur · ${p.choir||'—'}<br/>
+     Soft/Hard · ${sh} · Cogitare/Intelligio · ${ci}<br/>
+     <br/><b>Ange</b> ${p.angel.name}${p.angel.root? ' · '+p.angel.root:''}<br/>${p.angel.virtue||''}<br/>
+     <br/><b>Démon</b> ${p.demon.name}${p.demon.ranks? ' · '+(p.demon.ranks||[]).join(', '):''}
+     ${p.demon.legions!=null? ' · '+p.demon.legions+' légions':''}<br/>
+     ${p.demon.appearance||''}<br/>${p.demon.powers||''}`);
+  // highlight in 3D
+  deskSlots.forEach((s,i) => {
+    const pulse = (s.n===p.n) ? 1.35 : 1;
+    dummy.position.set(s.x,s.y,s.z); dummy.rotation.x=-Math.PI/2; dummy.scale.setScalar(pulse);
+    dummy.updateMatrix(); seals.setMatrixAt(i, dummy.matrix);
+  });
+  seals.instanceMatrix.needsUpdate = true;
+}
+
+/* —— Three.js Offices vessel —— */
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07060a);
+scene.fog = new THREE.FogExp2(0x07060a, 0.045);
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 80);
+camera.position.set(0, 6.2, 9);
+const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+wrap.appendChild(renderer.domElement);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.target.set(0, 0.4, 0);
+
+const amb = new THREE.AmbientLight(0x3a3850, 0.55); scene.add(amb);
+const key = new THREE.DirectionalLight(0xb8c8e8, 1.0); key.position.set(4,8,5); scene.add(key);
+const warm = new THREE.PointLight(0xc4a574, 0.55, 14); warm.position.set(0,2.2,0); scene.add(warm);
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(8,64), new THREE.MeshStandardMaterial({ color:0x121018, roughness:0.95, flatShading:true }));
+ground.rotation.x = -Math.PI/2; scene.add(ground);
+[1.2,1.8,2.6,3.4,4.2].forEach((r,i)=>{
+  const ring = new THREE.Mesh(new THREE.RingGeometry(r-0.02,r+0.02,64), new THREE.MeshBasicMaterial({ color:0x4a3a28, transparent:true, opacity:0.35-i*0.04, side:THREE.DoubleSide }));
+  ring.rotation.x=-Math.PI/2; ring.position.y=0.01; scene.add(ring);
+});
+
+const book = new THREE.Group();
+const coverMat = new THREE.MeshStandardMaterial({ color:0x2a1810, emissive:0x3a2010, emissiveIntensity:0.15, roughness:0.7, flatShading:true });
+const pageMat = new THREE.MeshStandardMaterial({ color:0xd8c9a0, roughness:0.9, flatShading:true, side:THREE.DoubleSide });
+const cover = new THREE.Mesh(new THREE.BoxGeometry(1.6,0.12,2.1), coverMat); cover.position.y=0.35; book.add(cover);
+const pageLeaves=[];
+for(let i=0;i<5;i++){
+  const leaf=new THREE.Mesh(new THREE.PlaneGeometry(1.35,1.85), pageMat.clone());
+  leaf.position.set(-0.05+i*0.01,0.48+i*0.008,0); leaf.rotation.x=-Math.PI/2;
+  leaf.userData={idx:i,baseY:leaf.position.y}; pageLeaves.push(leaf); book.add(leaf);
+}
+{ const spine=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.28,2.1), new THREE.MeshStandardMaterial({color:0x1a1008,flatShading:true})); spine.position.set(-0.75,0.42,0); book.add(spine); }
+scene.add(book);
+
+const z17=new THREE.Mesh(new THREE.IcosahedronGeometry(0.22,0), new THREE.MeshStandardMaterial({color:0xe8c878,emissive:0xe8c878,emissiveIntensity:0.55,flatShading:true}));
+z17.position.set(0,0.85,0); z17.userData={kind:'z17'}; scene.add(z17);
+
+const deskGeo=new THREE.BoxGeometry(0.28,0.06,0.18);
+const deskMatPair=new THREE.MeshStandardMaterial({color:0x2a2430,roughness:0.85,flatShading:true});
+const deskMatCourt=new THREE.MeshStandardMaterial({color:0x243040,roughness:0.85,flatShading:true});
+const pairR=3.55, courtR=1.55, deskSlots=[], pickables=[];
+DATA.pairs.forEach(p=>{
+  const rad=(p.angle||0)*Math.PI/180; const x=Math.cos(rad)*pairR, z=Math.sin(rad)*pairR;
+  const desk=new THREE.Mesh(deskGeo,deskMatPair); desk.position.set(x,0.06,z); desk.lookAt(0,0.06,0); scene.add(desk);
+  deskSlots.push({x,y:0.12,z,domain:p.domain||'lettres',n:p.n,kind:'pair',pair:p});
+});
+DATA.court.forEach((c,i)=>{
+  const a=i/8*Math.PI*2-Math.PI/2; const x=Math.cos(a)*courtR, z=Math.sin(a)*courtR;
+  const desk=new THREE.Mesh(deskGeo,deskMatCourt); desk.position.set(x,0.06,z); desk.lookAt(0,0.06,0); scene.add(desk);
+  deskSlots.push({x,y:0.12,z,domain:'court',kind:'court',court:c,name:c.name});
+});
+
+const seals=new THREE.InstancedMesh(new THREE.CircleGeometry(0.09,16), new THREE.MeshStandardMaterial({color:0xc4a574,emissive:0xc4a574,emissiveIntensity:0.65,roughness:0.4,metalness:0.2,flatShading:true,side:THREE.DoubleSide}), deskSlots.length);
+seals.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+seals.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(deskSlots.length*3),3);
+const dummy=new THREE.Object3D(); const color=new THREE.Color();
+deskSlots.forEach((s,i)=>{
+  dummy.position.set(s.x,s.y,s.z); dummy.rotation.x=-Math.PI/2; dummy.updateMatrix(); seals.setMatrixAt(i,dummy.matrix);
+  color.setHex(DOMAIN_COLOR[s.domain]||0xc4a574); seals.setColorAt(i,color);
+  const proxy=new THREE.Mesh(new THREE.CircleGeometry(0.11,8), new THREE.MeshBasicMaterial({visible:false}));
+  proxy.rotation.x=-Math.PI/2; proxy.position.set(s.x,s.y+0.001,s.z);
+  proxy.userData=s; scene.add(proxy); pickables.push(proxy);
+});
+seals.instanceMatrix.needsUpdate=true; seals.instanceColor.needsUpdate=true; scene.add(seals);
+const sealMat=seals.material;
+
+function tower(x,z,col,em){
+  const g=new THREE.Group();
+  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.26,2.2,8), new THREE.MeshStandardMaterial({color:col,emissive:em,emissiveIntensity:0.25,flatShading:true}));
+  shaft.position.y=1.1;
+  const cap=new THREE.Mesh(new THREE.ConeGeometry(0.28,0.45,8), new THREE.MeshStandardMaterial({color:em,emissive:em,emissiveIntensity:0.45,flatShading:true}));
+  cap.position.y=2.4; g.add(shaft,cap); g.position.set(x,0,z); scene.add(g);
+}
+tower(-3.2,-5.0,0xc9d8f0,0x88aacc); tower(3.2,-5.0,0x6a3030,0xaa4422);
+
+/* Domain particles (Offices) */
+const particleLayers={}, particleMeta={};
+function createDomainParticles(domain){
+  if(particleLayers[domain]) return particleLayers[domain];
+  const N=PARTICLE_CAP, positions=new Float32Array(N*3), velocities=new Float32Array(N*3);
+  const sector={lettres:[315,45],nombres:[45,135],images:[135,225],sons:[225,315]}[domain];
+  for(let i=0;i<N;i++){
+    let ang=Math.random()*360;
+    if(sector){const [a0,a1]=sector; ang=a0>a1?(Math.random()<0.5?a0+Math.random()*(360-a0):Math.random()*a1):a0+Math.random()*(a1-a0);}
+    const rad=ang*Math.PI/180, r=2.2+Math.random()*2.2;
+    positions[i*3]=Math.cos(rad)*r; positions[i*3+1]=0.3+Math.random()*2.5; positions[i*3+2]=Math.sin(rad)*r;
+    velocities[i*3]=(Math.random()-0.5)*0.01; velocities[i*3+1]=0.002+Math.random()*0.008; velocities[i*3+2]=(Math.random()-0.5)*0.01;
+  }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  const pts=new THREE.Points(geo, new THREE.PointsMaterial({color:DOMAIN_COLOR[domain],size:0.045,transparent:true,opacity:0.5,depthWrite:false,sizeAttenuation:true}));
+  pts.visible=false; scene.add(pts); particleLayers[domain]=pts; particleMeta[domain]={positions,velocities,N}; return pts;
+}
+function applyParticles(){
+  DOMAINS.forEach(d=>{
+    const want=filterDomain==='all'||filterDomain===d;
+    if(want){const pts=createDomainParticles(d); pts.visible=true; pts.material.opacity=filterDomain==='all'?0.35:0.65;}
+    else if(particleLayers[d]) particleLayers[d].visible=false;
+  });
+  deskSlots.forEach((s,i)=>{
+    const on=s.kind==='court'||filterDomain==='all'||s.domain===filterDomain;
+    dummy.position.set(s.x,s.y,s.z); dummy.rotation.x=-Math.PI/2; dummy.scale.setScalar(on?1:0.001);
+    dummy.updateMatrix(); seals.setMatrixAt(i,dummy.matrix);
+  });
+  seals.instanceMatrix.needsUpdate=true;
+  fillRepo(document.getElementById('seek').value);
+}
+document.querySelectorAll('.dom').forEach(el=>el.onclick=()=>{
+  filterDomain=el.dataset.d; document.querySelectorAll('.dom').forEach(x=>x.classList.toggle('on',x===el)); applyParticles();
+});
+setTimeout(applyParticles,80);
+
+function setNight(n){
+  night=n;
+  document.getElementById('btn-night').classList.toggle('on',n);
+  document.getElementById('btn-day').classList.toggle('on',!n);
+  scene.background.set(n?0x07060a:0x1a1410);
+  scene.fog.color.set(n?0x07060a:0x1a1410); scene.fog.density=n?0.045:0.028;
+  amb.intensity=n?0.55:0.75; key.intensity=n?1.0:1.15;
+}
+document.getElementById('btn-night').onclick=()=>setNight(true);
+document.getElementById('btn-day').onclick=()=>setNight(false);
+setNight(true);
+
+let flipT=0, flipping=false, flipPage=0;
+document.getElementById('btn-flip').onclick=()=>{ if(!flipping){ flipping=true; flipT=0; flipPage=(flipPage+1)%pageLeaves.length; }};
+
+const raycaster=new THREE.Raycaster(); const mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown', e=>{
+  mouse.x=(e.clientX/innerWidth)*2-1; mouse.y=-(e.clientY/innerHeight)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  const hits=raycaster.intersectObjects(pickables,false);
+  if(hits.length){
+    const s=hits[0].object.userData;
+    if(s.kind==='pair') selectPair(s.pair);
+    else if(s.kind==='court') showPlate(`Cour · ${s.court.name}`, `Pôle · ${s.court.pole}<br/>Quartier · ${s.court.quarter}<br/>Kerub · ${s.court.kerub||'—'}<br/><i>Poste vacant (gouverneur)</i>`);
+  } else {
+    const zh=raycaster.intersectObject(z17,false);
+    if(zh.length) showPlate('Z17 — Cœur', 'Singularité · activation G-2 humaine<br/>Jour Esmeralda ↔ Nuit Esther<br/><i>L’opposition engendre le classement…</i>');
+    const ph=raycaster.intersectObjects(pageLeaves,false);
+    if(ph.length && !flipping){ flipping=true; flipT=0; flipPage=ph[0].object.userData.idx; }
+  }
+});
+
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+});
+
+let prev=performance.now();
+function tick(now){
+  requestAnimationFrame(tick);
+  const dt=Math.min(0.05,(now-prev)/1000); prev=now; const s=now*0.001;
+  z17.rotation.y+=0.01; z17.position.y=0.85+Math.sin(s*1.2)*0.03;
+  deskSlots.forEach((slot,i)=>{
+    if(filterDomain!=='all' && slot.kind==='pair' && slot.domain!==filterDomain) return;
+    const base = selectedN && slot.n===selectedN ? 1.25 : 1;
+    const pulse=base+Math.sin(s*2.2+i*0.17)*0.06;
+    dummy.position.set(slot.x,slot.y,slot.z); dummy.rotation.x=-Math.PI/2; dummy.scale.setScalar(pulse);
+    dummy.updateMatrix(); seals.setMatrixAt(i,dummy.matrix);
+  });
+  seals.instanceMatrix.needsUpdate=true;
+  sealMat.emissiveIntensity=0.55+Math.sin(s*2)*0.15;
+  if(flipping){
+    flipT+=dt*1.8; const leaf=pageLeaves[flipPage]; const u=Math.min(1,flipT);
+    const e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    leaf.rotation.y=-e*Math.PI*0.92; leaf.position.y=leaf.userData.baseY+Math.sin(e*Math.PI)*0.15;
+    if(u>=1){ flipping=false; leaf.rotation.y=0; leaf.position.y=leaf.userData.baseY; }
+  }
+  DOMAINS.forEach(domain=>{
+    const pts=particleLayers[domain]; if(!pts||!pts.visible) return;
+    const {positions,velocities,N}=particleMeta[domain];
+    for(let i=0;i<N;i++){
+      const i3=i*3;
+      if(domain==='lettres'){ const x=positions[i3],z=positions[i3+2]; const ang=Math.atan2(z,x)+dt*0.15; const r=Math.hypot(x,z); positions[i3]=Math.cos(ang)*r; positions[i3+2]=Math.sin(ang)*r; }
+      else if(domain==='nombres'){ positions[i3+1]+=velocities[i3+1]*dt*60; if(positions[i3+1]>3.2) positions[i3+1]=0.2; }
+      else if(domain==='images'){ positions[i3]+=Math.cos(s*0.8+i)*0.01; positions[i3+2]+=Math.sin(s*0.8+i)*0.01; positions[i3+1]+=0.004; if(positions[i3+1]>3) positions[i3+1]=0.25; }
+      else { positions[i3]+=velocities[i3]*Math.sin(s*3+i); positions[i3+2]+=velocities[i3+2]*Math.cos(s*3+i); }
+    }
+    pts.geometry.attributes.position.needsUpdate=true;
+  });
+  controls.update(); renderer.render(scene,camera);
+}
+requestAnimationFrame(tick);
+
+/* —— YB-142 · Superposition opérationnelle Black Box Buster & Esmeralda (couche ajoutée ; sceaux, noms, séphiroth intacts) —— */
+let OP = null; const OPPAIR = {};
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opStyle = document.createElement('style');
+opStyle.textContent = [
+'#plate{width:min(440px,92vw);max-height:calc(100vh - 120px)}',
+'#plate .op{margin-top:10px;border-top:1px solid #6a5535;padding-top:8px}',
+'#plate .op h4,#repo .opsec h3{margin:8px 0 4px;color:#e8d4a8;font-weight:normal;letter-spacing:.08em;font-size:12px}',
+'#plate .op .sig{color:#f0e6d2}',
+'#plate .op .k{color:#6ee0a8}',
+'#plate .op .r{opacity:.8;font-style:italic}',
+'#plate .op .row{margin:3px 0}',
+'#repo .btn.opbtn{margin:0 0 10px 8px}',
+'#repo .opsec{margin:18px 0 8px}',
+'#repo .opsec h3{font-size:13px;border-bottom:1px solid #4a3a28;padding-bottom:4px}',
+'#repo .opsec .src{font-size:10px;opacity:.7;margin-bottom:6px}',
+'#repo td.op{font-size:11px}',
+'#op-summary{cursor:pointer}',
+'.st{padding:1px 7px;border:1px solid #6a5535;border-radius:9px;font-size:10px;letter-spacing:.08em}',
+'.st-template{color:#ffcf7a}',
+'.st-wired{color:#9fd0ff}',
+'.st-live{color:#6ee0a8}'
+].join('\n');
+document.head.appendChild(opStyle);
+
+function opPairHtml(n){
+  const o = OPPAIR[n]; if(!o) return '';
+  const p = DATA.pairs.find(x => x.n===n);
+  return '<div class="op">' +
+    '<div class="sig">Sceau ' + n + ' · <b>' + esc(p.angel.name) + '</b> ↔ <b>' + esc(p.demon.name) + '</b> · Séphira <b>' + esc(o.sephira) + '</b> (chœur ' + esc(o.choir) + ', prince ' + esc(o.choirPrince) + ')</div>' +
+    '<div class="row"><b>Ange ' + esc(p.angel.name) + '</b> <span class="r">· registre : ' + esc(o.angel.registreRole) + ' · ' + esc(o.angel.champ) + ' · vigilant Yi King ' + esc(o.angel.vigilant) + '</span><br/>' +
+      '<span class="k">' + esc(o.angel.bbb) + '</span><br/>' + esc(o.angel.esmeralda) + '</div>' +
+    '<div class="row"><b>Démon ' + esc(p.demon.name) + '</b> <span class="r">· registre : ' + esc(o.demon.registreRole) + ' · ' + esc(o.demon.champ) + ' · vigilant Yi King ' + esc(o.demon.vigilant) + ' · ' + esc(o.demon.rang) + '</span><br/>' +
+      '<span class="k">' + esc(o.demon.bbb) + '</span><br/>' + esc(o.demon.esmeralda) + '</div>' +
+    '<div class="row r">Axe ' + esc(o.axe) + ' · cohorte ' + esc(o.cohort8) + '/8 · régent ' + esc(o.regent) + ' · quadrant ' + esc(o.quadrant) + ' · veille ' + esc(o.veille) + ' · ' + esc(o.overlayStatus) + '</div>' +
+  '</div>';
+}
+function opOverviewHtml(){
+  if(!OP) return 'Chargement…';
+  const c = k => OP[k].length;
+  return '<div class="op" style="border-top:none;margin-top:0">' +
+    '<div class="sig">Couche ajoutée par-dessus les sceaux, les noms d\'anges et de démons et les séphiroth — rien n\'est remplacé. <span class="r">' + esc(OP.meta.status) + '</span></div>' +
+    '<div class="row"><b>Z17</b> · ' + esc(OP.z17.bbb) + '<br/>' + esc(OP.z17.esmeralda) + '</div>' +
+    '<div class="row">' + c('pairs') + ' paires ange ↔ démon · ' + c('vigilants16') + ' vigilants Yi King · ' + c('trigramGovernors8') + ' gouverneurs trigrammes · ' + c('sephirot') + ' séphiroth · ' + c('actors16') + ' acteurs (éléments, principes, actions) · ' + c('alchemyCycle') + ' phases alchimiques · ' + c('hermetic7') + ' principes hermétiques · ' + c('court8') + ' sièges de la Cour.</div>' +
+    '<div class="row">Ouvrir <b>RÉPERTOIRE</b> pour le tableau complet, ou cliquer un sceau, un siège ou Z17.</div>' +
+  '</div>';
+}
+function showOverview(){ showPlate('The Offices · Black Box Buster & Esmeralda', opOverviewHtml()); }
+
+const _selectPair = selectPair;
+selectPair = function(p){
+  _selectPair(p);
+  if(OP) document.getElementById('pm').innerHTML += opPairHtml(p.n);
+};
+
+function table(head, rows){
+  return '<table><thead><tr>' + head.map(h=>'<th>'+h+'</th>').join('') + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+}
+function buildRepoOps(){
+  const repo = document.getElementById('repo');
+  const seek = document.getElementById('seek');
+  seek.placeholder = 'Chercher ange, démon, chœur, séphira, rôle BBB / Esmeralda, n°…';
+  const b = document.createElement('button'); b.className='btn opbtn'; b.id='btn-ops'; b.textContent='BLACK BOX BUSTER & ESMERALDA';
+  b.title = 'Aller aux sections opérationnelles';
+  b.onclick = () => document.getElementById('ops-sections').scrollIntoView({behavior:'smooth',block:'start'});
+  seek.insertAdjacentElement('afterend', b);
+  const htr = repo.querySelector('thead tr');
+  ['Séphira','Rôle registre (ange · démon)','Black Box Buster','Esmeralda'].forEach(t=>{const th=document.createElement('th'); th.textContent=t; htr.appendChild(th);});
+  const host = document.createElement('div'); host.id='ops-sections'; repo.appendChild(host);
+  const S=[];
+  if(OP.cogs8){ S.push('<div class="opsec" id="cogs8"><h3>Architecture des 8 rouages · gabarit vivant</h3><div class="src">Statuts : <b>template</b> = gabarit posé, en attente d’implémentation par les agents · <b>wired</b> = relié, non vérifié en production · <b>live</b> = implémenté et vérifié. ' + esc((OP.livingTemplate||{}).refreshRule||'') + '</div>' + table(['#','Rouage','Emplacements Office','Black Box Buster','Esmeralda','Statut','Constat'],
+    OP.cogs8.map(k=>'<tr><td>' + k.n + '</td><td><b>' + esc(k.cog) + '</b></td><td>' + esc(k.officeSlots) + '</td><td class="op">' + esc(k.bbb) + '</td><td class="op">' + esc(k.esmeralda) + '</td><td><b class="st st-' + esc(k.status) + '">' + esc(k.status) + '</b></td><td class="op">' + esc(k.evidence) + '</td></tr>')) + '</div>'); }
+  S.push('<div class="opsec"><h3>Z17 · Cœur</h3><table><tbody><tr><td>Z17</td><td class="op">' + esc(OP.z17.bbb) + '</td><td class="op">' + esc(OP.z17.esmeralda) + '</td></tr><tr><td>' + esc(OP.meta.intellect) + '</td><td class="op" colspan="2">Intellect premier du registre (offices_195.csv)</td></tr></tbody></table></div>');
+  S.push('<div class="opsec"><h3>Arbre de Vie · 10 séphiroth</h3><div class="src">' + esc(OP.meta.sephiraNote) + '</div>' + table(['#','Séphira','Tenu par','Black Box Buster','Esmeralda'],
+    OP.sephirot.map(s=>'<tr data-seph="' + esc(s.sephira) + '"><td>' + s.n + '</td><td><b>' + esc(s.sephira) + '</b></td><td>' + esc(s.heldBy) + '</td><td class="op">' + esc(s.bbb) + '</td><td class="op">' + esc(s.esmeralda) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Yi King · 16 vigilants (hù guà) — 8 axes yang ↔ yin</h3>' + table(['Hexagramme','Face','Axe','Paires','Registre','Black Box Buster','Esmeralda'],
+    OP.vigilants16.map(v=>'<tr><td><b>' + esc(v.hexagram) + '</b></td><td>' + esc(v.face) + '</td><td>' + esc(v.axis) + '</td><td>' + v.pairs.join(', ') + '</td><td class="op">' + esc(v.registreRole) + '</td><td class="op">' + esc(v.bbb) + '</td><td class="op">' + esc(v.esmeralda) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Yi King · 8 gouverneurs trigrammes — seuils A, Ω, Σ</h3>' + table(['Trigramme','Axe','Registre','Black Box Buster'],
+    OP.trigramGovernors8.map(g=>'<tr><td><b>' + esc(g.trigram) + '</b></td><td>' + esc(g.axis) + '</td><td class="op">' + esc(g.registreRole) + '</td><td class="op">' + esc(g.bbb) + '</td></tr>')) + '</div>');
+  const lvl={element:'Élément',principle:'Principe',action:'Action (alchimie)'};
+  S.push('<div class="opsec"><h3>Principes · 16 acteurs vigilants (4 éléments, 4 principes, 8 actions)</h3>' + table(['Acteur','Niveau','Contraire','Correspondance','Black Box Buster','Esmeralda'],
+    OP.actors16.map(a=>'<tr><td><b>' + esc(a.actor) + '</b></td><td>' + esc(lvl[a.level]||a.level) + '</td><td>' + esc(a.opposite||'—') + '</td><td>' + esc(a.correspondence||'—') + '</td><td class="op">' + esc(a.bbb) + '</td><td class="op">' + esc(a.esmeralda) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Alchimie · cycle créatif</h3>' + table(['Degrés','Phase','Alchimie','Black Box Buster','Esmeralda'],
+    OP.alchemyCycle.map(c=>'<tr><td>' + esc(c.deg) + '</td><td><b>' + esc(c.phase) + '</b></td><td>' + esc(c.alchemy) + '</td><td class="op">' + esc(c.bbb) + '</td><td class="op">' + esc(c.esmeralda) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Principes hermétiques (7)</h3>' + table(['Principe','Ancrage Office','Black Box Buster / Esmeralda'],
+    OP.hermetic7.map(h=>'<tr><td><b>' + esc(h.principle) + '</b></td><td>' + esc(h.anchor) + '</td><td class="op">' + esc(h.bbb) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Cour des 8 · sièges → 8 octants cardinaux signés</h3><div class="src">' + esc(OP.courtOctantRule||'') + '</div>' + table(['Siège','Pôle','Quartier','Kerub','Octant','Signes (X, Y, Z)','Règle','Black Box Buster','Esmeralda'],
+    OP.court8.map(c=>'<tr><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.pole) + '</td><td>' + esc(c.quarter) + '</td><td>' + esc(c.kerub||'—') + '</td><td><b>' + esc(c.octant||'—') + '</b></td><td>' + esc(c.signs||'—') + '</td><td class="op">' + esc(c.octantRule||'') + '</td><td class="op">' + esc(c.bbb) + '</td><td class="op">' + esc(c.esmeralda) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec"><h3>Registre · 4 rois cardinaux, 7 régents, 9 princes de chœur</h3>' + table(['Id','Entité','Rôle registre','Commande'],
+    [...OP.kings4,...OP.regents7,...OP.choirPrinces9].map(k=>'<tr><td>' + esc(k.id) + '</td><td><b>' + esc(k.name) + '</b></td><td class="op">' + esc(k.role) + '</td><td>' + esc(k.command) + '</td></tr>')) + '</div>');
+  S.push('<div class="opsec src">Sources : ' + OP.meta.sources.map(esc).join(' · ') + '</div>');
+  host.innerHTML = S.join('');
+  host.querySelectorAll('tr[data-seph]').forEach(tr => tr.onclick = () => {
+    const s = OP.sephirot.find(x => x.sephira === tr.dataset.seph);
+    showPlate('Séphira · ' + s.sephira, '<div class="op" style="border-top:none"><div class="sig">Tenu par · ' + esc(s.heldBy) + '</div><div class="row"><span class="k">' + esc(s.bbb) + '</span></div><div class="row">' + esc(s.esmeralda) + '</div></div>');
+  });
+  host.querySelectorAll('.opsec h3').forEach(h=>h.style.cursor='default');
+}
+function decorateRepoRows(){
+  if(!OP) return;
+  document.querySelectorAll('#repo-body tr').forEach(tr => {
+    if(tr.dataset.op) return;
+    const n = parseInt(tr.children[0].textContent,10); const o = OPPAIR[n]; if(!o) return;
+    tr.dataset.op = '1';
+    const p = DATA.pairs.find(x=>x.n===n);
+    const cells = [
+      '<b>' + esc(o.sephira) + '</b>',
+      esc(p.angel.name) + ' : ' + esc(o.angel.registreRole) + '<br/>' + esc(p.demon.name) + ' : ' + esc(o.demon.registreRole),
+      esc(o.angel.bbb) + '<br/>' + esc(o.demon.bbb),
+      esc(o.angel.esmeralda) + '<br/>' + esc(o.demon.esmeralda)];
+    cells.forEach(h => { const td=document.createElement('td'); td.className='op'; td.innerHTML=h; tr.appendChild(td); });
+  });
+}
+const _fillRepo = fillRepo;
+fillRepo = function(q=''){
+  _fillRepo(q);
+  if(!OP) return;
+  const qq=(q||'').trim().toLowerCase();
+  if(qq){
+    const body = document.getElementById('repo-body');
+    const shown = new Set([...body.querySelectorAll('tr')].map(tr=>parseInt(tr.children[0].textContent,10)));
+    OP.pairs.forEach(o => {
+      if(shown.has(o.n)) return;
+      if(filterDomain!=='all' && o.domain!==filterDomain) return;
+      const hay = [o.sephira, o.angel.registreRole, o.demon.registreRole, o.angel.bbb, o.demon.bbb, o.angel.esmeralda, o.demon.esmeralda, o.angel.vigilant, o.demon.vigilant].join(' ').toLowerCase();
+      if(!hay.includes(qq)) return;
+      const p = DATA.pairs.find(x=>x.n===o.n);
+      const tr=document.createElement('tr');
+      tr.innerHTML='<td>' + p.n + '</td><td>' + p.angel.name + '</td><td>' + p.demon.name + '</td><td><span class="tag">' + p.domain + '</span></td><td><span class="tag">' + (p.choir||'') + '</span></td>';
+      tr.onclick=()=>selectPair(p);
+      body.appendChild(tr);
+    });
+    [...body.querySelectorAll('tr')].sort((a,b)=>parseInt(a.children[0].textContent,10)-parseInt(b.children[0].textContent,10)).forEach(tr=>body.appendChild(tr));
+  }
+  decorateRepoRows();
+};
+
+// Court & Z17 plates: append operational role (wrap the existing pointer handler by observing plate title changes)
+const plateTitle = document.getElementById('pt');
+new MutationObserver(() => {
+  if(!OP) return;
+  const t = plateTitle.textContent || '';
+  const pm = document.getElementById('pm');
+  if(pm.querySelector('.op')) return;
+  if(t.startsWith('Cour · ')){
+    const c = OP.court8.find(x => t === 'Cour · ' + x.name);
+    if(c) pm.insertAdjacentHTML('beforeend', '<div class="op"><div class="sig">Siège <b>' + esc(c.name) + '</b> · ' + esc(c.pole) + ' · ' + esc(c.quarter) + ' · Octant <b>' + esc(c.octant||'') + ' ' + esc(c.signs||'') + '</b> · ' + esc(c.octantRule||'') + '</div><div class="row"><span class="k">' + esc(c.bbb) + '</span></div><div class="row">' + esc(c.esmeralda) + '</div></div>');
+  } else if(t.startsWith('Z17')){
+    pm.insertAdjacentHTML('beforeend', '<div class="op"><div class="row"><span class="k">' + esc(OP.z17.bbb) + '</span></div><div class="row">' + esc(OP.z17.esmeralda) + '</div></div>');
+  }
+}).observe(plateTitle, {childList:true, characterData:true, subtree:true});
+
+try {
+  OP = await (await fetch('data/operational-bbb-esmeralda.json')).json();
+  OP.pairs.forEach(o => OPPAIR[o.n] = o);
+  buildRepoOps();
+  fillRepo(document.getElementById('seek').value);
+  const card = document.querySelector('#hud .card');
+  const s = document.createElement('div'); s.id='op-summary'; s.style.cssText='margin-top:8px;border-top:1px solid #4a3a28;padding-top:6px';
+  s.innerHTML = '<b>Black Box Buster &amp; Esmeralda</b> — 72 paires, 16 vigilants Yi King, 8 trigrammes, 10 séphiroth, 16 acteurs, cycle alchimique et Cour des 8 portent leur rôle opérationnel (couche ajoutée, noms et sceaux intacts). <u>Voir la fiche</u>';
+  s.onclick = showOverview;
+  card.appendChild(s);
+  showOverview();
+  window.__OP_READY = true;
+} catch(e) { console.error('operational overlay', e); }
+
+</script>
+
+<script>
+document.getElementById('ee-launch')?.addEventListener('click', function(ev){
+  ev.preventDefault(); ev.stopPropagation();
+  window.location.assign(this.getAttribute('data-app-url')||'https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/');
+}, true);
+</script>
+</body>
+</html>
