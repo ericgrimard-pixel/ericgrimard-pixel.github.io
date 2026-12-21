@@ -301,6 +301,10 @@ body.um-vue #tip.um-card[data-um-float][style*="display: block"]{display:block!i
 canvas.spark{width:100%;height:58px;display:block;margin-top:6px}
 textarea.dump{width:100%;height:120px;background:#070b12;color:var(--fg);border:1px solid var(--line-2);font:10.5px var(--f-mono);margin-top:6px;box-sizing:border-box}
 #ghost[aria-pressed="true"]{background:#1d1530;border-color:#b388ff;color:#e2d6ff}
+.gcnt{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border:1px solid var(--line-2);border-radius:4px;background:#0b1220;font:11px var(--f-mono);color:var(--muted)}
+.gcnt button{padding:0 5px;min-width:20px;height:20px;line-height:18px;font:600 12px var(--f-mono)}
+.gcnt input[type="range"]{width:58px;accent-color:#b388ff;cursor:pointer}
+.gcnt b{min-width:16px;text-align:center;color:#e2d6ff;font-weight:600}
 canvas.vbars{width:100%;height:70px;display:block;margin-top:6px}
 #legend .gl{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:0}
 #legend .brk{flex-basis:100%;height:0}
@@ -538,6 +542,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
         <button id="mFree" type="button" aria-pressed="false">Libre</button>
       </div>
       <button id="ghost" type="button" aria-pressed="false">Fantôme</button>
+      <span id="gCountBox" class="gcnt" role="group" aria-label="Nombre de fantômes (0 à 10, défaut 5)" title="Fantômes sur la courbe cycloïdale F derrière l'objet : 0 (aucun), 5 (défaut), 10 (max)"><button id="gCountDec" type="button" aria-label="Moins de fantômes">−</button><input id="gCount" type="range" min="0" max="10" step="1" value="5" aria-label="Nombre de fantômes"><button id="gCountInc" type="button" aria-label="Plus de fantômes">+</button><b id="gCountVal">5</b></span>
       <label class="take" id="gwBox" hidden>Horloge <select id="gclk" aria-label="Colonne qui règle l'espacement des fantômes"><option value="vol">volume du jour</option><option value="tv">valeur échangée du jour</option><option value="aret">|rendement du jour|</option><option value="vol20">volatilité 20 séances</option><option value="sess">séance · témoin</option></select></label>
       <label class="take" id="gtauBox" hidden>Mémoire <select id="gtau" aria-label="Mémoire des fantômes"><option value="0" selected>toute la période</option><option value="63">63 séances</option><option value="20">20 séances</option><option value="5">5 séances</option></select></label>
       <label class="take" id="thrBox" hidden>Lancer <select id="thr" aria-label="Horizon du lancer devant l'objet"><option value="0">non</option><option value="5">5 séances</option><option value="10" selected>10 séances</option><option value="20">20 séances</option></select><select id="thrW" aria-label="Poids porté par les objets de Classe 2"><option value="tv" selected>poids : valeur échangée</option><option value="eq">poids : égal</option></select></label>
@@ -701,11 +706,11 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
 <script src="engine/loader-v2.js?v=21.07"></script>
 <script src="engine/sante-hub.js?v=21.07"></script>
 <script src="seed/seed-adapter.js?v=21.09"></script>
-<script src="seed/c4-ghost-motion.js?v=21.20"></script>
+<script src="seed/c4-ghost-motion.js?v=21.98"></script>
 <script src="seed/model-panel.js?v=21.09"></script>
 <script src="engine/terrain.js?v=21.95"></script> <!-- v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the « terrain » template of the hover card -->
 <script src="engine/art-works.js?v=21.85"></script>
-<script src="engine/engine.js?v=21.97"></script>
+<script src="engine/engine.js?v=21.98"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
 <script src="engine/hub-nav.js?v=21.89"></script>
 <script src="engine/hub-v2129.js?v=21.32"></script>

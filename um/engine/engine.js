@@ -461,6 +461,12 @@ const S={
   T0:0,T1:F-1,
   ghost:!TWO&&(window.__umGhost!=null?window.__umGhost:(()=>{try{return localStorage.getItem('um.fantome')!=='0'}catch(e){return true}})()),
   sghost:TWO&&(()=>{try{return localStorage.getItem('um.fantomeCourt')!=='0'}catch(e){return true}})(), /* v20.75 short ghost */
+  gCount:(()=>{const clamp=v=>{const n=Math.round(+v);return Number.isFinite(n)?Math.max(0,Math.min(10,n)):5};
+    if(window.__umGhostCount!=null)return clamp(window.__umGhostCount);
+    try{const ls=localStorage.getItem('um.fantomeCount');if(ls!=null&&ls!=='')return clamp(ls)}catch(e){}
+    try{if(TWO&&localStorage.getItem('um.fantomeCourt')==='0')return 0;if(!TWO&&localStorage.getItem('um.fantome')==='0')return 0}catch(e){}
+    return 5})(),
+  gCountPrev:5,
   gclk:window.__umGclk||'vol',gtau:window.__umGtau!=null?window.__umGtau:0,
   layers:{c1:true,sec:true,cty:true,ind:false,genre:true,region:true,key:false,mode:false,expl:false,tsig:false,conf:true,assoc:true,league:true,lvl:false,mv:false,div:true,club:true,nat:true,pos:true,drnd:false,dyr:false,age:false,hand:false,xfer:false,ptrail:false,c3:true,c4:true,bounds:true,trails:false,ghost:true,gpaths:false,tlabels:true,links:true,labels:true,spacing:true,z0:false,z0c2:true,z0c3:true,c4v:false,c3d:false,micro:true,c4gh:true}, /* rev. 23.12 (Éric, 11 Nov., 13 h 38): on opening, no line between the objects; each one is a layer to switch on. Rev. 23.13: the LNH transfer trail too. Rev. 23.19: the central object's trajectory ghost is a layer, silent when no drift applies. */
   thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
@@ -1174,7 +1180,7 @@ function c4Px(px){const h=Math.max(1,renderer.domElement.clientHeight||1),fov=ca
 const C4SG=[];
 function c4EnsureCopies(){
   if(C4SG.length)return;
-  for(let i=0;i<8;i++){
+  for(let i=0;i<10;i++){
     const faceMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,depthTest:false});
     const edgeMat=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthTest:false});
     const root=new THREE.Group(),body=new THREE.Group();
@@ -1210,20 +1216,21 @@ function c4GhostFrame(tau,orbit){
   else c4gZ.visible=false;
   c4EnsureCopies();
   let shown=0,step=null;
-  if(microOn&&has){
+  const c4Count=Math.max(0,Math.min(10,S.gCount|0));
+  if(microOn&&has&&c4Count>0&&play>1e-4){
     const obj=orbit.at(play);
     const api=window.UM_C4_GHOST;
-    step=api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts}):null;
+    step=api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts,play:play,n:c4Count}):null;
     if(!step){
-      const t0=orbit.pts[0],t1=orbit.pts[orbit.pts.length-1],copies=[];
-      for(let k=1;k<=8;k++){const f=.35*k/8;copies.push({k,f,u:1-f,day:1-f,pos:[t1[0]-(t1[0]-t0[0])*f,t1[1]-(t1[1]-t0[1])*f,t1[2]-(t1[2]-t0[2])*f]})}
-      step={obj:obj,copies,markers:[t0,t1],sideLine:false,tau:0,n:8,len:.35};
+      const span=Math.min(play,c4Count*SG.step),copies=[];
+      for(let k=1;k<=c4Count;k++){const tk=Math.max(0,play-span*(k/c4Count));copies.push({k,f:play-tk,u:tk,day:tk,pos:orbit.at(tk)})}
+      step={obj:obj,play:play,copies,markers:[orbit.pts[0],orbit.pts[orbit.pts.length-1]],sideLine:false,tau:0,n:c4Count,len:span,span:span};
     }
     c4GhostState=step;
     const gain=sgGain(N1),R=C4O.R*(core.scale.x||1);
     step.copies.forEach((cp,i)=>{
       const c=C4SG[i];if(!c)return;
-      const g=api&&api.shade?api.shade(cp.day,play):(play-cp.day<-1e-4?0:(()=>{const org=1-.35-.02,span=Math.max(.001,play-org),t=Math.max(0,Math.min(1,(cp.day-org)/span));return .1*(1-t)+t})());
+      const g=api&&api.shade?api.shade(cp.day,play,step.span):(play-cp.day<-1e-4?0:(()=>{const org=Math.max(0,play-step.span)-SG.orgPad,sp=Math.max(.001,play-org),t=Math.max(0,Math.min(1,(cp.day-org)/sp));return .1*(1-t)+t})());
       if(!(g>0)){c.root.visible=false;return}
       const attr=c4AttrAt(cp.u);if(!attr){c.root.visible=false;return}
       c4SetCopyShape(c,attr.shape);
@@ -1251,7 +1258,7 @@ function c4GhostFrame(tau,orbit){
   }else C4SG.forEach(c=>c.root.visible=false);
   C4GH.visible=!!(microOn&&has&&(c4gEnds.visible||shown));
   if(window.__C4LIVE){const live=orbit.at(play);
-    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:8,len:.35,tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:'court',mode:'short',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
+    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:c4Count,len:+(step&&step.span||0).toFixed(4),tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:'court',mode:'short',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
     window.__C4LIVE.z0pos=live.map(x=>+x.toFixed(5));}
 }
 function relBlock(){
@@ -1540,14 +1547,41 @@ void main(){
       const o=isFace?new THREE.Mesh(ig,mf):new THREE.LineSegments(ig,me);o.frustumCulled=false;o.renderOrder=isFace?1:2;set.group.add(o);Z.objs.push(o)};
     g.faces.forEach(f=>mk(f,true));g.edges.forEach(e=>mk(e,false));set.zones.push(Z)}
   const AT={iPos:3,iQ:4,iS:1,iCol:3,aDay:1,aTk:1,aOut:1,aOrg:1,aVol:1,aScale:1,aPick:1};
+  const ATKEYS=Object.keys(AT);
+  const pools=set.zones.map(()=>({cap:0,attrs:null}));
+  const scratch={pos:[0,0,0],q:[0,0,0,1],s:1,col:[1,1,1],day:0,tk:0,out:0,org:0,vol:1,sc:1,pick:0};
+  const per=[[],[],[],[],[]];
   set.fill=function(list){
-    const per=[[],[],[],[],[]];for(let k=0;k<list.n;k++){const z=list.zone(k);if(z>=0)per[z].push(k)}set.n=0;
-    const o={pos:[0,0,0],q:[0,0,0,1],s:1,col:[1,1,1],day:0,tk:0,out:0,org:0,vol:1,sc:1,pick:0};
-    per.forEach((ix,z)=>{const n=ix.length,A={};set.n+=n;
-      Object.keys(AT).forEach(key=>{A[key]=new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1,n)*AT[key]),AT[key])});
-      ix.forEach((k,m)=>{o.sc=1;o.pick=0;list.get(k,o);A.iPos.array.set(o.pos,m*3);A.iQ.array.set(o.q,m*4);A.iS.array[m]=o.s;A.iCol.array.set(o.col,m*3);A.aDay.array[m]=o.day;A.aTk.array[m]=o.tk;A.aOut.array[m]=o.out;A.aOrg.array[m]=o.org;A.aVol.array[m]=o.vol;A.aScale.array[m]=o.sc||1;A.aPick.array[m]=o.pick||0});
-      set.zones[z].objs.forEach(ob=>{const g=ob.geometry;Object.keys(A).forEach(key=>g.setAttribute(key,A[key]));g.instanceCount=n});
-    });
+    for(let z=0;z<5;z++)per[z].length=0;
+    for(let k=0;k<list.n;k++){const z=list.zone(k);if(z>=0&&z<5)per[z].push(k)}
+    set.n=0;
+    for(let z=0;z<5;z++){
+      const ix=per[z],n=ix.length,P=pools[z];
+      set.n+=n;
+      if(n===0){
+        set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=0;ob.geometry._maxInstanceCount=undefined});
+        continue;
+      }
+      if(!P.attrs||n>P.cap){
+        const cap=Math.max(n,Math.ceil(n*1.25)+16);
+        P.cap=cap;P.attrs={};
+        ATKEYS.forEach(key=>{P.attrs[key]=new THREE.InstancedBufferAttribute(new Float32Array(cap*AT[key]),AT[key])});
+        set.zones[z].objs.forEach(ob=>{const g=ob.geometry;ATKEYS.forEach(key=>g.setAttribute(key,P.attrs[key]))});
+      }
+      const A=P.attrs;
+      for(let m=0;m<n;m++){
+        scratch.sc=1;scratch.pick=0;
+        list.get(ix[m],scratch);
+        A.iPos.array[m*3]=scratch.pos[0];A.iPos.array[m*3+1]=scratch.pos[1];A.iPos.array[m*3+2]=scratch.pos[2];
+        A.iQ.array[m*4]=scratch.q[0];A.iQ.array[m*4+1]=scratch.q[1];A.iQ.array[m*4+2]=scratch.q[2];A.iQ.array[m*4+3]=scratch.q[3];
+        A.iS.array[m]=scratch.s;
+        A.iCol.array[m*3]=scratch.col[0];A.iCol.array[m*3+1]=scratch.col[1];A.iCol.array[m*3+2]=scratch.col[2];
+        A.aDay.array[m]=scratch.day;A.aTk.array[m]=scratch.tk;A.aOut.array[m]=scratch.out;
+        A.aOrg.array[m]=scratch.org;A.aVol.array[m]=scratch.vol;A.aScale.array[m]=scratch.sc||1;A.aPick.array[m]=scratch.pick||0;
+      }
+      ATKEYS.forEach(key=>{A[key].needsUpdate=true});
+      set.zones[z].objs.forEach(ob=>{ob.geometry.instanceCount=n;ob.geometry._maxInstanceCount=undefined});
+    }
   };
   return set;
 }
@@ -1570,76 +1604,162 @@ const REP=makeReps(),THRREP=makeReps(),EMPTYL={n:0,zone:()=>-1,get:()=>{}};
    8 copies, 35 % of the T₀→T₁ move, straight behind T₁, no exponential fade (tau 0),
    gain SGK × clamp(0.22, 0.55, 0.5·√(101/N)). v20.84 (d7bcd99) made the trail follow
    the whole run (24 steps, 0.09 floor) and set gain to SGK×0.45 = 0.504. */
+/* v21.97 (Éric, voice, 21 Dec 2026): Bounded Multi-Attribute Ghost Trail along the cycloidal F-curve.
+   Closed count control: 0 (off, zero CPU/GPU overhead), 5 (default, one behind the other), 10 (max).
+   Ghosts trail continuously behind the moving object throughout T₀ → T₁ (never only at the end),
+   interpolating ALL physical & angular attributes at each slot parameter t_k: position (X,Y,Z on cycloidal F-curve),
+   color + saturation, shape (zone geometry), stretch/squash, and angles (pitch, heading yaw, roll, spin). */
 const SGREP=makeReps();
-const SG={n:8,len:.35,bright:1.12,tau:0,orgPad:.02,vol:1};
+const SG={n:5,min:0,max:10,step:.045,bright:1.12,tau:0,orgPad:.02,vol:1};
 function sgGain(n1){return SG.bright*Math.max(.22,Math.min(.55,.5*Math.sqrt(101/Math.max(1,n1))))}
-{const f0=SGREP.fill;SGREP.fill=l=>{f0(l);SGREP.zones.forEach(Z=>Z.objs.forEach(o=>{o.geometry._maxInstanceCount=undefined}))}}
-/* v20.84: three.js caches an instanced geometry's maximum instance count the first time it is drawn. The copies are now
-   rebuilt as the run advances (empty at T₀, then growing), so the cache is cleared after each fill; otherwise a system
-   that opened at T₀ kept drawing at most one copy per shape (the cause of the trail missing on LNH and n225). */
-function sgAt(i,t){const b=i*F,A=(b+S.T0)*10,B=(b+S.T1)*10,v=k=>zp(V,A,B,S.T0,S.T1,t,k),X=v(0),Y=v(1),Z=v(2),a=AZ(X),r=2-Z,o=[r*Math.sin(a),Y,-r*Math.cos(a)];
-  if(S.layers.spacing&&!S.ghost){const q=i*6,u=1-t;o[0]+=OFF1[q]*u+OFF1[q+3]*t;o[1]+=OFF1[q+1]*u+OFF1[q+4]*t;o[2]+=OFF1[q+2]*u+OFF1[q+5]*t}return o}
-function sgCardAt(ci,t){const A=(ci*F+S.T0)*10,B=(ci*F+S.T1)*10,v=k=>zp(CV,A,B,S.T0,S.T1,t,k),X=v(0),Y=v(1),Z=v(2),a=AZ(X),r=2-Z;return [r*Math.sin(a),Y,-r*Math.cos(a)]}
+function clampGhostCount(n){const v=Math.round(+n);return Number.isFinite(v)?Math.max(SG.min,Math.min(SG.max,v)):SG.n}
+function ghostActive(){
+  if(S.T0===S.T1||GCSNAP)return false;
+  if((S.gCount|0)<=0)return false;
+  const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
+  return TWO?(!!S.sghost||aggGhost):(!!S.ghost||aggGhost);
+}
+function sgPosAt(kind,idx,dA,dB,u){
+  const src=kind===2?CV:V,b=idx*F,A=(b+dA)*10,B=(b+dB)*10;
+  const X=zp(src,A,B,dA,dB,u,0),Y=zp(src,A,B,dA,dB,u,1),Z=zp(src,A,B,dA,dB,u,2),a=AZ(X),r=2-Z;
+  let px=r*Math.sin(a),py=Y,pz=-r*Math.cos(a);
+  if(S.layers.spacing&&!S.ghost){
+    const OF=kind===2?OFF2:OFF1,q=idx*6,w=1-u;
+    px+=OF[q]*w+OF[q+3]*u;py+=OF[q+1]*w+OF[q+4]*u;pz+=OF[q+2]*w+OF[q+5]*u;
+  }
+  if(SYS.id==='world'){
+    const bk=kind===2?bloomK(cardBloom(idx)):(TK[idx]&&TK[idx].bloom?bloomK(TK[idx].bloom):1);
+    if(bk<1){px*=bk;py*=bk;pz*=bk}
+  }
+  return [px,py,pz,a];
+}
+function sgAt(i,t){const p=sgPosAt(1,i,S.T0,S.T1,t);return [p[0],p[1],p[2]]}
+function sgCardAt(ci,t){const p=sgPosAt(2,ci,S.T0,S.T1,t);return [p[0],p[1],p[2]]}
 function syncGhostGap(){}
 function publishGhostMetrics(){
   const u=SGREP.U?SGREP.U.uSize.value:1;
   window.__umGhostMetrics={
+    gCount:S.gCount|0,gMin:SG.min,gMax:SG.max,gDefault:SG.n,gStep:SG.step,
+    prog:+(S.prog||0).toFixed(4),
     uSize:+u.toFixed(6),volAll:+(S.volAll||1).toFixed(6),volC2:+(S.volC2||1).toFixed(6),
     gAll:+(S.gAll||1).toFixed(6),gC2:+(S.gC2||1).toFixed(6),gvol:+(S.gvol||1).toFixed(6),
-    c1n:SGREP.c1n|0,c2n:SGREP.c2n|0,
+    c1n:SGREP.c1n|0,c2n:SGREP.c2n|0,total:SGREP.n|0,visible:!!SGREP.group.visible,
     c1Scale:+((SGREP.c1A||0)*u).toFixed(6),c2Scale:+((SGREP.c2A||0)*u).toFixed(6),
     gapC1:!!(document.getElementById('um-ghost-gap')&&!document.getElementById('um-ghost-gap').hidden&&/Classe 1/.test(document.getElementById('um-ghost-gap').textContent)),
     gapC2:!!(document.getElementById('um-ghost-gap')&&!document.getElementById('um-ghost-gap').hidden&&/Classe 2/.test(document.getElementById('um-ghost-gap').textContent))
   };
 }
-function buildShortGhost(){
-  S.sgp=S.prog;
-  const clear=()=>{SGREP.c1n=0;SGREP.c2n=0;SGREP.c1A=0;SGREP.c2A=0;SGREP.fill(EMPTYL)};
-  const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
-  if(!TWO||S.T0===S.T1||(!S.sghost&&!aggGhost)){clear();syncGhostGap(S.T0===S.T1);publishGhostMetrics();return}
-  const L=[],d0=S.T0,d1=S.T1,HUBW=SYS.id==='world',BL=HUBW?(window.UM_BLOOM|0):0;
-  function objMul(kind,idx,which){
-    try{const v=window.__umAgg&&__umAgg.vol&&__umAgg.vol(kind,idx,which);if(v)return v}catch(e){}
-    return 1;
+const _sgQ=new THREE.Quaternion(),_sgQs=new THREE.Quaternion(),_sgE=new THREE.Euler(),_sgUP=new THREE.Vector3(0,1,0);
+let _sgLastL=[],_sgLastSpan=0,_sgLastOrg=0;
+function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
+  const src=kind===2?CV:V,P=kind===2?CP:PRES,b=idx*F;
+  let dA=d0,dB=d1,u=tk;
+  if(multiSess){
+    const ck=d0+tk*(d1-d0);
+    dA=Math.min(d1,Math.floor(ck));dB=Math.min(d1,dA+1);u=ck-dA;
+    if(!P[b+dA]||!P[b+dB]){
+      let la=dA;while(la>d0&&!P[b+la])la--;
+      let lb=dB;while(lb<d1&&!P[b+lb])lb++;
+      if(P[b+la]&&P[b+lb]){dA=la;dB=lb;u=lb>la?Math.max(0,Math.min(1,(ck-la)/(lb-la))):0}
+      else if(P[b+d0]&&P[b+d1]){dA=d0;dB=d1;u=tk}
+      else return null;
+    }
   }
-  function densOf(kind,idx){return (S.gvol||1)*((S.gvolK&&S.gvolK[kind])||1)*objMul(kind,idx,'gv')}
+  const A=(b+dA)*10,B=(b+dB)*10;
+  const posA=sgPosAt(kind,idx,dA,dB,u);
+  const az=posA[3];
+  const shape=zoneOf(src[(u<.5?A:B)+3]);
+  const Lz=(arr,kk)=>CY(arr[zoneOf(src[A+kk])],arr[zoneOf(src[B+kk])],u);
+  const stretch=Lz(LV.stretch,4);
+  const pit=Lz(LV.pitch,6),yaw=Math.PI/2-az,rol=Lz(LV.roll,8);
+  const spin=-Lz(LV.spin,7)*tk*Math.PI*.5;
+  _sgE.set(pit,yaw,-rol,'YXZ');_sgQ.setFromEuler(_sgE);
+  if(Math.abs(spin)>1e-5){_sgQs.setFromAxisAngle(_sgUP,spin);_sgQ.multiply(_sgQs)}
+  const ca=satRGB(zoneOf(src[A+5]),LV.sat[zoneOf(src[A+9])]),cb=satRGB(zoneOf(src[B+5]),LV.sat[zoneOf(src[B+9])]);
+  const r=CY(ca[0],cb[0],u),g=CY(ca[1],cb[1],u),bl=CY(ca[2],cb[2],u);
+  return {pos:[posA[0],posA[1],posA[2]],q:[_sgQ.x,_sgQ.y,_sgQ.z,_sgQ.w],rot:[pit,yaw,-rol,spin],s:stretch,col:[r,g,bl],shape,day:tk,dA,dB,u};
+}
+function sgHasChange(src,A,B){
+  for(let k=0;k<10;k++){if(Math.abs(src[B+k]-src[A+k])>1e-5)return true}
+  return false;
+}
+function buildShortGhost(){
+  S.sgp=S.prog;S._sgCount=S.gCount|0;
+  const clear=()=>{SGREP.c1n=0;SGREP.c2n=0;SGREP.c1A=0;SGREP.c2A=0;_sgLastL=[];_sgLastSpan=0;SGREP.fill(EMPTYL);SGREP.group.visible=false};
+  const nCopy=clampGhostCount(S.gCount);
+  if(!ghostActive()||nCopy<=0){clear();syncGhostGap(S.T0===S.T1);publishGhostMetrics();return}
+  const cur=Math.max(0,Math.min(1,S.prog||0));
+  if(cur<=1e-4){clear();syncGhostGap(false);publishGhostMetrics();return}
+  const L=[],d0=S.T0,d1=S.T1,HUBW=SYS.id==='world',BL=HUBW?(window.UM_BLOOM|0):0;
+  const multiSess=!TWO&&!!S.ghost;
+  const span=Math.min(cur,nCopy*SG.step);
+  const org=Math.max(0,cur-span)-SG.orgPad;
+  _sgLastSpan=span;_sgLastOrg=org;
   const copyN={1:{},2:{}};
   window.__umCopyN=function(kind,idx){const m=copyN[kind];return m&&m[idx]?m[idx]:0};
-  function drop(kind,idx,a,b,jA,jB){
-    const d=densOf(kind,idx),nCopy=Math.max(1,Math.min(24,Math.round(SG.n*d)));
-    const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2];if(dx*dx+dy*dy+dz*dz<1e-8)return 0;
-    for(let k=1;k<=nCopy;k++){const f=SG.len*k/nCopy,u=1-f;
-      L.push({kind,idx,A:jA,B:jB,u,x:b[0]-dx*f,y:b[1]-dy*f,z:b[2]-dz*f,day:u,vol:SG.vol})}
-    return nCopy;
-  }
-  let c1n=0,c2n=0;
-  copyN[1]={};copyN[2]={};
   const aggOf=(k,i)=>{try{return (window.__umAgg&&__umAgg.of)?__umAgg.of(k,i):'on'}catch(e){return 'on'}};
   const hostOn=k=>!(S.gHostK)||S.gHostK[k]!==false;
-  for(let i=0;i<N1;i++){const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(1))))continue;if(LAZY1&&!lazyOn(i))continue;if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
-    if(HUBW&&TK[i]&&TK[i].floor&&window.UM_CARDINAL&&UM_CARDINAL[TK[i].floor])continue;
-    const n=drop(1,i,sgAt(i,0),sgAt(i,1),j0*10,j1*10);copyN[1][i]=n;c1n+=n}
-  for(let ci=0;ci<NC;ci++){const j0=ci*F+d0,j1=ci*F+d1;if(!CP[j0]||!CP[j1])continue;const st=aggOf(2,ci);if(st==='off'||(st!=='ghost'&&!(S.sghost&&hostOn(2))))continue;
-    const n=drop(2,ci,sgCardAt(ci,0),sgCardAt(ci,1),j0*10,j1*10);copyN[2][ci]=n;c2n+=n}
-  SGREP.c1n=c1n;SGREP.c2n=c2n;
-  const q=new THREE.Quaternion(),e=new THREE.Euler();
+  const activeFlag=TWO?S.sghost:S.ghost;
+  let c1n=0,c2n=0;
+  function emit(kind,idx){
+    const src=kind===2?CV:V,b=idx*F;
+    if(!multiSess&&!sgHasChange(src,(b+d0)*10,(b+d1)*10))return 0;
+    let added=0;
+    for(let k=1;k<=nCopy;k++){
+      const tk=Math.max(0,cur-span*(k/nCopy));
+      const ev=sgSlotEval(kind,idx,tk,d0,d1,multiSess);
+      if(!ev)continue;
+      ev.kind=kind;ev.idx=idx;ev.k=k;ev.org=org;ev.vol=SG.vol;
+      L.push(ev);added++;
+    }
+    return added;
+  }
+  if(S.layers.c1!==false){
+    for(let i=0;i<N1;i++){
+      const j0=i*F+d0,j1=i*F+d1;if(!PRES[j0]||!PRES[j1])continue;
+      const st=aggOf(1,i);if(st==='off'||(st!=='ghost'&&!(activeFlag&&hostOn(1))))continue;
+      if(LAZY1&&!lazyOn(i))continue;
+      if(HUBW&&((TK[i]&&TK[i].bloom)||0)>BL)continue;
+      if(HUBW&&TK[i]&&TK[i].floor&&window.UM_CARDINAL&&UM_CARDINAL[TK[i].floor])continue;
+      const n=emit(1,i);copyN[1][i]=n;c1n+=n;
+    }
+  }
+  for(let ci=0;ci<NC;ci++){
+    const j0=ci*F+d0,j1=ci*F+d1;if(!CP[j0]||!CP[j1])continue;
+    if(!S.layers[CARDS[ci].ty])continue;
+    const st=aggOf(2,ci);if(st==='off'||(st!=='ghost'&&!(activeFlag&&hostOn(2))))continue;
+    const n=emit(2,ci);copyN[2][ci]=n;c2n+=n;
+  }
+  SGREP.c1n=c1n;SGREP.c2n=c2n;_sgLastL=L;
   let c1A=0,c2A=0;
   SGREP.fill({n:L.length,
-    zone:k=>{const r=L[k],src=r.kind===2?CV:V,A=r.u<.5?r.A:r.B;return zoneOf(src[A+3])},
-    get:(k,o)=>{const r=L[k],src=r.kind===2?CV:V,Lz=(arr,kk)=>CY(arr[zoneOf(src[r.A+kk])],arr[zoneOf(src[r.B+kk])],r.u);
-      e.set(Lz(LV.pitch,6),Math.PI/2-AZ(CY(src[r.A],src[r.B],r.u)),-Lz(LV.roll,8),'YXZ');q.setFromEuler(e);
-      const ca=satRGB(zoneOf(src[r.A+5]),LV.sat[zoneOf(src[r.A+9])]),cb=satRGB(zoneOf(src[r.B+5]),LV.sat[zoneOf(src[r.B+9])]);
-      o.pos[0]=r.x;o.pos[1]=r.y;o.pos[2]=r.z;o.q[0]=q.x;o.q[1]=q.y;o.q[2]=q.z;o.q[3]=q.w;o.s=Lz(LV.stretch,4);
-      o.col[0]=CY(ca[0],cb[0],r.u);o.col[1]=CY(ca[1],cb[1],r.u);o.col[2]=CY(ca[2],cb[2],r.u);o.day=r.day;o.tk=r.idx;o.out=0;o.org=1-SG.len-SG.orgPad;
-      o.vol=r.vol!=null?r.vol:SG.vol;o.sc=ghostMeshAScale(r.kind,r.idx);o.pick=(S.pickSet&&S.pickSet.has(r.kind+':'+r.idx))||inSelObs(r.kind,r.idx)?1:0;
-      if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc}});
+    zone:k=>L[k].shape,
+    get:(k,o)=>{
+      const r=L[k];
+      o.pos[0]=r.pos[0];o.pos[1]=r.pos[1];o.pos[2]=r.pos[2];
+      o.q[0]=r.q[0];o.q[1]=r.q[1];o.q[2]=r.q[2];o.q[3]=r.q[3];
+      o.s=r.s;
+      o.col[0]=r.col[0];o.col[1]=r.col[1];o.col[2]=r.col[2];
+      o.day=r.day;o.tk=r.idx;o.out=0;o.org=r.org;
+      o.vol=r.vol;o.sc=ghostMeshAScale(r.kind,r.idx);
+      o.pick=(S.pickSet&&S.pickSet.has(r.kind+':'+r.idx))||inSelObs(r.kind,r.idx)?1:0;
+      if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc;
+    }});
   SGREP.c1A=c1A;SGREP.c2A=c2A;
+  SGREP.group.visible=L.length>0&&S.layers.ghost!==false;
+  if(SGREP.U){SGREP.U.uCur.value=cur;SGREP.U.uT0.value=0;SGREP.U.uTau.value=SG.tau;SGREP.U.uSize.value=S.volAll*S.gAll;}
   syncGhostGap(false);publishGhostMetrics();
 }
 function sgFrame(){
   if(LAZY1){const k=lazyKey();if(k!==lazySig){lazySig=k;scheduleSpacing(true);dirty=true}} /* v21.44: the called routes are spaced (canon: no overlap) and their trails follow the selection */
-  if(TWO&&S.sghost&&Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.004)buildShortGhost(); /* v20.84: the trail follows the run and the slider */
-  const on=TWO&&SGREP.n>0&&(!!S.sghost||!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost')))&&S.layers.c1!==false;SGREP.group.visible=on;if(!on)return;
+  if(!ghostActive()||(S.gCount|0)<=0){
+    if(SGREP.group.visible||SGREP.n>0){SGREP.group.visible=false;if(SGREP.n>0)buildShortGhost()}
+    return;
+  }
+  if(Math.abs(S.prog-(S.sgp==null?-1:S.sgp))>.002||(S._sgCount|0)!==(S.gCount|0))buildShortGhost();
+  const on=SGREP.n>0&&S.layers.ghost!==false;
+  SGREP.group.visible=on;
+  if(!on)return;
   const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll*S.gAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=sgGain(N1);U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
   publishGhostMetrics();
 }
@@ -1783,6 +1903,10 @@ function buildReplicas(){
 }
 function buildGhost(){
   const g=GHOST.pts.geometry,t=GHOST.trl.geometry;
+  /* v21.97: bounded multi-attribute ghost trail (0..10, default 5) runs through SGREP on all systems — zero historical trail bloat */
+  g.setDrawRange(0,0);t.setDrawRange(0,0);GHOST.rep=null;GHOST.stk=null;GHOST.ruler=null;REP.fill(EMPTYL);REP.group.visible=false;
+  buildShortGhost();
+  return;
   if(!S.ghost){g.setDrawRange(0,0);t.setDrawRange(0,0);GHOST.rep=null;buildReplicas();return}
   if(!CLK.win||CLK.win[0]!==S.T0||CLK.win[1]!==S.T1||!CLK.pres){buildClk(S.T0,S.T1,true);CLK.pres=true}
   const W=CLK[S.gclk]||CLK.vol,T0=S.T0,T1=S.T1,col=new THREE.Color();
@@ -1845,8 +1969,8 @@ function buildGhost(){
   t.setDrawRange(0,m);Object.values(A).forEach(a=>a.needsUpdate=true);
 }
 function ghostFrame(c){
-  const on=S.ghost,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
-  GHOST.pts.visible=false;GHOST.trl.visible=on&&S.layers.gpaths;REP.group.visible=on&&S.layers.ghost;
+  const on=S.ghost&&(S.gCount|0)>0,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
+  GHOST.pts.visible=false;GHOST.trl.visible=false;REP.group.visible=false;
   if(!on)return;
   {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll*S.gAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
   u.uCur.value=c;u.uT0.value=S.T0;u.uTau.value=S.gtau;u.uD.value=(GHOST.ruler?GHOST.ruler.dg:.01)*S.volAll*S.gAll;u.uPx.value=1.8*Math.min(2,window.devicePixelRatio||1); /* display floor: the ruler's diameter is below one pixel at the home view */
@@ -2786,27 +2910,78 @@ function drawLegend(){
   $('legend').innerHTML=h;
 }
 drawLegend();
-/* Ghost controls */
+/* Ghost controls (v21.97: closed 0..10 count, default 5) */
 const gBtn=$('ghost');
 function syncGhostUI(){
-  if(gBtn){gBtn.setAttribute('aria-pressed',(TWO?S.sghost:S.ghost)?'true':'false');gBtn.disabled=TWO&&GCSNAP;}
-  if(gBtn)gBtn.title=TWO&&!GCSNAP?'Fantôme court : environ 8 copies proches derrière chaque objet, direction générale de T₀ vers T₁, même règle de condensation pour tous ; ce système n\'a que T₀ et T₁ (touche F)':TWO?(HK?"Le fantôme demande la saison match par match ; ce système n'a que T₀ et T₁, deux saisons.":GC?"Le fantôme demande une suite de prises ; ce système n'a qu'un instantané (T₀ = T₁).":"Le fantôme demande toutes les séances ; ce système n'a que T₀ et T₁."):'Fantôme : chaque titre laisse ses fantômes de T₀ à T₁ ; la colonne d\'horloge en règle seulement l\'espacement (touche F)';
-  const ghostOn=TWO?!!S.sghost:!!S.ghost;
+  const n=clampGhostCount(S.gCount);
+  const ghostOn=n>0&&(TWO?!!S.sghost:!!S.ghost)&&!GCSNAP;
+  if(gBtn){gBtn.setAttribute('aria-pressed',ghostOn?'true':'false');gBtn.disabled=TWO&&GCSNAP;}
+  if(gBtn)gBtn.title=!GCSNAP?'Fantôme borné sur la courbe cycloïdale F : '+n+' objet'+(n>1?'s':'')+' derrière chaque objet (0 = aucun, 5 = défaut, 10 = max), interpolant position, couleur, forme, étirement et angles (touche F)':'Ce système n\'a qu\'un instantané (T₀ = T₁).';
+  const gcBox=$('gCountBox'),gcInp=$('gCount'),gcVal=$('gCountVal'),gcDec=$('gCountDec'),gcInc=$('gCountInc');
+  if(gcBox)gcBox.hidden=!!GCSNAP;
+  if(gcInp){gcInp.value=String(n);gcInp.disabled=!!GCSNAP}
+  if(gcVal)gcVal.textContent=String(n);
+  if(gcDec)gcDec.disabled=!!GCSNAP||n<=SG.min;
+  if(gcInc)gcInc.disabled=!!GCSNAP||n>=SG.max;
   const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
-  ['gwBox','gtauBox','thrBox'].forEach(id=>{const el=$(id);if(el)el.hidden=!(ghostOn||aggGhost)});
+  ['gwBox','gtauBox','thrBox'].forEach(id=>{const el=$(id);if(el)el.hidden=TWO||!(ghostOn||aggGhost)});
   if($('gvol'))$('gvol').value=String(Math.round(Math.log2(S.gvol)*100));
   if($('gvolN'))$('gvolN').textContent='×'+fmtGV(S.gvol);
   if($('gclk'))$('gclk').value=S.gclk;if($('gtau'))$('gtau').value=String(S.gtau);if($('thr'))$('thr').value=String(S.thr);if($('thrW'))$('thrW').value=S.thrW;
-  if($('sub'))$('sub').textContent='le corps · Universal Metaphor · moteur v2 · rév. 23.17 + relatif 23.20 · '+(S.ghost?'fantôme · horloge : '+(GCLKL[S.gclk]||'').toLowerCase()+(S.thr?' · lancer '+S.thr+' séances':''):(String(SYS.id).indexOf('travel')===0&&!GCSNAP?'deux prises · deux trimestres':HK||(GC&&!GCSNAP)?'deux prises · deux saisons':GC?'un instantané · T₀ = T₁':'deux prises'));
+  if($('sub'))$('sub').textContent='le corps · Universal Metaphor · moteur v2 · rév. 23.17 + relatif 23.20 · '+(ghostOn?'fantôme · '+n+' slots cycloïdal F':(String(SYS.id).indexOf('travel')===0&&!GCSNAP?'deux prises · deux trimestres':HK||(GC&&!GCSNAP)?'deux prises · deux saisons':GC?'un instantané · T₀ = T₁':'deux prises'));
   drawLegend();
 }
-function setGhost(on){
-  if(TWO){if(GCSNAP)return;S.sghost=!S.sghost;try{localStorage.setItem('um.fantomeCourt',S.sghost?'1':'0')}catch(e){}buildShortGhost();syncGhostUI();dirty=true;return}
-  S.ghost=!!on;window.__umGhost=S.ghost;try{localStorage.setItem('um.fantome',S.ghost?'1':'0')}catch(e){}
+function setGhostCount(val){
+  if(GCSNAP)return 0;
+  const n=clampGhostCount(val);
+  S.gCount=n;
+  if(n>0)S.gCountPrev=n;
+  window.__umGhostCount=n;
+  try{localStorage.setItem('um.fantomeCount',String(n))}catch(e){}
+  if(TWO){
+    S.sghost=n>0;
+    try{localStorage.setItem('um.fantomeCourt',S.sghost?'1':'0')}catch(e){}
+    buildShortGhost();syncGhostUI();dirty=true;
+    return n;
+  }
+  const wasGhost=!!S.ghost;
+  S.ghost=n>0;window.__umGhost=S.ghost;
+  try{localStorage.setItem('um.fantome',S.ghost?'1':'0')}catch(e){}
   if(S.ghost)ensureTL();
-  rebuild();syncGhostUI();drawGauss();renderFiche();
+  if(wasGhost!==S.ghost){rebuild();drawGauss();renderFiche()}
+  else buildShortGhost();
+  syncGhostUI();dirty=true;
+  return n;
 }
-if(gBtn)gBtn.addEventListener('click',()=>setGhost(!S.ghost));
+function setGhost(on){
+  if(GCSNAP)return;
+  const curOn=(S.gCount|0)>0&&(TWO?!!S.sghost:!!S.ghost);
+  const want=on==null?!curOn:!!on;
+  setGhostCount(want?(S.gCountPrev||SG.n):0);
+}
+if(gBtn)gBtn.addEventListener('click',()=>setGhost());
+onEl('gCount','input',e=>{setGhostCount(+e.target.value)});
+onEl('gCount','change',e=>{setGhostCount(+e.target.value)});
+onEl('gCountDec','click',()=>{setGhostCount((S.gCount|0)-1)});
+onEl('gCountInc','click',()=>{setGhostCount((S.gCount|0)+1)});
+window.__umSetGhostCount=setGhostCount;
+window.__umGetGhostCount=()=>S.gCount|0;
+window.__umSetProg=function(p){setProg(p);buildShortGhost();dirty=true;return S.prog};
+window.__umGhostInspect=function(kind,idx){
+  const list=_sgLastL||[];
+  let k=kind,id=idx;
+  if(k==null||id==null){
+    if(list.length){k=list[0].kind;id=list[0].idx}
+    else{k=1;id=0}
+  }
+  const slots=list.filter(r=>r.kind===k&&r.idx===id).sort((a,b)=>a.k-b.k).map(r=>({
+    k:r.k,t:+r.day.toFixed(5),pos:r.pos.map(x=>+x.toFixed(5)),
+    col:r.col.map(x=>+x.toFixed(5)),stretch:+r.s.toFixed(5),shape:r.shape,
+    rot:r.rot.map(x=>+x.toFixed(5)),quat:r.q.map(x=>+x.toFixed(5)),org:+r.org.toFixed(5)
+  }));
+  const zones=SGREP.zones.map((Z,zi)=>({zone:zi,instances:Z.objs[0]?Z.objs[0].geometry.instanceCount:0}));
+  return {sys:SYS.id,two:TWO,count:S.gCount|0,prog:+(S.prog||0).toFixed(4),span:+_sgLastSpan.toFixed(5),visible:!!SGREP.group.visible,totalInstances:SGREP.n|0,zones,target:{kind:k,idx:id},slots};
+};
 function onEl(id,ev,fn){const el=$(id);if(el)el.addEventListener(ev,fn)}
 onEl('gclk','change',e=>{S.gclk=e.target.value;window.__umGclk=S.gclk;buildGhost();syncGhostUI();renderFiche();dirty=true});
 onEl('gtau','change',e=>{S.gtau=+e.target.value;window.__umGtau=S.gtau;dirty=true});
@@ -3380,7 +3555,7 @@ function enterPlan(){S.focus=null;S.plan=true;flyTo(new THREE.Vector3(0,10.5,.01
 function exitModes(){S.focus=null;S.plan=false;$('banner').style.display='none';flyTo(HOME.p.clone(),HOME.t.clone());dirty=true}
 function banner(t){$('bannerTxt').textContent=t;$('banner').style.display='flex'}
 $('bannerExit').addEventListener('click',exitModes);
-addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);if(!typing&&(e.key==='+'||e.key==='=')){e.preventDefault();stepVol(1)}if(!typing&&(e.key==='-'||e.key==='_')){e.preventDefault();stepVol(-1)}if(!typing&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setGhost(!S.ghost)}if(e.key==='Escape'&&(S.focus||S.plan))exitModes();if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
+addEventListener('keydown',e=>{const typing=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);if(!typing&&(e.key==='+'||e.key==='=')){e.preventDefault();stepVol(1)}if(!typing&&(e.key==='-'||e.key==='_')){e.preventDefault();stepVol(-1)}if(!typing&&(e.key==='f'||e.key==='F')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();setGhost()}if(e.key==='Escape'&&(S.focus||S.plan))exitModes();if(e.key===' '&&e.target===document.body){e.preventDefault();$('play').click()}});
 
 /* ---------------- Fiche (reading card) ---------------- */
 const fiche=$('fiche');
@@ -3617,7 +3792,7 @@ function renderFiche(){
       <button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button>
       ${LIB.filter(x=>x.data&&x.id!==SYS.id&&x.silo===SYS.silo&&x.tickers&&x.tickers.has(t.s)).map(x=>`<button class="chip" type="button" data-sys="${x.id}" data-tk="${esc(t.s)}"><span>aussi dans ${esc(x.name)}</span><em>Classe 4 · ouvrir</em></button>`).join('')}
     </div>`;
-    if(S.ghost){const st=GHOST.stk&&GHOST.stk[s.idx],R=GHOST.ruler,x=v=>(v/R.dg).toFixed(v/R.dg<10?2:0).replace('.',',');
+    if(S.ghost&&GHOST.ruler){const st=GHOST.stk&&GHOST.stk[s.idx],R=GHOST.ruler,x=v=>(v/R.dg).toFixed(v/R.dg<10?2:0).replace('.',',');
       h+=`<h2 style="margin-top:10px">${esc(GCLKL[S.gclk]||'')} séance par séance <span>×1 = médiane du titre = un fantôme</span></h2><canvas id="vbars" class="vbars" aria-label="Colonne d'horloge de chaque séance rapportée à la médiane du titre"></canvas>`;
       /* v21.66 (Éric, voix, 12 déc. 2026, 18 h 37): the per-title ghost volume moved to the single volume slider of the right column (S.gvolI kept) */
       if(S.thr)h+=thrBlock1(s.idx);
