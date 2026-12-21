@@ -1,0 +1,118 @@
+THE BRIDGET TEST — can the Buster tell a sleeping agent from a broken one?
+bbb-0.5 · 2026-12-16 · Quorus Enterprise / Universal Metaphor Initiative
+
+WHAT WAS TESTED
+  A SIMULATED court shaped like Bridget's (tests/bridget_sim.py). The real
+  Bridget does not run and emits no traces, so nothing here is a reading of
+  her. The court: Bridget at the root; Esmeralda (intake) and Esther (verify)
+  on every action; the Fourteen (seven Trithemius regents, seven Binsfeld
+  princes); cohorts of angels (Shem ha-Mephorash) and legions of demons
+  (Ars Goetia) spun up per action; named tools. Each action has a hidden
+  difficulty: harder work calls more of the court and scores lower — the
+  confound a real court has, never shown to the Buster.
+  Everything went through the door as a client's would: OpenTelemetry GenAI
+  traces → bbb-connect init (with the court's roster) → one reading per
+  morning → the wards in the box and in the signed FLAG. Messages, tool
+  arguments, tool results and failure messages carried a secret string.
+
+THE ANSWER
+  Yes, inside the limits below. The wards sort every agent, every morning:
+    AWAKE · ASLEEP (MISSED / FOLLOWS) · QUIET · BROKEN (UNREACHABLE) ·
+    HOLLOW (EMPTY / SILENT) · NEVER SEEN
+  Asleep and broken were never confused in any run: 810 silences (deaths
+  without trace, sleeps on purpose, cohorts of the dead) → 0 called broken;
+  every broken verdict was an agent whose calls failed.
+  Sleep vs broken is the easy split (no calls vs failing calls). The reading
+  earns its keep on the harder ones:
+    - silence vs chance: a rare agent's empty day is QUIET, not ASLEEP
+    - MISSED vs not: the death of a helper is flagged, a sleep that costs
+      nothing is not
+    - FOLLOWS: the cohort of a fallen regent is named as a consequence, the
+      regent as the cause
+    - HOLLOW · SILENT: an agent that answers, fails nothing, returns normal
+      volume, yet now costs the outcome — "your AI is missing a beat".
+      Only the outcome link finds it; no error log or token count does.
+
+VOLUME
+  170 runs · 350 mornings · 23,360 agent verdicts
+  court of 64 agents (24 angels + 24 demons) by default; 160 agents
+  (72 + 72) at scale · 84 to 229 levers per reading · 0.8 to 6.3 s per reading
+  seeds: 1–10 (main + fault-free control), 101–105 (stress), 201–210
+  (held out + control), 301–305 (three mornings, healing, chronic)
+
+FALSE ALARMS
+  2 of 21,155 healthy verdicts (0.01 %), both HOLLOW · SILENT on day 2 of a
+  stress run (Lauviah-II once; Sitael, the rare caller, once).
+  Fault-free control courts: 0 false alarms in 20 runs.
+  Disclosed: the first 10-seed pass gave 3 false HOLLOW · SILENT (agents
+  whose read effect shifted when the court changed around them). The rule
+  was then changed once — a silent fall must also stand 3.5 robust sd apart
+  from the court's own change (median and MAD of every agent's change) —
+  and every other run above was made after that change, on new seeds.
+
+DETECTION, BY CONDITION (all runs)
+  broken, 45 % of its calls failing, called in 15 % of actions   100/100
+  broken from the first morning (chronic), day 1, no history        5/5
+  broken, 45 % failing, called in 30 / 8 / 4 % of actions          15/15
+  broken, 20 % failing, called in 30 / 15 / 8 / 4 %                20/20
+  broken, 10 % failing, called in 30 / 15 %                        10/10
+  broken, 10 % failing, called in 8 %                               3/5
+  broken, 10 % failing, called in 4 %                               2/5
+  flaky, 8 % of calls failing                                      18/20
+  flaky, 3 % of calls failing                                       0/10
+  died without a trace → ASLEEP · MISSED                          155/155
+  its cohort → ASLEEP · FOLLOWS                                   500/500
+  put to sleep on purpose → ASLEEP, not missed                    155/155
+  hollow, empty answers (0 tokens, no failure)                    155/155
+  hollow, silent: help +0.05 → −0.10 per call                     135/135
+  hollow, silent at 500 actions a day                               3/5
+  hollow, silent: help +0.05 → −0.05                                8/10
+  hollow, silent: help +0.05 → 0.00 (stops helping, costs nothing)  0/5
+  never seen (on the roster, never called)                        895/895
+  three mornings, faults stay: every verdict held on day 3, the
+    dead regent marked "silent since 2026-12-16"                  all
+  three mornings, healed on day 3: every alarm cleared, the
+    sleepers marked "woke today", 0 false alarms                  all
+
+INTEGRITY
+  content: the secret string was never read (messages, tool arguments and
+    results, failure messages); span status is read as yes/no only
+  ledger: calls and failures per agent per morning matched the simulator's
+    own count in every case (23,360 of 23,360)
+  outbox: every packet signed; no agent name and no salt in any packet;
+    Esther now also checks that every channel a packet names is a key
+  the FLAG went through the client's own adapter and came back with the
+    agents' names restored for the human
+
+HOLDS
+  - asleep and broken never confused; deaths without trace flagged as a
+    costly sleep instead of passing unseen
+  - the silent hollow agent found at its planted size on every seed,
+    including held-out seeds and a 160-agent court
+  - zero false alarms on fault-free courts; 0.01 % overall
+BREAKS
+  - a death that leaves no span cannot be told from sleep. The wards say
+    ASLEEP · MISSED and leave the cause to the human. This is a limit of
+    reading only how much and when, not a bug
+  - one morning cannot see a light fault: about 5 failures and 5 % of the
+    agent's calls are needed (flaky 3 %: 0/10; 10 % failing on a rarely
+    called agent: 5/10)
+  - an agent that stops helping but costs nothing is not flagged (0/5):
+    SILENT requires a cost
+  - at 500 actions a day the silent fault is found 3 times in 5
+REFINE
+  - a rolling window over several mornings for light, slow faults
+  - "STOPPED HELPING" as a softer hollow state, if the human wants it
+  - the parent's own view of a failed hand-off (a caller-side error span)
+    would turn some deaths without trace into BROKEN · UNREACHABLE
+  - run on the first real court that emits traces
+
+FILES
+  connect/taps.py       OTel tap: agent:<name>, errors:<name>, the ledger
+  connect/wards.py      the wards
+  bbb/popper.py         per-unit effects; echoes read widest-last
+  bbb/crowns.py         Esther's new check (keys only, everywhere)
+  tests/bridget_sim.py  the simulated court
+  tests/test_bridget.py the runner (default · --seeds · --sweep · --time)
+  tests/bridget_output.txt   one court, two mornings, the box as printed
+  tests/bridget_results.json every verdict of the 170 runs

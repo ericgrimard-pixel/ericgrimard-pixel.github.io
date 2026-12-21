@@ -1,0 +1,172 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nucleus surface</title>
+<meta name="claude:search" content="The fifth ring of the Universal Metaphor nucleus: a night chamber where every object of one floor travels from its first take to its second along the engine's cycloidal path, drawn in its five shapes and colours. Play, scrub and hover to read each object's zones. A 3D data-visualisation player, like an orrery or a particle replay.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work — an instrument panel shown to colleagues
+   IDEA the HUB's own chamber at night, seen from the engine's home camera
+   PICTURE the chamber itself: every object travelling T0 -> T1 in its shape and colour
+   COLOUR night #05070c, silver #c8ccd2 hairlines, gold #e8c872 for Z0 and what is active, the zone palette
+   TYPE Inter 600 + Inter
+   LAYOUT laptop: title row, chamber left (≈ 70 %), readings right; phone: title, chamber, controls, readings */
+/* Ring 5 of 5 — Nucleus v2, 11 Dec 2026 (Claude). This page only draws: every position, path, ghost and zone
+   arrives computed in the JSON the Python ring writes (block #d). No metaphor is computed here. */
+:root{color-scheme:dark;--bg:#05070c;--panel:#0c111b;--edge:#25324a;--ink:#e4ebf6;--dim:#8fa3c2;--gold:#e8c872;--silver:#c8ccd2}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{padding-block:18px 28px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin-bottom:12px}
+h1{font-size:clamp(24px,3vw,34px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0}
+.take{color:var(--dim);font-size:15px;white-space:nowrap}
+.take b{color:var(--gold);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.stage{position:relative;height:min(72vh,720px);min-height:360px;background:radial-gradient(120% 90% at 50% 40%,#0b1220 0%,var(--bg) 70%);border:1px solid var(--edge);border-radius:14px;overflow:hidden;touch-action:none;cursor:grab}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;pointer-events:none;background:rgba(12,17,27,.94);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4;max-width:280px}
+.tip b{font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:linear-gradient(#3d5373,#2a3b55 55%,#162033);border:1px solid #8fa3c2;border-bottom-color:#05080d;border-radius:10px;min-height:36px;padding:0 12px;cursor:pointer}
+button[aria-pressed=true]{background:linear-gradient(#f6dd94,#e8c872 55%,#cf9f3c);color:#1a1204;border-color:#ffe9a8}
+input[type=range]{flex:1 1 200px;accent-color:var(--gold);height:36px}
+aside{display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+.card h2{font-size:14px;font-weight:600;margin:0 0 8px;color:var(--dim)}
+.big{font-size:22px;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.big span{color:var(--dim);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+td{padding:3px 0;border-bottom:1px solid #17202f}
+td:last-child{text-align:right;white-space:nowrap}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.leg{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:4px 10px;font-size:13px;color:var(--ink)}
+.leg div{display:flex;align-items:center;gap:8px}
+.leg span{color:var(--dim)}
+.mirror{font-size:13px;color:var(--dim);overflow-wrap:anywhere}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.stage{height:62vh}}
+</style>
+<div class="wrap">
+  <header><h1 id="ttl">Nucleus surface</h1><div class="take" id="takes"></div></header>
+  <div class="grid">
+    <div>
+      <div class="stage" id="stage"><canvas id="cv"></canvas><div class="tip" id="tip" hidden></div></div>
+      <div class="bar">
+        <button id="play" aria-pressed="false">Play</button>
+        <input type="range" id="prog" min="0" max="1000" value="0" aria-label="Progress from T0 to T1">
+        <select id="dur" aria-label="Duration of the run"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">1 min</option></select>
+        <button class="lay" data-k="c1" aria-pressed="true">Class 1</button>
+        <button class="lay" data-k="c2" aria-pressed="true">Class 2</button>
+        <button class="lay" data-k="g" aria-pressed="true">Short ghost</button>
+        <button class="lay" data-k="z0" aria-pressed="true">Z0 thread</button>
+      </div>
+    </div>
+    <aside>
+      <div class="card"><h2>Z-ZERO, T0 → T1</h2><div class="big" id="zz"></div></div>
+      <div class="card"><h2>Class 3 — what each control object holds</h2><table id="c3"></table></div>
+      <div class="card"><h2>Shape and colour, by zone</h2><div class="leg" id="leg"></div></div>
+      <div class="card"><h2>Attributes read</h2><table id="eff"></table></div>
+      <div class="card mirror" id="mirror"></div>
+    </aside>
+  </div>
+</div>
+<script id="d" type="application/json">null</script>
+<script>
+{
+const D=JSON.parse(document.getElementById('d').textContent);
+const ZC=['#ff5c5c','#ffb347','#5fd690','#4fa7ff','#b388ff'],ZN=['Ω','φ⁻','Σ','φ⁺','α'];
+const SHAPE=['merkaba','octahedron','cube','tetrahedron','dodecahedron'];
+const LV={stretch:[.55,.78,1,1.28,1.6],roll:[-32,-16,0,16,32],spin:[-2.4,-1,0,1,2.4],sat:[.06,.3,.55,.8,1]};
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cv=$('cv'),cx=cv.getContext('2d'),stage=$('stage'),tip=$('tip');
+const on={c1:true,c2:true,g:true,z0:true};
+let prog=0,playing=false,last=0,yaw=0,W=0,H=0,dpr=1,hover=-1;
+if(!D){$('ttl').textContent='Nucleus surface — no data';}
+else{
+  $('ttl').textContent=D.name;
+  $('takes').innerHTML='T0 <b>'+esc(D.T0)+'</b> → T1 <b>'+esc(D.T1)+'</b>';
+  const f=x=>x==null?'—':x.toFixed(6);
+  $('zz').innerHTML=f(D.zz[0])+' <span>→</span> '+f(D.zz[1]);
+  $('c3').innerHTML=D.c3.map(c=>'<tr><td><span class="sw" style="background:'+ZC[c.z]+'"></span>'+esc(c.n)+'</td><td>'+c.a+' → '+c.b+'</td></tr>').join('');
+  $('leg').innerHTML=SHAPE.map((s,z)=>'<div><svg width="22" height="22" viewBox="-12 -12 24 24"><path d="'+glyphPath(z,10)+'" fill="'+ZC[z]+'" fill-opacity=".9" stroke="#05070c" stroke-width="1"/></svg>'+ZN[z]+' <span>'+s+'</span></div>').join('');
+  $('eff').innerHTML=D.attr.map((a,k)=>'<tr><td>'+esc(a)+'</td><td>'+esc(D.eff[k])+'</td></tr>').join('');
+  $('mirror').textContent='Mirror: '+D.mirror+'. Every position, path and ghost here was computed by the core; this page only draws.';
+}
+function glyphPath(z,r){
+  const pts=(n,rot,rr)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [rr*Math.cos(a),rr*Math.sin(a)]});
+  const poly=p=>'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z';
+  if(z===0)return poly(pts(3,-Math.PI/2,r))+poly(pts(3,Math.PI/2,r));
+  if(z===1)return poly([[0,-r],[r*.72,0],[0,r],[-r*.72,0]]);
+  if(z===2)return poly([[-r*.78,-r*.78],[r*.78,-r*.78],[r*.78,r*.78],[-r*.78,r*.78]]);
+  if(z===3)return poly(pts(3,-Math.PI/2,r));
+  return poly(pts(5,-Math.PI/2,r));
+}
+const GP=[0,1,2,3,4].map(z=>new Path2D(glyphPath(z,1)));
+function size(){const r=stage.getBoundingClientRect();dpr=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+new ResizeObserver(size).observe(stage);
+/* the engine's home camera: eye (0, 5.7, 8.9) looking at (0, −0.2, 0), vertical field 40° */
+function proj(p){
+  const c=Math.cos(yaw),s=Math.sin(yaw),x=p[0]*c+p[2]*s,z=-p[0]*s+p[2]*c,y=p[1];
+  const ex=0,ey=5.7,ez=8.9,tx=0,ty=-.2,tz=0;let fx=tx-ex,fy=ty-ey,fz=tz-ez;const fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+  let rx=fz,rz=-fx;const rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;const ux=-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy;
+  const dx=x-ex,dy=y-ey,dz=z-ez,cz=dx*fx+dy*fy+dz*fz,sx=dx*rx+dz*rz,sy=dx*ux+dy*uy+dz*uz;
+  const k=1.32*(Math.min(H,W*.78)/2)/Math.tan(20*Math.PI/180)/cz;return [W/2+sx*k,H/2+12-sy*k,cz,k];
+}
+function lerpPath(P,t){const n=P.length-1,x=t*n,i=Math.min(n-1,Math.floor(x)),u=x-i,a=P[i],b=P[i+1]||a;return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u]}
+function mix(a,b,t){return a+(b-a)*t}
+function rgb(z,s){const h=ZC[z],c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),g=.3*c[0]+.59*c[1]+.11*c[2];return c.map(v=>g+(v-g)*s)}
+function ring(r,y,col,a){cx.beginPath();for(let i=0;i<=96;i++){const t=i/96*2*Math.PI,q=proj([r*Math.sin(t),y,-r*Math.cos(t)]);i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])}cx.strokeStyle=col;cx.globalAlpha=a;cx.lineWidth=1;cx.stroke();cx.globalAlpha=1}
+function glyph(x,y,R,z,col,alpha,rot,st){cx.save();cx.translate(x,y);cx.rotate(rot);cx.scale(R,R*st);cx.globalAlpha=alpha;cx.fillStyle=col;cx.fill(GP[z]);cx.lineWidth=1.2/R;cx.strokeStyle='rgba(5,7,12,.8)';cx.stroke(GP[z]);cx.restore()}
+function frame(ts){
+  if(playing){const dt=(ts-last)/1000;prog=Math.min(1,prog+dt/(+$('dur').value));$('prog').value=Math.round(prog*1000);if(prog>=1){playing=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='Replay'}}
+  last=ts;draw(ts/1000);requestAnimationFrame(frame);
+}
+let drawn=[];
+function draw(time){
+  cx.clearRect(0,0,W,H);if(!D)return;
+  for(const y of [-1,1]){ring(3,y,'#c8ccd2',.22);ring(1,y,'#c8ccd2',.16)}
+  const ease=D.ease,si=Math.min(ease[0].length-1,Math.round(prog*(ease[0].length-1))),E=s=>ease[s>0?0:1][si];
+  const items=[];
+  D.objs.forEach((o,i)=>{if((o.k===1&&!on.c1)||(o.k===2&&!on.c2))return;const p=lerpPath(o.p,prog),q=proj(p);
+    const lv=(arr,k)=>{const a=arr[o.za[k]],b=arr[o.zb[k]];return a+(b-a)*E(b-a)};
+    const ca=rgb(o.za[5],LV.sat[o.za[9]]),cb=rgb(o.zb[5],LV.sat[o.zb[9]]),col='rgb('+ca.map((v,k)=>Math.round(v+(cb[k]-v)*E(cb[k]-v))).join(',')+')';
+    const zs=prog<.5?o.za[3]:o.zb[3];
+    items.push({i,q,R:(o.k===2?.2:.1)*q[3],z:zs,col,st:lv(LV.stretch,4),rot:(lv(LV.roll,8)*Math.PI/180)+lv(LV.spin,7)*time*.25,k:o.k,o});
+    if(on.g&&o.g.length)o.g.forEach((g,k)=>{const fr=.35*(k+1)/o.g.length;if(prog>=1-fr){const gq=proj(g);items.push({q:gq,R:(o.k===2?.2:.1)*gq[3]*.85,z:zs,col,st:1,rot:0,ghost:true})}});
+  });
+  D.c3.forEach(c=>{const q=proj(c.p);items.push({q,R:.3*q[3],c3:c})});
+  items.push({q:proj([0,0,0]),R:.4*q0(),c4:true});
+  items.sort((a,b)=>b.q[2]-a.q[2]);
+  if(on.z0&&D.z0){cx.setLineDash([5,4]);cx.beginPath();D.z0.forEach((p,s)=>{const q=proj(p);s?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.strokeStyle='#e8c872';cx.lineWidth=1.4;cx.stroke();cx.setLineDash([]);
+    const m=proj(lerpPath(D.z0,prog));cx.fillStyle='#e8c872';cx.beginPath();cx.moveTo(m[0],m[1]-6);cx.lineTo(m[0]+5,m[1]);cx.lineTo(m[0],m[1]+6);cx.lineTo(m[0]-5,m[1]);cx.fill()}
+  drawn=[];
+  for(const it of items){const [x,y]=it.q;
+    if(it.c3){cx.beginPath();cx.ellipse(x,y,it.R,it.R*.35,0,0,2*Math.PI);cx.strokeStyle=ZC[it.c3.z];cx.globalAlpha=.75;cx.lineWidth=1.2;cx.stroke();cx.globalAlpha=1;cx.fillStyle=ZC[it.c3.z];cx.font='600 13px Inter,sans-serif';cx.textAlign='center';cx.fillText(it.c3.n,x,y-it.R*.45-4);continue}
+    if(it.c4){const c=D.c4[prog<.5?0:1],zc=c.map(v=>v<-.6?0:v<-.2?1:v<.2?2:v<.6?3:4);glyph(x,y,it.R,zc[3],'rgb('+rgb(zc[5],LV.sat[zc[9]]).map(Math.round).join(',')+')',.95,0,LV.stretch[zc[4]]);
+      cx.beginPath();cx.ellipse(x,y,it.R*1.5,it.R*.5,0,0,2*Math.PI);cx.strokeStyle='#c8ccd2';cx.lineWidth=.8;cx.stroke();continue}
+    glyph(x,y,Math.max(1.6,it.R),it.z,it.col,it.ghost?.22:(hover>=0&&hover!==it.i?.55:.95),it.rot,it.st);
+    if(it.k===2){cx.beginPath();cx.ellipse(x,y,it.R*1.45,it.R*.48,0,0,2*Math.PI);cx.strokeStyle='#c8ccd2';cx.lineWidth=.7;cx.globalAlpha=.7;cx.stroke();cx.globalAlpha=1}
+    if(!it.ghost)drawn.push(it);
+  }
+}
+function q0(){return proj([0,0,0])[3]}
+function pick(px,py){let best=-1,bd=1e9;for(const it of drawn){const d=Math.hypot(it.q[0]-px,it.q[1]-py);if(d<Math.max(8,it.R*1.3)&&d<bd){bd=d;best=it}}return best}
+let drag=null;
+stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,yaw};stage.setPointerCapture(e.pointerId);stage.style.cursor='grabbing'});
+stage.addEventListener('pointerup',()=>{drag=null;stage.style.cursor='grab'});
+stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
+  if(drag){yaw=drag.yaw+(e.clientX-drag.x)*.006;return}
+  const it=pick(px,py);hover=it===-1?-1:it.i;if(it===-1){tip.hidden=true;return}
+  const o=it.o,row=k=>'<br>'+esc(D.attr[k])+': '+ZN[o.za[k]]+' → '+ZN[o.zb[k]];
+  tip.innerHTML='<b>'+esc(o.n)+'</b> · Class '+o.k+(o.ty?' · '+esc(o.ty)+' · '+o.m+' members':'')+row(0)+row(1)+row(2)+row(3)+row(5)+row(9);
+  tip.hidden=false;tip.style.left=Math.min(W-290,px+14)+'px';tip.style.top=Math.min(H-150,py+14)+'px'});
+stage.addEventListener('pointerleave',()=>{tip.hidden=true;hover=-1});
+$('play').onclick=()=>{if(prog>=1)prog=0;playing=!playing;$('play').setAttribute('aria-pressed',String(playing));$('play').textContent=playing?'Pause':'Play'};
+$('prog').oninput=e=>{prog=e.target.value/1000;playing=false;$('play').setAttribute('aria-pressed','false');$('play').textContent='Play'};
+document.querySelectorAll('.lay').forEach(b=>b.onclick=()=>{const k=b.dataset.k;on[k]=!on[k];b.setAttribute('aria-pressed',String(on[k]))});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)prog=1;
+size();requestAnimationFrame(frame);
+}
+</script>

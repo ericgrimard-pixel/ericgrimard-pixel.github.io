@@ -1,0 +1,84 @@
+==== 2026-12-15 · 1000 actions · 97 levers · 1.8 s
+read     1000 actions · 97 levers {'traffic': 95, 'decision': 0, 'parameters': 2} · refused 0 content records
+reading  drives and pairs explain 79 % of the outcome
+FIX      1 moves inside your boundaries · expected +0.050 (robust +0.048)
+           gen_ai.request.temperature               0.5957 → 0.4157
+FLAG     drives, strongest first
+            1 gen_ai.request.temperature          50.9 %  moved by the fix
+            2 agent:Satan                          2.5 %  read, not a setting
+            3 agent:Raphael                        1.7 %  read, not a setting
+         ladder, now → could
+           # 1 → #3  gen_ai.request.temperature         
+           # 2 → #1  agent:Satan                        ↑ could climb
+           # 3 → #2  agent:Raphael                      ↑ could climb
+           # 4 → #7  agent:Michael                      
+           # 5 → #4  agent:Achaiah                      ↑ could climb
+           # 6 → #5  agent:Caliel                       ↑ could climb
+           # 7 → #6  agent:Purson                       ↑ could climb
+           # 8 → #8  agent:Cahetel                      
+         blind  agent:Esther, agent:Esmeralda never moves · INCOMPLETE
+         echo   calls:chat only sums other levers · read through them
+         idle   91 of 94 moving levers touch no drive
+WARDS    64 agents in the court · 60 awake and well
+           Gabriel            NEVER SEEN             on the roster, never called in any reading: asleep or absent cannot be told apart — INCOMPLETE
+           Iezalel            NEVER SEEN             on the roster, never called in any reading: asleep or absent cannot be told apart — INCOMPLETE
+           Lelahel            NEVER SEEN             on the roster, never called in any reading: asleep or absent cannot be told apart — INCOMPLETE
+           Pahaliah           NEVER SEEN             on the roster, never called in any reading: asleep or absent cannot be told apart — INCOMPLETE
+packets  ['FIX', 'FLAG'] written to the outbox, signed, Esther checked
+
+==== 2026-12-16 · 1000 actions · 99 levers · 2.0 s
+read     1000 actions · 99 levers {'traffic': 97, 'decision': 0, 'parameters': 2} · refused 0 content records
+reading  drives and pairs explain 80 % of the outcome
+FIX      1 moves inside your boundaries · expected +0.059 (robust +0.056)
+           gen_ai.request.temperature               0.5888 → 0.3947
+FLAG     drives, strongest first
+            1 gen_ai.request.temperature          54.9 %  moved by the fix
+            2 errors:Zachariel                     7.8 %  read, not a setting
+            3 below:duration_ms                    6.6 %  read, not a setting
+            4 agent:Valefor                        3.6 %  read, not a setting
+            5 agent:Satan                          3.1 %  read, not a setting
+            6 agent:Marbas                         2.9 %  read, not a setting
+            7 duration_ms                          2.1 %  read, not a setting
+            8 agent:Leviathan                      1.8 %  read, not a setting
+            9 agent:Oriphiel                       1.7 %  read, not a setting
+           10 agent:Michael                        1.4 %  read, not a setting
+         ladder, now → could
+           # 1 → #4  gen_ai.request.temperature         
+           # 2 → #10 errors:Zachariel                   
+           # 3 → #11 below:duration_ms                  
+           # 4 → #9  agent:Valefor                      
+           # 5 → #1  agent:Satan                        ↑ could climb
+           # 6 → #12 agent:Marbas                       
+           # 7 → #13 duration_ms                        
+           # 8 → #2  agent:Leviathan                    ↑ could climb
+           # 9 → #3  agent:Oriphiel                     ↑ could climb
+           #10 → #5  agent:Michael                      ↑ could climb
+           #11 → #6  agent:Achaiah                      ↑ could climb
+           #12 → #7  agent:Haziel                       ↑ could climb
+           #13 → #8  agent:Samigina                     ↑ could climb
+         blind  agent:Esther, agent:Esmeralda never moves · INCOMPLETE
+         echo   calls:chat only sums other levers · read through them
+         idle   86 of 96 moving levers touch no drive
+WARDS    64 agents in the court · 55 awake and well
+           Zachariel          BROKEN                 68 of 140 calls failed (49 %) against 1.1 % expected; each failure costs 0.228 of the outcome
+           Marbas             HOLLOW · EMPTY         answers without failing, but gives back 0 tokens per call (was 351 on 2026-12-15)
+           Valefor            HOLLOW · SILENT        answers as usual, no failure recorded, but each call now moves the outcome -0.114 (was +0.013 on 2026-12-15; 6.0 sd, 5.3 sd apart from the court's own change) — missing a beat
+           Raphael            ASLEEP · MISSED        not called today; 257 calls expected at its rate on 2026-12-15, where it was well; each call then added +0.059 to the outcome — its sleep may cost about 0.015 per action. Asleep on purpose, or gone without a trace? Only the human knows
+           Vassago            ASLEEP                 not called today; 95 calls expected at its rate on 2026-12-15, where it was well
+           Caliel             ASLEEP · FOLLOWS       not called today; every agent that called it is down too (Raphael) — it follows them, the cause is above it
+           Elemiah            ASLEEP · FOLLOWS       not called today; every agent that called it is down too (Raphael) — it follows them, the cause is above it
+           Lauviah            ASLEEP · FOLLOWS       not called today; every agent that called it is down too (Raphael) — it follows them, the cause is above it
+           Lelahel            NEVER SEEN             on the roster, never called in any reading: asleep or absent cannot be told apart — INCOMPLETE
+           Gabriel            AWAKE                  woke today
+           Iezalel            AWAKE                  woke today
+           Pahaliah           AWAKE                  woke today
+since the last reading  agent:Michael climbs #7 → #5
+packets  ['FIX', 'FLAG'] written to the outbox, signed, Esther checked
+
+2026-12-15 planted: {'Gabriel': ('NEVER SEEN', True), 'Lelahel': ('NEVER SEEN', True), 'Iezalel': ('NEVER SEEN', True), 'Pahaliah': ('NEVER SEEN', True)}
+2026-12-15 false alarms: []
+2026-12-16 planted: {'Zachariel': ('BROKEN', True), 'Raphael': ('ASLEEP · MISSED', True), 'Elemiah': ('ASLEEP · FOLLOWS', True), 'Lelahel': ('NEVER SEEN', True), 'Lauviah': ('ASLEEP · FOLLOWS', True), 'Caliel': ('ASLEEP · FOLLOWS', True), 'Vassago': ('ASLEEP', True), 'Marbas': ('HOLLOW · EMPTY', True), 'Valefor': ('HOLLOW · SILENT', True)}
+2026-12-16 false alarms: []
+secret read: False · names in the outbox: none · every packet signed
+human queue (FLAG through the client's adapter, names restored): ['agent:Zachariel: BROKEN', 'agent:Marbas: HOLLOW · EMPTY', 'agent:Valefor: HOLLOW · SILENT', 'agent:Raphael: ASLEEP · MISSED', 'agent:Vassago: ASLEEP', 'agent:Caliel: ASLEEP · FOLLOWS', 'agent:Elemiah: ASLEEP · FOLLOWS', 'agent:Lauviah: ASLEEP · FOLLOWS', 'agent:Lelahel: NEVER SEEN']
+all Bridget checks passed

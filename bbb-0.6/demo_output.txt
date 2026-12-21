@@ -1,0 +1,46 @@
+BLACK BOX BUSTER · bbb-0.3 · synthetic 128-parameter agent
+frame        {'traffic': 8, 'decision': 8, 'parameters': 112}  depth L2
+read         800 decisions · refused 3 content records · dropped 0
+surrogate    residue 0.046 on main effects alone → 0.028 with the pairs read
+zones now    {'Ω': 22, 'φ−': 30, 'Σ': 23, 'φ+': 33, 'A': 20}
+E8 walk      580 cells visited · present [0.0, 0.0, 0.0, 0.0, 0.0, -1.0, 1.0, 0.0]
+shadows      123,287 configurations judged by 16 witnesses (cohort and legion)
+Esther       13/13 invariants hold before anything leaves
+
+POPPER → FIX  (to client AI) 6 moves inside the fence · 1 to apply together · expected gain +8.928 (robust +8.735) · spread 0.474 → 0.406
+client AI     re-ran its own simulation → applied (9.164)
+
+POPPER → FLAG (to human) · diagnosis box, read against the main drives
+  drives       9 · drives and pairs explain 97 % of the outcome
+     1  L2_param_104  19.8 %  moved by the fix
+     2  L1_decision_011  14.9 %  read, not a setting
+     3  L2_param_056  10.3 %  moved by the fix · modulated by L2_param_066 (coupling +0.42, z 12)
+     4  L2_param_120  10.2 %  near its best
+     5  L2_param_029   9.3 %  moved by the fix
+     6  L2_param_090   7.1 %  moved by the fix
+     7  L2_param_071   6.7 %  moved by the fix
+     8  L0_traffic_003   6.5 %  read, not a setting
+     9  L2_param_017   3.3 %  pressed against its upper boundary
+  ladder       10 levers · now → could (rank by what each carries now, and by what the shadows say it could add)
+    # 1 → #5  L2_param_104      19.8 % now · could add +0.49 inside, +0.49 past its fence  ↓
+    # 2 → #4  L1_decision_011   14.9 % now · could add +0.59 inside, +0.59 past its fence  ↓
+    # 3 → #9  L2_param_056      10.3 % now · could add +0.03 inside, +0.03 past its fence  ↓
+    # 4 → #10 L2_param_120      10.2 % now · could add +0.00 inside, +0.00 past its fence  ↓
+    # 5 → #1  L2_param_029       9.3 % now · could add +3.75 inside, +3.75 past its fence  ↑ rises
+    # 6 → #2  L2_param_090       7.1 % now · could add +1.39 inside, +1.39 past its fence  ↑ rises
+    # 7 → #6  L2_param_071       6.7 % now · could add +0.42 inside, +0.42 past its fence  ↑ rises
+    # 8 → #8  L0_traffic_003     6.5 % now · could add +0.03 inside, +0.03 past its fence  =
+    # 9 → #7  L2_param_017       3.3 % now · could add +0.00 inside, +0.23 past its fence  ↑ rises
+    #10 → #3  L2_param_066       0.0 % now · could add +0.87 inside, +1.00 past its fence  ↑ rises
+  fence        L2_param_017 pressed against its upper boundary (u +0.87) · better toward u +1.87 · +0.490 more · unverified past the fence
+  blind        L2_param_042 never moves · INCOMPLETE
+  idle         117 of 127 moving channels touch no main drive
+
+truth check (demo only — the buster never saw this)
+  drives identified             9/9 real · 0 false
+  coupling 56 × 66              found · false pairs 0
+  stray moves (no real effect)  0
+  capped channel                found · frozen channel found
+  gain captured with the pair reading   +9.164 of +10.273 available inside the fence (89 %)
+  gain captured without (bbb-0.1)       +6.988 of +10.273 available inside the fence (68 %)
+  packets                       ['FIX', 'FLAG'] → outbox/
