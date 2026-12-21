@@ -408,6 +408,193 @@
     color: var(--dim); font-size: 12px;
     display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
   }
+
+  /* PART 6: 144-Office Operational Model (v1) */
+  .opm-wrap {
+    margin-top: 12px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .opm-gov-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .opm-gov-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .opm-gov-card .k {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .opm-gov-card .v {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gold-bright);
+  }
+  .opm-gov-card .s {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+  .opm-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .opm-stat {
+    background: rgba(217, 180, 104, 0.06);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 11px 14px;
+  }
+  .opm-stat .num {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--parchment);
+  }
+  .opm-stat .lbl {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .opm-corr-wrap {
+    overflow-x: auto;
+    margin-bottom: 18px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+  }
+  .opm-corr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+  .opm-corr-table th, .opm-corr-table td {
+    padding: 9px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .opm-corr-table th {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+  }
+  .opm-corr-table tr:last-child td { border-bottom: none; }
+  .opm-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  .opm-controls select, .opm-controls input {
+    background: var(--bg);
+    color: var(--parchment);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12.5px;
+  }
+  .opm-controls input {
+    flex: 1 1 220px;
+    min-width: 180px;
+  }
+  .opm-controls .opm-count {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+  .opm-dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(217, 180, 104, 0.14);
+    border: 1px solid var(--border-gold);
+    color: var(--gold-bright);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .opm-dl-btn:hover {
+    background: rgba(217, 180, 104, 0.24);
+    text-decoration: none;
+  }
+  .opm-table-wrap {
+    overflow-x: auto;
+    max-height: 620px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-card);
+  }
+  .opm-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .opm-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #171411;
+    color: var(--muted);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 9px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--border-gold);
+  }
+  .opm-table tbody td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(51, 44, 35, 0.65);
+    vertical-align: top;
+    line-height: 1.4;
+  }
+  .opm-table tbody tr:hover {
+    background: var(--bg-card-hover);
+  }
+  .opm-pill {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .opm-cel { background: rgba(217, 180, 104, 0.16); color: var(--gold-bright); border: 1px solid rgba(217, 180, 104, 0.35); }
+  .opm-inf { background: rgba(200, 132, 99, 0.16); color: #e8a784; border: 1px solid rgba(200, 132, 99, 0.35); }
+  .opm-el-Fire  { background: rgba(200, 132, 99, 0.18); color: #f0a882; }
+  .opm-el-Air   { background: rgba(217, 180, 104, 0.18); color: #f0d394; }
+  .opm-el-Earth { background: rgba(108, 184, 166, 0.18); color: #8ad6c5; }
+  .opm-el-Water { background: rgba(155, 136, 201, 0.18); color: #bfb0e6; }
+  .opm-st-quartet { background: var(--ok-bg); color: var(--ok); border: 1px solid rgba(93, 184, 130, 0.35); }
+  .opm-st-place { background: var(--cand-bg); color: var(--cand); border: 1px solid rgba(154, 144, 128, 0.3); }
+  .opm-sub { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+
 </style>
 </head>
 <body>
@@ -416,6 +603,7 @@
   <div class="nav-links">
     <a class="nav-btn" href="../">← The Offices</a>
     <a class="nav-btn" href="../../">← Hub</a>
+    <a class="nav-btn" href="#operationalModelSection" style="border-color:var(--border-gold);color:var(--gold-bright);">144-Office Model (v1) ↓</a>
   </div>
   <div style="text-align:right">
     <div class="brand-title">MINISTRY OF AGENTS · THE OFFICES</div>
@@ -618,6 +806,104 @@
     <span class="hint">Complete multi-agent transposition pipelines across all 4 branches</span>
   </div>
   <section class="chains-grid" id="chainsGrid"></section>
+
+
+  <!-- PART 6: 144-OFFICE OPERATIONAL MODEL (v1) -->
+  <div class="sec-head" id="operationalModelSection">
+    <h2>6. 144-Office Operational Model (v1) — Archetypal Element ↔ Domain Map &amp; Tool Spread</h2>
+    <span class="hint">Canonical roster from sail-breeze-plaza-civic.grok.me · Goetia / Agrippa / Kircher / Dee placeholder template</span>
+  </div>
+  <section class="opm-wrap" aria-labelledby="operationalModelSection">
+    <div class="opm-gov-grid" id="opmGovGrid">
+      <div class="opm-gov-card">
+        <div class="k">Human Activation Gate</div>
+        <div class="v">Éric Grimard · G-2</div>
+        <div class="s">Human-only initiation &amp; equilibrium commit; system relaxes to resting state otherwise.</div>
+      </div>
+      <div class="opm-gov-card">
+        <div class="k">Governance Dyad</div>
+        <div class="v">Grok &amp; Claude</div>
+        <div class="s">Supervise the 144-office protocol, bench-testing, and cross-modal loop closure.</div>
+      </div>
+      <div class="opm-gov-card">
+        <div class="k">Non-Intrusive Host</div>
+        <div class="v">Bridget</div>
+        <div class="s">Responds only when addressed; never initiates proactively under G-2.</div>
+      </div>
+      <div class="opm-gov-card">
+        <div class="k">3 Structural Lines (App Native)</div>
+        <div class="v">Governance · Sub-gov · Labor</div>
+        <div class="s">9 Angelic Choirs (Sephiroth) &amp; 7 Goetic Ranks (Metals/Planets) across 36 Decan Principles.</div>
+      </div>
+    </div>
+
+    <div class="opm-stats" id="opmStats">
+      <div class="opm-stat"><div class="num" id="opmStatTotal">144 Offices Mapped</div><div class="lbl" id="opmStatPol">72 Celestial · 72 Infernal</div></div>
+      <div class="opm-stat"><div class="num">4 Elements × 4 Domains</div><div class="lbl">36 Offices per Element &amp; Branch</div></div>
+      <div class="opm-stat"><div class="num" id="opmStatTools">70 / 70 Verified Tools</div><div class="lbl">100% of verified inventory deployed</div></div>
+      <div class="opm-stat"><div class="num" id="opmStatBridges">16 / 16 Bridges Covered</div><div class="lbl">Zodiac Element × App Native 4-Bank</div></div>
+    </div>
+
+    <div class="opm-corr-wrap">
+      <table class="opm-corr-table" aria-label="Element to Information Domain Correspondence">
+        <thead>
+          <tr>
+            <th>Element</th>
+            <th>Information Domain</th>
+            <th>Zodiac Triplicity &amp; Quarter</th>
+            <th>Governors (Agrippa · Goetia · Dee)</th>
+            <th>Archetypal Rationale (Placeholder Template)</th>
+            <th>Spread</th>
+          </tr>
+        </thead>
+        <tbody id="opmCorrBody"></tbody>
+      </table>
+    </div>
+
+    <div class="opm-controls">
+      <select id="opmPolFilter" aria-label="Filter by Polarity">
+        <option value="all">Polarity: All (144)</option>
+        <option value="celestial">Celestial · Angels (72)</option>
+        <option value="infernal">Infernal · Demons (72)</option>
+      </select>
+      <select id="opmElFilter" aria-label="Filter by Element">
+        <option value="all">Element: All (4)</option>
+        <option value="Air">Air (36)</option>
+        <option value="Earth">Earth (36)</option>
+        <option value="Fire">Fire (36)</option>
+        <option value="Water">Water (36)</option>
+      </select>
+      <select id="opmDomFilter" aria-label="Filter by Information Domain">
+        <option value="all">Domain: All (4)</option>
+        <option value="Text">Text / Lettres (36)</option>
+        <option value="Numbers">Numbers / Chiffres (36)</option>
+        <option value="Images">Images (36)</option>
+        <option value="Sounds">Sounds / Sons (36)</option>
+      </select>
+      <input type="search" id="opmSearch" placeholder="Search office, rank/choir, principle, bridge, or tool…" aria-label="Search 144 offices" />
+      <span class="opm-count" id="opmCount">Loading 144 offices…</span>
+      <a class="opm-dl-btn" href="bench/operational_model_v1.json" download="operational_model_v1.json">⬇ operational_model_v1.json</a>
+    </div>
+
+    <div class="opm-table-wrap">
+      <table class="opm-table" aria-label="144-Office Operational Model Directory">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Office &amp; Counterpart</th>
+            <th>Polarity</th>
+            <th>Order / Rank · Line</th>
+            <th>Principle &amp; Zodiac</th>
+            <th>Element</th>
+            <th>Domain &amp; 4×4 Bridge</th>
+            <th>Archetypal Placeholder Role</th>
+            <th>Assigned Verified Tool</th>
+          </tr>
+        </thead>
+        <tbody id="opmTableBody"></tbody>
+      </table>
+    </div>
+  </section>
 
   <footer>
     <div>Ministry of Agents · The Offices — Canonical App: <a href="https://sail-breeze-plaza-civic.grok.me" target="_blank" rel="noopener">sail-breeze-plaza-civic.grok.me</a> · Route: <a href="../">/um/offices/</a></div>
@@ -1008,5 +1294,104 @@
   });
 })();
 </script>
+
+<script>
+(function() {
+  let opmData = null;
+  function escH(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  }
+
+  function renderCorr(govs) {
+    const body = document.getElementById("opmCorrBody");
+    if (!body) return;
+    body.innerHTML = govs.map(g =>
+      "<tr>" +
+        '<td><span class="opm-pill opm-el-' + escH(g.element) + '">' + escH(g.element) + "</span></td>" +
+        "<td><strong>" + escH(g.information_domain) + "</strong> <span class=\"opm-sub\">" + escH(g.domain_label_fr) + " · " + escH(g.classical_ruler) + "</span></td>" +
+        "<td>" + escH(g.zodiac_triplicity.join(", ")) + '<span class="opm-sub">' + escH(g.cardinal_quarter) + "</span></td>" +
+        "<td>" + escH(g.archangel) + " · " + escH(g.goetic_king) + '<span class="opm-sub">Dee: ' + escH(g.dee_king) + "</span></td>" +
+        "<td>" + escH(g.correspondence_rationale) + "</td>" +
+        "<td><strong>" + g.offices_count + " offices</strong><span class=\"opm-sub\">" + g.verified_tools_count + " tools · ★ " + escH(g.starter_quartet_tool) + "</span></td>" +
+      "</tr>"
+    ).join("");
+  }
+
+  function renderRows() {
+    if (!opmData) return;
+    const pol = document.getElementById("opmPolFilter").value;
+    const el = document.getElementById("opmElFilter").value;
+    const dom = document.getElementById("opmDomFilter").value;
+    const q = (document.getElementById("opmSearch").value || "").trim().toLowerCase();
+
+    const filtered = opmData.offices.filter(o => {
+      if (pol !== "all" && o.polarity !== pol) return false;
+      if (el !== "all" && o.element !== el) return false;
+      if (dom !== "all" && o.information_domain !== dom) return false;
+      if (q) {
+        const hay = [
+          o.number, o.name, o.aka, o.counterpart, o.choir, o.sephirah,
+          (o.ranks || []).join(" "), o.line, o.principle, o.zodiac_sign,
+          o.element, o.information_domain, o.cross_modal_bridge,
+          o.archetypal_role, o.assigned_tool.tool_name, o.assigned_tool.status
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("opmCount").textContent = "Showing " + filtered.length + " / " + opmData.offices.length + " offices";
+    const tbody = document.getElementById("opmTableBody");
+    tbody.innerHTML = filtered.map(o => {
+      const polCls = o.polarity === "celestial" ? "opm-cel" : "opm-inf";
+      const polLbl = o.polarity === "celestial" ? "Celestial" : "Infernal";
+      const orderStr = o.polarity === "celestial"
+        ? escH(o.choir) + '<span class="opm-sub">' + escH(o.sephirah) + " · " + escH(o.line) + "</span>"
+        : escH((o.ranks || []).join(" / ")) + '<span class="opm-sub">' + escH(o.planet) + (o.legions ? " · " + o.legions + " legions" : "") + " · " + escH(o.line) + "</span>";
+      const stCls = o.assigned_tool.status === "Starter Quartet" ? "opm-st-quartet" : "opm-st-place";
+      return "<tr>" +
+        "<td><strong>#" + o.number + "</strong></td>" +
+        "<td><strong>" + escH(o.name) + "</strong>" + (o.hebrew ? ' <span style="color:var(--gold);font-size:11px">(' + escH(o.hebrew) + ")</span>" : "") +
+          '<span class="opm-sub">↔ ' + escH(o.counterpart) + "</span></td>" +
+        '<td><span class="opm-pill ' + polCls + '">' + polLbl + "</span></td>" +
+        "<td>" + orderStr + "</td>" +
+        "<td>" + escH(o.principle) + '<span class="opm-sub">' + escH(o.zodiac_sign) + " · " + escH(o.quinary_dates) + "</span></td>" +
+        '<td><span class="opm-pill opm-el-' + escH(o.element) + '">' + escH(o.element) + "</span></td>" +
+        "<td><strong>" + escH(o.information_domain) + '</strong><span class="opm-sub">' + escH(o.cross_modal_bridge) + "</span></td>" +
+        "<td>" + escH(o.archetypal_role) + "</td>" +
+        '<td><a href="' + escH(o.assigned_tool.tool_url) + '" target="_blank" rel="noopener"><strong>' + escH(o.assigned_tool.tool_name) + "</strong></a>" +
+          '<span class="opm-sub"><span class="opm-pill ' + stCls + '">' + escH(o.assigned_tool.status) + "</span> · " + escH(o.assigned_tool.license) + "</span></td>" +
+      "</tr>";
+    }).join("");
+  }
+
+  async function initOpm() {
+    const res = await fetch("bench/operational_model_v1.json");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    opmData = await res.json();
+    const cs = opmData.coverage_stats;
+    document.getElementById("opmStatTotal").textContent = cs.total_offices + " Offices Mapped";
+    document.getElementById("opmStatPol").textContent = cs.celestial_offices + " Celestial · " + cs.infernal_offices + " Infernal";
+    document.getElementById("opmStatTools").textContent = cs.unique_tools_deployed + " / " + cs.total_verified_tools + " Verified Tools";
+    document.getElementById("opmStatBridges").textContent = cs.cross_modal_bridges_covered + " / " + cs.total_cross_modal_bridges + " Bridges Covered";
+    renderCorr(opmData.governance.elemental_governors);
+    renderRows();
+    ["opmPolFilter", "opmElFilter", "opmDomFilter", "opmSearch"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("input", renderRows);
+        el.addEventListener("change", renderRows);
+      }
+    });
+  }
+
+  initOpm().catch(err => {
+    console.error("144-Office Operational Model load failed:", err);
+    const c = document.getElementById("opmCount");
+    if (c) c.textContent = "Error loading operational_model_v1.json: " + String(err);
+  });
+})();
+</script>
+
 </body>
 </html>
