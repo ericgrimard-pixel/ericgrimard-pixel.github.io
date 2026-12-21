@@ -36,18 +36,70 @@ canvas{display:block}
 #canvas-wrap{position:absolute;inset:0;z-index:0}
 body.mode-repo #canvas-wrap,body.mode-repo #hud,body.mode-repo #hint{visibility:hidden}
 body.mode-repo #repo{display:block}
+
+#top{gap:6px;padding:8px 12px;flex-wrap:wrap}
+#top h1{font-size:13px;letter-spacing:.14em;white-space:nowrap}
+.triad-link{text-decoration:none;display:inline-flex;align-items:center;white-space:nowrap}
+#ee-launch{margin-left:2px;padding:5px 9px;font-size:10px;white-space:nowrap;cursor:pointer}
+.mode,.btn,.dom{padding:5px 9px;font-size:10.5px;white-space:nowrap}
+body.mode-repo #canvas-wrap,body.mode-repo #hud,body.mode-repo #hint,
+body.mode-diagram #canvas-wrap,body.mode-diagram #hud,body.mode-diagram #hint,
+body.mode-intake #canvas-wrap,body.mode-intake #hud,body.mode-intake #hint{visibility:hidden}
+body.mode-diagram #diagram,body.mode-intake #intake{display:block}
+.panel-view{display:none;position:absolute;inset:52px 14px 14px 14px;z-index:3;background:rgba(8,7,12,.97);border:1px solid #4a3a28;overflow:auto;padding:18px 22px}
+.panel-view h2{margin:0 0 6px;font-size:17px;letter-spacing:.1em;color:#f0e0ba;font-weight:normal}
+.panel-view .lead{font-size:12.5px;color:#b8aa8e;margin:0 0 16px;max-width:920px}
+.badge-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border:1px solid #4a3a28;background:#121018;color:#d8c49a;font-size:10.5px;letter-spacing:.04em}
+.pill.ok{border-color:#4c8a66;color:#9de8be;background:#0b1a12}
+.pill.prop{border-color:#8a6b3e;color:#f0cf92;background:#1a150c}
+.pill.lock{border-color:#8a4a4a;color:#f2b0b0;background:#1b0e10}
+.svg-wrap{background:#09080f;border:1px solid #3c3022;padding:14px;overflow-x:auto;margin-bottom:18px}
+.svg-wrap svg{width:100%;max-width:1160px;height:auto;display:block;margin:0 auto}
+.vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:0 0 18px}
+.vcard{background:#0e0c14;border:1px solid #3c3022;padding:11px 13px}
+.vcard h4{margin:0 0 6px;font-size:11.5px;letter-spacing:.08em;color:#e8d4a8;text-transform:uppercase;font-weight:normal}
+.vcard ul{margin:0;padding-left:16px;font-size:11.5px;color:#c8b896;line-height:1.5}
+.qa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px}
+.qa-card{background:#0d0b13;border:1px solid #3a2e20;padding:13px 15px}
+.qa-card h3{margin:0 0 3px;font-size:13.5px;color:#f0dfc0;font-weight:normal}
+.qa-card .sub{font-size:10.5px;color:#8f8068;margin-bottom:7px;font-style:italic}
+.qa-card p{margin:0;font-size:12px;color:#c8b896;line-height:1.55}
+.intake-grid{display:grid;grid-template-columns:minmax(320px,430px) 1fr;gap:16px;align-items:start}
+@media(max-width:960px){.intake-grid{grid-template-columns:1fr}}
+.icard{background:#0d0b13;border:1px solid #3e3123;padding:14px 16px;margin-bottom:12px}
+.icard h3{margin:0 0 10px;font-size:13px;letter-spacing:.08em;color:#e8d4a8;font-weight:normal;text-transform:uppercase}
+.field-lbl{display:block;font-size:11px;color:#b8a586;margin:10px 0 4px;letter-spacing:.04em}
+.icard input[type="text"],.icard textarea{width:100%;box-sizing:border-box;background:#13101a;border:1px solid #52422d;color:#f0e4c8;padding:8px 10px;font:12.5px/1.45 Georgia,serif}
+.icard textarea{min-height:86px;resize:vertical}
+.dom-checks{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.dom-chk{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid #4d3e2a;background:#13101a;color:#d6c39c;font-size:11.5px;cursor:pointer;user-select:none}
+.dom-chk input{accent-color:#c4a574;margin:0}
+.ex-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.ex-btn{cursor:pointer;border:1px solid #463928;background:#121019;color:#b9a480;padding:4px 8px;font:10.5px Georgia,serif}
+.ex-btn:hover{border-color:#c4a574;color:#f0e4c8}
+.fp-pre{background:#08070d;border:1px solid #362c20;padding:11px 12px;font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#dfd2b5;white-space:pre-wrap;word-break:break-word;max-height:290px;overflow:auto;margin:6px 0 10px}
+.btn-row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.bridget-box{background:#0e1218;border:1px solid #4b617a;padding:11px 13px;margin:10px 0;font-size:12px;color:#cde0f5}
+.journal-list{font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#b6a88f;max-height:170px;overflow:auto}
+.journal-item{border-top:1px solid #26202c;padding:5px 0}
+.selftest-out{font:11px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;margin-top:8px;padding:8px 10px;border:1px solid #365a44;background:#0a1710;color:#a5ecc4;display:none}
 </style>
 </head>
 <body>
 <div id="top">
   <h1>CLAVIS · THE OFFICES</h1>
-  <a class="btn" id="btn-back-hub" href="../#ndx100" title="Retour au Hub (cadre principal)" style="text-decoration:none;display:inline-flex;align-items:center">← Retour au Hub</a>
-  <a id="ee-launch" data-app-url="https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/" style="position:relative;z-index:1001;pointer-events:auto" href="https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/" title="Ouvrir Esther × Esmeralda">
+  <a class="btn triad-link" id="btn-back-hub" href="../#ndx100" title="Retour au Hub (cadre principal)">← Retour au Hub</a>
+  <a class="btn triad-link" id="btn-bbb-link" href="../door/bbb/" title="Ouvrir Black Box Buster">Black Box Buster</a>
+  <a class="btn triad-link" id="btn-inv-link" href="../door/invite-email-v2/" title="Ouvrir la porte Invitation">✉ Invitation</a>
+  <a id="ee-launch" href="#diagram" title="Ouvrir la synthèse canonique Esther × Esmeralda (Diagramme & Q/R)">
     <span class="dot"></span> ESTHER × ESMERALDA
   </a>
   <div class="modes">
     <button class="mode on" data-mode="vessel">VAISSEAU 3D</button>
     <button class="mode" data-mode="repo">RÉPERTOIRE</button>
+    <button class="mode" data-mode="diagram">DIAGRAMME &amp; Q/R</button>
+    <button class="mode" data-mode="intake">ACCUEIL CLIENT · 1ER PROMPT</button>
   </div>
   <button class="btn" id="btn-night" style="margin-left:auto">ESTHER · NUIT</button>
   <button class="btn" id="btn-day">ESMERALDA · JOUR</button>
@@ -73,6 +125,211 @@ body.mode-repo #repo{display:block}
   <table><thead><tr><th>#</th><th>Ange (messager)</th><th>Démon (travailleur)</th><th>Domaine</th><th>Chœur</th></tr></thead>
   <tbody id="repo-body"></tbody></table>
 </div>
+
+<div id="diagram" class="panel-view" aria-label="Diagramme canonique et Questions/Réponses">
+  <h2>ESTHER × ESMERALDA · THE OFFICE — DIAGRAMME CANONIQUE &amp; Q/R</h2>
+  <p class="lead">Boucle fermée canonique (« boucler la boucle ») reliant <b>Invitation</b>, <b>Black Box Buster</b> et <b>The Office</b> sur le roc canonique : séparation stricte des trois vocabulaires, auto-pré-prompting vivant, hôte Bridget non-intrusive, relaxation d’équilibre par défaut et frontière humaine <b>G-2</b>.</p>
+  <div class="badge-row">
+    <span class="pill lock">G-2 · Activation humaine uniquement (R_active verrouillé)</span>
+    <span class="pill ok">G-3 &amp; Règle 6 · 144 sceaux · 152 noms · 10 séphiroth intacts</span>
+    <span class="pill prop">Porte Humidité · unique passage multimodal (&gt;1 domaine)</span>
+    <span class="pill ok">Bridget · Hôte non-intrusive (template · jamais proactive)</span>
+    <span class="pill prop">Relaxation d’équilibre par défaut · moindre énergie</span>
+  </div>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 1120 340" role="img" aria-label="Diagramme architectural de la boucle fermée Invitation, Accueil Client, Premier Prompt, Esmeralda, ESTHER et Retour Humain G-2">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L10,5 L0,9 z" fill="#c4a574"/>
+        </marker>
+        <marker id="arr-g2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1 L10,5 L0,9 z" fill="#6ee0a8"/>
+        </marker>
+      </defs>
+      <!-- Row 1: Front door & Intake -->
+      <rect x="14" y="24" width="150" height="86" rx="6" fill="#14111c" stroke="#c4a574" stroke-width="1.3"/>
+      <text x="89" y="48" text-anchor="middle" fill="#f0dfc0" font-size="11.5" font-weight="bold">1. INVITATION &amp; BBB</text>
+      <text x="89" y="66" text-anchor="middle" fill="#b8aa8e" font-size="10">« Contact our office »</text>
+      <text x="89" y="82" text-anchor="middle" fill="#8f8068" font-size="9.5">Triade Hub · BBB · Office</text>
+      <text x="89" y="98" text-anchor="middle" fill="#6ee0a8" font-size="9">Initié par l’humain</text>
+
+      <line x1="164" y1="67" x2="196" y2="67" stroke="#c4a574" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="200" y="24" width="166" height="86" rx="6" fill="#15121d" stroke="#d8b46a" stroke-width="1.3"/>
+      <text x="283" y="48" text-anchor="middle" fill="#f0dfc0" font-size="11.5" font-weight="bold">2. ACCUEIL &amp; Z17</text>
+      <text x="283" y="66" text-anchor="middle" fill="#b8aa8e" font-size="10">Z17 nourri en premier</text>
+      <text x="283" y="82" text-anchor="middle" fill="#8f8068" font-size="9.5">Tiphareth [PROPOSÉ]</text>
+      <text x="283" y="98" text-anchor="middle" fill="#d8b46a" font-size="9">Pointage brut · 0-fuite</text>
+
+      <line x1="366" y1="67" x2="398" y2="67" stroke="#c4a574" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="402" y="24" width="194" height="86" rx="6" fill="#12151f" stroke="#6a9bb8" stroke-width="1.3"/>
+      <text x="499" y="48" text-anchor="middle" fill="#d6ebfa" font-size="11.5" font-weight="bold">3. TRIGRAMMES &amp; 4 DOMAINES</text>
+      <text x="499" y="66" text-anchor="middle" fill="#a8c3d6" font-size="10">8 seuils d’admission (A, Ω, Σ)</text>
+      <text x="499" y="82" text-anchor="middle" fill="#8fb0c7" font-size="9.5">Lettres · Nombres · Images · Sons</text>
+      <text x="499" y="98" text-anchor="middle" fill="#6ee0a8" font-size="9">Porte Humidité si &gt;1 domaine</text>
+
+      <line x1="596" y1="67" x2="628" y2="67" stroke="#c4a574" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="632" y="24" width="214" height="86" rx="6" fill="#18131d" stroke="#e8c882" stroke-width="1.6"/>
+      <text x="739" y="48" text-anchor="middle" fill="#f7e7bf" font-size="11.5" font-weight="bold">4. PREMIER PROMPT VIVANT</text>
+      <text x="739" y="66" text-anchor="middle" fill="#d8c49a" font-size="10">Lit l’état réel du système à chaque tour</text>
+      <text x="739" y="82" text-anchor="middle" fill="#b8aa8e" font-size="9.5">Pré-prompte Réception + Exécution</text>
+      <text x="739" y="98" text-anchor="middle" fill="#6ee0a8" font-size="9">Cœur durci : js/office-core.js &amp; CLI</text>
+
+      <line x1="846" y1="67" x2="878" y2="67" stroke="#c4a574" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="882" y="24" width="224" height="86" rx="6" fill="#121a16" stroke="#6ee0a8" stroke-width="1.3"/>
+      <text x="994" y="48" text-anchor="middle" fill="#c9fae0" font-size="11.5" font-weight="bold">5. PÔLE DIURNE · ESMERALDA</text>
+      <text x="994" y="66" text-anchor="middle" fill="#a5d9be" font-size="10">16 acteurs · 144 dormants (72 paires)</text>
+      <text x="994" y="82" text-anchor="middle" fill="#8bc2a6" font-size="9.5">Cour des 8 (O0…O7) + Bridget (hôte)</text>
+      <text x="994" y="98" text-anchor="middle" fill="#f0cf92" font-size="9">Construit le champ · ne choisit pas</text>
+
+      <!-- Turn down to Row 2 -->
+      <path d="M994,110 L994,158 L850,158" fill="none" stroke="#c4a574" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="570" y="136" width="276" height="86" rx="6" fill="#1b1215" stroke="#c97a63" stroke-width="1.4"/>
+      <text x="708" y="160" text-anchor="middle" fill="#f7d0c4" font-size="11.5" font-weight="bold">6. PÔLE NOCTURNE · ESTHER</text>
+      <text x="708" y="178" text-anchor="middle" fill="#dfb3a6" font-size="10">Armement · réécriture candidate F(A)</text>
+      <text x="708" y="194" text-anchor="middle" fill="#c99b8e" font-size="9.5">Audit matinal Z-ZERO(T0) → Z-ZERO(T1)</text>
+      <text x="708" y="210" text-anchor="middle" fill="#f0cf92" font-size="9">Journalisé · 0 écriture auto dans R_active</text>
+
+      <line x1="570" y1="179" x2="478" y2="179" stroke="#6ee0a8" stroke-width="1.6" marker-end="url(#arr-g2)"/>
+
+      <rect x="176" y="136" width="298" height="86" rx="6" fill="#11191a" stroke="#6ee0a8" stroke-width="1.8"/>
+      <text x="325" y="160" text-anchor="middle" fill="#d9fff0" font-size="11.5" font-weight="bold">7. RETOUR HUMAIN · MALKUTH / G-2</text>
+      <text x="325" y="178" text-anchor="middle" fill="#a8dfd0" font-size="10">Activation exclusivement humaine (G-2)</text>
+      <text x="325" y="194" text-anchor="middle" fill="#8cc4b5" font-size="9.5">Relaxation par défaut au dernier équilibre</text>
+      <text x="325" y="210" text-anchor="middle" fill="#6ee0a8" font-size="9">Boucle fermée : la conversation fait évoluer le cristal</text>
+
+      <!-- Closing loop arrow back to Invitation / Intake -->
+      <path d="M176,179 L89,179 L89,114" fill="none" stroke="#6ee0a8" stroke-width="1.4" stroke-dasharray="5,4" marker-end="url(#arr-g2)"/>
+
+      <!-- Bottom legend strip: 3 strictly separated vocabularies -->
+      <rect x="14" y="246" width="1092" height="78" rx="6" fill="#0d0c14" stroke="#3c3022" stroke-width="1"/>
+      <text x="30" y="268" fill="#e8d4a8" font-size="11" font-weight="bold">SÉPARATION CANONIQUE DES 3 VOCABULAIRES (NE JAMAIS CONFONDRE EN UNE SEULE LISTE) :</text>
+      <text x="30" y="288" fill="#c8b896" font-size="10.2">• <tspan fill="#f0cf92">Classes d’objets (1–4)</tspan> : Classe 3 fixe (1,1,1)/(0,0,0)/(−1,−1,−1) ; champs φ⁺/φ⁻ ; Classes 2 &amp; 4 entièrement renormalisées.</text>
+      <text x="30" y="305" fill="#c8b896" font-size="10.2">• <tspan fill="#8fd3ff">Cardinaux</tspan> : 8 octants signés O0(−,−,−)…O7(+,+,+) [PROPOSÉ bbb-0.6] — projection télémétrique séparée des pôles céleste/infernal.</text>
+      <text x="30" y="320" fill="#c8b896" font-size="10.2">• <tspan fill="#9de8be">Agents</tspan> : Z17 · Esmeralda (jour) · ESTHER (nuit) · 16 acteurs · 72 paires (144 sceaux) · 8 trigrammes · Cour des 8 · Bridget (hôte non-intrusive).</text>
+    </svg>
+  </div>
+
+  <div class="qa-grid">
+    <div class="qa-card">
+      <h3>Qu’est-ce que The Office (Esmeralda × Esther) ?</h3>
+      <div class="sub">What is The Office (Esmeralda × Esther)?</div>
+      <p>The Office est le vaisseau opérationnel de CLAVIS. Il réunit en contre-phase <b>Esmeralda</b> (pôle diurne : circulation vivante des 16 acteurs autour du pointage humain) et <b>ESTHER</b> (pôle nocturne : armement, réécriture candidate <code>F(A)</code> et audit matinal <code>Z-ZERO</code>). Les 8 rouages y sont exposés comme un gabarit vivant honnête (<code>template</code> → <code>wired</code> → <code>live</code>).</p>
+    </div>
+    <div class="qa-card">
+      <h3>Comment fonctionne le Premier Prompt (auto-pré-prompting vivant) ?</h3>
+      <div class="sub">How does the dynamic self-pre-prompting First Prompt work?</div>
+      <p>À chaque entrée client, le module durci (<code>js/office-core.js</code> et <code>first_prompt.py</code>) relit l’état réel du système depuis le JSON source unique. Il génère deux pré-prompts distincts : <b>Réception</b> (nourrir Z17 en premier, seuils trigrammes, porte <b>Humidité</b> si &gt;1 domaine, paires correspondantes) et <b>Exécution &amp; Bouclage</b> (Esmeralda → ESTHER → retour humain à Malkuth).</p>
+    </div>
+    <div class="qa-card">
+      <h3>Qui contrôle l’activation (G-2) et l’équilibre par défaut ?</h3>
+      <div class="sub">Who controls activation (G-2) and equilibrium relaxation?</div>
+      <p><b>L’humain uniquement (G-2).</b> Le verrou <code>assertR_activeWriteGuard</code> bloque toute écriture automatique dans <code>R_active</code> par Esmeralda, ESTHER, Bridget ou Lambda. De plus, la <b>relaxation d’équilibre par défaut</b> ramène le système à son dernier état de moindre énergie après chaque exploration, tant qu’un humain n’engage pas explicitement un nouvel équilibre.</p>
+    </div>
+    <div class="qa-card">
+      <h3>Comment se relient Invitation, Black Box Buster et The Office ?</h3>
+      <div class="sub">How do Invitation, Black Box Buster, and The Office connect?</div>
+      <p>La triade est câblée dans les trois sens : la barre du Hub porte côte à côte <b>Black Box Buster</b>, <b>The Office</b> et <b>✉ Invitation</b> ; la porte Black Box Buster ouvre directement l’accueil client de The Office (« Contact our office ») et Invitation ; et The Office renvoie d’un clic vers le Hub, BBB et Invitation.</p>
+    </div>
+    <div class="qa-card">
+      <h3>Quel est le rôle de Bridget comme hôte de la Cour ?</h3>
+      <div class="sub">What is Bridget’s role as Host of the Court?</div>
+      <p><b>Règle verrouillée (non-intrusive) :</b> Bridget ne prend jamais le devant, ne parle ni ne questionne jamais avant d’être sollicitée. Dans The Office, l’humain initie toujours. Le cœur durci (<code>requestBridgetHost</code>) rejette tout appel proactif ou vide. Elle demeure au statut honnête <code>template</code>, en lien lecture seule vers son guide du Hub.</p>
+    </div>
+    <div class="qa-card">
+      <h3>Pourquoi les sceaux, noms et séphiroth restent-ils intacts (G-3 / Règle 6) ?</h3>
+      <div class="sub">Why are all seals, angel/demon names, and Sephiroth preserved?</div>
+      <p>Conformément à <b>G-3</b> et à la <b>Règle 6 du Canon</b>, la théogonie est un échafaudage fonctionnel de division du travail et la couche alchimique / Yi King demeure interprétative (non mathématique). Les 144 sceaux, 152 noms, 72 paires, 16 vigilants, 8 trigrammes et 10 séphiroth sont préservés sans jamais être écrasés.</p>
+    </div>
+  </div>
+
+  <div class="btn-row" style="margin-top:16px">
+    <button class="btn on" id="btn-goto-intake">Ouvrir « Contact our office » · Accueil Client &amp; 1er Prompt →</button>
+    <button class="btn" id="btn-goto-repo">Voir le Répertoire complet (72 paires · 8 rouages · Cour des 8)</button>
+  </div>
+</div>
+
+<div id="intake" class="panel-view" aria-label="Accueil client et Premier Prompt vivant">
+  <h2>ACCUEIL CLIENT (« CONTACT OUR OFFICE ») · PREMIER PROMPT VIVANT</h2>
+  <p class="lead">Strictement initié par l’humain (<b>G-2</b>). À chaque cycle, le moteur durci (<code>js/office-core.js</code>) lit l’état vivant du bureau, prépare les agents de réception puis d’exécution/bouclage, et relaxe vers le dernier état d’équilibre après l’exploration.</p>
+
+  <div class="badge-row" id="live-snap-badges">
+    <span class="pill">Chargement de l’état vivant…</span>
+  </div>
+
+  <div class="intake-grid">
+    <div>
+      <div class="icard">
+        <h3>1. Entrée Client · Pointage Humain</h3>
+        <label class="field-lbl" for="fp-alias">Demandeur / alias (optionnel — anonyme par défaut, hygiène 0-fuite)</label>
+        <input type="text" id="fp-alias" placeholder="Client anonyme (0-fuite)"/>
+
+        <span class="field-lbl">Domaine(s) apporté(s) — (&gt;1 active automatiquement la porte Humidité)</span>
+        <div class="dom-checks" id="fp-domains">
+          <label class="dom-chk"><input type="checkbox" value="lettres" checked/> Lettres / Mots</label>
+          <label class="dom-chk"><input type="checkbox" value="nombres"/> Nombres</label>
+          <label class="dom-chk"><input type="checkbox" value="images"/> Images</label>
+          <label class="dom-chk"><input type="checkbox" value="sons"/> Sons</label>
+        </div>
+        <div id="fp-humidity-badge" class="pill" style="margin-bottom:8px">Porte Humidité : inactive (1 domaine)</div>
+
+        <label class="field-lbl" for="fp-pointing">Pointage du client (ce que le client apporte ou demande)</label>
+        <textarea id="fp-pointing" placeholder="Décrire la demande, le système ou le pointage à recevoir dans The Office…"></textarea>
+
+        <span class="field-lbl">Exemples canoniques rapides</span>
+        <div class="ex-row">
+          <button type="button" class="ex-btn" data-ex="bbb">Nouveau client · audit Black Box Buster</button>
+          <button type="button" class="ex-btn" data-ex="multi">Demande multimodale · 4 domaines</button>
+          <button type="button" class="ex-btn" data-ex="bridget">Question vers la Cour / Bridget</button>
+        </div>
+
+        <label class="dom-chk" style="display:flex;margin-top:6px">
+          <input type="checkbox" id="fp-ask-bridget"/>
+          <span>Solliciter explicitement Bridget (hôte non-intrusive · ne répond que si cochée)</span>
+        </label>
+
+        <div class="btn-row">
+          <button type="button" class="btn on" id="fp-run">Générer le 1er Prompt vivant</button>
+          <button type="button" class="btn" id="fp-relax" title="Relaxation d’équilibre par défaut : revenir au dernier état d’équilibre">↺ Relaxer à l’équilibre</button>
+          <button type="button" class="btn" id="fp-selftest">Auto-tests noyau</button>
+        </div>
+        <div id="fp-error" style="color:#f09c9c;font-size:11.5px;margin-top:8px;display:none"></div>
+        <div id="fp-selftest-out" class="selftest-out"></div>
+      </div>
+
+      <div class="icard">
+        <h3>Journal de session · Recalibrage journalisé</h3>
+        <div class="journal-list" id="fp-journal">
+          <div class="journal-item">Aucun cycle exécuté dans cette session — en attente d’un pointage humain (G-2).</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="icard">
+        <h3>2. Pré-Prompt 1 · Agents de Réception (Z17 → Trigrammes → Humidité → Paires)</h3>
+        <pre class="fp-pre" id="fp-receiving">En attente d’un pointage humain. Remplir l’entrée client à gauche puis cliquer « Générer le 1er Prompt vivant ».</pre>
+        <div id="fp-bridget-out" class="bridget-box" style="display:none"></div>
+
+        <h3 style="margin-top:14px">3. Pré-Prompt 2 · Exécution &amp; Bouclage (Esmeralda → ESTHER → Malkuth G-2)</h3>
+        <pre class="fp-pre" id="fp-proceeding">Le pré-prompt d’exécution et de bouclage apparaîtra ici avec les gardes G-2 et la séparation des 3 vocabulaires.</pre>
+
+        <div class="btn-row">
+          <button type="button" class="btn" id="fp-copy-recv">Copier Pré-Prompt Réception</button>
+          <button type="button" class="btn" id="fp-copy-full">Copier Boucle Complète</button>
+          <button type="button" class="btn" id="fp-dl-json">Télécharger Paquet JSON</button>
+          <span id="fp-copy-msg" style="font-size:11px;color:#9de8be;align-self:center"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div id="hint">App fusionnée · http://127.0.0.1:8770/</div>
 <script type="importmap">
 {"imports":{
@@ -112,11 +369,28 @@ function fillRepo(q='') {
 fillRepo();
 document.getElementById('seek').oninput = e => fillRepo(e.target.value);
 
+function setOfficeMode(mode){
+  const m = ['vessel','repo','diagram','intake'].includes(mode) ? mode : 'vessel';
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  document.body.classList.toggle('mode-repo', m === 'repo');
+  document.body.classList.toggle('mode-diagram', m === 'diagram');
+  document.body.classList.toggle('mode-intake', m === 'intake');
+}
+window.setOfficeMode = setOfficeMode;
 document.querySelectorAll('.mode').forEach(btn => {
-  btn.onclick = () => {
-    document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b===btn));
-    document.body.classList.toggle('mode-repo', btn.dataset.mode==='repo');
-  };
+  btn.onclick = () => setOfficeMode(btn.dataset.mode);
+});
+document.getElementById('ee-launch')?.addEventListener('click', ev => {
+  ev.preventDefault();
+  setOfficeMode('diagram');
+});
+document.getElementById('btn-goto-intake')?.addEventListener('click', () => setOfficeMode('intake'));
+document.getElementById('btn-goto-repo')?.addEventListener('click', () => setOfficeMode('repo'));
+const initHash = (location.hash || '').replace(/^#/, '');
+if (['repo','diagram','intake'].includes(initHash)) setOfficeMode(initHash);
+window.addEventListener('hashchange', () => {
+  const h = (location.hash || '').replace(/^#/, '');
+  if (['vessel','repo','diagram','intake'].includes(h)) setOfficeMode(h);
 });
 
 function showPlate(title, html) {
@@ -422,6 +696,14 @@ function buildRepoOps(){
     OP.hermetic7.map(h=>'<tr><td><b>' + esc(h.principle) + '</b></td><td>' + esc(h.anchor) + '</td><td class="op">' + esc(h.bbb) + '</td></tr>')) + '</div>');
   S.push('<div class="opsec"><h3>Cour des 8 · sièges → 8 octants cardinaux signés</h3><div class="src">' + esc(OP.courtOctantRule||'') + '</div>' + table(['Siège','Pôle','Quartier','Kerub','Octant','Signes (X, Y, Z)','Règle','Black Box Buster','Esmeralda'],
     OP.court8.map(c=>'<tr><td><b>' + esc(c.name) + '</b></td><td>' + esc(c.pole) + '</td><td>' + esc(c.quarter) + '</td><td>' + esc(c.kerub||'—') + '</td><td><b>' + esc(c.octant||'—') + '</b></td><td>' + esc(c.signs||'—') + '</td><td class="op">' + esc(c.octantRule||'') + '</td><td class="op">' + esc(c.bbb) + '</td><td class="op">' + esc(c.esmeralda) + '</td></tr>')) + '</div>');
+  if(OP.bridget_court_host){
+    const bh = OP.bridget_court_host;
+    S.push('<div class="opsec" id="bridget-host"><h3>Bridget · Hôte non-intrusive de la Cour des 8</h3>' +
+      '<div class="src">Règle verrouillée : <b>' + esc(bh.nonIntrusiveInvariant) + '</b></div>' +
+      table(['Hôte','Rôle','Statut','Épistémique','R_active','Guide lecture seule (um/bridget intact)'],
+        ['<tr><td><b>' + esc(bh.name) + '</b></td><td>' + esc(bh.title) + '</td><td><b class="st st-' + esc(bh.status) + '">' + esc(bh.status) + '</b></td><td>' + esc(bh.epistemicStatus) + '</td><td>Verrouillé (G-2)</td><td><a href="' + esc(bh.guideHref) + '" style="color:#9de8be">' + esc(bh.guideHref) + '</a> · ' + esc(bh.evidence) + '</td></tr>']) +
+      '</div>');
+  }
   S.push('<div class="opsec"><h3>Registre · 4 rois cardinaux, 7 régents, 9 princes de chœur</h3>' + table(['Id','Entité','Rôle registre','Commande'],
     [...OP.kings4,...OP.regents7,...OP.choirPrinces9].map(k=>'<tr><td>' + esc(k.id) + '</td><td><b>' + esc(k.name) + '</b></td><td class="op">' + esc(k.role) + '</td><td>' + esc(k.command) + '</td></tr>')) + '</div>');
   S.push('<div class="opsec src">Sources : ' + OP.meta.sources.map(esc).join(' · ') + '</div>');
@@ -502,11 +784,198 @@ try {
 
 </script>
 
-<script>
-document.getElementById('ee-launch')?.addEventListener('click', function(ev){
-  ev.preventDefault(); ev.stopPropagation();
-  window.location.assign(this.getAttribute('data-app-url')||'https://voting-mrs-las-suggested.trycloudflare.com/Esther-Esmeralda/');
-}, true);
+<script type="module">
+import {
+  buildFirstPromptPacket,
+  computeLiveSnapshot,
+  runCoreSelfTests,
+  createEquilibriumController
+} from './js/office-core.js';
+
+const eqCtrl = createEquilibriumController({
+  alias: '',
+  domains: ['lettres'],
+  pointing: '',
+  askBridget: false
+});
+
+let OP_LIVE = null;
+let REG_LIVE = null;
+let LAST_PACKET = null;
+const SESSION_LOG = [];
+
+function getSelectedDomains() {
+  return [...document.querySelectorAll('#fp-domains input[type="checkbox"]:checked')].map(i => i.value);
+}
+
+function updateHumidityBadge() {
+  const doms = getSelectedDomains();
+  const badge = document.getElementById('fp-humidity-badge');
+  if (!badge) return;
+  if (doms.length > 1) {
+    badge.className = 'pill ok';
+    badge.textContent = 'Porte Humidité : ACTIVE (' + doms.length + ' domaines — traduction multimodale obligatoire)';
+  } else {
+    badge.className = 'pill';
+    badge.textContent = 'Porte Humidité : inactive (' + doms.length + ' domaine)';
+  }
+}
+
+function renderSnapshotBadges() {
+  const el = document.getElementById('live-snap-badges');
+  if (!el || !OP_LIVE) return;
+  const snap = computeLiveSnapshot(OP_LIVE, REG_LIVE);
+  el.innerHTML = [
+    '<span class="pill prop">Rouages : ' + snap.cogCounts.template + '/' + snap.cogsTotal + ' template · ' + snap.cogCounts.wired + ' wired · ' + snap.cogCounts.live + ' live</span>',
+    '<span class="pill ok">Vaisseau : ' + snap.pairsCount + ' paires (' + snap.sigilsCount + ' sceaux) · ' + snap.sephirotCount + ' séphiroth · ' + snap.courtCount + ' Cour</span>',
+    '<span class="pill ok">Bridget : ' + snap.bridgetStatus + ' · non-intrusive</span>',
+    '<span class="pill lock">G-2 : R_active verrouillé</span>',
+    '<span class="pill prop">Relaxation d’équilibre : défaut actif</span>'
+  ].join('');
+}
+
+function renderJournal() {
+  const el = document.getElementById('fp-journal');
+  if (!el) return;
+  if (!SESSION_LOG.length) {
+    el.innerHTML = '<div class="journal-item">Aucun cycle exécuté dans cette session — en attente d’un pointage humain (G-2).</div>';
+    return;
+  }
+  el.innerHTML = SESSION_LOG.slice().reverse().map(j =>
+    '<div class="journal-item"><b>' + j.cycleId + '</b> · ' + j.at.slice(11, 19) + 'Z · ' + j.clientAlias +
+    ' · [' + j.domains.join(', ') + '] · Humidité=' + (j.humidityGateActive ? 'ON' : 'OFF') +
+    ' · Bridget=' + (j.askBridget ? 'sollicitée' : 'silencieuse') + ' · G-2=' + j.g2Guard + '</div>'
+  ).join('');
+}
+
+function applyFormState(st) {
+  document.getElementById('fp-alias').value = st.alias || '';
+  document.getElementById('fp-pointing').value = st.pointing || '';
+  document.getElementById('fp-ask-bridget').checked = Boolean(st.askBridget);
+  document.querySelectorAll('#fp-domains input[type="checkbox"]').forEach(cb => {
+    cb.checked = (st.domains || []).includes(cb.value);
+  });
+  updateHumidityBadge();
+}
+
+const EXAMPLES = {
+  bbb: {
+    alias: 'Nouveau client BBB',
+    domains: ['lettres', 'nombres'],
+    pointing: "Audit d'un nouveau portefeuille d'agents via Black Box Buster : séparer les cohortes Classe 2 et produire le paquet matinal Z-ZERO sans fuite.",
+    askBridget: false
+  },
+  multi: {
+    alias: 'Client multimodal 4D',
+    domains: ['lettres', 'nombres', 'images', 'sons'],
+    pointing: "Intégrer simultanément un corpus texte, des séries chiffrées, des captures visuelles et des notes vocales dans The Office via la porte Humidité.",
+    askBridget: false
+  },
+  bridget: {
+    alias: 'Visiteur · Cour des 8',
+    domains: ['lettres', 'nombres'],
+    pointing: "Bridget, peux-tu nous orienter vers le bon poste de la Cour des 8 et les seuils trigrammes adaptés à une nouvelle demande client ?",
+    askBridget: true
+  }
+};
+
+document.querySelectorAll('#fp-domains input').forEach(cb => cb.addEventListener('change', updateHumidityBadge));
+document.querySelectorAll('.ex-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const ex = EXAMPLES[btn.dataset.ex];
+    if (ex) { eqCtrl.perturb(ex); applyFormState(ex); }
+  });
+});
+
+document.getElementById('fp-relax')?.addEventListener('click', () => {
+  const relaxed = eqCtrl.relaxToEquilibrium();
+  applyFormState(relaxed);
+  document.getElementById('fp-error').style.display = 'none';
+  document.getElementById('fp-bridget-out').style.display = 'none';
+});
+
+document.getElementById('fp-run')?.addEventListener('click', () => {
+  const errEl = document.getElementById('fp-error');
+  errEl.style.display = 'none';
+  try {
+    if (!OP_LIVE) throw new Error('État vivant non encore chargé.');
+    const intake = {
+      humanInitiated: true,
+      alias: document.getElementById('fp-alias').value,
+      domains: getSelectedDomains(),
+      pointing: document.getElementById('fp-pointing').value,
+      askBridget: document.getElementById('fp-ask-bridget').checked
+    };
+    eqCtrl.perturb(intake);
+    const pkt = buildFirstPromptPacket(OP_LIVE, intake, REG_LIVE);
+    LAST_PACKET = pkt;
+    SESSION_LOG.push(pkt.journalEntry);
+    document.getElementById('fp-receiving').textContent = pkt.receivingPrePrompt;
+    document.getElementById('fp-proceeding').textContent = pkt.proceedingPrePrompt;
+    const bOut = document.getElementById('fp-bridget-out');
+    if (pkt.bridgetAdvisory) {
+      bOut.textContent = pkt.bridgetAdvisory.response;
+      bOut.style.display = 'block';
+    } else {
+      bOut.style.display = 'none';
+    }
+    renderSnapshotBadges();
+    renderJournal();
+  } catch (e) {
+    errEl.textContent = e && e.message ? e.message : String(e);
+    errEl.style.display = 'block';
+  }
+});
+
+document.getElementById('fp-selftest')?.addEventListener('click', () => {
+  const out = document.getElementById('fp-selftest-out');
+  if (!OP_LIVE || !out) return;
+  const res = runCoreSelfTests(OP_LIVE, REG_LIVE);
+  out.style.display = 'block';
+  out.textContent = 'AUTO-TESTS NOYAU : ' + res.passed + '/' + res.total + ' PASS — ' +
+    res.results.map(r => (r.pass ? '✓ ' : '✗ ') + r.name).join(' | ');
+});
+
+async function copyText(txt, label) {
+  const msg = document.getElementById('fp-copy-msg');
+  try {
+    await navigator.clipboard.writeText(txt);
+    if (msg) msg.textContent = label + ' copié.';
+  } catch {
+    if (msg) msg.textContent = label + ' prêt (sélection manuelle).';
+  }
+  setTimeout(() => { if (msg) msg.textContent = ''; }, 2400);
+}
+
+document.getElementById('fp-copy-recv')?.addEventListener('click', () => {
+  if (LAST_PACKET) copyText(LAST_PACKET.receivingPrePrompt, 'Pré-Prompt Réception');
+});
+document.getElementById('fp-copy-full')?.addEventListener('click', () => {
+  if (LAST_PACKET) copyText(LAST_PACKET.fullLoopPrePrompt, 'Boucle Complète');
+});
+document.getElementById('fp-dl-json')?.addEventListener('click', () => {
+  if (!LAST_PACKET) return;
+  const blob = new Blob([JSON.stringify(LAST_PACKET, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = LAST_PACKET.cycleId + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+try {
+  const [opRes, regRes] = await Promise.all([
+    fetch('data/operational-bbb-esmeralda.json'),
+    fetch('data/offices-registre.json')
+  ]);
+  OP_LIVE = await opRes.json();
+  REG_LIVE = await regRes.json();
+  renderSnapshotBadges();
+  updateHumidityBadge();
+  window.__OFFICE_CORE_READY = true;
+} catch (err) {
+  console.error('office-core init error', err);
+}
 </script>
 </body>
 </html>

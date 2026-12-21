@@ -3004,7 +3004,7 @@
    "sephira": "Kether",
    "heldBy": "Métatron · Séraphins (1–8)",
    "bbb": "BBB · invariants : les 4 invariants de pureté et de réduction d'entropie",
-   "esmeralda": "Esmeralda · couronne : Z17, activation G-2 humaine"
+   "esmeralda": "Esmeralda · couronne : intellect duel niveau 0 (Esmeralda jour / ESTHER nuit) et frontière d'activation humaine G-2"
   },
   {
    "n": 2,
@@ -3039,7 +3039,7 @@
    "sephira": "Tiphareth",
    "heldBy": "Raphaël · Vertus (41–48)",
    "bbb": "BBB · Z-ZERO(t) : centre d'équilibre sain",
-   "esmeralda": "Esmeralda · Tiphareth = Z17 (correspondance PROPOSED de CLAVIS v2)"
+   "esmeralda": "Esmeralda · cœur Z17 / Triple Collapse [PROPOSÉ · Full Master §9/§14, CLAVIS v2]"
   },
   {
    "n": 7,
@@ -3293,8 +3293,8 @@
    "pole": "infernal",
    "quarter": "E",
    "kerub": "Homme",
-   "bbb": "BBB · octant cardinal O5 (+,+,-) — fort volume · forte sortie/latence/coût · peu fiable : panne sous charge, ward BROKEN prioritaire. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur infernal du quartier E (Homme) : armement nocturne, pôle à vérifier ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O5 (+,+,-) — fort volume · forte sortie/latence/coût · peu fiable : panne sous charge, ward BROKEN prioritaire. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur infernal du quartier E (Homme) : armement nocturne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O5",
    "signs": "(+,+,-)",
    "octantRule": "X ← Est (+) · Y ← Est (+) · Z ← infernal (−)"
@@ -3304,8 +3304,8 @@
    "pole": "infernal",
    "quarter": "W",
    "kerub": "Aigle",
-   "bbb": "BBB · octant cardinal O0 (-,-,-) — faible volume · faible sortie/latence/coût · peu fiable : quasi-inactivité défaillante, distinguer ASLEEP de panne. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur infernal du quartier W (Aigle) : armement nocturne, pôle à vérifier ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O0 (-,-,-) — faible volume · faible sortie/latence/coût · peu fiable : quasi-inactivité défaillante, distinguer ASLEEP de panne. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur infernal du quartier W (Aigle) : armement nocturne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O0",
    "signs": "(-,-,-)",
    "octantRule": "X ← Ouest (−) · Y ← Ouest (−) · Z ← infernal (−)"
@@ -3315,8 +3315,8 @@
    "pole": "infernal",
    "quarter": "N",
    "kerub": "Taureau",
-   "bbb": "BBB · octant cardinal O1 (-,+,-) — faible volume · forte sortie/latence/coût · peu fiable : effort coûteux sans résultat. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur infernal du quartier N (Taureau) : armement nocturne, pôle à vérifier ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O1 (-,+,-) — faible volume · forte sortie/latence/coût · peu fiable : effort coûteux sans résultat. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur infernal du quartier N (Taureau) : armement nocturne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O1",
    "signs": "(-,+,-)",
    "octantRule": "X ← Nord (−) · Y ← Nord (+) · Z ← infernal (−)"
@@ -3326,8 +3326,8 @@
    "pole": "infernal",
    "quarter": "S",
    "kerub": "Lion",
-   "bbb": "BBB · octant cardinal O4 (+,-,-) — fort volume · faible sortie/latence/coût · peu fiable : beaucoup d’appels vides ou en échec, ward HOLLOW · EMPTY à contrôler. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur infernal du quartier S (Lion) : armement nocturne, pôle à vérifier ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O4 (+,-,-) — fort volume · faible sortie/latence/coût · peu fiable : beaucoup d’appels vides ou en échec, ward HOLLOW · EMPTY à contrôler. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur infernal du quartier S (Lion) : armement nocturne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O4",
    "signs": "(+,-,-)",
    "octantRule": "X ← Sud (+) · Y ← Sud (−) · Z ← infernal (−)"
@@ -3337,8 +3337,8 @@
    "pole": "celestial",
    "quarter": "E",
    "kerub": "Homme",
-   "bbb": "BBB · octant cardinal O7 (+,+,+) — fort volume · forte sortie/latence/coût · fiable : charge nominale saine, référence de cohorte. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur céleste du quartier E (Homme) : manifestation diurne, pôle fiable ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O7 (+,+,+) — fort volume · forte sortie/latence/coût · fiable : charge nominale saine, référence de cohorte. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur céleste du quartier E (Homme) : manifestation diurne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O7",
    "signs": "(+,+,+)",
    "octantRule": "X ← Est (+) · Y ← Est (+) · Z ← céleste (+)"
@@ -3348,8 +3348,8 @@
    "pole": "celestial",
    "quarter": "W",
    "kerub": "Aigle",
-   "bbb": "BBB · octant cardinal O2 (-,-,+) — faible volume · faible sortie/latence/coût · fiable : petite activité saine (proche QUIET). Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur céleste du quartier W (Aigle) : manifestation diurne, pôle fiable ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O2 (-,-,+) — faible volume · faible sortie/latence/coût · fiable : petite activité saine (proche QUIET). Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur céleste du quartier W (Aigle) : manifestation diurne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O2",
    "signs": "(-,-,+)",
    "octantRule": "X ← Ouest (−) · Y ← Ouest (−) · Z ← céleste (+)"
@@ -3359,8 +3359,8 @@
    "pole": "celestial",
    "quarter": "N",
    "kerub": "Taureau",
-   "bbb": "BBB · octant cardinal O3 (-,+,+) — faible volume · forte sortie/latence/coût · fiable : appels coûteux mais sains, à surveiller sans alarme. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur céleste du quartier N (Taureau) : manifestation diurne, pôle fiable ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O3 (-,+,+) — faible volume · forte sortie/latence/coût · fiable : appels coûteux mais sains, à surveiller sans alarme. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur céleste du quartier N (Taureau) : manifestation diurne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O3",
    "signs": "(-,+,+)",
    "octantRule": "X ← Nord (−) · Y ← Nord (+) · Z ← céleste (+)"
@@ -3370,8 +3370,8 @@
    "pole": "celestial",
    "quarter": "S",
    "kerub": "Lion",
-   "bbb": "BBB · octant cardinal O6 (+,-,+) — fort volume · faible sortie/latence/coût · fiable : rendement efficace. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ bbb-0.6]",
-   "esmeralda": "Esmeralda · gouverneur céleste du quartier S (Lion) : manifestation diurne, pôle fiable ; opposition céleste ↔ infernal = Z+ ↔ Z−",
+   "bbb": "BBB · octant cardinal O6 (+,-,+) — fort volume · faible sortie/latence/coût · fiable : rendement efficace. Axes : X volume (calls/sessions), Y sortie/latence/coût, Z fiabilité (1 − taux d'erreur), relatifs à Z-ZERO_c2 de la cohorte [PROPOSÉ · bbb-0.6 / hypercube_core.py]",
+   "esmeralda": "Esmeralda · gouverneur céleste du quartier S (Lion) : manifestation diurne (pôle traditionnel distinct de l'octant télémétrique BBB proposé)",
    "octant": "O6",
    "signs": "(+,-,+)",
    "octantRule": "X ← Sud (+) · Y ← Sud (−) · Z ← céleste (+)"
@@ -3591,5 +3591,79 @@
   "refreshRule": "Mettre à jour status + evidence de chaque rouage quand un agent l'implémente ; ne jamais passer à live sans vérification.",
   "updated": "2026-12-20"
  },
- "courtOctantRule": "[PROPOSÉ] X : Est/Sud = +, Ouest/Nord = − ; Y : Est/Nord = +, Ouest/Sud = − ; Z : céleste = +, infernal = −. Les 8 sièges donnent exactement les 8 octants O0(−,−,−) … O7(+,+,+), numérotation du banc hypercube_core.py (bit 2 = X, bit 1 = Y, bit 0 = Z)."
+ "courtOctantRule": "[PROPOSÉ · bbb-0.6 / hypercube_core.py — bit 2=X, bit 1=Y, bit 0=Z (note : distinct de spec v4.8 §4 où x=bit 1, y=bit 2, z=bit 3)] X : Est/Sud = +, Ouest/Nord = − ; Y : Est/Nord = +, Ouest/Sud = − ; Z : céleste = +, infernal = −. Séparation canonique : le pôle traditionnel (céleste/infernal) reste un repère fonctionnel distinct et ne constitue pas une identité de fiabilité — l'octant BBB O0…O7 est une projection télémétrique proposée.",
+ "bridget_court_host": {
+  "id": "bridget",
+  "name": "Bridget",
+  "title": "Hôte et intermédiaire de la Cour des 8",
+  "status": "template",
+  "epistemicStatus": "PROPOSE",
+  "nonIntrusiveInvariant": "Ne prend jamais le devant, ne parle ni ne questionne jamais avant d'être sollicitée — l'humain initie toujours (G-2).",
+  "humanInitiatedOnly": true,
+  "autoSpeak": false,
+  "rActiveWriteAllowed": false,
+  "guideHref": "../?host=bridget",
+  "evidence": "Guide & Host (Règles communes 2–3). Index statique lecture seule sous um/bridget/ conservé intact ; en attente d'accès LLM local autonome."
+ },
+ "foundationalInvariants": {
+  "vocabularies": {
+   "objectClasses": [
+    "Classe 1 — unités élémentaires",
+    "Classe 2 — entités renormalisées",
+    "Classe 3 — cadre fixe (1,1,1), (0,0,0), (-1,-1,-1)",
+    "Classe 4 — composites renormalisés"
+   ],
+   "cardinals": [
+    "O0 (-,-,-)",
+    "O1 (-,+,-)",
+    "O2 (-,-,+)",
+    "O3 (-,+,+)",
+    "O4 (+,-,-)",
+    "O5 (+,+,-)",
+    "O6 (+,-,+)",
+    "O7 (+,+,+)"
+   ],
+   "agents": [
+    "Z17 (Singularité / Tiphareth [PROPOSÉ])",
+    "Esmeralda (pôle diurne)",
+    "ESTHER (pôle nocturne)",
+    "16 acteurs vigilants",
+    "72 paires (144 sceaux dormants)",
+    "8 gouverneurs trigrammes",
+    "Cour des 8",
+    "Bridget (hôte non-intrusive · template)"
+   ]
+  },
+  "g2": {
+   "humanOnlyActivation": true,
+   "rActiveAutoWriteForbidden": true,
+   "rule": "G-2 · ni Lambda, ni Esmeralda, ni ESTHER, ni Bridget, ni le Premier Prompt n'écrivent automatiquement dans R_active ; l'activation reste exclusivement humaine."
+  },
+  "g3": {
+   "functionalScaffoldOnly": true,
+   "alchemicalLayerInterpretive": true,
+   "rule": "G-3 & Règle 6 · la théogonie est un échafaudage fonctionnel de division du travail ; la couche alchimique et Yi King demeure interprétative, non mathématique."
+  },
+  "humidityGate": {
+   "soleMultimodalGate": "Humidité",
+   "domains": [
+    "lettres",
+    "nombres",
+    "images",
+    "sons"
+   ],
+   "activatesWhenDomainCountGt": 1
+  },
+  "triad": {
+   "hub": "../#ndx100",
+   "bbb": "../door/bbb/",
+   "invitation": "../door/invite-email-v2/",
+   "office": "./"
+  },
+  "equilibriumRelaxation": {
+   "equilibriumRelaxationDefault": true,
+   "commitRequiresHumanG2": true,
+   "rule": "Relaxation d'équilibre par défaut : après chaque exploration ou perturbation, le système revient naturellement à son dernier état d'équilibre (moindre énergie avant la dernière perturbation), sauf engagement explicite d'un nouvel équilibre par un humain sous G-2."
+  }
+ }
 }

@@ -1,29 +1,34 @@
-/* hub-bbb-invite.js — porte Black Box Buster : second bouton direct à côté de « ✉ Invitation »
-   (demande d'Éric, voix, 16 déc. 2026, 15 h 27 ; note de Claude « POUR GROK — À POUSSER — porte Black Box Buster
-   dans ✉ Invitation » ; ordre d'Éric, voix, 17 déc. 2026, 22 h 27 : « Black Box Buster » comme second bouton direct
-   à côté du bouton Invitation existant, mince, minimal, barre du haut, sans fenêtre surgissante ni menu déroulant).
+/* hub-bbb-invite.js — Triade de la barre du haut : Black Box Buster · The Office · ✉ Invitation
    « ✉ Invitation » (#um-invite-left) reste intact : un clic ouvre /um/door/invite-email-v2/ comme avant.
-   « Black Box Buster » (#um-bbb-invite) est un lien direct vers /um/door/bbb/, placé juste avant « ✉ Invitation »
-   dans #um-universes, pour que « ✉ Invitation » reste aligné à droite. Même style que les boutons de la barre. */
+   « Black Box Buster » (#um-bbb-invite) ouvre /um/door/bbb/.
+   « The Office » (#um-office-btn) ouvre /um/offices/ (CLAVIS · The Offices · Esmeralda × Esther).
+   Placés côte à côte dans #um-universes, alignés à droite sans surcharge ni retour à la ligne. */
 (function(){
   'use strict';
-  var ID='um-bbb-invite', HREF='/um/door/bbb/';
+  var BBB_ID='um-bbb-invite', BBB_HREF='/um/door/bbb/';
+  var OFF_ID='um-office-btn', OFF_HREF='/um/offices/';
   function css(){
     if(document.getElementById('um-bbb-invite-css')) return;
     var s=document.createElement('style'); s.id='um-bbb-invite-css';
-    s.textContent='html body #um-universes>a#'+ID+'{margin-left:auto!important;margin-right:6px!important;flex:0 0 auto;white-space:nowrap}'
-      +'html body #um-universes>a#'+ID+'+a#um-invite-left{margin-left:0!important}';
+    s.textContent='html body #um-universes>a#'+BBB_ID+'{margin-left:auto!important;margin-right:6px!important;flex:0 0 auto;white-space:nowrap}'
+      +'html body #um-universes>a#'+OFF_ID+'{margin-left:0!important;margin-right:6px!important;flex:0 0 auto;white-space:nowrap}'
+      +'html body #um-universes>a#'+OFF_ID+'+a#um-invite-left{margin-left:0!important}';
     document.head.appendChild(s);
   }
   var tries=0;
   function put(){
     var inv=document.getElementById('um-invite-left');
     if(inv&&inv.parentNode){
-      var bar=inv.parentNode, b=document.getElementById(ID);
+      var bar=inv.parentNode;
+      var bbb=document.getElementById(BBB_ID);
+      var off=document.getElementById(OFF_ID);
       css();
-      if(!b){ b=document.createElement('a'); b.id=ID; b.href=HREF; b.target='_blank'; b.rel='noopener';
-        b.textContent='Black Box Buster'; b.title='Black Box Buster \u2014 porte d\u2019invitation'; }
-      if(b.parentNode!==bar||b.nextSibling!==inv) bar.insertBefore(b,inv);
+      if(!bbb){ bbb=document.createElement('a'); bbb.id=BBB_ID; bbb.href=BBB_HREF; bbb.target='_blank'; bbb.rel='noopener';
+        bbb.textContent='Black Box Buster'; bbb.title='Black Box Buster \u2014 porte d\u2019invitation'; }
+      if(!off){ off=document.createElement('a'); off.id=OFF_ID; off.href=OFF_HREF; off.target='_blank'; off.rel='noopener';
+        off.textContent='The Office'; off.title='CLAVIS \u00b7 The Offices \u2014 Esmeralda \u00d7 Esther, accueil client & 1er prompt'; }
+      if(bbb.parentNode!==bar||bbb.nextSibling!==off) bar.insertBefore(bbb,inv);
+      if(off.parentNode!==bar||off.nextSibling!==inv) bar.insertBefore(off,inv);
     }
     if(++tries<240) setTimeout(put,500);
   }
