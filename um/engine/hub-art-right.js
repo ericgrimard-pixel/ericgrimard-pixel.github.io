@@ -64,16 +64,22 @@
     bottom=Math.min(bottom,innerHeight)-4;
     var eb=el.getBoundingClientRect(),fh=f.getBoundingClientRect().height,chrome=eb.height-fh;
     var MINF=150,MIND=120;
-    var over=eb.top+chrome+MINF-bottom;
+    /* v22.05 (Éric, voix, 21 déc. 2026, ~22 h 27) : la bande « Empilés · ce que je regarde » (juste sous l'œuvre depuis v22.03) doit rester visible ;
+       sa place est prise sur le corps du bloc de statut (qui garde son propre défilement, au moins MIND), jamais sur l'œuvre, qui garde sa taille v22.03. */
+    var strip=document.getElementById('um-stack-strip'),reserve=0;
+    if(strip&&!strip.hidden&&strip.parentNode===R){reserve=strip.getBoundingClientRect().height+8}
+    var want=Math.max(MINF,Math.min(fh,bottom-eb.top-chrome)); /* la hauteur que l'œuvre aurait sans la bande Empilés (celle de v22.03) */
+    var over=reserve?eb.top+chrome+want+reserve-bottom:eb.top+chrome+MINF-bottom;
     if(over>0&&db&&dock&&!dock.classList.contains('um-diag-fold')){var dh=db.getBoundingClientRect().height;db.style.maxHeight=Math.round(Math.max(MIND,dh-over))+'px'}
     eb=el.getBoundingClientRect();
-    /* v22.04 (Éric, voix, 21 déc. 2026, ~22 h 27) : la bande « Empilés · ce que je regarde » (juste sous l'œuvre depuis v22.03) doit rester visible
-       sous l'œuvre : le cadre de l'œuvre lui laisse sa place (au moins 90 px pour l'œuvre), pour que la puce empilée soit atteignable au survol. */
-    var strip=document.getElementById('um-stack-strip'),reserve=0;
-    if(strip&&!strip.hidden&&strip.parentNode===R){reserve=strip.getBoundingClientRect().height+6}
-    f.style.minHeight=reserve?'90px':''; /* la hauteur minimale de 150 px du cadre cédait sinon la place de la bande Empilés */
-    var h=Math.max(reserve?90:90,Math.min(fh,bottom-eb.top-chrome-reserve));f.style.height=Math.round(h)+'px'}
-  function unfit(){var dock=document.getElementById('um-diag-dock'),db=dock&&dock.querySelector('.um-diag-b');if(db&&db.style.maxHeight)db.style.maxHeight='';var f=document.querySelector('#um-art-right .uar-f');if(f&&f.style.minHeight)f.style.minHeight=''}
+    /* l'œuvre garde la place jusqu'au bas visible, moins la place de la bande Empilés quand elle est affichée (prise sur le statut ci-dessus) */
+    var h=Math.max(90,Math.min(fh,bottom-eb.top-chrome-reserve));
+    /* v22.05 : la première puce Classe 2 du bloc de statut doit rester entièrement visible sans défilement (Cleveland : sa puce, sur trois lignes,
+       dépassait de quelques pixels) ; si elle dépasse, le corps du statut reprend juste ce qu'il faut, et l'œuvre cède ces quelques pixels. */
+    if(reserve&&db&&db.style.maxHeight){var c2=db.querySelector('.chain .chip');if(c2&&db.scrollTop===0){var need=c2.getBoundingClientRect().bottom+2-db.getBoundingClientRect().bottom;
+      if(need>0&&h-need>=90){db.style.maxHeight=Math.round(db.getBoundingClientRect().height+need)+'px';h-=need}}}
+    f.style.height=Math.round(h)+'px'}
+  function unfit(){var dock=document.getElementById('um-diag-dock'),db=dock&&dock.querySelector('.um-diag-b');if(db&&db.style.maxHeight)db.style.maxHeight=''}
   function sync(){var el=box();if(!el)return;var K=current();
     if(!K){if(!el.hidden){el.hidden=true;el.innerHTML='';SIG=''}unfit();return}
     load(K);var b=body(K),sig=K.m+':'+K.k+'|'+(CUR[K.m+':'+K.k]||0)+'|'+b.f.length+'|'+b.bar;
