@@ -28,6 +28,16 @@
   }
   function ensureDetails(el) {
     if (!el || isModele(el)) return null;
+    /* v22.03 (Éric, voix, 21 déc. 2026, ~19 h 39) : la fiche (#fiche) vit dans la fenêtre Diagnostic · Fiche (#um-diag-dock, v21.92). L'envelopper ici
+       la sortait du <details>, puis v21.92 la ramenait dans le dock en laissant un <details> vide « Plus de texte · » : trois coquilles vides
+       s'empilaient au-dessus de la fiche. Dans le dock, la fiche n'est plus enveloppée et les coquilles vides sont retirées. */
+    if (el.id === 'fiche' && el.closest && el.closest('#um-diag-dock')) {
+      var b = el.parentNode;
+      Array.prototype.slice.call(b.querySelectorAll(':scope > details.um-more')).forEach(function (d) {
+        if (!d.querySelector('#fiche') && !(d.textContent || '').replace(/Plus de texte\s*·?/, '').trim()) d.parentNode.removeChild(d);
+      });
+      return null;
+    }
     if (el.tagName === 'DETAILS') {
       markSummary(el.querySelector(':scope > summary'), el);
       return el;

@@ -1901,6 +1901,10 @@ function hlNow(){
 }
 function hlLit(o){const H=hlNow();return !!(H&&(o.kind===1?H.c1:H.c2).has(o.idx))}
 window.__umSetHL=function(spec){if(!spec){HL.mode=null}else{HL.mode='set';HL.c1=new Set(spec.c1||[]);HL.c2=new Set(spec.c2||[])}HL.key='';dirty=true;return true};
+/* v22.03 (Éric, voix, 21 déc. 2026, ~19 h 46) : survol bidirectionnel panneau de droite → 3D. Le module de survol lit l'état exact de la surbrillance
+   avant de la remplacer, puis le remet tel quel à la sortie (mode rel compris), sans rien changer d'autre au chemin de surbrillance. */
+window.__umHLState=function(){return {mode:HL.mode,c1:HL.c1?[...HL.c1]:null,c2:HL.c2?[...HL.c2]:null}};
+window.__umHLRestore=function(st){if(!st){HL.mode=null}else{HL.mode=st.mode;if(st.mode==='set'){HL.c1=new Set(st.c1||[]);HL.c2=new Set(st.c2||[])}}HL.key='';dirty=true;return true};
 window.__umHL=function(){const H=hlNow();return {mode:H?HL.mode:null,c1:H?[...H.c1]:[],c2:H?[...H.c2]:[],min:+hlMin().toFixed(4),vin:+hlIn().toFixed(4),vout:+hlOut().toFixed(4)}};
 /* v21.72: the IN / OUT highlight volume hook removed */
 function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
