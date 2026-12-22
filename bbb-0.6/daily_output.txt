@@ -1,0 +1,19 @@
+DAILY READING · two days of the same agent · each action a Class 1 object
+outcome, mean per action      day 1 -6.013 · day 2 -6.790
+NUCLEUS Z-ZERO                day 1 2.7008 → day 2 2.8286  (τ 2.7601) · cycloid [2.7008, 2.7024, 2.7132, 2.7388, 2.7791, 2.8286]
+Esmeralda admitted 1600 actions on 2 takes · ESTHER 12/13 checks hold (Canon 07 measure: INCOMPLET in the nucleus)
+
+ladder, day 1 → day 2 (rank by what each lever could still add from the day's typical setting)
+  L2_param_029      #6  → #1   could add +0.22 → +1.01  ← climbing
+  L2_param_104      #1  → #2   could add +0.66 → +0.63
+  L2_param_017      #3  → #3   could add +0.14 → +0.23
+  L1_decision_011   #2  → #4   could add +0.50 → +0.51
+  L2_param_120      #5  → #5   could add +0.30 → +0.24
+  L2_param_056      #4  → #6   could add +0.31 → +0.18
+  L2_param_090      #9  → #7   could add +0.13 → +0.18
+  L2_param_071      #7  → #8   could add +0.22 → +0.15
+  L0_traffic_003    #8  → #9   could add +0.18 → +0.14
+day 1 fix    8 moves · L2_param_029 -0.02 → -0.83 (standard units)
+day 2 fix    8 moves · L2_param_029 +0.05 → -1.76 (standard units)
+
+surface for the human → outbox/agent_two_days_surface.html
