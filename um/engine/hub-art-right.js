@@ -67,8 +67,13 @@
     var over=eb.top+chrome+MINF-bottom;
     if(over>0&&db&&dock&&!dock.classList.contains('um-diag-fold')){var dh=db.getBoundingClientRect().height;db.style.maxHeight=Math.round(Math.max(MIND,dh-over))+'px'}
     eb=el.getBoundingClientRect();
-    var h=Math.max(90,Math.min(fh,bottom-eb.top-chrome));f.style.height=Math.round(h)+'px'}
-  function unfit(){var dock=document.getElementById('um-diag-dock'),db=dock&&dock.querySelector('.um-diag-b');if(db&&db.style.maxHeight)db.style.maxHeight=''}
+    /* v22.04 (Éric, voix, 21 déc. 2026, ~22 h 27) : la bande « Empilés · ce que je regarde » (juste sous l'œuvre depuis v22.03) doit rester visible
+       sous l'œuvre : le cadre de l'œuvre lui laisse sa place (au moins 90 px pour l'œuvre), pour que la puce empilée soit atteignable au survol. */
+    var strip=document.getElementById('um-stack-strip'),reserve=0;
+    if(strip&&!strip.hidden&&strip.parentNode===R){reserve=strip.getBoundingClientRect().height+6}
+    f.style.minHeight=reserve?'90px':''; /* la hauteur minimale de 150 px du cadre cédait sinon la place de la bande Empilés */
+    var h=Math.max(reserve?90:90,Math.min(fh,bottom-eb.top-chrome-reserve));f.style.height=Math.round(h)+'px'}
+  function unfit(){var dock=document.getElementById('um-diag-dock'),db=dock&&dock.querySelector('.um-diag-b');if(db&&db.style.maxHeight)db.style.maxHeight='';var f=document.querySelector('#um-art-right .uar-f');if(f&&f.style.minHeight)f.style.minHeight=''}
   function sync(){var el=box();if(!el)return;var K=current();
     if(!K){if(!el.hidden){el.hidden=true;el.innerHTML='';SIG=''}unfit();return}
     load(K);var b=body(K),sig=K.m+':'+K.k+'|'+(CUR[K.m+':'+K.k]||0)+'|'+b.f.length+'|'+b.bar;

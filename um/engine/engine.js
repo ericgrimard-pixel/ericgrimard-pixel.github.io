@@ -233,12 +233,14 @@ function hkFiche1(s){
   ].filter(x=>x&&x[0]!=null).map(([ci,nm,em])=>`<button class="chip" type="button" data-sel="2:${ci}"><span>${esc(nm)}</span><em>${esc(em)}</em></button>`).join('');
   const vz=v1||v0,z0=vz?boxOf(vz[0],vz[1],vz[2]):2;
   let h=`<div class="cls">Classe 1 · joueur</div><h3>${esc(t.s)}</h3><div class="meta">${meta}</div>
+  <div class="chain">${chips}
+    <button class="chip" type="button" data-sel="3:${z0}"><span style="color:${ZCOL[z0]}">${C3ON[z0]?esc(ZNL[z0]):'champ '+ZN[z0]+' ouvert · '+C3SYM[z0]+' non activé'}</span><em>${C3ON[z0]?'Classe 3 · conteneur à T₁':'Classe 3 · aucun'}</em></button>
+    <button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>
+  <!-- v22.04 (Éric, voix, 21 déc. 2026, ~22 h 27) : les boutons Classe 2 du joueur passent juste sous son nom, comme dans les autres univers ; ils étaient sous la photo, les logos et le tableau des statistiques, hors de la partie visible du bloc de statut. -->
   <div class="hkid">${hkPhoto(t)}</div><!-- v21.66: the rink moved into the hover card (Éric, voix, 12 déc. 2026, 18 h 41) -->
   <div class="hklogo">${logo}</div>${tab}
   <p class="note">Échelle F : ${Ftxt}.</p>
-  <div class="chain">${chips}
-    <button class="chip" type="button" data-sel="3:${z0}"><span style="color:${ZCOL[z0]}">${C3ON[z0]?esc(ZNL[z0]):'champ '+ZN[z0]+' ouvert · '+C3SYM[z0]+' non activé'}</span><em>${C3ON[z0]?'Classe 3 · conteneur à T₁':'Classe 3 · aucun'}</em></button>
-    <button class="chip" type="button" data-sel="4:0"><span>${esc(SYS.name)}</span><em>Classe 4 · système</em></button></div>`;
+`;
   if(!v0&&!v1)h+=`<p class="note">Hors du champ aux deux prises${SCOPE?' du niveau affiché':''}.</p>`;
   else{
     const e0=PRES[j0]?VI[j0]-ZZ[S.T0]:null,e1=PRES[j1]?VI[j1]-ZZ[S.T1]:null,rel=e0!=null&&e1!=null?e1-e0:null;
