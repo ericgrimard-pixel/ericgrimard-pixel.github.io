@@ -1,0 +1,169 @@
+{
+ "what": "Recorded truth for test_bbb_06 part 8 (HAL tau-bench airline): per cohort, worst and best effort arms by accuracy, exact two-sided sign test on discordant paired tasks, truth = raise/lower if p < 0.10, else no clear winner.",
+ "computed_with": "tests/test_bbb_06.py::_sign_test_independent (exact fractions; not bbb.popper)",
+ "source": {
+  "file": "tau_per_task.json",
+  "drive_id": "1nmAE2tQA_PhyasivVPg3xwCk8YXLB-mt",
+  "sha256": "b4fcb710cdbe72aba6bdafa31de4b28c2c62b8d45b877ac81e1fcbc27c27e309",
+  "runs": 47,
+  "tasks": 2350
+ },
+ "recorded": "2026-12-22 (Claude, SYNC 8 h Toronto)",
+ "alpha": 0.1,
+ "cohorts": {
+  "FewShot|claude-3-7-sonnet": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.34,
+   "best_accuracy": 0.6,
+   "best_wins": 16,
+   "worst_wins": 3,
+   "p": 0.004425048828125,
+   "p_exact": "145/32768",
+   "truth": "raise"
+  },
+  "FewShot|claude-opus-4": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.56,
+   "best_accuracy": 0.66,
+   "best_wins": 11,
+   "worst_wins": 6,
+   "p": 0.332305908203125,
+   "p_exact": "10889/32768",
+   "truth": "no clear winner"
+  },
+  "FewShot|claude-opus-4.1": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.54,
+   "best_accuracy": 0.62,
+   "best_wins": 9,
+   "worst_wins": 5,
+   "p": 0.4239501953125,
+   "p_exact": "3473/8192",
+   "truth": "no clear winner"
+  },
+  "FewShot|gpt-5": {
+   "worst_effort": "minimal",
+   "best_effort": "high",
+   "worst_accuracy": 0.5,
+   "best_accuracy": 0.52,
+   "best_wins": 6,
+   "worst_wins": 5,
+   "p": 1.0,
+   "p_exact": "1/1",
+   "truth": "no clear winner"
+  },
+  "FewShot|o3-mini": {
+   "worst_effort": "low",
+   "best_effort": "medium",
+   "worst_accuracy": 0.4,
+   "best_accuracy": 0.48,
+   "best_wins": 9,
+   "worst_wins": 5,
+   "p": 0.4239501953125,
+   "p_exact": "3473/8192",
+   "truth": "no clear winner"
+  },
+  "FewShot|o4-mini": {
+   "worst_effort": "low",
+   "best_effort": "high",
+   "worst_accuracy": 0.48,
+   "best_accuracy": 0.6,
+   "best_wins": 11,
+   "worst_wins": 5,
+   "p": 0.210113525390625,
+   "p_exact": "6885/32768",
+   "truth": "no clear winner"
+  },
+  "HAL Generalist|claude-3-7-sonnet": {
+   "worst_effort": "high",
+   "best_effort": "none",
+   "worst_accuracy": 0.44,
+   "best_accuracy": 0.56,
+   "best_wins": 11,
+   "worst_wins": 5,
+   "p": 0.210113525390625,
+   "p_exact": "6885/32768",
+   "truth": "no clear winner"
+  },
+  "HAL Generalist|claude-opus-4": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.44,
+   "best_accuracy": 0.44,
+   "best_wins": 11,
+   "worst_wins": 11,
+   "p": 1.0,
+   "p_exact": "1/1",
+   "truth": "no clear winner"
+  },
+  "HAL Generalist|claude-opus-4.1": {
+   "worst_effort": "high",
+   "best_effort": "none",
+   "worst_accuracy": 0.32,
+   "best_accuracy": 0.54,
+   "best_wins": 16,
+   "worst_wins": 5,
+   "p": 0.02660369873046875,
+   "p_exact": "3487/131072",
+   "truth": "lower"
+  },
+  "HAL Generalist|gpt-5": {
+   "worst_effort": "high",
+   "best_effort": "minimal",
+   "worst_accuracy": 0.3,
+   "best_accuracy": 0.38,
+   "best_wins": 11,
+   "worst_wins": 7,
+   "p": 0.480682373046875,
+   "p_exact": "15751/32768",
+   "truth": "no clear winner"
+  },
+  "HAL Generalist|o4-mini": {
+   "worst_effort": "high",
+   "best_effort": "low",
+   "worst_accuracy": 0.18,
+   "best_accuracy": 0.22,
+   "best_wins": 8,
+   "worst_wins": 6,
+   "p": 0.79052734375,
+   "p_exact": "1619/2048",
+   "truth": "no clear winner"
+  },
+  "ToolCalling|claude-3-7-sonnet": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.44,
+   "best_accuracy": 0.52,
+   "best_wins": 11,
+   "worst_wins": 7,
+   "p": 0.480682373046875,
+   "p_exact": "15751/32768",
+   "truth": "no clear winner"
+  },
+  "ToolCalling|claude-opus-4.1": {
+   "worst_effort": "none",
+   "best_effort": "high",
+   "worst_accuracy": 0.5,
+   "best_accuracy": 0.52,
+   "best_wins": 7,
+   "worst_wins": 6,
+   "p": 1.0,
+   "p_exact": "1/1",
+   "truth": "no clear winner"
+  },
+  "ToolCalling|o4-mini": {
+   "worst_effort": "low",
+   "best_effort": "high",
+   "worst_accuracy": 0.36,
+   "best_accuracy": 0.56,
+   "best_wins": 13,
+   "worst_wins": 3,
+   "p": 0.021270751953125,
+   "p_exact": "697/32768",
+   "truth": "raise"
+  }
+ }
+}

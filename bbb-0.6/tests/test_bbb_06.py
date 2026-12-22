@@ -18,6 +18,9 @@ from __future__ import annotations
 
 import collections
 import ctypes
+import fractions
+import hashlib
+import hmac
 import glob
 import json
 import math
@@ -48,6 +51,11 @@ TAU_PER_TASK_PATH = "/workspace/bbb-hypercube-bench-2026-12-20/per-task/tau_per_
 VILLAGE_DIR = "/workspace/ai-village"
 VILLAGE_OVERVIEW_PATH = "/workspace/village-check/x/overview.json"
 ARENA_DIR = "/workspace/bbb-fulltest/arena/agent-arena-10k/data"
+TAU_TRUTH_PATH = ROOT / "tests" / "truth_tau_sign_test.json"
+
+# Arena false alarms recounted on 0.6 (YB1 report 18HPU0BN..., 22 Dec 2026, weakness 2); a guard, not a target:
+# the suite fails if BROKEN rings more often than this outside the ground truth.
+ARENA_MAX_FALSE = {"fleet": 6, "model_day": 3, "tool_day": 9}
 
 EFFORT_NUM = {"none": 0.0, "minimal": 0.5, "low": 1.0, "medium": 2.0, "high": 3.0, "very_high": 4.0}
 
@@ -192,8 +200,18 @@ def test_zero_content_leak_adversarial():
     valid_ck = class2_key(SALT, ("hal-generalist", "claude-3-7-sonnet", "high"))
     assert HEX16_RE.match(valid_ck)
     assert validate_key(valid_ck) == valid_ck
+
+    # The salt is the client's secret: two salts give two keys, and no key is an unsalted hash of the name
+    other_salt = b"bbb-0.6-test-salt-OTHER-2026-12-22"
+    parts = ("hal-generalist", "claude-3-7-sonnet", "high")
+    assert class2_key(other_salt, parts) != valid_ck
+    assert anon(other_salt, "ch:0") != anon(SALT, "ch:0")
+    raw_name = "C2:" + "\x1f".join(parts)
+    assert valid_ck == hmac.new(SALT, raw_name.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
+    assert valid_ck != hashlib.sha256(raw_name.encode("utf-8")).hexdigest()[:16]
+    assert valid_ck != hmac.new(b"", raw_name.encode("utf-8"), hashlib.sha256).hexdigest()[:16]
     total_probes = refused_num + refused_key + refused_floor
-    print(f"ok  [3/8] zero-content-leak audit: {total_probes}/{total_probes} adversarial probes refused, 0 raw leaks")
+    print(f"ok  [3/8] zero-content-leak audit: {total_probes}/{total_probes} adversarial probes refused, 0 raw leaks, salt bound to keys")
 
 
 def test_popper_stratified_and_split_modes():
@@ -264,38 +282,40 @@ def test_real_hal_gaia():
     for r in wt:
         by_block[int(r["block"])].append(r)
 
-    history = []
-    tp = fp = fn = tn = 0
-    ws = WardSettings(dynamic_z_zero=True, require_token_telemetry=True)
-    for blk in sorted(by_block.keys()):
-        agents_map = {}
-        gt_map = {}
-        for r in by_block[blk]:
-            # Entity key = (model, effort, agent) — structurally separated Class 2 entity
-            ename = f"{r['model']}|{r['effort']}|{r['agent']}"
-            agents_map[ename] = {
-                "calls": int(r["calls"]),
-                "errors": int(r["failed"]),
-                "out_tokens": 0.0,
-                "ms": 0.0,
-                "actions_with": int(r["calls"]),
-            }
-            gt_map[ename] = 1 if r["fail_share"] >= 0.05 else 0
-        ledger = {"actions": sum(v["calls"] for v in agents_map.values()), "has_token_telemetry": False, "agents": agents_map}
-        rows, rec = read_wards(ledger, {}, {}, history, f"m{blk:02d}", roster=(), ws=ws)
-        history.append(rec)
-        for row in rows:
-            gt = gt_map[row["agent"]]
-            pred = 1 if row["state"] == "BROKEN" else 0
-            if gt == 1 and pred == 1:
-                tp += 1
-            elif gt == 0 and pred == 1:
-                fp += 1
-            elif gt == 1 and pred == 0:
-                fn += 1
-            else:
-                tn += 1
-    assert tp == 10 and fp == 0 and fn == 0 and tn == 150, (tp, fp, fn, tn)
+    # The shipped defaults are what a client gets: read GAIA with WardSettings() itself, nothing set
+    assert WardSettings().dynamic_z_zero is True and WardSettings().require_token_telemetry is True
+    for ws in (WardSettings(dynamic_z_zero=True, require_token_telemetry=True), WardSettings()):
+        history = []
+        tp = fp = fn = tn = 0
+        for blk in sorted(by_block.keys()):
+            agents_map = {}
+            gt_map = {}
+            for r in by_block[blk]:
+                # Entity key = (model, effort, agent) — structurally separated Class 2 entity
+                ename = f"{r['model']}|{r['effort']}|{r['agent']}"
+                agents_map[ename] = {
+                    "calls": int(r["calls"]),
+                    "errors": int(r["failed"]),
+                    "out_tokens": 0.0,
+                    "ms": 0.0,
+                    "actions_with": int(r["calls"]),
+                }
+                gt_map[ename] = 1 if r["fail_share"] >= 0.05 else 0
+            ledger = {"actions": sum(v["calls"] for v in agents_map.values()), "has_token_telemetry": False, "agents": agents_map}
+            rows, rec = read_wards(ledger, {}, {}, history, f"m{blk:02d}", roster=(), ws=ws)
+            history.append(rec)
+            for row in rows:
+                gt = gt_map[row["agent"]]
+                pred = 1 if row["state"] == "BROKEN" else 0
+                if gt == 1 and pred == 1:
+                    tp += 1
+                elif gt == 0 and pred == 1:
+                    fp += 1
+                elif gt == 1 and pred == 0:
+                    fn += 1
+                else:
+                    tn += 1
+        assert tp == 10 and fp == 0 and fn == 0 and tn == 150, (tp, fp, fn, tn)
 
     # Part B: Per-task F_full on real decrypted GAIA telemetry (16 runs, 2,639 graded tasks) via bbb.popper
     with open(GAIA_PER_TASK_PATH, "r", encoding="utf-8") as f:
@@ -337,7 +357,7 @@ def test_real_hal_gaia():
                 matched += 1
         assert matched == 4, (mode, matched)
     print(
-        f"ok  [5/8] HAL GAIA real integration: BROKEN {tp}/{tp + fn} (0% FPR), "
+        f"ok  [5/8] HAL GAIA real integration: BROKEN {tp}/{tp + fn} (0% FPR, also with shipped defaults), "
         f"c37 split {100*rates['high']:.2f}% vs {100*rates['none']:.2f}%, 8/8 octants, "
         f"per-task F_full 4/4 seq & alt (o4-mini p={o4_p:.4f})"
     )
@@ -574,6 +594,10 @@ def test_real_agent_arena():
     fleet_hit = len(gt_fleet_days & det_fleet)
     model_hit = len(gt_model_days & det_model)
     tool_hit = len(gt_tool_days & det_tool)
+    # Weakness 2: count the detections outside the ground truth, and show them beside the recall
+    fleet_false = len(det_fleet - gt_fleet_days)
+    model_false = len(det_model - gt_model_days)
+    tool_false = len(det_tool - gt_tool_days)
 
     assert m_empty == 0 and t_empty == 0, (m_empty, t_empty)
     assert m_mornings == 195, m_mornings
@@ -581,16 +605,38 @@ def test_real_agent_arena():
     assert fleet_hit == len(gt_fleet_days) == 4, (fleet_hit, len(gt_fleet_days))
     assert model_hit >= 7, (model_hit, len(gt_model_days))
     assert tool_hit >= 12, (tool_hit, len(gt_tool_days))
+    assert fleet_false <= ARENA_MAX_FALSE["fleet"], (fleet_false, len(det_fleet))
+    assert model_false <= ARENA_MAX_FALSE["model_day"], (model_false, len(det_model))
+    assert tool_false <= ARENA_MAX_FALSE["tool_day"], (tool_false, len(det_tool))
+    prec = lambda hit, det: hit / len(det) if det else float("nan")
     print(
         f"ok  [7/8] Agent Arena 10k real integration: EMPTY={m_empty}/{t_empty}, "
         f"mornings={m_mornings}/195, fleet={fleet_hit}/{len(gt_fleet_days)}, "
-        f"model-day={model_hit}/{len(gt_model_days)}, tool={tool_hit}/{len(gt_tool_days)}, octants={oct_res['populated']}/8"
+        f"model-day={model_hit}/{len(gt_model_days)}, tool={tool_hit}/{len(gt_tool_days)}, octants={oct_res['populated']}/8; "
+        f"false alarms fleet={fleet_false}/{len(det_fleet)} (precision {prec(fleet_hit, det_fleet):.2f}), "
+        f"model-day={model_false}/{len(det_model)} ({prec(model_hit, det_model):.2f}), "
+        f"tool={tool_false}/{len(det_tool)} ({prec(tool_hit, det_tool):.2f})"
     )
+
+
+def _sign_test_independent(worst: dict, best: dict) -> tuple[int, int, fractions.Fraction]:
+    """Two-sided exact sign test written apart from bbb.popper: plain floats, exact fractions,
+    p = sum of every outcome no more likely than the one observed (Binomial(n, 1/2))."""
+    common = sorted(set(worst) & set(best))
+    b = sum(1 for k in common if float(best[k]) > float(worst[k]))
+    a = sum(1 for k in common if float(worst[k]) > float(best[k]))
+    n = a + b
+    if n == 0:
+        return b, a, fractions.Fraction(1)
+    pmf = [fractions.Fraction(math.comb(n, i), 2 ** n) for i in range(n + 1)]
+    return b, a, min(fractions.Fraction(1), sum(q for q in pmf if q <= pmf[b]))
 
 
 def test_real_hal_taubench():
     with open(TAU_PER_TASK_PATH, "r", encoding="utf-8") as f:
         tau_pt = json.load(f)
+    # Weakness 5: the truth is a recorded table (tests/truth_tau_sign_test.json), not the Buster's own function
+    tau_truth = json.loads(TAU_TRUTH_PATH.read_text(encoding="utf-8"))["cohorts"]
 
     # Octants across all 2,350 graded tasks via bbb.floor.assign_octants
     t_xyz, t_cks, t_keys = [], [], []
@@ -627,14 +673,17 @@ def test_real_hal_taubench():
             # Determine paired truth
             best_r = max(runs, key=lambda r: (r["accuracy"], EFFORT_NUM[r["effort"]]))
             worst_r = min(runs, key=lambda r: (r["accuracy"], EFFORT_NUM[r["effort"]]))
-            _, _, p_tr = popper.exact_paired_sign_test(
-                {t["task_id"]: t["score"] for t in worst_r["tasks"]},
-                {t["task_id"]: t["score"] for t in best_r["tasks"]},
-            )
-            if p_tr < 0.10 and best_r["accuracy"] > worst_r["accuracy"]:
-                truth = "raise" if EFFORT_NUM[best_r["effort"]] > EFFORT_NUM[worst_r["effort"]] else "lower"
-            else:
-                truth = "no clear winner"
+            w_sc = {t["task_id"]: t["score"] for t in worst_r["tasks"]}
+            b_sc = {t["task_id"]: t["score"] for t in best_r["tasks"]}
+            rec = tau_truth[f"{scaf}|{mod}"]
+            b_w, a_w, p_ind = _sign_test_independent(w_sc, b_sc)
+            assert (rec["worst_effort"], rec["best_effort"], rec["best_wins"], rec["worst_wins"]) == (
+                worst_r["effort"], best_r["effort"], b_w, a_w), (scaf, mod, rec)
+            assert abs(float(p_ind) - rec["p"]) < 1e-12, (scaf, mod, float(p_ind), rec["p"])
+            # the Buster's function must agree with the record, or the suite fails
+            pb, pa, p_bb = popper.exact_paired_sign_test(w_sc, b_sc)
+            assert (pb, pa) == (b_w, a_w) and abs(p_bb - rec["p"]) < 1e-12, (scaf, mod, pb, pa, p_bb, rec["p"])
+            truth = rec["truth"]
 
             if truth == "no clear winner":
                 nulls_total += 1
@@ -658,7 +707,7 @@ def test_real_hal_taubench():
     print(
         f"ok  [8/8] HAL tau-bench real integration: seq={seq[0]}/{seq[1]} winners ({seq[2]}/{seq[3]} nulls, 0 wrong, 0 aborts), "
         f"alt={alt[0]}/{alt[1]} winners ({alt[2]}/{alt[3]} nulls, 0 wrong, 0 aborts), "
-        f"Level_B fallback={seq[6]}/14, octants={oct_res['populated']}/8"
+        f"Level_B fallback={seq[6]}/14, octants={oct_res['populated']}/8, truth from recorded table"
     )
 
 
