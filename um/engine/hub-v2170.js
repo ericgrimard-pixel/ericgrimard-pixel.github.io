@@ -57,7 +57,8 @@
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
       b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
     const sig=slots().map(x=>x[0]).join(','); let rebuilt=false; if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; rebuilt=true; }
-    if(b.parentNode!==right) right.insertBefore(b,right.firstChild); /* v21.73: in the right column; its place at the head is held by CSS order (no tug of war with the scripts that reorder the column) */
+    const rb=document.getElementById('um-right-body'), home=(rb&&rb.parentNode===right)?rb:right; /* v22.09 */
+    if(b.parentNode!==home) home.insertBefore(b,home.firstChild); /* v21.73: in the right column; its place at the head is held by CSS order (no tug of war with the scripts that reorder the column) */
     b.classList.toggle('um-v72-open',ctxOpen); const h=$('um-v72-ctxh'); if(h) h.setAttribute('aria-expanded',String(ctxOpen));
     if(rebuilt && typeof door==='function') door();
     return b; }

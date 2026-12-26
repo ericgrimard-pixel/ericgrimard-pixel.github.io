@@ -374,7 +374,8 @@
       const PL=document.getElementById('um-pane-lecture')||R, PP=document.getElementById('um-pane-portes')||R;
       const sCou=sec('layers'), sFiche=document.getElementById('fiche'), sLeg=sec('legend'), sSrc=sec('srcText');
       /* 1. ses cases */
-      const dC=wrap('um-rg-couches',couchesTitle(),true,R);
+      const rb0=document.getElementById('um-right-body'), homeC=(rb0&&rb0.parentNode===R)?rb0:R; /* v22.09 : Couches vit dans le corps défilant, sinon wrap la ramène dans #right et boucle avec l'ordre final */
+      const dC=wrap('um-rg-couches',couchesTitle(),true,homeC);
       if(sCou&&sCou.parentNode!==dC) dC.appendChild(sCou);
       dC.firstChild.textContent=couchesTitle();
       /* 2. Santé · lacunes : lien du treillis + index des lacunes (replié sur une ligne) */
@@ -415,8 +416,9 @@
       if(bt.parentNode!==foot||bt.previousElementSibling!==dM) foot.appendChild(bt);
       /* ordre final : Guest (administrateurs seulement) tout en haut, puis l'ordre v20.86 */
       const want=[rclose,dC].filter(Boolean);
-      const have=[...R.children].filter(n=>want.indexOf(n)>=0);
-      if(want.some((n,k)=>have[k]!==n)) want.forEach(n=>R.appendChild(n)); /* ne réordonne que si l'ordre a changé (pas de boucle) */
+      const rb=document.getElementById('um-right-body'), host=(rb&&rb.parentNode===R)?rb:R; /* v22.09 : rclose et Couches restent au bas du corps défilant */
+      const have=[...host.children].filter(n=>want.indexOf(n)>=0);
+      if(want.some((n,k)=>have[k]!==n)) want.forEach(n=>host.appendChild(n)); /* ne réordonne que si l'ordre a changé (pas de boucle) */
       const wantL=[dS,dF].filter(Boolean), haveL=[...PL.children].filter(n=>wantL.indexOf(n)>=0);
       if(wantL.length!==haveL.length||wantL.some((n,k)=>haveL[k]!==n)) wantL.forEach(n=>PL.appendChild(n));
       const wantP=[document.getElementById('um-invite-first'),document.getElementById('um-rg-guest'),foot].filter(Boolean), haveP=[...PP.children].filter(n=>wantP.indexOf(n)>=0);
@@ -1168,7 +1170,9 @@
     if(!right) return null;
     let host=document.getElementById('um-c2-pin');
     if(!host){ host=document.createElement('div'); host.id='um-c2-pin'; }
-    if(right.firstChild!==host) right.insertBefore(host, right.firstChild);
+    const body=document.getElementById('um-right-body'); /* v22.09 : le corps défilant sous Diagnostic · Fiche */
+    if(body&&body.parentNode===right){ if(host.parentNode!==body) body.insertBefore(host, body.firstChild); }
+    else if(right.firstChild!==host) right.insertBefore(host, right.firstChild);
     /* v21.29 (Éric, voice, 30 Nov 2026: the primary Class 2 entry first, at the top of the column): « Classe 2 · objets »
        (#um-u-c2, v20.91 row) sits first in the pinned column, before Agrégats. Same element, same handlers; only its place moves. */
     const c2r=document.getElementById('um-u-c2');

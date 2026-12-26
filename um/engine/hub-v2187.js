@@ -93,7 +93,8 @@
     if(!w){ w=document.createElement('div'); w.id='um-v89-cw'; w.setAttribute('role','region'); w.setAttribute('aria-label','Cardinaux');
       w.innerHTML='<button type="button" id="um-v89-cwh" aria-expanded="true">⚖ Cardinaux</button><div class="b"><div class="tg"><span class="um-u-h" id="um-v89-tgt"></span>'
         +'<button type="button" id="um-v87-card" aria-pressed="false">⚖ Appeler</button></div><div id="um-v87-cards" aria-live="polite" hidden></div></div>'; }
-    if(w.parentNode!==R) R.appendChild(w);      /* sa place, sous Contexte, est tenue par l'ordre CSS (−999 ; Contexte −1000) */
+    const rb=document.getElementById('um-right-body'), home=(rb&&rb.parentNode===R)?rb:R; /* v22.09 */
+    if(w.parentNode!==home) home.appendChild(w);      /* sa place, sous Contexte, est tenue par l'ordre CSS (−999 ; Contexte −1000) */
     return w; }
   function paintCards(){ var w=win(); if(!w) return; var t=target(), L=specOf(), cur=current(), A=safe(function(){return window.__umAnaVals();},null);
     var pk=new Set(safe(function(){return window.__umPickList();},[]).filter(function(o){return o.kind===2;}).map(function(o){return o.cid||('i'+o.idx);}));
