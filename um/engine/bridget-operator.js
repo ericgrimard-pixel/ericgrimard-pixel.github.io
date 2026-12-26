@@ -102,8 +102,27 @@
     setState('ready');
     btn.addEventListener('click', function () {
       gestureSeen = true;
-      if (armedSpeech) { armedSpeech = false; if (btn) btn.removeAttribute('data-armed'); var t = pendingGreeting; pendingGreeting = ''; speak(t); }
-      toggleListen();
+      if (armedSpeech) {
+        /* salutation en attente : on la dit, puis on écoute quand elle est finie (pas de collision parole / écoute) */
+        armedSpeech = false;
+        btn.removeAttribute('data-armed');
+        var t = pendingGreeting; pendingGreeting = '';
+        removeArmedListeners();
+        speak(t).then(function () { startListen(true); });
+        return;
+      }
+      if (wantListen) {
+        stopListen();
+        turnedOff = true;
+        showPill(T('Écoute arrêtée. Touche le bouton Bridget pour reprendre.', 'Listening stopped. Tap the Bridget button to resume.'));
+      } else if (turnedOff) {
+        /* retour de Bridget : salutation courte seulement */
+        turnedOff = false;
+        speak(T('Oui, je suis là.', "Yes, I'm here.")).then(function () { startListen(true); });
+        showPill(T('Oui, je suis là.', "Yes, I'm here."), 3000);
+      } else {
+        startListen(true);
+      }
     });
   }
 
@@ -176,20 +195,45 @@
 
   /* ---------------------------------------------------------------- parole */
   var speaking = false;
+  var lastSpoken = '', lastSpokenEnd = 0;
   function speak(text) {
     return new Promise(function (resolve) {
       if (!text || !window.speechSynthesis) { resolve(false); return; }
+      var done = false, started = false, guard = 0, hard = 0;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard); clearTimeout(hard);
+        speaking = false;
+        lastSpokenEnd = performance.now();
+        if (btn) btn.removeAttribute('data-speaking');
+        if (state === 'speaking') setState(listening ? 'listening' : 'ready');
+        resolve(ok);
+      }
       try {
         var u = new SpeechSynthesisUtterance(String(text));
         u.lang = lang();
         var vs = speechSynthesis.getVoices() || [];
         var v = vs.filter(function (x) { return x.lang === u.lang; })[0] || vs.filter(function (x) { return x.lang && x.lang.slice(0, 2) === u.lang.slice(0, 2); })[0];
         if (v) u.voice = v;
-        u.onstart = function () { speaking = true; if (state !== 'acting' && state !== 'listening') setState('speaking'); if (state === 'listening') btn && btn.setAttribute('data-speaking', '1'); };
-        u.onend = u.onerror = function () { speaking = false; if (btn) btn.removeAttribute('data-speaking'); if (state === 'speaking') setState(listening ? 'listening' : 'ready'); resolve(true); };
+        lastSpoken = String(text);
+        u.onstart = function () {
+          started = true; speaking = true;
+          if (state !== 'acting' && state !== 'listening') setState('speaking');
+          if (btn) btn.setAttribute('data-speaking', '1');
+        };
+        u.onend = function () { finish(true); };
+        u.onerror = function () { finish(started); };
         speechSynthesis.speak(u);
-        setTimeout(function () { resolve(true); }, Math.min(15000, 900 + String(text).length * 70));
-      } catch (e) { resolve(false); }
+        /* si la lecture n'a pas commencé en ~1,2 s (lecture automatique bloquée), on rend la main sans attendre */
+        guard = setTimeout(function () {
+          if (!started && !(window.speechSynthesis && speechSynthesis.speaking)) {
+            try { speechSynthesis.cancel(); } catch (e) {}
+            finish(false);
+          }
+        }, 1200);
+        hard = setTimeout(function () { finish(started); }, Math.min(30000, 2500 + String(text).length * 90));
+      } catch (e) { finish(false); }
     });
   }
   function narrate(text) { showPill(text); return speak(text); }
@@ -790,7 +834,7 @@
     if (/(remonte|monte d un|monte au niveau|niveau parent|go up|ascend)/.test(q)) return { op: 'ascend' };
     m = q.match(/^(?:descends?|plonge|entre dans|dive into|descend into|go into)\s+(?:dans\s+)?(?:la |le |l )?(?:classe 2 |classe 1 )?(.+)$/);
     if (m) return { op: 'descend', target: m[1] };
-    m = q.match(/univers\s+(?:de\s+|la\s+|le\s+)?([a-z]+)/) || q.match(/^(?:va|passe|ouvre|montre|go|open|switch)\s+(?:a |dans |to |vers )?(?:l |la |le |dans l |dans la )?([a-z]+)$/);
+    m = q.match(/univers(?:e)?\s+(?:de\s+|la\s+|le\s+)?([a-z]+)/) || q.match(/^(?:va|passe|ouvre|montre|go|open|switch)\s+(?:a |dans |to |vers )?(?:l |la |le |dans l |dans la )?([a-z]+)$/);
     if (m && /^(finance|art|sante|health|sport|sports|voyage|travel)$/.test(m[1])) return { op: 'universe', target: m[1] };
     if (/^(finance|art|sante|sport|voyage|travel)$/.test(q)) return { op: 'universe', target: q };
     m = q.match(/(?:systeme|system|classe 4)\s+(.+)$/);
@@ -935,59 +979,160 @@
   }
   UM_OPERATE.tolerance = readTol;
 
-  /* ---------------------------------------------------------------- règle 1 : écoute vocale continue */
+  /* ---------------------------------------------------------------- règle 1 : écoute vocale continue (v22.08 : démarrage automatique, relance sûre, erreurs visibles) */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListen = false;
-  function startListen() {
+  var restartTimer = 0, restartDelay = 250, recStartedAt = 0, lastError = '';
+
+  function isSelfEcho(txt) {
+    if (!lastSpoken) return false;
+    var a = norm(txt), b = norm(lastSpoken);
+    if (!a || a.length < 3) return false;
+    if (b.indexOf(a) >= 0) return true;
+    return similarity(a, b) >= 0.6;
+  }
+  function ttsBusy() { return speaking || !!(window.speechSynthesis && speechSynthesis.speaking); }
+
+  function scheduleRestart(delay) {
+    clearTimeout(restartTimer);
+    if (!wantListen) return;
+    restartTimer = setTimeout(function () {
+      restartTimer = 0;
+      if (!wantListen || listening) return;
+      startRec();
+    }, delay == null ? restartDelay : delay);
+  }
+  function bumpBackoff() { restartDelay = Math.min(1500, Math.round(restartDelay * 1.6)); }
+
+  function startRec() {
+    if (!wantListen || !Rec) return;
+    var r;
+    try { r = new Rec(); } catch (e) { bumpBackoff(); scheduleRestart(); return; }
+    rec = r;
+    r.lang = lang();
+    r.continuous = true;
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.onstart = function () {
+      if (rec !== r) return;
+      listening = true; recStartedAt = performance.now(); lastError = '';
+      setState('listening');
+    };
+    r.onspeechstart = function () { if (rec === r && !ttsBusy()) showPill(T('Je t’entends…', 'I hear you…'), 2500); };
+    r.onresult = function (e) {
+      if (rec !== r) return;
+      restartDelay = 250;
+      var interim = '';
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        var res = e.results[i];
+        var txt = ((res[0] && res[0].transcript) || '').trim();
+        if (!res.isFinal) { interim += (interim ? ' ' : '') + txt; continue; }
+        if (ttsBusy()) continue;                       /* Bridget parle : on ignore (sa propre voix) */
+        if (performance.now() - lastSpokenEnd < 600 && isSelfEcho(txt)) continue; /* écho juste après sa phrase */
+        /* mot de congé : « merci », « thanks », « Bridget, merci »… → Bridget se coupe jusqu’au prochain appui sur le bouton */
+        if (isDismissal(txt)) { dismissByVoice(); continue; }
+        /* mot d’appel obligatoire au micro : la phrase doit commencer par « Bridget » / « Brigitte » */
+        var wm = wakeMatch(txt);
+        if (!wm || !wm.rest) continue;            /* sans son nom : ignoré en silence */
+        handleUtterance(wm.rest);
+      }
+      interim = interim.trim();
+      if (interim && !ttsBusy()) showPill('« ' + interim + ' »', 3000);
+    };
+    r.onerror = function (e) {
+      if (rec !== r) return;
+      var err = (e && e.error) || '';
+      lastError = err;
+      if (err === 'not-allowed' || err === 'service-not-allowed') {
+        wantListen = false; listening = false; clearTimeout(restartTimer);
+        setState('ready');
+        showPill(T('Le micro n’est pas autorisé par le navigateur. Autorise le microphone pour ce site, puis touche le bouton Bridget.', 'The microphone is not allowed by the browser. Allow the microphone for this site, then tap the Bridget button.'), 9000);
+      } else if (err === 'audio-capture') {
+        bumpBackoff();
+        showPill(T('Aucun micro trouvé, ou une autre application l’utilise. Je réessaie.', 'No microphone found, or another app is using it. Retrying.'), 6000);
+      } else if (err === 'network') {
+        bumpBackoff();
+        showPill(T('Le service de reconnaissance vocale du navigateur est injoignable. Je réessaie.', 'The browser speech recognition service is unreachable. Retrying.'), 6000);
+      } else if (err === 'language-not-supported') {
+        showPill(T('Langue de reconnaissance non prise en charge : ', 'Recognition language not supported: ') + r.lang, 6000);
+      } else if (err === 'no-speech' || err === 'aborted') {
+        /* silence normal : on ne coupe pas l’écoute, la relance se fait dans onend */
+      } else if (err) {
+        bumpBackoff();
+      }
+    };
+    r.onend = function () {
+      if (rec !== r) return;
+      listening = false;
+      if (!wantListen) { setState('ready'); return; }
+      /* jamais de rec.start() synchrone ici : relance différée, avec un nouvel objet si besoin */
+      if (performance.now() - recStartedAt < 800 && !lastError) bumpBackoff();
+      scheduleRestart();
+    };
+    try { r.start(); }
+    catch (e) {
+      try { r.abort(); } catch (e2) {}
+      rec = null;
+      bumpBackoff();
+      scheduleRestart();
+    }
+  }
+
+  var turnedOff = false;
+  function wakeMatch(txt) {
+    var m = /^[\s\W_]*(bridget|brigitte)\b[\s,.:;!?-]*(.*)$/i.exec(String(txt || ''));
+    return m ? { rest: (m[2] || '').trim() } : null;
+  }
+  function isDismissal(txt) {
+    var q = norm(txt).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    q = q.replace(/^(bridget|brigitte)\s*/, '');
+    return /^(merci|merci beaucoup|merci bridget|thanks|thank you|thank you bridget|thanks bridget)$/.test(q);
+  }
+  function dismissByVoice() {
+    stopListen();
+    turnedOff = true;
+    showPill(T('À bientôt.', 'See you.'), 2500);
+  }
+
+  function startListen(announce) {
     wantListen = true;
     if (!Rec) {
-      narrate(T('La reconnaissance vocale n’est pas disponible dans ce navigateur.', 'Speech recognition is not available in this browser.'));
+      narrate(T('La reconnaissance vocale n’est pas disponible dans ce navigateur. Utilise Chrome ou Edge.', 'Speech recognition is not available in this browser. Use Chrome or Edge.'));
       return;
     }
-    if (listening) return;
-    rec = new Rec();
-    rec.lang = lang();
-    rec.continuous = true;
-    rec.interimResults = false;
-    rec.onstart = function () { listening = true; setState('listening'); };
-    rec.onresult = function (e) {
-      for (var i = e.resultIndex; i < e.results.length; i++) {
-        if (!e.results[i].isFinal) continue;
-        var txt = (e.results[i][0].transcript || '').trim();
-        if (/^(bridget|brigitte)[ ,.!]*$/i.test(txt)) continue;
-        if (txt) handleUtterance(txt);
-      }
-    };
-    rec.onerror = function (e) {
-      if (e && (e.error === 'not-allowed' || e.error === 'service-not-allowed')) {
-        wantListen = false; listening = false; setState('ready');
-        showPill(T('Le micro n’est pas autorisé par le navigateur.', 'The microphone is not allowed by the browser.'));
-      }
-    };
-    rec.onend = function () {
-      listening = false;
-      if (wantListen) { try { rec.start(); } catch (e) {} }
-      else setState('ready');
-    };
-    try { rec.start(); setState('listening'); } catch (e) {}
+    if (announce) showPill(T('Je t’écoute…', 'Listening…'), 3500);
+    if (listening) { setState('listening'); return; }
+    clearTimeout(restartTimer);
+    if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+    startRec();
   }
   function stopListen() {
     wantListen = false;
+    clearTimeout(restartTimer);
     if (rec) { try { rec.stop(); } catch (e) {} }
     listening = false;
     setState('ready');
   }
-  function toggleListen() { if (wantListen) stopListen(); else startListen(); }
+  function toggleListen() { if (wantListen) stopListen(); else startListen(true); }
   UM_OPERATE.listen = startListen;
   UM_OPERATE.stopListening = stopListen;
+  UM_OPERATE.listeningState = function () { return { wantListen: wantListen, listening: listening, lastError: lastError, restartDelay: restartDelay, supported: !!Rec }; };
 
-  /* ---------------------------------------------------------------- règle 3 : ouverture proactive */
+  /* ---------------------------------------------------------------- règle 3 : ouverture proactive + démarrage automatique de l’écoute */
   var gestureSeen = false, armedSpeech = false, pendingGreeting = '';
+  var armedFire = null;
+  function removeArmedListeners() {
+    if (!armedFire) return;
+    removeEventListener('pointerdown', armedFire, true);
+    removeEventListener('keydown', armedFire, true);
+    removeEventListener('touchstart', armedFire, true);
+    armedFire = null;
+  }
   function armGreeting(text) {
     pendingGreeting = text;
     armedSpeech = true;
     if (btn) btn.setAttribute('data-armed', '1');
-    var fire = function (ev) {
+    armedFire = function (ev) {
       gestureSeen = true;
       if (!armedSpeech) return;
       /* le clic sur le bouton lui-même est traité par son propre gestionnaire */
@@ -995,14 +1140,12 @@
       armedSpeech = false;
       if (btn) btn.removeAttribute('data-armed');
       var t = pendingGreeting; pendingGreeting = '';
-      speak(t);
-      removeEventListener('pointerdown', fire, true);
-      removeEventListener('keydown', fire, true);
-      removeEventListener('touchstart', fire, true);
+      removeArmedListeners();
+      speak(t).then(function () { startListen(true); });
     };
-    addEventListener('pointerdown', fire, true);
-    addEventListener('keydown', fire, true);
-    addEventListener('touchstart', fire, true);
+    addEventListener('pointerdown', armedFire, true);
+    addEventListener('keydown', armedFire, true);
+    addEventListener('touchstart', armedFire, true);
   }
   async function proactiveOpen() {
     await wait(1600); /* laisse le moteur démarrer */
@@ -1013,10 +1156,16 @@
       (online ? T(' Le relais local est en ligne.', ' The local relay is online.') : '') +
       T(' Je t’écoute : parle-moi.', ' I am listening: speak to me.');
     showPill(greet, 8000);
-    if (window.speechSynthesis) speak(greet);
-    setTimeout(function () {
-      if (!gestureSeen && window.speechSynthesis && !speaking && !speechSynthesis.speaking) armGreeting(greet);
-    }, 1800);
+    var spoke = false;
+    if (window.speechSynthesis) spoke = await speak(greet);
+    if (spoke || gestureSeen) {
+      /* la salutation est dite : Bridget se met à l’écoute */
+      startListen(true);
+    } else {
+      /* lecture bloquée avant tout geste : la salutation attend le premier geste, puis l’écoute démarre */
+      armGreeting(greet);
+      showPill(greet + T(' (touche l’écran ou le bouton Bridget pour que je parle et t’écoute)', ' (tap the screen or the Bridget button so I can speak and listen)'), 9000);
+    }
     setInterval(relayHealth, 30000);
   }
 
