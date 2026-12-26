@@ -318,3 +318,69 @@ html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-
 @layer hubdesign{
 html body #left :is(.asel,.zt,.zt *){font-size:14px!important;line-height:1.25!important}
 }
+
+/* ---- 19. v22.09 — boutons compacts à contour cyan (Éric, voix, 26 déc. 2026, ~15 h 17 et ~15 h 27) ----
+   « On va annuler cette dimension-là » : la hauteur minimale 44 px (48 px ≤ 980 px) et le gros rembourrage gris-bleu dégradé
+   (#3D5373 → #2A3B55 → #162033, pied 3 px) de la v21.51 sont annulés sur les boutons. Retour à la taille compacte de la v21.50
+   (f0d7083 : ~22 px, padding 3px 7px, texte 11–12 px), en gardant le volume discret de la v21.30 / v21.50 (hub-v2130.css :
+   dégradé vertical clair → sombre, biseau clair en haut, tranche sombre en bas, courte ombre portée ; appui = 1 px vers le bas),
+   avec le contour cyan néon 1 px #7fd1ff et le fond sombre translucide #0d1a26 du modèle compact de hub-nav.js
+   (a.um-u-a, #um-rg-docs-quick a). Survol : contour cyan vif + halo ; actif / sélectionné : vert #5fd690.
+   Inchangés : Bridget (#bridget-open), carrés d'icônes de l'étagère de gauche (#rack, v21.53), cadres et fenêtres,
+   hauteur 32 / 40 px et taille de texte de la barre du haut (v21.52 §17). Style seulement : rien ajouté, retiré ni déplacé. */
+@layer hubdesign{
+html body{--d-h:22px!important}
+@media (max-width:980px){html body{--d-h:24px!important}}
+
+/* surface : sombre translucide, contour cyan, volume discret */
+html body :where(button,select,summary,.tile,#um-universes a,a#um-invite-left,a.um-u-a):not([id="bridget-open"]):not(.um-bop):not([hidden]){
+  border-radius:5px!important;
+  color:#d9f1ff!important;text-shadow:0 1px 0 rgba(0,0,0,.6)!important;
+  background:linear-gradient(180deg,rgba(30,58,84,.92) 0%,rgba(13,26,38,.94) 55%,rgba(6,12,20,.96) 100%)!important;
+  border:1px solid #7fd1ff!important;border-bottom:1px solid #4aa3d8!important;
+  box-shadow:inset 0 1px 0 rgba(191,232,255,.30),inset 0 -2px 0 rgba(0,0,0,.38),0 1px 0 #05080d,0 2px 5px rgba(0,0,0,.45),0 0 5px rgba(127,209,255,.18)!important;
+}
+/* l'étagère de gauche garde ses carrés d'icônes (v21.53) */
+html body #left #rack .tile:not([hidden]){background:transparent!important;border:0!important;border-bottom:0!important;box-shadow:none!important;border-radius:var(--d-r)!important}
+
+/* géométrie compacte (hors boutons icônes / ronds, hors barre du haut qui garde 32 / 40 px) */
+html body :where(button,summary,.tile,#um-universes a,a#um-invite-left,a.um-u-a):not([id="bridget-open"]):not(.um-bop):not(.um-sel):not(.um-gh):not(.um-wx):not(.um-unroll):not(.x):not([hidden]){
+  min-height:0!important}
+html body :is(#right,#um-drawer,#stage,#selStrip) :where(button,summary,a.um-u-a):not(.um-sel):not(.um-gh):not(.um-wx):not(.um-unroll):not(.x):not([hidden]){
+  padding:2px 7px!important;font-size:12px!important;line-height:1.25!important}
+html body :is(#right,#um-drawer) select{padding:2px 22px 2px 7px!important;font-size:12px!important;min-height:0!important}
+html body :is(#um-u-c2,#um-u-mine,#hub-nav,.um-agg,.um-c3pop,.um-pick,.um-u-nest,.um-row){gap:3px!important}
+html body label.chk,html body #layers label{min-height:0!important}
+
+/* boutons icônes / ronds du panneau de droite : 22 px comme en v21.50 */
+html body :is(#right,#um-drawer) :is(button.um-sel,button.um-gh,button.um-unroll,.um-wx,.x,#rX,.um-c3h button):not([hidden]){
+  width:22px!important;min-width:22px!important;height:22px!important;min-height:22px!important;padding:0!important;font-size:12px!important;line-height:1!important}
+html body :is(#right,#um-drawer) button.um-gh:not([hidden]){width:auto!important;padding:0 5px!important}
+
+/* survol : cyan vif + halo */
+html body :where(button,select,summary,.tile,#um-universes a,a#um-invite-left,a.um-u-a):not(:disabled):not([id="bridget-open"]):not(.um-bop):hover{
+  border-color:#bfe8ff!important;filter:brightness(1.18)!important;
+  box-shadow:inset 0 1px 0 rgba(220,244,255,.45),inset 0 -2px 0 rgba(0,0,0,.32),0 1px 0 #05080d,0 0 8px rgba(127,209,255,.65)!important}
+html body #left #rack .tile:not(:disabled):hover{border:0!important;box-shadow:none!important}
+
+/* actif / sélectionné : vert #5fd690 — spécificité portée par :not(#um-thin-z) pour passer devant la surface ci-dessus */
+html body:not(#um-thin-z) :is(button,.tile,summary)[aria-pressed=true]:not(.um-sel):not(.um-gh):not([id="bridget-open"]),
+html body:not(#um-thin-z) :is(button,.tile)[aria-current=true]:not([id="bridget-open"]),
+html body:not(#um-thin-z) #um-universes :is(button,a)[aria-current=true],
+html body:not(#um-thin-z) .seg button[aria-pressed=true],
+html body:not(#um-thin-z) #right button[data-c1][data-picked="1"],html body:not(#um-thin-z) #right button[data-c2][data-picked="1"],
+html body:not(#um-thin-z) #hub-nav button[data-picked="1"],html body:not(#um-thin-z) #gModes button.on,html body:not(#um-thin-z) #gModes button[aria-pressed=true]{
+  background:linear-gradient(180deg,rgba(46,120,84,.95) 0%,rgba(20,64,44,.96) 55%,rgba(8,30,20,.98) 100%)!important;
+  color:#e3fbee!important;text-shadow:0 1px 0 rgba(0,0,0,.6)!important;
+  border:1px solid #5fd690!important;border-bottom:1px solid #3fae70!important;
+  box-shadow:inset 0 1px 0 rgba(201,245,218,.40),inset 0 -2px 0 rgba(0,0,0,.32),0 1px 0 #05080d,0 0 8px rgba(95,214,144,.55)!important}
+html body:not(#um-thin-z) :is(button,.tile,summary):is([aria-pressed=true],[aria-current=true],[data-picked="1"]):not(.um-sel):not(.um-gh):not(#left .tile) :is(em,small,i,b,span:not([style*="color"])):not(.um-gap-badge){color:#e3fbee!important;text-shadow:0 1px 0 rgba(0,0,0,.6)!important}
+html body:not(#um-thin-z) #right button[data-c2][data-picked="half"]{border-color:#5fd690!important;box-shadow:inset 0 1px 0 rgba(201,245,218,.30),0 0 6px rgba(95,214,144,.45)!important}
+
+/* ronds de sélection ○ ● ◐ et fantôme ◌ : dôme sombre à contour cyan, vert quand choisi */
+html body:not(#um-thin-z) button.um-sel:not([hidden]),html body:not(#um-thin-z) button.um-gh:not([hidden]){
+  background:radial-gradient(circle at 35% 30%,#2a4a66 0%,#0d1a26 60%,#060c14 100%)!important;border:1px solid #7fd1ff!important;border-bottom:1px solid #4aa3d8!important;color:#d9f1ff!important}
+html body:not(#um-thin-z) button.um-sel[aria-pressed=true]:not([hidden]),html body:not(#um-thin-z) button.um-gh[aria-pressed=true]:not([hidden]){
+  background:radial-gradient(circle at 35% 30%,#b9f5d2 0%,#5fd690 50%,#1f7a4a 100%)!important;color:#04140b!important;border-color:#c9f5da!important;border-bottom-color:#2c8a56!important;text-shadow:none!important}
+}
+
