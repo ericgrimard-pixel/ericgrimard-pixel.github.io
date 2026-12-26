@@ -847,12 +847,17 @@
       correction = !retry && (/^(non|no|plutot|rather|pas)\b/.test(norm(text)) || (!lastUtt.executed && sim >= 0.34));
     }
     var result = null, executed = false, answer = '';
-    if (parsed.op === 'unknown') {
+    var kq = window.UM_KNOWLEDGE ? knowledgeTopic(text) : '';
+    var kres = kq ? await answerFromKnowledge(text, kq, parsed) : null;
+    if (kres) {
+      executed = kres.executed;
+      parsed = { op: 'knowledge', entry: kres.entry, ran: kres.ran };
+    } else if (parsed.op === 'unknown') {
       var online = relayOnline || await relayHealth();
       if (online) {
         try {
           setState('acting');
-          var r = await relayPost('/ask', { utterance: text, snapshot: UM_SNAPSHOT(), lang: lang() }, 120000);
+          var r = await relayPost('/ask', { utterance: text, snapshot: UM_SNAPSHOT(), lang: lang(), knowledge_context: window.UM_KNOWLEDGE ? window.UM_KNOWLEDGE.contextFor(text, 3) : '' }, 120000);
           var j = await r.json();
           answer = (j && (j.reply || j.answer || j.text)) || '';
           if (j && j.command) {
@@ -876,7 +881,7 @@
     var rec = {
       ts: new Date().toISOString(),
       utterance: text,
-      intent: parsed.op === 'unknown' ? 'open' : 'command',
+      intent: parsed.op === 'unknown' ? 'open' : (parsed.op === 'knowledge' ? 'knowledge' : 'command'),
       command: parsed,
       executed: executed,
       verified_diff: result ? result.diff : null,
@@ -891,6 +896,43 @@
     return rec;
   }
   UM_OPERATE.hear = handleUtterance;
+  UM_OPERATE.say = narrate;
+
+  /* ---------------------------------------------------------------- v22.07 : connaissance exécutable (window.UM_KNOWLEDGE) */
+  var KN_TOPICS = /(cours actifs|active courts|offices?|six regles|6 regles|regles? fondamentales|\bregles?\b|fundamental rules|\brules?\b|classe 2|class 2|cardinaux|cardinal|cardinals|push pull|miroir|mirror|cartographie|operator map|que peux tu faire|what can you do|fonctions manquantes|missing functions|\bdemo\b|29 decembre|december 29|auto construction|autoconstruction|self build|auto reservation|reddition)/;
+  var KN_VERB = /\b(montre|montrez|execute|applique|lance|demontre|fais|show|run|apply|demonstrate)\b/;
+  var KN_EXPLAIN = /\b(c est quoi|qu est ce|quest ce|explique|expliquer|parle|raconte|rappelle|decris|liste|quels|quelles|quelle|quel|what|explain|tell|which|resume|statut|etat des)\b/;
+  function knowledgeTopic(text) {
+    var q = norm(text).replace(/-/g, ' ').replace(/\s+/g, ' ').replace(/^(bridget|brigitte) /, '');
+    return KN_TOPICS.test(q) ? q : '';
+  }
+  async function answerFromKnowledge(text, q, parsed) {
+    var K = window.UM_KNOWLEDGE;
+    var hits = K.find(text);
+    if (!hits.length) return null;
+    var verb = KN_VERB.test(q);
+    var explain = KN_EXPLAIN.test(q);
+    var conceptual = /(regle|cours|offices|miroir|push pull|cartographie|demo|decembre|construction|reservation|reddition|que peux|manquantes|cardin|classe 2|class 2)/.test(q);
+    /* une commande concrète du moteur (« observe la classe 2 Europe », « convoque les cardinaux ») garde la priorité,
+       sauf demande portant sur la connaissance elle-même */
+    if (parsed.op !== 'unknown' && !explain && !(verb && conceptual)) return null;
+    var top = hits[0];
+    if (verb) {
+      var ex = await K.execute(top.id);
+      return { executed: !!(ex && ex.ok && (ex.results || []).every(function (r) { return r.ok !== false; })), entry: top.id, ran: (ex && ex.results || []).length, gaps: (ex && ex.gaps) || [] };
+    }
+    var said = top.title + '. ' + (fr() ? top.summary_fr : (top.summary_en || top.summary_fr));
+    if (top.status) said += (fr() ? ' Statut : ' : ' Status: ') + top.status + '.';
+    await narrate(said);
+    var gaps = (top.gaps || []).slice();
+    if (gaps.length) await narrate((fr() ? 'À bâtir ou à trancher : ' : 'To build or decide: ') + gaps.join(' ; ') + '.');
+    /* zéro demande de permission : si l’entrée a une vue vivante et que la demande n’était pas une commande du moteur, Bridget la montre directement */
+    var results = [];
+    if ((top.actions || []).length && parsed.op === 'unknown' && !explain) {
+      for (var i = 0; i < top.actions.length; i++) results.push(await UM_OPERATE(top.actions[i]));
+    }
+    return { executed: true, entry: top.id, ran: results.length, gaps: gaps };
+  }
   UM_OPERATE.tolerance = readTol;
 
   /* ---------------------------------------------------------------- règle 1 : écoute vocale continue */
