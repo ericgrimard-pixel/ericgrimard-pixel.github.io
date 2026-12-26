@@ -19,13 +19,9 @@
   var RELAY = 'http://127.0.0.1:8765';
   var TOL_KEY = 'um.bridget.tolerance.v1';
 
-  function lang() {
-    var l = '';
-    try { l = localStorage.getItem('um_lang') || ''; } catch (e) {}
-    if (!l) l = document.documentElement.lang || 'fr';
-    return /^en/i.test(l) ? 'en-US' : 'fr-CA';
-  }
-  function fr() { return lang() === 'fr-CA'; }
+  /* Bridget parle anglais seulement (Éric, voix, 25 déc. 2026). */
+  function lang() { return 'en-US'; }
+  function fr() { return false; }
   function T(f, e) { return fr() ? f : e; }
 
   function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
@@ -95,31 +91,24 @@
     }
     btn.classList.add('um-bop');
     btn.innerHTML = '<span class="um-bop-dot" aria-hidden="true"></span><span>Bridget</span>';
-    btn.setAttribute('aria-label', 'Bridget — commande vocale');
-    btn.setAttribute('title', 'Bridget — parle-lui (aucun clavier requis)');
+    btn.setAttribute('aria-label', 'Bridget — voice command');
+    btn.setAttribute('title', 'Bridget — speak to her (no keyboard required)');
     btn.removeAttribute('aria-controls');
     btn.setAttribute('data-relay', 'offline');
     setState('ready');
     btn.addEventListener('click', function () {
       gestureSeen = true;
-      if (armedSpeech) {
-        /* salutation en attente : on la dit, puis on écoute quand elle est finie (pas de collision parole / écoute) */
-        armedSpeech = false;
-        btn.removeAttribute('data-armed');
-        var t = pendingGreeting; pendingGreeting = '';
-        removeArmedListeners();
-        speak(t).then(function () { startListen(true); });
-        return;
-      }
+      /* le bouton coupe toujours immédiatement toute parole en cours ou en file */
+      cancelSpeech();
       if (wantListen) {
         stopListen();
         turnedOff = true;
-        showPill(T('Écoute arrêtée. Touche le bouton Bridget pour reprendre.', 'Listening stopped. Tap the Bridget button to resume.'));
+        showPill('Bridget paused.');
       } else if (turnedOff) {
-        /* retour de Bridget : salutation courte seulement */
+        /* retour de Bridget (v22.08) : salutation courte, puis écoute */
         turnedOff = false;
-        speak(T('Oui, je suis là.', "Yes, I'm here.")).then(function () { startListen(true); });
-        showPill(T('Oui, je suis là.', "Yes, I'm here."), 3000);
+        speak("Yes, I'm here.").then(function () { startListen(false); });
+        showPill("Yes, I'm here.", 3000);
       } else {
         startListen(true);
       }
@@ -196,18 +185,50 @@
   /* ---------------------------------------------------------------- parole */
   var speaking = false;
   var lastSpoken = '', lastSpokenEnd = 0;
+  var speechGen = 0;           /* incrémenté à chaque annulation : les fins de parole périmées sont ignorées */
+  var pausedForSpeech = false; /* vrai quand nous avons nous-mêmes suspendu l'écoute pendant que Bridget parle */
+
+  function wantListenSafe() { return typeof wantListen !== 'undefined' && wantListen; }
+
+  function cancelSpeech() {
+    speechGen++;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    speaking = false;
+    if (btn) btn.removeAttribute('data-speaking');
+    if (state === 'speaking') setState(wantListenSafe() ? 'listening' : 'ready');
+  }
+
+  function pauseRecForSpeech() {
+    if (typeof restartTimer !== 'undefined') clearTimeout(restartTimer);
+    if (!rec) return;
+    pausedForSpeech = true;
+    var r = rec;
+    rec = null; /* l'ancien objet devient inerte (ses gestionnaires vérifient rec !== r) */
+    try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} }
+    listening = false;
+  }
+  function resumeListenAfterSpeech() {
+    if (!wantListenSafe() || typeof scheduleRestart !== 'function') return;
+    pausedForSpeech = false;
+    scheduleRestart(350);
+  }
+
   function speak(text) {
     return new Promise(function (resolve) {
+      cancelSpeech(); /* la nouvelle parole ne s'empile jamais derrière l'ancienne */
       if (!text || !window.speechSynthesis) { resolve(false); return; }
+      var gen = speechGen;
       var done = false, started = false, guard = 0, hard = 0;
       function finish(ok) {
         if (done) return;
         done = true;
         clearTimeout(guard); clearTimeout(hard);
+        if (gen !== speechGen) { resolve(false); return; } /* annulée entre-temps */
         speaking = false;
         lastSpokenEnd = performance.now();
         if (btn) btn.removeAttribute('data-speaking');
-        if (state === 'speaking') setState(listening ? 'listening' : 'ready');
+        if (state === 'speaking') setState(wantListenSafe() ? 'listening' : 'ready');
+        resumeListenAfterSpeech();
         resolve(ok);
       }
       try {
@@ -217,7 +238,11 @@
         var v = vs.filter(function (x) { return x.lang === u.lang; })[0] || vs.filter(function (x) { return x.lang && x.lang.slice(0, 2) === u.lang.slice(0, 2); })[0];
         if (v) u.voice = v;
         lastSpoken = String(text);
+        speaking = true; /* posé avant speak() : l'écoute est suspendue avant que Bridget parle */
+        pauseRecForSpeech();
+        if (btn) btn.setAttribute('data-speaking', '1');
         u.onstart = function () {
+          if (gen !== speechGen) return;
           started = true; speaking = true;
           if (state !== 'acting' && state !== 'listening') setState('speaking');
           if (btn) btn.setAttribute('data-speaking', '1');
@@ -227,6 +252,7 @@
         speechSynthesis.speak(u);
         /* si la lecture n'a pas commencé en ~1,2 s (lecture automatique bloquée), on rend la main sans attendre */
         guard = setTimeout(function () {
+          if (gen !== speechGen) { finish(false); return; }
           if (!started && !(window.speechSynthesis && speechSynthesis.speaking)) {
             try { speechSynthesis.cancel(); } catch (e) {}
             finish(false);
@@ -982,7 +1008,7 @@
   /* ---------------------------------------------------------------- règle 1 : écoute vocale continue (v22.08 : démarrage automatique, relance sûre, erreurs visibles) */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListen = false;
-  var restartTimer = 0, restartDelay = 250, recStartedAt = 0, lastError = '';
+  var restartTimer = 0, restartDelay = 300, recStartedAt = 0, lastError = '';
 
   function isSelfEcho(txt) {
     if (!lastSpoken) return false;
@@ -998,7 +1024,7 @@
     if (!wantListen) return;
     restartTimer = setTimeout(function () {
       restartTimer = 0;
-      if (!wantListen || listening) return;
+      if (!wantListen || listening || speaking) return; /* pas de relance pendant que Bridget parle */
       startRec();
     }, delay == null ? restartDelay : delay);
   }
@@ -1021,7 +1047,8 @@
     r.onspeechstart = function () { if (rec === r && !ttsBusy()) showPill(T('Je t’entends…', 'I hear you…'), 2500); };
     r.onresult = function (e) {
       if (rec !== r) return;
-      restartDelay = 250;
+      if (speaking) return; /* jamais d'écoute de sa propre voix */
+      restartDelay = 300;
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var res = e.results[i];
@@ -1043,28 +1070,36 @@
       if (rec !== r) return;
       var err = (e && e.error) || '';
       lastError = err;
-      if (err === 'not-allowed' || err === 'service-not-allowed') {
+      if (err === 'no-speech') {
+        /* silence normal : on ne coupe pas l’écoute, la relance se fait dans onend */
+      } else if (err === 'aborted' && (pausedForSpeech || speaking || !wantListen)) {
+        /* suspension voulue pendant que Bridget parle, ou arrêt demandé */
+      } else if (err === 'not-allowed' || err === 'service-not-allowed' || err === 'audio-capture') {
         wantListen = false; listening = false; clearTimeout(restartTimer);
         setState('ready');
-        showPill(T('Le micro n’est pas autorisé par le navigateur. Autorise le microphone pour ce site, puis touche le bouton Bridget.', 'The microphone is not allowed by the browser. Allow the microphone for this site, then tap the Bridget button.'), 9000);
-      } else if (err === 'audio-capture') {
-        bumpBackoff();
-        showPill(T('Aucun micro trouvé, ou une autre application l’utilise. Je réessaie.', 'No microphone found, or another app is using it. Retrying.'), 6000);
+        var fatalMsg = err === 'audio-capture'
+          ? 'Microphone is unavailable. Another app or call may be using it.'
+          : 'Microphone permission is blocked in the browser.';
+        showPill(fatalMsg, 9000);
+        speak(fatalMsg);
       } else if (err === 'network') {
         bumpBackoff();
-        showPill(T('Le service de reconnaissance vocale du navigateur est injoignable. Je réessaie.', 'The browser speech recognition service is unreachable. Retrying.'), 6000);
+        showPill('Browser speech recognition network error.', 6000);
+        if (!speaking) speak('Browser speech recognition network error.');
       } else if (err === 'language-not-supported') {
-        showPill(T('Langue de reconnaissance non prise en charge : ', 'Recognition language not supported: ') + r.lang, 6000);
-      } else if (err === 'no-speech' || err === 'aborted') {
-        /* silence normal : on ne coupe pas l’écoute, la relance se fait dans onend */
-      } else if (err) {
+        showPill('Recognition language not supported: ' + r.lang, 6000);
+      } else if (err && err !== 'aborted') {
         bumpBackoff();
+        var otherMsg = 'Speech recognition error: ' + err + '.';
+        showPill(otherMsg, 6000);
+        if (!speaking) speak(otherMsg);
       }
     };
     r.onend = function () {
       if (rec !== r) return;
       listening = false;
       if (!wantListen) { setState('ready'); return; }
+      if (speaking) return; /* ne relance pas pendant que Bridget parle ; la fin de la parole relance */
       /* jamais de rec.start() synchrone ici : relance différée, avec un nouvel objet si besoin */
       if (performance.now() - recStartedAt < 800 && !lastError) bumpBackoff();
       scheduleRestart();
@@ -1094,22 +1129,33 @@
     showPill(T('À bientôt.', 'See you.'), 2500);
   }
 
-  function startListen(announce) {
-    wantListen = true;
-    if (!Rec) {
-      narrate(T('La reconnaissance vocale n’est pas disponible dans ce navigateur. Utilise Chrome ou Edge.', 'Speech recognition is not available in this browser. Use Chrome or Edge.'));
-      return;
-    }
-    if (announce) showPill(T('Je t’écoute…', 'Listening…'), 3500);
+  function beginRec() {
+    if (!wantListen || speaking) return;
     if (listening) { setState('listening'); return; }
     clearTimeout(restartTimer);
     if (rec) { try { rec.abort(); } catch (e) {} rec = null; }
+    pausedForSpeech = false;
     startRec();
+  }
+  function startListen(announce) {
+    wantListen = true;
+    if (!Rec) {
+      wantListen = false;
+      narrate('Speech recognition is not available in this browser. Use Chrome or Edge.');
+      return;
+    }
+    if (announce) {
+      /* confirmation audible ; l'écoute démarre juste après « Listening. » pour éviter tout écho */
+      narrate('Listening.').then(function () { beginRec(); });
+      return;
+    }
+    beginRec();
   }
   function stopListen() {
     wantListen = false;
     clearTimeout(restartTimer);
-    if (rec) { try { rec.stop(); } catch (e) {} }
+    pausedForSpeech = false;
+    if (rec) { var r = rec; rec = null; try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} } }
     listening = false;
     setState('ready');
   }
@@ -1119,34 +1165,8 @@
   UM_OPERATE.listeningState = function () { return { wantListen: wantListen, listening: listening, lastError: lastError, restartDelay: restartDelay, supported: !!Rec }; };
 
   /* ---------------------------------------------------------------- règle 3 : ouverture proactive + démarrage automatique de l’écoute */
-  var gestureSeen = false, armedSpeech = false, pendingGreeting = '';
-  var armedFire = null;
-  function removeArmedListeners() {
-    if (!armedFire) return;
-    removeEventListener('pointerdown', armedFire, true);
-    removeEventListener('keydown', armedFire, true);
-    removeEventListener('touchstart', armedFire, true);
-    armedFire = null;
-  }
-  function armGreeting(text) {
-    pendingGreeting = text;
-    armedSpeech = true;
-    if (btn) btn.setAttribute('data-armed', '1');
-    armedFire = function (ev) {
-      gestureSeen = true;
-      if (!armedSpeech) return;
-      /* le clic sur le bouton lui-même est traité par son propre gestionnaire */
-      if (ev && ev.target && btn && (ev.target === btn || btn.contains(ev.target))) return;
-      armedSpeech = false;
-      if (btn) btn.removeAttribute('data-armed');
-      var t = pendingGreeting; pendingGreeting = '';
-      removeArmedListeners();
-      speak(t).then(function () { startListen(true); });
-    };
-    addEventListener('pointerdown', armedFire, true);
-    addEventListener('keydown', armedFire, true);
-    addEventListener('touchstart', armedFire, true);
-  }
+  var gestureSeen = false;
+  var greeted = false;
   async function proactiveOpen() {
     await wait(1600); /* laisse le moteur démarrer */
     var snap = UM_SNAPSHOT();
@@ -1157,15 +1177,12 @@
       T(' Je t’écoute : parle-moi.', ' I am listening: speak to me.');
     showPill(greet, 8000);
     var spoke = false;
-    if (window.speechSynthesis) spoke = await speak(greet);
-    if (spoke || gestureSeen) {
-      /* la salutation est dite : Bridget se met à l’écoute */
-      startListen(true);
-    } else {
-      /* lecture bloquée avant tout geste : la salutation attend le premier geste, puis l’écoute démarre */
-      armGreeting(greet);
-      showPill(greet + T(' (touche l’écran ou le bouton Bridget pour que je parle et t’écoute)', ' (tap the screen or the Bridget button so I can speak and listen)'), 9000);
+    if (!greeted && window.speechSynthesis) { greeted = true; spoke = await speak(greet); }
+    if (!turnedOff && !wantListen) {
+      /* v22.08 : Bridget se met à l’écoute après la salutation ; la salutation n’est jamais redite */
+      startListen(false);
     }
+    if (!spoke) showPill(greet + ' (tap the Bridget button so I can speak and listen)', 9000);
     setInterval(relayHealth, 30000);
   }
 
