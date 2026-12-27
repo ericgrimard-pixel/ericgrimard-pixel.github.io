@@ -1008,7 +1008,7 @@
   /* ---------------------------------------------------------------- règle 1 : écoute vocale continue (v22.08 : démarrage automatique, relance sûre, erreurs visibles) */
   var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   var rec = null, wantListen = false;
-  var restartTimer = 0, restartDelay = 300, recStartedAt = 0, lastError = '';
+  var restartTimer = 0, restartDelay = 120, recStartedAt = 0, lastError = '';
 
   function isSelfEcho(txt) {
     if (!lastSpoken) return false;
@@ -1038,7 +1038,7 @@
     r.lang = lang();
     r.continuous = true;
     r.interimResults = true;
-    r.maxAlternatives = 1;
+    r.maxAlternatives = 5; /* YB-196 : plusieurs hypothèses de transcription */
     r.onstart = function () {
       if (rec !== r) return;
       listening = true; recStartedAt = performance.now(); lastError = '';
@@ -1048,20 +1048,38 @@
     r.onresult = function (e) {
       if (rec !== r) return;
       if (speaking) return; /* jamais d'écoute de sa propre voix */
-      restartDelay = 300;
+      restartDelay = 120;
       var interim = '';
       for (var i = e.resultIndex; i < e.results.length; i++) {
         var res = e.results[i];
-        var txt = ((res[0] && res[0].transcript) || '').trim();
+        var alts = [];
+        for (var a = 0; a < res.length; a++) {
+          var at = ((res[a] && res[a].transcript) || '').trim();
+          if (at) alts.push(at);
+        }
+        var txt = alts.length ? alts[0] : '';
         if (!res.isFinal) { interim += (interim ? ' ' : '') + txt; continue; }
         if (ttsBusy()) continue;                       /* Bridget parle : on ignore (sa propre voix) */
         if (performance.now() - lastSpokenEnd < 600 && isSelfEcho(txt)) continue; /* écho juste après sa phrase */
         /* mot de congé : « merci », « thanks », « Bridget, merci »… → Bridget se coupe jusqu’au prochain appui sur le bouton */
-        if (isDismissal(txt)) { dismissByVoice(); continue; }
-        /* mot d’appel obligatoire au micro : la phrase doit commencer par « Bridget » / « Brigitte » */
-        var wm = wakeMatch(txt);
-        if (!wm || !wm.rest) continue;            /* sans son nom : ignoré en silence */
-        handleUtterance(wm.rest);
+        if (alts.some(function (t) { return isDismissal(t); })) { dismissByVoice(); continue; }
+        /* mot d’appel obligatoire au micro : la phrase doit commencer par « Bridget » / « Brigitte » (ou une variante mal transcrite) */
+        var wm = null, nameOnly = false;
+        for (var b = 0; b < alts.length; b++) {
+          var w = wakeMatch(alts[b]);
+          if (!w) continue;
+          if (w.rest) { wm = w; break; }          /* on préfère une hypothèse qui contient la commande */
+          nameOnly = true;
+        }
+        if (wm) { clearArmed(); handleUtterance(wm.rest); continue; }
+        /* fenêtre armée : « Bridget » seul, puis une pause ; la phrase suivante est la commande */
+        if (isArmed()) {
+          clearArmed();
+          if (txt) handleUtterance(txt);
+          continue;
+        }
+        if (nameOnly) { armForName(); continue; }
+        /* sans son nom : ignoré en silence */
       }
       interim = interim.trim();
       if (interim && !ttsBusy()) showPill('« ' + interim + ' »', 3000);
@@ -1071,6 +1089,7 @@
       var err = (e && e.error) || '';
       lastError = err;
       if (err === 'no-speech') {
+        restartDelay = 120;
         /* silence normal : on ne coupe pas l’écoute, la relance se fait dans onend */
       } else if (err === 'aborted' && (pausedForSpeech || speaking || !wantListen)) {
         /* suspension voulue pendant que Bridget parle, ou arrêt demandé */
@@ -1114,16 +1133,39 @@
   }
 
   var turnedOff = false;
+  /* YB-196 : variantes fréquentes de « Bridget » / « Brigitte » mal transcrites par la reconnaissance du navigateur */
+  var WAKE_NAMES = ['bridgette', 'bridgett', 'bridget', 'brigitte', 'brigette', 'bridgit', 'brigid', 'briddget', 'brijit', 'bridge it', 'bridges', 'breejet'];
+  var WAKE_PREFIX = '(?:(?:hey|ok|okay|hi|hello|salut|dis|eh|oh)\\s+)?';
+  var WAKE_RE = new RegExp('^' + WAKE_PREFIX + '(' + WAKE_NAMES.join('|') + ')\\b\\s*(.*)$');
+  function wakeNorm(txt) {
+    return norm(txt).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
   function wakeMatch(txt) {
-    var m = /^[\s\W_]*(bridget|brigitte)\b[\s,.:;!?-]*(.*)$/i.exec(String(txt || ''));
+    var m = WAKE_RE.exec(wakeNorm(txt));
     return m ? { rest: (m[2] || '').trim() } : null;
+  }
+  var armedUntil = 0, armedTimer = 0;
+  function isArmed() { return armedUntil > 0 && performance.now() < armedUntil; }
+  function clearArmed() {
+    armedUntil = 0;
+    clearTimeout(armedTimer);
+    armedTimer = 0;
+    if (btn) btn.removeAttribute('data-armed');
+  }
+  function armForName() {
+    clearTimeout(armedTimer);
+    armedUntil = performance.now() + 7000;
+    if (btn) btn.setAttribute('data-armed', '1');
+    showPill('Listening…', 7000);
+    armedTimer = setTimeout(function () { armedTimer = 0; clearArmed(); }, 7000);
   }
   function isDismissal(txt) {
     var q = norm(txt).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
-    q = q.replace(/^(bridget|brigitte)\s*/, '');
+    q = wakeNorm(q).replace(new RegExp('^' + WAKE_PREFIX + '(' + WAKE_NAMES.join('|') + ')\\b\\s*'), '');
     return /^(merci|merci beaucoup|merci bridget|thanks|thank you|thank you bridget|thanks bridget)$/.test(q);
   }
   function dismissByVoice() {
+    clearArmed();
     stopListen();
     turnedOff = true;
     showPill(T('À bientôt.', 'See you.'), 2500);
@@ -1152,6 +1194,7 @@
     beginRec();
   }
   function stopListen() {
+    clearArmed();
     wantListen = false;
     clearTimeout(restartTimer);
     pausedForSpeech = false;
