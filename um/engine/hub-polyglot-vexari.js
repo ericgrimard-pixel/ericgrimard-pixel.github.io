@@ -424,7 +424,8 @@
   function applyHaikuTranslations() {
     var card = document.getElementById('haikuCard');
     if (!card) return;
-    setPureElement(card.querySelector('.haiku-kicker'), 'haiku_kicker', 13);
+    var dyn = card.getAttribute('data-dynamic') === '1'; /* YB-195 : dossier généré pour un autre résultat */
+    if (!dyn) setPureElement(card.querySelector('.haiku-kicker'), 'haiku_kicker', 13);
     setPureElement(document.getElementById('haikuTitle'), 'haiku_title', 20);
     setPureElement(document.getElementById('haikuNote'), 'haiku_note', 13);
 
@@ -435,7 +436,7 @@
     }
 
     var linesBox = document.getElementById('haikuStandaloneLines');
-    if (linesBox) {
+    if (linesBox && !dyn) {
       var lines = HAIKU_LINES[currentLang] || HAIKU_LINES.en;
       var rows = linesBox.querySelectorAll('.hl');
       if (rows.length === 3) {
