@@ -96,7 +96,10 @@
     if(box){ box.querySelectorAll('[data-c2]').forEach(function(e){ var i=num(e.getAttribute('data-c2')); if(i!=null) ids.push(i); }); }
     if(!ids.length){ var A=agg(); if(!A) return null;
       var sys=sysId(), fin=/^(sp500|ndx|world|spx|djia|nasdaq)/.test(sys)||slot==='c2';
-      A.c2.forEach(function(c,i){ if(c.ty==='cardw') return; if(c.ty===slot || (slot==='c2' && ['sec','ind','cty'].indexOf(c.ty)<0)) ids.push(i); }); }
+      /* v22.11 : une fente de Contexte (Équipe, Origine, Cohorte…) allume les Classe 2 de son type réel (club, nat, dyr…) */
+      var SLOTTY={team:['club','team'],orig:['nat','cty','orig'],coh:['dyr','drnd','age','coh'],conf:['conf','lg','assoc','league'],pos:['pg','pos'],hand:['hand','bats','throws'],div:['div']};
+      var tys=SLOTTY[slot]||[slot];
+      A.c2.forEach(function(c,i){ if(c.ty==='cardw') return; if(tys.indexOf(c.ty)>=0 || (slot==='c2' && ['sec','ind','cty'].indexOf(c.ty)<0)) ids.push(i); }); }
     if(!ids.length) return null;
     return {key:'g:'+slot+':'+ids.join(','),spec:withMembers(ids)};
   }

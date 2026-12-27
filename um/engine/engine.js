@@ -1880,7 +1880,7 @@ function restDim(){return Math.min(1,RESTDIM*(S.restI==null?1:S.restI))}
    Two volumes (14 h 19: volume = visual prominence): IN the selection (default 100 % solid) and OUT of it (default the minimum),
    each one its own layer, kept in localStorage um.hlvol. */
 const HL={mode:null,c1:null,c2:null,key:'',rel:null};
-function hlMin(){return .06} /* v21.63.4: the minimum, on every floor (Éric, 14 h 12); v21.72: fixed, no OUT volume */
+function hlMin(){return .05} /* v22.11 (Éric, voix, 27 déc. 2026, ~0 h 42) : hors sélection / survol à 4–6 % (0,05), sélection / survol à 100 % */ /* v21.63.4: the minimum, on every floor (Éric, 14 h 12); v21.72: fixed, no OUT volume */
 /* v21.72 (Éric, voix, 14 déc. 2026, 15 h 12 – 15 h 13, note de Claude 15 h 15): the highlight is standard, with no volume of its own —
    the selection at 100 %, all the rest at 6 %. The IN / OUT volumes, the stored um.hlvol and their hook are removed; a value a visitor stored no longer changes anything.
    S.restI no longer touches the OUT level (it still dims the ghost replicas, uRest, and restDim()). */
@@ -2361,7 +2361,7 @@ function applyObj(o,d0,d1,t,dt){
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
-  if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=Math.max(.45,dim)*pf;if(!(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport; v21.49: a sport Class 2 too */
+  if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=dim*pf;if(!(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport; v21.49: a sport Class 2 too */
   o.cur={d:t<.5?da:db,p:o.root.position};
 }
 function applyC3(t,dt){
@@ -3073,7 +3073,27 @@ function pickAt(e){
   return f.object.userData.ref;
 }
 let hovKey='';
-function hoverSync(ref){const k=ref&&ref.kind!=null?ref.kind+':'+(ref.idx==null?0:ref.idx):'';if(k===hovKey)return;hovKey=k;if(window.__umHoverSync)try{window.__umHoverSync(ref&&(ref.kind===1||ref.kind===2)&&!ref.side?{kind:ref.kind,idx:ref.idx}:null)}catch(er){}}
+/* v22.11 (Éric, voix, 27 déc. 2026, ~0 h 42) : le survol d'un objet dans la scène 3D allume cet objet et ce qui lui est relié à 100 %,
+   tout le reste à 5 % ; à la sortie du survol, l'état de surbrillance précédent (sélection comprise) est remis tel quel. */
+let hovHLSaved=null, hovHLOn=false;
+function hoverHL(ref){
+  const ok=ref&&(ref.kind===1||ref.kind===2)&&!ref.side;
+  if(ok){
+    if(!hovHLOn){hovHLSaved={mode:HL.mode,c1:HL.c1,c2:HL.c2};hovHLOn=true}
+    const c1=new Set(),c2=new Set();
+    if(ref.kind===1){c1.add(ref.idx);CARDS.forEach((c,ci)=>{if(c.mset&&c.mset.has(ref.idx))c2.add(ci)})}
+    else{c2.add(ref.idx);const c=CARDS[ref.idx];if(c&&c.members)c.members.forEach(m=>c1.add(m))}
+    if(S.pickSet)S.pickSet.forEach(k=>{const q=k.split(':'),kd=+q[0],ix=+q[1];if(kd===1)c1.add(ix);else if(kd===2){c2.add(ix);const c=CARDS[ix];if(c&&c.members)c.members.forEach(m=>c1.add(m))}});
+    HL.mode='set';HL.c1=c1;HL.c2=c2;HL.key='';dirty=true;
+  } else if(hovHLOn){
+    hovHLOn=false;const st=hovHLSaved;hovHLSaved=null;
+    if(st){HL.mode=st.mode;if(st.mode==='set'){HL.c1=st.c1;HL.c2=st.c2}}
+    /* v22.11 : une sélection faite pendant le survol (clic) reste allumée à la sortie du survol */
+    if(HL.mode!=='set'&&S.sel&&(S.sel.kind===1||S.sel.kind===2)&&!S.sel.side&&((S.pickSet&&S.pickSet.size)||HL.mode==='rel'))HL.mode='rel';
+    HL.key='';dirty=true;
+  }
+}
+function hoverSync(ref){const k=ref&&ref.kind!=null?ref.kind+':'+(ref.idx==null?0:ref.idx):'';if(k===hovKey)return;hovKey=k;try{hoverHL(ref&&(ref.kind===1||ref.kind===2)&&!ref.side?ref:null)}catch(er){}if(window.__umHoverSync)try{window.__umHoverSync(ref&&(ref.kind===1||ref.kind===2)&&!ref.side?{kind:ref.kind,idx:ref.idx}:null)}catch(er){}}
 window.__umHoverRef=function(ref){hoverSync(ref);return hovKey}; /* v21.63.4 test hook: the same path as the pointer */
 window.__umHoverKey=function(){return hovKey};
 renderer.domElement.addEventListener('pointermove',e=>{
@@ -3391,7 +3411,8 @@ function umAct(cmd){
   }
   if(cmd.toggle){
     const target=ref&&ref.kind!=null?ref:{kind:4,idx:0};
-    togglePick(target);
+    /* v22.11 (Éric, voix, 26 déc. 2026, ~15 h 24) : un seul clic plonge / sélectionne et ne désengage JAMAIS ; seul le double-clic remonte d'un pas */
+    if(pickHas(target))focusSel(target);else togglePick(target);
     const on=pickHas(target);
     if(target.kind===1){if(on)ACT.add(target.idx);else ACT.delete(target.idx);netUI()}
     if(on&&(target.kind===1||target.kind===2))observedFull(target);
