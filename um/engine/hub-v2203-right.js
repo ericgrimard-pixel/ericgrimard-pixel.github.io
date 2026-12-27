@@ -121,7 +121,7 @@
   window.__umV2203={top:function(){R.scrollTop=0;}, hoverKey:function(){return curKey;}, target:target};
 
   /* ---------- v22.09 (Éric, voix, 26 déc. 2026, 14 h 49 / 15 h 13) : Diagnostic · Fiche immobile en haut ; le dessous défile dans #um-right-body ---------- */
-  var PINNED={ 'um-diag-dock':1, 'um-art-right':1, 'um-stack-strip':1, 'um-cardinal-rolling':1, 'um-drawer':1, 'um-right-body':1, 'um-rsz':1 };
+  var PINNED={ 'um-v70-ctx':1, 'um-art-right':1, /* v22.13 : Contexte épinglé en haut ; Diagnostic · Fiche descend dans le corps */ 'um-stack-strip':1, 'um-cardinal-rolling':1, 'um-drawer':1, 'um-right-body':1, 'um-rsz':1 };
   var BODY=null, moving=false;
   function ensureBody(){
     if(!BODY){ BODY=document.getElementById('um-right-body');

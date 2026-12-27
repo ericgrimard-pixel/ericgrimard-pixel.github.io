@@ -57,7 +57,7 @@
     let b=$('um-v70-ctx'); if(!b){ b=document.createElement('div'); b.id='um-v70-ctx'; b.className='um-u-row'; b.setAttribute('aria-live','polite');
       b.innerHTML='<span class="um-u-h" id="um-v72-ctxh" role="button" tabindex="0" aria-expanded="true">Contexte · survol ou carte épinglée</span><div class="g">'+slots().map(s=>'<div class="um-v70-s" data-slot="'+s[0]+'"><span class="l">'+esc(s[1])+'</span><span class="v" data-empty="1">—</span></div>').join('')+'</div>'; }
     const sig=slots().map(x=>x[0]).join(','); let rebuilt=false; if(b.dataset.sig!==sig){ const g=b.querySelector('.g'); if(g) g.innerHTML=slots().map(x=>'<div class="um-v70-s" data-slot="'+x[0]+'"><span class="l">'+esc(x[1])+'</span><span class="v" data-empty="1">—</span></div>').join(''); b.dataset.sig=sig; rebuilt=true; }
-    const rb=document.getElementById('um-right-body'), home=(rb&&rb.parentNode===right)?rb:right; /* v22.09 */
+    const home=right; /* v22.13 (Éric, voix, 27 déc. 2026, ~18 h 02) : Contexte · survol ou carte épinglée est l'élément tout en haut de #right, hors du corps défilant */
     if(b.parentNode!==home) home.insertBefore(b,home.firstChild); /* v21.73: in the right column; its place at the head is held by CSS order (no tug of war with the scripts that reorder the column) */
     b.classList.toggle('um-v72-open',ctxOpen); const h=$('um-v72-ctxh'); if(h) h.setAttribute('aria-expanded',String(ctxOpen));
     if(rebuilt && typeof door==='function') door();
@@ -157,6 +157,7 @@
   css.textContent='@layer hubdesign{'
     +'#right>#um-v70-ctx{order:-1000!important}' /* v21.73.1 (Éric, 14 déc. 19 h 50): the Contexte panel stays first in the right column, whatever else reorders it */
     +'#right #um-v70-ctx{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important;gap:4px!important;border:1px solid #e8c872!important;border-radius:8px!important;background:#0a1019!important;padding:5px 6px!important;margin:4px 0!important}'
+    +'html body #right>#um-v70-ctx{margin-top:0!important}' /* v22.13 (Éric, voix, 27 déc. 2026, ~18 h 02) : Contexte collé tout en haut de #right, y = 0 */
     +'#right #um-v70-ctx>.um-u-h,#um-c2-pin #um-v70-c2row>.um-u-h{flex:0 0 auto!important}'
     +'#right #um-v70-ctx .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 6px}'
     +'#right #um-v70-ctx .um-v70-s{display:flex;flex-direction:column;min-width:0;min-height:34px;border:1px solid rgba(143,163,194,.35);border-radius:6px;padding:2px 5px}'

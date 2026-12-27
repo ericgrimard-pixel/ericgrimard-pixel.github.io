@@ -12,16 +12,21 @@
   var R=document.getElementById('right'); if(!R) return;
   var KEEP={capture:true,signal:new AbortController().signal};
   var css=[
-    '#right>#um-diag-dock{order:-9000!important;flex:0 0 auto!important}',
-    '#um-diag-dock>.um-diag-h>.um-diag-clear{margin-left:auto;margin-right:6px;font:600 11px/1.2 system-ui,sans-serif;padding:1px 6px;border:1px solid #7fd1ff;border-radius:6px;background:transparent;color:#bfe8ff;cursor:pointer}',
-    '#um-diag-dock>.um-diag-h>.um-diag-clear:hover{border-color:#bff0ff;color:#fff;background:rgba(127,209,255,.12)}',
+    /* v22.13 (Éric, voix, 27 déc. 2026, ~18 h 02) : « Contexte · survol ou carte épinglée » (#um-v70-ctx) tout en haut de #right, rien au-dessus ;
+       Diagnostic · Fiche (#um-diag-dock) descend dans #um-right-body. */
+    '#right:not(.um-cardinal-dock){display:flex!important;flex-direction:column!important;overflow:hidden!important}',
+    'html body #right>#um-v70-ctx{order:-20000!important;flex:0 0 auto!important;position:relative!important;top:auto!important;margin-top:0!important}',
+    '#right>#um-right-body{order:0!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important}',
+    '#right>#um-v70-ctx>#um-v72-ctxh{padding-right:64px!important;max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important}',
+    '#right>#um-v70-ctx>.um-diag-clear{position:absolute;top:4px;right:5px;z-index:3;font:600 11px/1.2 system-ui,sans-serif;padding:1px 6px;min-height:0;border:1px solid #7fd1ff;border-radius:6px;background:#0a1019;color:#bfe8ff;cursor:pointer;box-shadow:none}',
+    '#right>#um-v70-ctx>.um-diag-clear:hover{border-color:#bff0ff;color:#fff;background:rgba(127,209,255,.12)}',
     '#um-v70-ctx .um-v70-s{position:relative}',
     '#um-v70-ctx .um-v70-s>.um-slot-x{position:absolute;top:1px;right:2px;font:700 11px/1 system-ui,sans-serif;padding:0 4px;border:1px solid #7fd1ff;border-radius:5px;background:#0a1019;color:#bfe8ff;cursor:pointer;z-index:2}',
     '#um-v70-ctx .um-v70-s>.um-slot-x:hover{color:#fff;background:rgba(127,209,255,.18)}'
   ].join('\n');
   var st=document.createElement('style'); st.id='um-v2211-css'; st.textContent=css; (document.head||document.documentElement).appendChild(st);
 
-  /* ---------- (1) Diagnostic · Fiche premier enfant de #right, le reste dessous ---------- */
+  /* ---------- (1) v22.13 : Contexte · survol ou carte épinglée premier enfant de #right, le reste (Diagnostic · Fiche compris) dessous ---------- */
   var busy=false;
   function body(){
     var B=document.getElementById('um-right-body');
@@ -32,26 +37,29 @@
   function pin(){
     if(busy) return; busy=true;
     try{
-      var dock=document.getElementById('um-diag-dock'); if(!dock) return;
+      var ctx=document.getElementById('um-v70-ctx'); if(!ctx) return;
       var B=body();
-      if(dock.parentNode!==R) R.insertBefore(dock,R.firstChild);
+      if(ctx.parentNode!==R) R.insertBefore(ctx,R.firstChild);
       Array.prototype.slice.call(R.children).forEach(function(c){
-        if(c===dock||c===B||c.tagName==='SCRIPT'||c.tagName==='STYLE') return;
+        if(c===ctx||c===B||c.tagName==='SCRIPT'||c.tagName==='STYLE') return;
         B.appendChild(c);
       });
-      if(R.firstElementChild!==dock) R.insertBefore(dock,R.firstElementChild);
-      clearBtn(dock);
+      if(R.firstElementChild!==ctx) R.insertBefore(ctx,R.firstElementChild);
+      clearBtn(ctx);
     } finally { busy=false; }
   }
-  new MutationObserver(function(){ pin(); }).observe(R,{childList:true});
+  new MutationObserver(function(){ pin(); }).observe(R,{childList:true,subtree:true}); /* v22.13 : voit aussi Contexte déplacé dans le corps */
 
   /* ---------- (2) « × Tout » ---------- */
-  function clearBtn(dock){
-    var h=dock.querySelector(':scope > .um-diag-h'); if(!h||h.querySelector(':scope > .um-diag-clear')) return;
-    var b=document.createElement('button'); b.type='button'; b.className='um-diag-clear'; b.id='um-diag-clear';
+  function clearBtn(ctx){
+    var all=document.querySelectorAll('.um-diag-clear');
+    var b=ctx.querySelector(':scope > .um-diag-clear');
+    Array.prototype.forEach.call(all,function(o){ if(o!==b){ if(!b && o.id==='um-diag-clear'){ b=o; ctx.appendChild(o); } else o.remove(); } });
+    if(b){ if(b.parentNode!==ctx) ctx.appendChild(b); return; }
+    b=document.createElement('button'); b.type='button'; b.className='um-diag-clear'; b.id='um-diag-clear';
     b.textContent='× Tout'; b.title='Tout effacer : rétracter tout ce qui est développé sous la fenêtre de contexte';
     b.setAttribute('aria-label','Tout effacer sous la fenêtre de contexte');
-    var chv=h.querySelector('.um-diag-chv'); if(chv) h.insertBefore(b,chv); else h.appendChild(b);
+    ctx.appendChild(b);
   }
   function clearAll(){
     try{ var L=(window.__umPickList?window.__umPickList():[]).map(function(p){return {kind:p.kind,idx:p.idx};});
