@@ -1,0 +1,14 @@
+{
+  "schema": "um-court-feed/1",
+  "note": "Drop-in for the feed bots. One item = one thing read from one source. Leave items empty when there is nothing: the page then uses the open dossier only.",
+  "item_fields": {
+    "source": "required: {name, url}. An item without a source name is dropped and named.",
+    "fetched_at": "ISO date and time of the reading",
+    "universe": "finance, nhl, art, health, travel or free text",
+    "subject": "what the item is about, as the source writes it",
+    "text": "short summary in your own words, English, 1 to 3 sentences",
+    "metrics": "optional: [{name, value, unit, change_pct, period}] numbers as published, never estimated",
+    "gate": "\"bbb\" for anything from Black Box Buster: held until \"cleared\": true"
+  },
+  "items": []
+}

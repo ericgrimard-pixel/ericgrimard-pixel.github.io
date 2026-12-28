@@ -293,7 +293,7 @@
     raw.split(/\n+/).forEach(function (line) {
       line.split(/(?<=[.;:!?·|])\s+/).forEach(function (cl) { cl = clean(cl); if (cl) clauses.push(cl); });
     });
-    var mk = function (lines) { lines = lines.map(clean); return { lines: lines, syl: lines.map(function (x) { return syll(x, lg); }) }; };
+    var mk = function (lines) { lines = lines.map(clean); return { lines: lines, syl: lines.map(function (x) { return x === '[INCOMPLET]' ? 0 : syll(x, lg); }) }; };
     var out = [];
     if (clauses.length >= 3) {
       // three consecutive provided clauses / lines, starting at the title when possible
@@ -308,7 +308,7 @@
         best.push({ h: mk([clauses[0], b1, b2]), d: dd });
       }
       best.sort(function (x, y) { return x.d - y.d; });
-      out = best.length ? best.slice(0, 4).map(function (c) { return c.h; }) : [mk([clauses[0], clauses[1], clauses[1]])];
+      out = best.length ? best.slice(0, 4).map(function (c) { return c.h; }) : [mk([clauses[0], clauses[1], '[INCOMPLET]'])];
     } else {
       var words = raw.replace(/\s+/g, ' ').split(' ').filter(Boolean);
       var brk = {}, cnt = 0;
@@ -330,7 +330,7 @@
       out = cands.slice(0, 5).map(function (c) { return c.h; });
       if (!out.length) {
         var t = clean(String(title || raw)) || '—';
-        var parts = words.length >= 3 ? [words[0], words.slice(1, -1).join(' '), words[words.length - 1]] : [t, clean(String(notes || '')) || t, t];
+        var parts = words.length >= 3 ? [words[0], words.slice(1, -1).join(' '), words[words.length - 1]] : [t, clean(String(notes || '')) || '[INCOMPLET]', '[INCOMPLET]'];
         out = [mk(parts)];
       }
     }
@@ -672,7 +672,9 @@
     regen.hidden = false;
     updateShareLink(e);
     panel.setAttribute('data-dossier', e.kind);
-    setStatus((lg === 'fr' ? 'Dossier affiché : ' : 'Showing dossier: ') + (e.kind === 'finance' ? e.ticker + ' · ' + e.name : e.name));
+    setStatus((lg === 'fr' ? 'Dossier affiché : ' : 'Showing dossier: ') + (e.kind === 'finance' ? e.ticker + ' · ' + e.name : e.name) +
+      (h.lines.indexOf('[INCOMPLET]') >= 0 ? (lg === 'fr' ? ' · pas dans les données du Hub : ajoute des notes pour le Haïku' : ' · not in the Hub data: add notes for its Haïku') : ''));
+    try { window.dispatchEvent(new CustomEvent('um-dossier')); } catch (er) {} /* the Court Wake panel follows the open dossier */
   }
 
   function updateShareLink(e) {
@@ -704,6 +706,7 @@
     updateShareLink(null);
     setStatus(lang() === 'fr' ? 'Dossier de référence : NVIDIA FY2026' : 'Reference dossier: NVIDIA FY2026');
     try { window.dispatchEvent(new CustomEvent('um-lang-change', { detail: {} })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('um-dossier')); } catch (e) {}
   }
 
   async function generate(p, why) {
