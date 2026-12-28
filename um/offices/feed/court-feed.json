@@ -10,5 +10,104 @@
     "metrics": "optional: [{name, value, unit, change_pct, period}] numbers as published, never estimated",
     "gate": "\"bbb\" for anything from Black Box Buster: held until \"cleared\": true"
   },
-  "items": []
+  "items": [
+    {
+      "source": {
+        "name": "Swingfolio",
+        "url": "https://swingfolio.com/daily/us/2026-12-26/weekend"
+      },
+      "fetched_at": "2026-12-28T22:19:12Z",
+      "universe": "finance",
+      "subject": "S&P 500 Christmas week gain",
+      "text": "The S&P 500 ended the shortened Christmas week higher, carried mainly by the largest tech names. Semiconductor stocks moved the other way after Congress advanced tighter limits on AI chip exports to China.",
+      "metrics": [
+        {
+          "name": "S&P 500 close",
+          "value": 7430.93,
+          "unit": "points",
+          "change_pct": 1.78,
+          "period": "week ending 2026-12-24"
+        },
+        {
+          "name": "Philadelphia Semiconductor Index",
+          "value": null,
+          "unit": "points",
+          "change_pct": -4.43,
+          "period": "week ending 2026-12-24"
+        }
+      ]
+    },
+    {
+      "source": {
+        "name": "Barron's",
+        "url": "https://www.barrons.com/articles/nvidia-stock-china-chip-exports-trump-3027daaf"
+      },
+      "fetched_at": "2026-12-28T22:19:12Z",
+      "universe": "finance",
+      "subject": "NVIDIA heads into year-end under pressure",
+      "text": "NVIDIA shares were tracking toward their first calendar-year decline since 2022. Chip stocks weakened further after the President said he would let the China export-control bill proceed without signing or vetoing it."
+    },
+    {
+      "source": {
+        "name": "NHL.com",
+        "url": "https://www.nhl.com/news/dallas-stars-montreal-canadiens-game-recap-december-27-2026"
+      },
+      "fetched_at": "2026-12-28T22:19:12Z",
+      "universe": "hockey",
+      "subject": "Canadiens edge Stars in overtime",
+      "text": "Montreal came from behind to beat Dallas in overtime on December 27, with Zachary Bolduc scoring the winner in extra time for a second night in a row. The result stretched the Canadiens' point streak to eight games.",
+      "metrics": [
+        {
+          "name": "Final score MTL-DAL",
+          "value": "3-2 OT",
+          "unit": "goals",
+          "change_pct": null,
+          "period": "2026-12-27"
+        },
+        {
+          "name": "Canadiens point streak",
+          "value": 8,
+          "unit": "games",
+          "change_pct": null,
+          "period": "as of 2026-12-27"
+        }
+      ]
+    },
+    {
+      "source": {
+        "name": "UN News via Global Issues",
+        "url": "https://www.globalissues.org/news/2026/12/28/44937"
+      },
+      "fetched_at": "2026-12-28T22:19:12Z",
+      "universe": "health",
+      "subject": "WHO year-end reasons for optimism",
+      "text": "In a year-end review, WHO pointed to steady gains in vaccination catch-up, disease prevention and treatment despite conflicts and funding gaps. It also cautioned that progress toward universal health coverage has slowed.",
+      "metrics": [
+        {
+          "name": "Global average life expectancy",
+          "value": 73.3,
+          "unit": "years",
+          "change_pct": null,
+          "period": "2023"
+        },
+        {
+          "name": "New HIV infections",
+          "value": null,
+          "unit": "infections",
+          "change_pct": -40,
+          "period": "2010-2024"
+        }
+      ]
+    },
+    {
+      "source": {
+        "name": "NPR",
+        "url": "https://www.npr.org/2026/12/28/nx-s1-6093312/noreaster-delays-travel-as-millions-head-home-after-christmas"
+      },
+      "fetched_at": "2026-12-28T22:19:12Z",
+      "universe": "travel",
+      "subject": "Nor'easter disrupts post-Christmas travel",
+      "text": "Back-to-back storms on both US coasts are snarling the busy return trip after Christmas, with a Nor'easter causing thousands of flight delays and cancellations. Millions of people are also under flood alerts."
+    }
+  ]
 }
