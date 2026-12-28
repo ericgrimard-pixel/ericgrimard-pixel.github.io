@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v22.14">
+<meta name="um-build" content="v22.15b">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -445,7 +445,7 @@ body:not(.um-menu) #right #um-rg-couches:not([open]) #hub-nav>*:not([data-down="
 body:not(.um-menu) #right #um-rg-couches:not([open]) #um-u-sys{content-visibility:visible!important;height:auto!important;min-height:0!important;overflow:visible!important;padding:4px 10px 8px!important;margin:0!important}
 /* (la règle de v21.70 qui replie Couches met sa hauteur à 0 : cette ligne rend sa hauteur au seul bloc qui porte le bouton LNH) */
 /* v21.79 (Éric, voix, 15 déc. 2026, spec verrouillée vers 17 h 06, redemandée vers 18 h 30 · barre du haut) : le bouton « ▲ Masquer la barre » (#um-bar-x) retire TOUTE la barre du haut (display:none, pas réduite). La fenêtre de droite garde sa largeur et prend l’espace libéré en haut ;
-   un seul clic sur le fond (hub-v2179.js) ramène la barre. Dans la couche : le !important de couche l’emporte sur les !important sans couche de body.um-vue (hub-v2145) et sur le design de l’en-tête. */
+   un double-clic sur le fond (hub-v2179.js ; v22.15, avant : un seul clic) ramène la barre. Dans la couche : le !important de couche l’emporte sur les !important sans couche de body.um-vue (hub-v2145) et sur le design de l’en-tête. */
 html body.um-bar-off .app>header{display:none!important}
 @media (min-width:981px){
   html body.um-bar-off .app{grid-template-rows:minmax(0,1fr)!important}
@@ -499,7 +499,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
       <button type="button" data-universe="sport">Sport</button>
       <button type="button" data-universe="travel">Voyage</button>
       <button type="button" id="um-menu-back">Créer</button>
-      <button type="button" id="um-bar-x" aria-pressed="false" title="Masquer toute la barre du haut ; un clic sur le fond la ramène">▲ Masquer la barre</button>
+      <button type="button" id="um-bar-x" aria-pressed="false" title="Masquer toute la barre du haut ; un double-clic sur le fond la ramène">▲ Masquer la barre</button>
       <button type="button" id="um-sel-x" class="um-wx" aria-pressed="false" aria-label="Fermer la couche de sélection">×</button>
     </nav>
     <div id="um-creer" hidden>
@@ -706,7 +706,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
 <script src="engine/hub-art-right.js?v=22.05"></script> <!-- v21.99 (Éric, voix, 21 déc. 2026, ~14 h 52) : l’œuvre sélectionnée dans le panneau de droite, juste sous Diagnostic · Fiche -->
 <script src="engine/engine.js?v=22.11"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
-<script src="engine/hub-nav.js?v=22.10"></script>
+<script src="engine/hub-nav.js?v=22.15"></script>
 <script src="engine/hub-v2129.js?v=21.32"></script>
 <script src="engine/more-text.js?v=22.03"></script>
 <script src="engine/universe-bar.js?v=21.74"></script>
@@ -724,9 +724,9 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
 <script src="engine/hub-v2172-c2.js?v=21.89"></script>
 <script src="engine/hub-portfolio.js?v=21.89"></script>
 <script src="engine/hub-interaction.js?v=21.72"></script>
-<script src="engine/hub-v2179.js?v=21.79"></script>
+<script src="engine/hub-v2179.js?v=22.15b"></script>
 <script src="engine/hub-v2184.js?v=21.84"></script> <!-- v21.84 : le X de la ligne du haut ferme / rappelle la couche de sélection -->
-<script src="engine/hub-v2180.js?v=21.80"></script> <!-- v21.80 : la fenêtre de droite s’agrandit et se réduit (poignée sur son bord gauche) --> <!-- v21.79 : barre du haut masquable (#um-bar-x) ; un clic sur le fond la ramène -->
+<script src="engine/hub-v2180.js?v=21.80"></script> <!-- v21.80 : la fenêtre de droite s’agrandit et se réduit (poignée sur son bord gauche) --> <!-- v21.79 : barre du haut masquable (#um-bar-x) ; un double-clic sur le fond la ramène (v22.15) -->
 <script src="engine/hub-v2187.js?v=22.10"></script> <!-- v21.87 (Éric, voix, 16 déc. 2026, 20 h 49 ; 21 h 02) ; v21.89 (17 déc., 21 h 58 – 22 h 01) : fenêtre ⚖ Cardinaux sous Contexte, cardinaux manifestés comme Classe 2 (la ligne du haut sort), main au hockey, fenêtre Classe 2 pliable sans cases à cocher, aucun texte -->
 <script src="engine/hub-v2190-fourier-pilot.js?v=21.90-pilot"></script> <!-- v21.90 brouillon local : pilote Fourier 30 sous-étapes/mois, ndx100 et sp500y seulement (non poussé, revue d'Éric) -->
 <script src="engine/hub-v2190-alien-chrome.js?v=21.90"></script> <!-- v21.90 : THE ALIEN MODEL CHROME, alien par défaut, commutable standard/alien (Éric, voix, 18 déc. 2026) -->

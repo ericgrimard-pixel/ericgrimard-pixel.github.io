@@ -162,7 +162,10 @@
     if(nav){
       nav.innerHTML=bits.join('');
       const center=document.getElementById('hub-center');
-      if(center&&(parent||blooming)) center.addEventListener('click',()=>{ if(!collapseBloom()&&parent) switchSys(parent); });
+      /* v22.15 (Éric, chat, 28 déc. 2026) : un seul clic ne fait jamais sortir d'un environnement. Le nom de l'environnement, en tête de la liste,
+         remonte à DEUX clics (avant : un seul). Au clavier (Entrée, detail 0), le geste est voulu : il remonte comme avant. */
+      const up=()=>{ if(!collapseBloom()&&parent) switchSys(parent); };
+      if(center&&(parent||blooming)){ center.addEventListener('click',e=>{ if(e.detail===0) up(); }); center.__umUp=up; }
       nav.querySelectorAll('[data-down]').forEach(btn=>{
         btn.addEventListener('click',()=>switchSys(btn.getAttribute('data-down')));
       });
@@ -185,7 +188,7 @@
       : 'Un clic = focus. Deux clics sur une Classe 2 plongent. Deux clics sur la Classe 4 remontent avec les cousins, jusqu\'à l\'accueil du HUB. ↑ aussi.';
     /* v21.80: the click help (and the name of the parent floor) of the former stage window #hub-up, in the right window, under the navigation */
     if(nav){ const p=document.createElement('p'); p.className='hint'; p.id='hub-hint';
-      p.textContent=((parent||blooming)?upLabel+' : un clic sur « '+shown(id,name)+' », en tête de la liste. ':'')+hint; nav.appendChild(p); }
+      p.textContent=((parent||blooming)?upLabel+' : deux clics sur « '+shown(id,name)+' », en tête de la liste. ':'')+hint; nav.appendChild(p); }
   }
   function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'&#39;'}[c])); }
   function mark(raw){
@@ -194,6 +197,9 @@
     if(!el){ if(!nav) return; el=document.createElement('p'); el.id='hub-gap'; nav.appendChild(el); }
     el.textContent='[INCOMPLET] '+raw+' — '+why;
   }
+  /* window, capture phase, posé avant hub-v2211.js : cette paire remonte au parent et ne défait pas en plus un pas de l'historique */
+  addEventListener('dblclick',e=>{ const c=e.target&&e.target.closest&&e.target.closest('#hub-center'); if(!c||!c.__umUp) return;
+    e.preventDefault(); e.stopImmediatePropagation(); c.__umUp(); },{capture:true,signal:new AbortController().signal});
   window.UM_RENDER_NAV=render;
   window.UM_MARK_INCOMPLET=mark;
   const orig=switchSys;
