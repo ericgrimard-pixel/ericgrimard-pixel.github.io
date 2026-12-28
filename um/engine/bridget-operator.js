@@ -929,13 +929,18 @@
       if (online) {
         try {
           setState('acting');
-          var r = await relayPost('/ask', { utterance: text, snapshot: UM_SNAPSHOT(), lang: lang(), knowledge_context: window.UM_KNOWLEDGE ? window.UM_KNOWLEDGE.contextFor(text, 3) : '' }, 120000);
+          var r = await relayPost('/ask', { text: text, utterance: text, snapshot: UM_SNAPSHOT(), lang: lang(), knowledge_context: window.UM_KNOWLEDGE ? window.UM_KNOWLEDGE.contextFor(text, 3) : '' }, 120000);
           var j = await r.json();
           answer = (j && (j.reply || j.answer || j.text)) || '';
           if (j && j.command) {
             var c = j.command;
             if (typeof c === 'string') c = parseUtterance(c) || { op: 'unknown', raw: c };
             if (c && OPS[c.op]) { result = await UM_OPERATE(c); executed = result.ok; }
+          }
+          if (j && !answer && j.reason) {
+            /* v22.14c : le relais répond mais Bridget n'a pas répondu — message clair plutôt que « pas joignable » */
+            if (j.reason === 'timeout_waiting_for_bridget_window') answer = T('Le relais local répond, mais la fenêtre de Bridget sur le MSI n’a pas encore répondu. Vérifie qu’elle est ouverte.', 'The local relay is online, but Bridget’s desktop window on the MSI did not answer yet. Make sure her window is open.');
+            else if (j.reason === 'mailbox_not_installed') answer = T('Le relais local répond, mais la boîte aux lettres de Bridget n’est pas installée sur cette machine.', 'The local relay is online, but Bridget’s mailbox is not installed on this machine.');
           }
           if (answer && !(result && !answer)) await narrate(answer);
         } catch (e) { relayOnline = false; markRelay(); }
