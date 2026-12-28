@@ -1,0 +1,321 @@
+{
+ "schema": "um-annual-reports/1",
+ "note": "Written by annual-reports.py, one ticker per command, on explicit command only (never on a schedule). Published numbers only; a field not found is null with a reason.",
+ "companies": {
+  "NVDA": {
+   "ticker": "NVDA",
+   "name": "NVIDIA CORP",
+   "market": "us",
+   "source": {
+    "name": "SEC EDGAR",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/nvda-20260125.htm"
+   },
+   "filing": {
+    "form": "10-K",
+    "accession": "0001045810-26-000021",
+    "period_end": "2026-01-25",
+    "filed": "2026-02-25",
+    "index": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000021/0001045810-26-000021-index.html"
+   },
+   "fetched_at": "2026-12-28T22:47:17Z",
+   "employees": {
+    "value": 42000,
+    "as_of": "2026-01-25",
+    "method": "text-extracted",
+    "approximate": true,
+    "quote": "Human Capital Management As of the end of fiscal year 2026, we had approximately 42,000 employees in 38 countries; 31,000 were engaged in research and development and 11,000 were engaged in sales, marketing, operations, and administrative positions."
+   },
+   "segments": [
+    {
+     "name": "Compute & Networking",
+     "member": "nvda:ComputeAndNetworkingSegmentMember",
+     "revenue": 193479000000,
+     "unit": "USD",
+     "period_start": "2025-01-27",
+     "period_end": "2026-01-25",
+     "concept": "Revenues",
+     "method": "xbrl-tagged segment"
+    },
+    {
+     "name": "Graphics",
+     "member": "nvda:GraphicsSegmentMember",
+     "revenue": 22459000000,
+     "unit": "USD",
+     "period_start": "2025-01-27",
+     "period_end": "2026-01-25",
+     "concept": "Revenues",
+     "method": "xbrl-tagged segment"
+    }
+   ],
+   "financials": {
+    "revenue": {
+     "value": 215938000000,
+     "unit": "USD",
+     "concept": "Revenues",
+     "period_start": "2025-01-27",
+     "period_end": "2026-01-25"
+    },
+    "net_income": {
+     "value": 120067000000,
+     "unit": "USD",
+     "concept": "NetIncomeLoss",
+     "period_start": "2025-01-27",
+     "period_end": "2026-01-25"
+    },
+    "total_assets": {
+     "value": 206803000000,
+     "unit": "USD",
+     "concept": "Assets",
+     "period_start": null,
+     "period_end": "2026-01-25"
+    },
+    "total_liabilities": {
+     "value": 49510000000,
+     "unit": "USD",
+     "concept": "Liabilities",
+     "period_start": null,
+     "period_end": "2026-01-25"
+    },
+    "equity": {
+     "value": 157293000000,
+     "unit": "USD",
+     "concept": "StockholdersEquity",
+     "period_start": null,
+     "period_end": "2026-01-25"
+    },
+    "operating_cash_flow": {
+     "value": 102718000000,
+     "unit": "USD",
+     "concept": "NetCashProvidedByUsedInOperatingActivities",
+     "period_start": "2025-01-27",
+     "period_end": "2026-01-25"
+    },
+    "shares_outstanding": {
+     "value": 24304000000,
+     "unit": "shares",
+     "concept": "CommonStockSharesOutstanding",
+     "period_start": null,
+     "period_end": "2026-01-25"
+    }
+   }
+  },
+  "RY": {
+   "ticker": "RY",
+   "name": "ROYAL BANK OF CANADA",
+   "market": "ca",
+   "source": {
+    "name": "SEC EDGAR",
+    "url": "https://www.sec.gov/Archives/edgar/data/1000275/000119312526485878/d103274d40f.htm",
+    "note": "Canadian issuer; SEDAR+ is not machine-readable from here, and this issuer files its annual report with the SEC (40-F), read from EDGAR"
+   },
+   "filing": {
+    "form": "40-F",
+    "accession": "0001193125-26-485878",
+    "period_end": "2026-10-31",
+    "filed": "2026-12-03",
+    "index": "https://www.sec.gov/Archives/edgar/data/1000275/000119312526485878/0001193125-26-485878-index.html"
+   },
+   "fetched_at": "2026-12-28T22:47:19Z",
+   "employees": {
+    "value": 100689,
+    "as_of": "2026-10-31",
+    "method": "text-extracted",
+    "approximate": false,
+    "quote": "Employees (full-time equivalent) (FTE) 100,689"
+   },
+   "segments": [
+    {
+     "name": "Wealth Management",
+     "member": "ry:WealthManagementMember",
+     "revenue": 24978000000,
+     "unit": "CAD",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31",
+     "concept": "Revenue",
+     "method": "xbrl-tagged segment"
+    },
+    {
+     "name": "Personal Banking",
+     "member": "ry:PersonalBankingMember",
+     "revenue": 20883000000,
+     "unit": "CAD",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31",
+     "concept": "Revenue",
+     "method": "xbrl-tagged segment"
+    },
+    {
+     "name": "Capital Markets",
+     "member": "ry:CapitalMarketsMember",
+     "revenue": 16057000000,
+     "unit": "CAD",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31",
+     "concept": "Revenue",
+     "method": "xbrl-tagged segment"
+    },
+    {
+     "name": "Commercial Banking",
+     "member": "ry:CommercialBankingMember",
+     "revenue": 8899000000,
+     "unit": "CAD",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31",
+     "concept": "Revenue",
+     "method": "xbrl-tagged segment"
+    },
+    {
+     "name": "Insurance",
+     "member": "ry:InsuranceMember",
+     "revenue": 1356000000,
+     "unit": "CAD",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31",
+     "concept": "Revenue",
+     "method": "xbrl-tagged segment"
+    }
+   ],
+   "financials": {
+    "revenue": {
+     "value": 72196000000,
+     "unit": "CAD",
+     "concept": "Revenue",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31"
+    },
+    "net_income": {
+     "value": 23103000000,
+     "unit": "CAD",
+     "concept": "ProfitLoss",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31"
+    },
+    "total_assets": {
+     "value": 2582924000000,
+     "unit": "CAD",
+     "concept": "Assets",
+     "period_start": null,
+     "period_end": "2026-10-31"
+    },
+    "total_liabilities": {
+     "value": 2436854000000,
+     "unit": "CAD",
+     "concept": "Liabilities",
+     "period_start": null,
+     "period_end": "2026-10-31"
+    },
+    "equity": {
+     "value": 146070000000,
+     "unit": "CAD",
+     "concept": "Equity",
+     "period_start": null,
+     "period_end": "2026-10-31"
+    },
+    "operating_cash_flow": {
+     "value": 102130000000,
+     "unit": "CAD",
+     "concept": "CashFlowsFromUsedInOperatingActivities",
+     "period_start": "2025-11-01",
+     "period_end": "2026-10-31"
+    },
+    "shares_outstanding": {
+     "value": 1376250468,
+     "unit": "shares",
+     "concept": "EntityCommonStockSharesOutstanding",
+     "period_start": null,
+     "period_end": "2026-10-31"
+    }
+   },
+   "notes": [
+    "SEDAR+ checked first: SEDAR+ answers with a Radware bot-verification page (captcha / browser check); there is no public machine-readable API, and the bot check is not bypassed"
+   ]
+  },
+  "SHOP": {
+   "ticker": "SHOP",
+   "name": "SHOPIFY INC.",
+   "market": "ca",
+   "source": {
+    "name": "SEC EDGAR",
+    "url": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/shop-20251231.htm",
+    "note": "Canadian issuer; SEDAR+ is not machine-readable from here, and this issuer files its annual report with the SEC (10-K), read from EDGAR"
+   },
+   "filing": {
+    "form": "10-K",
+    "accession": "0001594805-26-000007",
+    "period_end": "2025-12-31",
+    "filed": "2026-02-11",
+    "index": "https://www.sec.gov/Archives/edgar/data/1594805/000159480526000007/0001594805-26-000007-index.html"
+   },
+   "fetched_at": "2026-12-28T22:47:23Z",
+   "employees": {
+    "value": 7600,
+    "as_of": "2025-12-31",
+    "method": "text-extracted",
+    "approximate": true,
+    "quote": "As of December 31, 2025, Shopify had approximately 7,600 employees worldwide."
+   },
+   "segments": [
+    {
+     "name": "Single operating and reportable segment (consolidated)",
+     "revenue": 11556000000,
+     "unit": "USD",
+     "method": "stated in the filing text",
+     "quote": "The CODM has determined that the Company operates in one single operating and reportable segment and manages segment profit (loss) based upon consolidated net income (loss)."
+    }
+   ],
+   "financials": {
+    "revenue": {
+     "value": 11556000000,
+     "unit": "USD",
+     "concept": "Revenues",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31"
+    },
+    "net_income": {
+     "value": 1231000000,
+     "unit": "USD",
+     "concept": "NetIncomeLoss",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31"
+    },
+    "total_assets": {
+     "value": 15189000000,
+     "unit": "USD",
+     "concept": "Assets",
+     "period_start": null,
+     "period_end": "2025-12-31"
+    },
+    "total_liabilities": {
+     "value": null,
+     "reason": "not tagged in the annual filing for the fiscal year ending 2025-12-31"
+    },
+    "equity": {
+     "value": 13473000000,
+     "unit": "USD",
+     "concept": "StockholdersEquity",
+     "period_start": null,
+     "period_end": "2025-12-31"
+    },
+    "operating_cash_flow": {
+     "value": 2033000000,
+     "unit": "USD",
+     "concept": "NetCashProvidedByUsedInOperatingActivities",
+     "period_start": "2025-01-01",
+     "period_end": "2025-12-31"
+    },
+    "shares_outstanding": {
+     "value": 1303904301,
+     "unit": "shares",
+     "concept": "CommonStockSharesOutstanding",
+     "dimension": "us-gaap:StatementEquityComponentsAxis:us-gaap:CommonStockMember",
+     "period_start": null,
+     "period_end": "2025-12-31"
+    }
+   },
+   "notes": [
+    "SEDAR+ checked first: SEDAR+ answers with a Radware bot-verification page (captcha / browser check); there is no public machine-readable API, and the bot check is not bypassed",
+    "a later amendment exists: 10-K/A 0001594805-26-000011 filed 2026-04-29; the full annual report is used"
+   ]
+  }
+ }
+}
