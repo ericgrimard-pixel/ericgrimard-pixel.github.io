@@ -1,0 +1,13 @@
+{
+  "schema": "um-court-sources/1",
+  "note": "What collect.py reads. Add a source here, not in the code. Headlines and links only: no article text, no author names.",
+  "max_age_days": 45,
+  "per_source": 6,
+  "sources": [
+    { "id": "nvidia-news", "name": "NVIDIA Newsroom", "kind": "feed", "url": "https://nvidianews.nvidia.com/releases.xml", "universe": "finance", "subject": "NVIDIA ecosystem", "terms": "NVIDIA RSS: free, information only, non-commercial use" },
+    { "id": "nvidia-blog", "name": "NVIDIA Blog", "kind": "feed", "url": "https://blogs.nvidia.com/feed/", "universe": "finance", "subject": "NVIDIA ecosystem", "terms": "NVIDIA RSS: free, information only, non-commercial use" },
+    { "id": "nvidia-dev", "name": "NVIDIA Technical Blog", "kind": "feed", "url": "https://developer.nvidia.com/blog/feed/", "universe": "finance", "subject": "NVIDIA developer tools", "terms": "NVIDIA RSS: free, information only, non-commercial use" },
+    { "id": "nvidia-driver", "name": "GitHub · NVIDIA open-gpu-kernel-modules", "kind": "github", "url": "https://api.github.com/repos/NVIDIA/open-gpu-kernel-modules/releases?per_page=10", "universe": "finance", "subject": "NVIDIA drivers", "say": "NVIDIA posted Linux driver {title}", "terms": "GitHub public API" },
+    { "id": "nvidia-forum", "name": "NVIDIA Developer Forums", "kind": "feed", "url": "https://forums.developer.nvidia.com/latest.rss", "universe": "finance", "subject": "NVIDIA drivers", "only_category": "driver", "skip": "account|verif|\\bOTP\\b|intern(ship)?\\b|resume|refund|password|phone|\\+\\d{2}", "terms": "public forum, topic titles only" }
+  ]
+}

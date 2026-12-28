@@ -1,113 +1,294 @@
 {
-  "schema": "um-court-feed/1",
-  "note": "Drop-in for the feed bots. One item = one thing read from one source. Leave items empty when there is nothing: the page then uses the open dossier only.",
-  "item_fields": {
-    "source": "required: {name, url}. An item without a source name is dropped and named.",
-    "fetched_at": "ISO date and time of the reading",
-    "universe": "finance, nhl, art, health, travel or free text",
-    "subject": "what the item is about, as the source writes it",
-    "text": "short summary in your own words, English, 1 to 3 sentences",
-    "metrics": "optional: [{name, value, unit, change_pct, period}] numbers as published, never estimated",
-    "gate": "\"bbb\" for anything from Black Box Buster: held until \"cleared\": true"
-  },
-  "items": [
+ "schema": "um-court-feed/1",
+ "note": "Written by collect.py from sources.json: headline, date and link, nothing more. Other readings may be added by hand or by a bot; collect.py leaves them alone.",
+ "item_fields": {
+  "source": "required: {name, url}. An item without a source name is dropped and named.",
+  "fetched_at": "ISO date and time of the reading",
+  "universe": "finance, nhl, art, health, travel or free text",
+  "subject": "what the item is about, as the source writes it",
+  "text": "short summary in your own words, English, 1 to 3 sentences",
+  "metrics": "optional: [{name, value, unit, change_pct, period}] numbers as published, never estimated",
+  "gate": "\"bbb\" for anything from Black Box Buster: held until \"cleared\": true",
+  "by": "optional: \"collect.py\" marks the collector's own items, which it alone replaces"
+ },
+ "items": [
+  {
+   "source": {
+    "name": "Swingfolio",
+    "url": "https://swingfolio.com/daily/us/2026-12-26/weekend"
+   },
+   "fetched_at": "2026-12-28T22:19:12Z",
+   "universe": "finance",
+   "subject": "S&P 500 Christmas week gain",
+   "text": "The S&P 500 ended the shortened Christmas week higher, carried mainly by the largest tech names. Semiconductor stocks moved the other way after Congress advanced tighter limits on AI chip exports to China.",
+   "metrics": [
     {
-      "source": {
-        "name": "Swingfolio",
-        "url": "https://swingfolio.com/daily/us/2026-12-26/weekend"
-      },
-      "fetched_at": "2026-12-28T22:19:12Z",
-      "universe": "finance",
-      "subject": "S&P 500 Christmas week gain",
-      "text": "The S&P 500 ended the shortened Christmas week higher, carried mainly by the largest tech names. Semiconductor stocks moved the other way after Congress advanced tighter limits on AI chip exports to China.",
-      "metrics": [
-        {
-          "name": "S&P 500 close",
-          "value": 7430.93,
-          "unit": "points",
-          "change_pct": 1.78,
-          "period": "week ending 2026-12-24"
-        },
-        {
-          "name": "Philadelphia Semiconductor Index",
-          "value": null,
-          "unit": "points",
-          "change_pct": -4.43,
-          "period": "week ending 2026-12-24"
-        }
-      ]
+     "name": "S&P 500 close",
+     "value": 7430.93,
+     "unit": "points",
+     "change_pct": 1.78,
+     "period": "week ending 2026-12-24"
     },
     {
-      "source": {
-        "name": "Barron's",
-        "url": "https://www.barrons.com/articles/nvidia-stock-china-chip-exports-trump-3027daaf"
-      },
-      "fetched_at": "2026-12-28T22:19:12Z",
-      "universe": "finance",
-      "subject": "NVIDIA heads into year-end under pressure",
-      "text": "NVIDIA shares were tracking toward their first calendar-year decline since 2022. Chip stocks weakened further after the President said he would let the China export-control bill proceed without signing or vetoing it."
-    },
-    {
-      "source": {
-        "name": "NHL.com",
-        "url": "https://www.nhl.com/news/dallas-stars-montreal-canadiens-game-recap-december-27-2026"
-      },
-      "fetched_at": "2026-12-28T22:19:12Z",
-      "universe": "hockey",
-      "subject": "Canadiens edge Stars in overtime",
-      "text": "Montreal came from behind to beat Dallas in overtime on December 27, with Zachary Bolduc scoring the winner in extra time for a second night in a row. The result stretched the Canadiens' point streak to eight games.",
-      "metrics": [
-        {
-          "name": "Final score MTL-DAL",
-          "value": "3-2 OT",
-          "unit": "goals",
-          "change_pct": null,
-          "period": "2026-12-27"
-        },
-        {
-          "name": "Canadiens point streak",
-          "value": 8,
-          "unit": "games",
-          "change_pct": null,
-          "period": "as of 2026-12-27"
-        }
-      ]
-    },
-    {
-      "source": {
-        "name": "UN News via Global Issues",
-        "url": "https://www.globalissues.org/news/2026/12/28/44937"
-      },
-      "fetched_at": "2026-12-28T22:19:12Z",
-      "universe": "health",
-      "subject": "WHO year-end reasons for optimism",
-      "text": "In a year-end review, WHO pointed to steady gains in vaccination catch-up, disease prevention and treatment despite conflicts and funding gaps. It also cautioned that progress toward universal health coverage has slowed.",
-      "metrics": [
-        {
-          "name": "Global average life expectancy",
-          "value": 73.3,
-          "unit": "years",
-          "change_pct": null,
-          "period": "2023"
-        },
-        {
-          "name": "New HIV infections",
-          "value": null,
-          "unit": "infections",
-          "change_pct": -40,
-          "period": "2010-2024"
-        }
-      ]
-    },
-    {
-      "source": {
-        "name": "NPR",
-        "url": "https://www.npr.org/2026/12/28/nx-s1-6093312/noreaster-delays-travel-as-millions-head-home-after-christmas"
-      },
-      "fetched_at": "2026-12-28T22:19:12Z",
-      "universe": "travel",
-      "subject": "Nor'easter disrupts post-Christmas travel",
-      "text": "Back-to-back storms on both US coasts are snarling the busy return trip after Christmas, with a Nor'easter causing thousands of flight delays and cancellations. Millions of people are also under flood alerts."
+     "name": "Philadelphia Semiconductor Index",
+     "value": null,
+     "unit": "points",
+     "change_pct": -4.43,
+     "period": "week ending 2026-12-24"
     }
-  ]
+   ]
+  },
+  {
+   "source": {
+    "name": "Barron's",
+    "url": "https://www.barrons.com/articles/nvidia-stock-china-chip-exports-trump-3027daaf"
+   },
+   "fetched_at": "2026-12-28T22:19:12Z",
+   "universe": "finance",
+   "subject": "NVIDIA heads into year-end under pressure",
+   "text": "NVIDIA shares were tracking toward their first calendar-year decline since 2022. Chip stocks weakened further after the President said he would let the China export-control bill proceed without signing or vetoing it."
+  },
+  {
+   "source": {
+    "name": "NHL.com",
+    "url": "https://www.nhl.com/news/dallas-stars-montreal-canadiens-game-recap-december-27-2026"
+   },
+   "fetched_at": "2026-12-28T22:19:12Z",
+   "universe": "hockey",
+   "subject": "Canadiens edge Stars in overtime",
+   "text": "Montreal came from behind to beat Dallas in overtime on December 27, with Zachary Bolduc scoring the winner in extra time for a second night in a row. The result stretched the Canadiens' point streak to eight games.",
+   "metrics": [
+    {
+     "name": "Final score MTL-DAL",
+     "value": "3-2 OT",
+     "unit": "goals",
+     "change_pct": null,
+     "period": "2026-12-27"
+    },
+    {
+     "name": "Canadiens point streak",
+     "value": 8,
+     "unit": "games",
+     "change_pct": null,
+     "period": "as of 2026-12-27"
+    }
+   ]
+  },
+  {
+   "source": {
+    "name": "UN News via Global Issues",
+    "url": "https://www.globalissues.org/news/2026/12/28/44937"
+   },
+   "fetched_at": "2026-12-28T22:19:12Z",
+   "universe": "health",
+   "subject": "WHO year-end reasons for optimism",
+   "text": "In a year-end review, WHO pointed to steady gains in vaccination catch-up, disease prevention and treatment despite conflicts and funding gaps. It also cautioned that progress toward universal health coverage has slowed.",
+   "metrics": [
+    {
+     "name": "Global average life expectancy",
+     "value": 73.3,
+     "unit": "years",
+     "change_pct": null,
+     "period": "2023"
+    },
+    {
+     "name": "New HIV infections",
+     "value": null,
+     "unit": "infections",
+     "change_pct": -40,
+     "period": "2010-2024"
+    }
+   ]
+  },
+  {
+   "source": {
+    "name": "NPR",
+    "url": "https://www.npr.org/2026/12/28/nx-s1-6093312/noreaster-delays-travel-as-millions-head-home-after-christmas"
+   },
+   "fetched_at": "2026-12-28T22:19:12Z",
+   "universe": "travel",
+   "subject": "Nor'easter disrupts post-Christmas travel",
+   "text": "Back-to-back storms on both US coasts are snarling the busy return trip after Christmas, with a Nor'easter causing thousands of flight delays and cancellations. Millions of people are also under flood alerts."
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "GitHub · NVIDIA open-gpu-kernel-modules",
+    "url": "https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.07"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-18T21:36:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA drivers",
+   "text": "NVIDIA posted Linux driver 621.73.07 (pre-release)"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog/run-any-inference-engine-in-its-own-container-with-a-more-modular-dynamo/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-18T17:00:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA developer tools",
+   "text": "Run Any Inference Engine in Its Own Container with a More Modular Dynamo"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog/fine-tune-nvidia-nemotron-3-5-decision-with-pytorch/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-17T18:00:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA developer tools",
+   "text": "Fine-Tune NVIDIA Nemotron 3.5 Decision with PyTorch"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog/flexible-floating-point-precision-and-analysis-in-cccl/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-17T17:39:15Z",
+   "universe": "finance",
+   "subject": "NVIDIA developer tools",
+   "text": "Flexible Floating Point Precision and Analysis in CCCL"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Blog",
+    "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-17T17:00:35Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "Into the Omniverse: How Developers Turn Ideas Into Simulations With Frontier AI Agents"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog/ground-agents-in-business-context-with-nvidia-auto-ontology/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-17T17:00:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA developer tools",
+   "text": "Ground Agents in Business Context with NVIDIA Auto-Ontology"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Technical Blog",
+    "url": "https://developer.nvidia.com/blog/controlling-and-tracing-durable-simulation-agents-with-nvidia-openshell-and-nvidia-nemo-relay/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-17T16:00:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA developer tools",
+   "text": "Controlling and Tracing Durable Simulation Agents with OpenShell and NVIDIA NeMo Relay"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-14T17:00:57Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "What Should Companies Invest in When AI Models Keep Getting Better?"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "GitHub · NVIDIA open-gpu-kernel-modules",
+    "url": "https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.04"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-11T19:40:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA drivers",
+   "text": "NVIDIA posted Linux driver 621.73.04 (pre-release)"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-08T16:12:03Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "Perplexity Computer Runs on NVIDIA Accelerated Computing, Speeding Productivity at NVIDIA"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-07T23:05:46Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "American Manufacturing Needs You, NVIDIA’s Suppliers Say"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/neurips-open-models-research/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-07T22:09:17Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "NVIDIA Open Models Invite Researchers to Break Ground Across Fields"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "GitHub · NVIDIA open-gpu-kernel-modules",
+    "url": "https://github.com/NVIDIA/open-gpu-kernel-modules/releases/tag/621.73.03"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-04T21:22:00Z",
+   "universe": "finance",
+   "subject": "NVIDIA drivers",
+   "text": "NVIDIA posted Linux driver 621.73.03 (pre-release)"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/gtc-washington-dc-gilad-shainer/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-03T23:53:06Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "NVIDIA’s Gilad Shainer: The Network Connects Racks of Servers Into ‘One Computer’"
+  },
+  {
+   "by": "collect.py",
+   "source": {
+    "name": "NVIDIA Newsroom",
+    "url": "https://blogs.nvidia.com/blog/grid-data-centers/"
+   },
+   "fetched_at": "2026-12-28T21:49:40Z",
+   "published": "2026-12-03T23:41:53Z",
+   "universe": "finance",
+   "subject": "NVIDIA ecosystem",
+   "text": "Light Switch to Dimmer: NVIDIA’s Vladimir Troy and Warren Barkley on Data Centers That Work With the Grid"
+  }
+ ]
 }

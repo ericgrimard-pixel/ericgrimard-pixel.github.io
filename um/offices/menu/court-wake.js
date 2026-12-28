@@ -12,6 +12,7 @@
   var OVER = { rises: 2, revenue: 3, income: 2, closes: 2, area: 3, idea: 3, every: 2, business: 2, assists: 2, games: 1, played: 1, saves: 1, goals: 1, points: 1, wins: 1, losses: 2, people: 2, science: 2, video: 3, driver: 2, drivers: 2, gaming: 2, nvidia: 3, series: 2, league: 1, scored: 1, used: 1, based: 1, named: 1, released: 2, improved: 2, launched: 1, since: 1, whole: 1, here: 1, there: 1, stable: 2, table: 2, apple: 2, google: 2, tesla: 2, technology: 4, industrials: 4, communication: 5, equipment: 3, semiconductors: 5, software: 2, shares: 1, prices: 2, price: 1, services: 3, release: 2, releases: 3, devices: 3, images: 3, pieces: 2, changes: 2, houses: 2, voices: 2, notes: 1, times: 1, sites: 1, volume: 2, margin: 2 };
   function word(w) {
     w = norm(w).replace(/ /g, ''); if (!w) return 0; if (OVER[w] != null) return OVER[w];
+    if (/^\d{4,}$/.test(w)) return w.split('').reduce(function (t, c) { return t + (c === '7' || c === '0' ? 2 : 1); }, 0);   /* a long number is read digit by digit */
     if (/^\d+%?$/.test(w)) return words(parseInt(w, 10)).split(/[\s-]+/).reduce(function (t, x) { return t + word(x); }, 0) + (/%/.test(w) ? 2 : 0);
     if (w.length <= 3) return 1;
     var x = w.replace(/([^laeiouy])e$/, '$1').replace(/([^aeiouysxzcgh])es$/, '$1').replace(/([^aeiouytd])ed$/, '$1').replace(/^y/, ''), m = x.match(/[aeiouy]{1,2}/g), n = m ? m.length : 1;
@@ -98,10 +99,10 @@
     });
     var okF = {}; facts.forEach(function (f) { okF[f.id] = 1; });
     var patterns = pats.map(function (p) { return Object.assign({}, p, { evidence: p.evidence.filter(function (e) { return okF[e] || (/^in/.test(e) && !bad[e]); }) }); }).filter(function (p, i) {
-      var ok = p.evidence.length >= 2; if (p.kind === 'recurring' && ok) { var S = {}; p.evidence.forEach(function (e) { var r = recs.filter(function (x) { return x.id === e; })[0]; S[r.source.name + '|' + r.source.url] = 1; }); ok = Object.keys(S).length > 1; p.text = p.text.replace(/in \d+ readings/, 'in ' + p.evidence.length + ' readings'); }
+      var ok = p.evidence.length >= 2; if (p.kind === 'recurring' && ok) { var S = {}; p.evidence.forEach(function (e) { var r = recs.filter(function (x) { return x.id === e; })[0]; S[norm(r.source.name)] = 1; }); ok = Object.keys(S).length > 1; p.text = p.text.replace(/in \d+ readings/, 'in ' + p.evidence.length + ' readings'); }
       var held = pats[i].evidence.some(function (e) { return /gate|orders/.test(bad[e] || ''); });
       if (p.kind === 'recurring') p.sources = p.evidence.map(function (e) { return recs.filter(function (x) { return x.id === e; })[0].source.name; });
-      if (!ok && !held) drop(pats[i].kind === 'recurring' ? pats[i].text.replace(/ in \d+ readings/, '') : pats[i].text, 'a pattern needs two independent readings'); return ok;
+      if (!ok && !held) drop(pats[i].kind === 'recurring' ? pats[i].text.replace(/ in \d+ readings/, '') : pats[i].text, 'a pattern needs two independent sources'); return ok;
     });
     return { facts: facts, patterns: patterns, proposals: col.proposals.filter(function (p) { return !bad[p.from]; }), dropped: dropped };
   }

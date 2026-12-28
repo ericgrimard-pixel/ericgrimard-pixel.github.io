@@ -5,7 +5,7 @@
   'use strict';
   var E = window.UM_COURT_WAKE, anchor = document.getElementById('benchPanel'); if (!E || !anchor || document.getElementById('courtWake')) return;
   var $ = function (id) { return document.getElementById(id); }, esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var agents = [], offices = {}, feed = [], feedNote = '', typed = [], ref = null, R = null, who = 'bridget', variants = {}, open = -1, talking = false;
+  var agents = [], offices = {}, feed = [], feedNote = '', feedOk = false, shown = 0, typed = [], ref = null, R = null, who = 'bridget', variants = {}, open = -1, talking = false;
 
   var sec = document.createElement('section'); sec.id = 'courtWake'; sec.className = 'bench-panel'; sec.setAttribute('aria-label', 'Court Wake');
   sec.innerHTML = '<style>' +
@@ -87,20 +87,29 @@
     $('cwDet').hidden = open < 0; if (open >= 0) $('cwDet').innerHTML = detail(open);
     var a = cur(), none = !a; ['cwPlay', 'cwAgain', 'cwCopy', 'cwSave', 'cwPrev', 'cwNext', 'cwWho'].forEach(function (k) { $(k).disabled = none; });
     if (none) { $('cwKick').textContent = '[INCOMPLET]'; $('cwLines').innerHTML = ''; $('cwList').innerHTML = ''; $('cwNote').textContent = ''; $('cwSub').textContent = 'No sourced fact in this dossier yet. Add notes or a reading.'; return; }
-    $('cwSub').textContent = 'From: ' + R.intake[0].subject + (feed.length ? ' + ' + feed.length + (feed.length === 1 ? ' feed reading' : ' feed readings') : '') + (typed.length ? ' + ' + typed.length + ' of yours' : '');
+    $('cwSub').textContent = 'From: ' + R.intake[0].subject + (shown ? ' + ' + shown + (shown === 1 ? ' feed reading' : ' feed readings') : '') + (typed.length ? ' + ' + typed.length + ' of yours' : '');
     if ($('cwWho').options.length !== R.court.length) $('cwWho').innerHTML = R.court.map(function (x) { return '<option value="' + esc(x.agent) + '">' + esc(x.name) + ' · ' + esc(x.role) + '</option>'; }).join('');
     $('cwWho').value = who; $('cwKick').textContent = a.name + ' · Wake · ' + a.syllables.join(' · ');
     $('cwLines').innerHTML = a.haiku.map(function (l, i) { return '<div class="hl"><span class="syl">' + a.syllables[i] + '</span><span>' + esc(l) + '</span></div>'; }).join('');
     $('cwList').innerHTML = a.instructions.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
     $('cwNote').textContent = (a.offices.length ? a.offices.length + (a.offices.length > 1 ? ' offices: ' : ' office: ') + a.offices.slice(0, 3).join(', ') + (a.offices.length > 3 ? '…' : '') + ' · ' : '') + 'asleep until G-2'; $('cwMsg').textContent = '';
   }
-  function build() { R = E.run(dossier(), feed.concat(typed), agents, { offices: offices, variants: variants }); if (!cur()) who = 'bridget'; draw(); }
+  /* the feed holds many subjects: an agent wakes only on readings about the open dossier. The whole name, or a company's first word (NVIDIA, Apple), must be in the subject. */
+  function mine(D) {
+    var n = function (s) { return ' ' + String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim() + ' '; };
+    var K = D.filter(function (d, i) { return i === 0 || d.sheet; }).map(function (d) { return n(d.subject); }).filter(function (k) { return k.trim(); }), fin = D[0] && D[0].universe === 'finance';
+    K.slice().forEach(function (k) { var w = k.trim().split(' ')[0]; if (fin && w.length > 3) K.push(' ' + w + ' '); });
+    var L = feed.filter(function (f) { return f && K.some(function (k) { return n(f.subject).indexOf(k) >= 0; }) && (!fin || /finance/i.test(f.universe || 'finance')); });
+    feedNote = !feedOk ? 'The bots’ feed could not be read.' : L.length === feed.length ? (feed.length ? '' : 'The bots’ feed is empty for now.') : (feed.length - L.length) + ' other readings in the feed are about something else and stay out.'; shown = L.length; return L;
+  }
+  function make() { var D = dossier(); return E.run(D, mine(D).concat(typed), agents, { offices: offices, variants: variants }); }
+  function build() { R = make(); if (!cur()) who = 'bridget'; draw(); }
 
   $('cwStages').addEventListener('click', function (ev) { var b = ev.target.closest('.cw-st'); if (!b) return; var i = +b.dataset.i; open = open === i ? -1 : i; draw(); var f = $('cwStages').querySelector('[data-i="' + i + '"]'); if (f) f.focus(); });
   $('cwWho').addEventListener('change', function () { who = this.value; draw(); });
   function step(d) { var i = R.court.findIndex(function (a) { return a.agent === who; }); who = R.court[(i + d + R.court.length) % R.court.length].agent; draw(); }
   $('cwPrev').addEventListener('click', function () { step(-1); }); $('cwNext').addEventListener('click', function () { step(1); });
-  $('cwAgain').addEventListener('click', function () { var a = cur(), was = a.haiku.join('|'); for (var i = 0; i < a.ways * 2; i++) { variants[who] = (variants[who] || 0) + 1; R = E.run(dossier(), feed.concat(typed), agents, { offices: offices, variants: variants }); if (cur().haiku.join('|') !== was) break; } draw(); });
+  $('cwAgain').addEventListener('click', function () { var a = cur(), was = a.haiku.join('|'); for (var i = 0; i < a.ways * 2; i++) { variants[who] = (variants[who] || 0) + 1; R = make(); if (cur().haiku.join('|') !== was) break; } draw(); });
   $('cwPlay').addEventListener('click', function () {
     if (talking) { hush(); return; } if (!window.speechSynthesis) { $('cwMsg').textContent = 'This browser has no voice.'; return; }
     ['benchAudio', 'haikuAudio'].forEach(function (k) { try { $(k).pause(); } catch (e) {} }); speechSynthesis.cancel();
@@ -120,7 +129,7 @@
   var get = function (u) { return fetch(u, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
   Promise.all([get('catalog.json'), get('bench/operational_model_v1.json').catch(function () { return { offices: [] }; }), get('bench/duckdb_result.json').catch(function () { return null; }), get('../feed/court-feed.json').catch(function () { return null; })]).then(function (r) {
     agents = r[0].agents || []; (r[1].offices || []).forEach(function (o) { var t = o.assigned_tool && o.assigned_tool.tool_id; if (t) (offices[t] = offices[t] || []).push(o.name); }); ref = r[2];
-    feed = r[3] && r[3].schema === 'um-court-feed/1' && Array.isArray(r[3].items) ? r[3].items : []; feedNote = r[3] ? (feed.length ? '' : 'The bots’ feed (offices/feed/court-feed.json) is empty for now.') : 'The bots’ feed could not be read.';
+    feed = r[3] && r[3].schema === 'um-court-feed/1' && Array.isArray(r[3].items) ? r[3].items : []; feedOk = !!r[3];
     build(); var n = 0, t = setInterval(function () { if ((window.DATA && window.DATA.SPX && window.DATA.SPX.objs && window.DATA.SPX.objs.length) || ++n > 40) { clearInterval(t); setTimeout(build, 300); } }, 250);   /* the data sheet arrives after the page */
   }).catch(function (e) { $('cwSub').textContent = 'The agent list could not be read (' + e.message + ').'; });
   window.UM_COURT_WAKE_PANEL = { packet: function () { return R; }, build: build };
