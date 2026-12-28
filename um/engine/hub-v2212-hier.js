@@ -256,6 +256,7 @@
       path=path.slice(0,d);
       deselectFrom(m,d);
       render(true);
+      try{ if(window.__umCtxFocus) window.__umCtxFocus(); }catch(err){} /* v22.14 : la fenêtre de contexte montre ce qui reste ouvert */
       return;
     }
     var b2=t.closest('[data-h2]');
@@ -270,6 +271,7 @@
       path=path.slice(0,depth); path.push({ty:m.chain[depth],idx:idx});
       selectNode(m,depth,idx);
       render(true);
+      try{ if(window.__umCtxFocus) window.__umCtxFocus(); }catch(err){} /* v22.14 : la fenêtre de contexte montre le conteneur ouvert */
       return;
     }
     var b1=t.closest('[data-h1]');
@@ -279,6 +281,7 @@
       try{ if(window.__umSetPick) window.__umSetPick({kind:1,idx:i},true); }catch(err){}
       selLeaf=i;
       render(true);
+      try{ if(window.__umCtxFocus) window.__umCtxFocus(); }catch(err){} /* v22.14 : la fenêtre de contexte montre l'objet retenu */
     }
   }, KEEP);
 

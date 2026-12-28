@@ -108,30 +108,32 @@ check('signing key stays inside the host', function () {
   assert.strictEqual(JSON.stringify(sig).indexOf(privateKey), -1);
 });
 
-check('central ghost is the short recipe: 8 copies, 35% behind T1, markers stay', function () {
+check('central ghost is the short recipe: 5 copies, 22.5% behind T1, markers stay', function () {
+  /* v22.14 (Éric, chat, 27 déc. 2026) : la recette v21.98 est gardée — 5 copies par défaut (0 à 10), 22,5 % (5 × 0,045) derrière T₁. */
+  function near(a, b) { return Math.abs(a - b) < 1e-9; }
   var path = [[0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0]];
   var step = ghost.c4GhostStep(null, { obj: [1, 0, 0], path: path });
   assert.strictEqual(step.moved, true);
   assert.strictEqual(step.sideLine, false);
   assert.strictEqual(step.tau, 0);
-  assert.strictEqual(step.n, 8);
-  assert.strictEqual(step.len, 0.35);
-  assert.strictEqual(step.copies.length, 8);
+  assert.strictEqual(step.n, 5);
+  assert.ok(near(step.len, 0.225));
+  assert.strictEqual(step.copies.length, 5);
   assert.deepStrictEqual(step.markers[0], [0, 0, 0]);
   assert.deepStrictEqual(step.markers[1], [3, 0, 0]);
-  assert.deepStrictEqual(step.copies[0].pos, [3 - 3 * 0.35 / 8, 0, 0]);
-  assert.deepStrictEqual(step.copies[7].pos, [3 - 3 * 0.35, 0, 0]);
-  assert.ok(step.copies[0].pos[0] > step.copies[7].pos[0]);
+  assert.ok(near(step.copies[0].pos[0], 3 - 3 * 0.045));
+  assert.ok(near(step.copies[4].pos[0], 3 - 3 * 0.225));
+  assert.ok(step.copies[0].pos[0] > step.copies[4].pos[0]);
   assert.ok(step.copies[0].pos[0] < 3);
   assert.strictEqual(ghost.shade(step.copies[0].day, 0), 0);
-  assert.ok(ghost.shade(step.copies[7].day, 1) < ghost.shade(step.copies[0].day, 1));
+  assert.ok(ghost.shade(step.copies[4].day, 1) < ghost.shade(step.copies[0].day, 1));
   var still = ghost.c4GhostStep(step, { obj: [1, 0, 0], path: path });
   assert.strictEqual(still.moved, false);
   assert.deepStrictEqual(still.line, step.line);
   assert.deepStrictEqual(still.markers, step.markers);
   var next = ghost.c4GhostStep(still, { obj: [2, 0, 0], path: path });
   assert.strictEqual(next.moved, true);
-  assert.deepStrictEqual(next.copies[7].pos, step.copies[7].pos);
+  assert.deepStrictEqual(next.copies[4].pos, step.copies[4].pos);
   assert.strictEqual(next.sideLine, false);
 });
 

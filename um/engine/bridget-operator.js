@@ -107,12 +107,14 @@
       } else if (turnedOff) {
         /* retour de Bridget (v22.08) : salutation courte, puis écoute */
         turnedOff = false;
+        wakeRelay();
         speak("Yes, I'm here.").then(function () { startListen(false); });
         showPill("Yes, I'm here.", 3000);
       } else {
+        wakeRelay(); /* v22.14 : le relais local n'est sondé qu'à l'appel (Éric, 27 déc. 2026) */
         startListen(true);
       }
-    });
+    }, { signal: new AbortController().signal }); /* v22.14 : engine.js retire au changement d'univers tout écouteur sans signal ; le bouton de Bridget doit répondre dans tous les univers */
   }
 
   /* ---------------------------------------------------------------- curseur visuel + sous-titre */
@@ -1547,13 +1549,23 @@
   UM_OPERATE.execReturnCommand = execReturnCommand;
   UM_OPERATE.whisperActive = function () { return localWhisper; };
 
+  /* v22.14 (Éric, chat, 27 déc. 2026, ~17 h 45 – 17 h 55) : « Bridget shuts up on opening. She only wakes up if we click her. She's not
+     confronting us when we open the app » ; « it's only on call » pour le relais. À l'ouverture : aucun message, aucune voix, aucune écoute,
+     aucune sonde de 127.0.0.1:8765. Le bouton la réveille ; « merci / thanks » la rendort (dismissByVoice, inchangé).
+     proactiveOpen() reste dans le fichier, plus appelée. */
+  var relayTimer = 0;
+  function wakeRelay() {
+    relayHealth().then(function (online) {
+      if (online) relayPost('/snapshot', { event: 'bridget-called', snapshot: UM_SNAPSHOT() }, 3000).catch(function () {});
+    });
+    if (!relayTimer) relayTimer = setInterval(function () { if (wantListen) relayHealth(); }, 30000);
+    startReturnChannel(); /* v22.14b : canal de retour YB-197 ouvert au premier appel, pas à l'ouverture (« it's only on call ») */
+  }
   function boot() {
     injectStyles();
     ensureButton();
     ensureOverlay();
-    proactiveOpen();
-    startReturnChannel(); /* YB-197 : canal de retour Bridget -> Hub */
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { signal: new AbortController().signal });
   else boot();
 })();

@@ -90,8 +90,8 @@ const ok = !errors.length
   && mid.dist > 0.02
   && end.dist > 0.02
   && samples.every(s => s.standIn === 0 && s.ref === 't0' && s.place.indexOf('micro(Z0') > 0)
-  && end.copies === 8
-  && end.n === 8
-  && end.len === 0.35;
+  && end.copies === 5
+  && end.n === 5
+  && Math.abs(end.len - 0.225) < 1e-9; /* v22.14 : recette v21.98 gardée (Éric, 27 déc. 2026) */
 if (!ok) process.exit(1);
 console.log('class 4 orbit checks passed');
