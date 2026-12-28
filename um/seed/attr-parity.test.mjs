@@ -159,10 +159,11 @@ console.log(JSON.stringify(report, null, 2));
 const idsOk = Object.values(gauss.present).every(Boolean);
 const gaussOk = gauss.open && gauss.w > 40 && gauss.h > 40 && gauss.rows >= 5;
 const thrOk = bounds.thr === 5 && bounds.thrW === 'eq';
-const same = parity.panel && parity.panel.some(c => c.clicks === 1 && c.kind === parity.direct.kind && c.idx === parity.direct.idx)
-  && parity.panel.some(c => c.clicks === 2 && c.kind === parity.direct.kind && c.idx === parity.direct.idx);
+/* v22.11 (Éric, voix, 27 déc. 2026, ~0 h 42 – 0 h 51) : un clic ne désengage jamais, le double-clic remonte d'un pas partout — il n'agit plus sur l'objet (clicks 2 n'est plus exigé) */
+const same = parity.panel && parity.panel.some(c => c.clicks === 1 && c.kind === parity.direct.kind && c.idx === parity.direct.idx);
 const actOk = parity.identify === 'identify' && parity.more && parity.full;
-const volOk = brigitte.hook && brigitte.absent && String(brigitte.vol).indexOf('1.5') === 0;
+/* v22.06 (Éric, voix, 25 déc. 2026) : Bridget rebranchée, son bouton #bridget-open est présent ; le volume reste mené par __umAct (absent n'est plus exigé, il reste au rapport) */
+const volOk = brigitte.hook && String(brigitte.vol).indexOf('1.5') === 0;
 const toggleOk = reopen.btnW > 0;
 if (errors.length || !idsOk || !gaussOk || !thrOk || !same || !actOk || !volOk || !toggleOk) process.exit(1);
 console.log('attribute parity checks passed');

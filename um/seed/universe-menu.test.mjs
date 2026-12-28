@@ -69,6 +69,8 @@ const menu = await page.evaluate(() => {
   const labels = [...document.querySelectorAll('#um-universes [data-universe]')].map(b => b.textContent.trim());
   const outside = [...document.body.querySelectorAll('*')].filter(el => {
     if (el.closest('#um-universes') || el.querySelector('#um-universes')) return false;
+    /* v22.06 (Éric, voix, 25 déc. 2026, ~21 h 35), règle 1 : un seul bouton #bridget-open, mis en évidence, partout — il n'est pas un objet de scène */
+    if (el.closest('#bridget-open')) return false;
     const s = getComputedStyle(el);
     if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
     const r = el.getBoundingClientRect();

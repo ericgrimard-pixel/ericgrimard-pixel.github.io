@@ -108,6 +108,7 @@ const report = { before, vol2, c2, fantome, multiOk, noExtra, errors };
 console.log(JSON.stringify(report, null, 2));
 const volOk = near(vol2.c1Scale, before.c1Scale * 2, 0.05) && near(vol2.c2Scale, before.c2Scale * 2, 0.05);
 const c2Ok = near(c2.c1Scale, vol2.c1Scale, 0.08) && near(c2.c2Scale, vol2.c2Scale * c2.volC2, 0.08);
-const fanOk = near(fantome.c1Scale, before.c1Scale * fantome.gAll, 0.08) && near(fantome.c2Scale, before.c2Scale * fantome.gAll * fantome.volC2, 0.08);
+/* v22.02 (Éric, voix, 21 déc. 2026, ~17 h 06) : Volume › Fantôme règle l'intensité lumineuse des fantômes, jamais leur taille — le fantôme garde la taille de son objet */
+const fanOk = near(fantome.gAll, 1.25, 0.02) && near(fantome.c1Scale, before.c1Scale, 0.08) && near(fantome.c2Scale, before.c2Scale * fantome.volC2, 0.08);
 if (errors.length || !volOk || !c2Ok || !fanOk || !multiOk || !noExtra) process.exit(1);
 console.log('ghost volume checks passed');
