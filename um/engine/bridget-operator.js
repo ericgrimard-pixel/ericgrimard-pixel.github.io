@@ -1,4 +1,563 @@
-[... earlier output omitted: 560 lines, 31902 characters dropped from the start ...]
+/* um/engine/bridget-operator.js — v22.06
+   Bridget, opératrice vocale du Hub (Éric Grimard, voix, 25 déc. 2026, ~21 h 30 – 21 h 35 EST).
+   Module autonome, hors de um/bridget/* (les commentaires SHELVED v21.28 restent intacts).
+
+   Les six règles fondamentales :
+   1. Activation uniquement vocale : aucun champ texte, aucun panneau de saisie ; un seul bouton #bridget-open mis en évidence.
+   2. Prise du curseur, exécution visible, narration en direct ; répartiteur unique window.UM_OPERATE(cmd) + window.UM_SNAPSHOT().
+   3. Ouverture proactive au chargement ; observation non-forçante des seuils de tolérance vocaux (localStorage um.bridget.tolerance.v1).
+   4. Relais local du MSI en boucle locale uniquement : http://127.0.0.1:8765 (/health, /snapshot, /tolerance, /ask).
+   5. Déconstruction jusqu'à la limite intérieure du sens (universe / system / class3 / class2 / class1 / attribute / view),
+      réorganisation interne réversible (UM_OPERATE.undo() / UM_OPERATE.history()).
+   6. Zéro demande de permission dans la boucle d'exécution : aucun confirm(), prompt() ni pause de validation.
+*/
+(function () {
+  'use strict';
+  if (window.__umBridgetOperator) return;
+  window.__umBridgetOperator = true;
+
+  var RELAY = 'http://127.0.0.1:8765';
+  var TOL_KEY = 'um.bridget.tolerance.v1';
+
+  /* Bridget parle anglais seulement (Éric, voix, 25 déc. 2026). */
+  function lang() { return 'en-US'; }
+  function fr() { return false; }
+  function T(f, e) { return fr() ? f : e; }
+
+  function $(s, r) { try { return (r || document).querySelector(s); } catch (e) { return null; } }
+  function $$(s, r) { try { return Array.prototype.slice.call((r || document).querySelectorAll(s)); } catch (e) { return []; } }
+  function visible(el) {
+    if (!el) return false;
+    var cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return false;
+    var r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0;
+  }
+  function norm(s) {
+    return String(s == null ? '' : s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[’'`]/g, ' ').replace(/[^a-z0-9%.,\- ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function safe(fn, d) { try { var v = fn(); return v === undefined ? d : v; } catch (e) { return d; } }
+
+  var btn = null, state = 'ready', relayOnline = false, listening = false;
+  function setState(s) {
+    state = s;
+    if (!btn) return;
+    btn.setAttribute('data-state', s);
+    btn.setAttribute('aria-pressed', s === 'listening' ? 'true' : 'false');
+  }
+
+  function injectStyles() {
+    if ($('#um-bop-style')) return;
+    var st = document.createElement('style');
+    st.id = 'um-bop-style';
+    st.textContent = [
+      '#bridget-open.um-bop{position:fixed;right:14px;bottom:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;',
+      'font:700 15px/1.1 system-ui,"Segoe UI",sans-serif;padding:10px 16px;min-height:44px;border-radius:999px;color:#05080d;background:#e8c872;',
+      'border:2px solid #fff;box-shadow:0 0 0 3px rgba(232,200,114,.35),0 4px 18px rgba(0,0,0,.45);cursor:pointer;letter-spacing:.01em}',
+      '#bridget-open.um-bop .um-bop-dot{width:10px;height:10px;border-radius:50%;background:#6b7280;box-shadow:0 0 0 2px rgba(5,8,13,.25)}',
+      '#bridget-open.um-bop[data-relay="online"] .um-bop-dot{background:#1f9d55}',
+      '#bridget-open.um-bop[data-state="ready"]{animation:umBopReady 3.2s ease-in-out infinite}',
+      '#bridget-open.um-bop[data-state="listening"]{background:#a6dcff;box-shadow:0 0 0 5px rgba(166,220,255,.45),0 4px 18px rgba(0,0,0,.45);animation:umBopListen 1.4s ease-in-out infinite}',
+      '#bridget-open.um-bop[data-state="acting"]{background:#f3dfa0;box-shadow:0 0 0 5px rgba(243,223,160,.55),0 4px 18px rgba(0,0,0,.45)}',
+      '#bridget-open.um-bop[data-state="speaking"]{background:#d9c2ff;box-shadow:0 0 0 5px rgba(217,194,255,.5),0 4px 18px rgba(0,0,0,.45)}',
+      '#bridget-open.um-bop[data-armed="1"]{animation:umBopArmed 1s ease-in-out infinite}',
+      '@keyframes umBopReady{0%,100%{box-shadow:0 0 0 3px rgba(232,200,114,.35),0 4px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 7px rgba(232,200,114,.18),0 4px 18px rgba(0,0,0,.45)}}',
+      '@keyframes umBopListen{0%,100%{box-shadow:0 0 0 4px rgba(166,220,255,.5),0 4px 18px rgba(0,0,0,.45)}50%{box-shadow:0 0 0 10px rgba(166,220,255,.15),0 4px 18px rgba(0,0,0,.45)}}',
+      '@keyframes umBopArmed{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}',
+      '#um-bop-cursor{position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;border:3px solid #e8c872;',
+      'background:rgba(232,200,114,.18);box-shadow:0 0 14px rgba(232,200,114,.8);pointer-events:none;z-index:2147483002;opacity:0;',
+      'transition:transform .55s cubic-bezier(.22,.8,.3,1),opacity .3s}',
+      '#um-bop-cursor.on{opacity:1}',
+      '.um-bop-ripple{position:fixed;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:3px solid #fff;pointer-events:none;',
+      'z-index:2147483002;animation:umBopRipple .6s ease-out forwards}',
+      '@keyframes umBopRipple{from{transform:scale(.4);opacity:1}to{transform:scale(3.2);opacity:0}}',
+      '#um-bop-pill{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);max-width:min(720px,90vw);padding:8px 16px;border-radius:999px;',
+      'background:rgba(5,8,13,.88);color:#f3e9d2;border:1px solid rgba(232,200,114,.6);font:600 15px/1.35 system-ui,"Segoe UI",sans-serif;',
+      'pointer-events:none;z-index:2147483001;opacity:0;transition:opacity .35s;text-align:center}',
+      '#um-bop-pill.on{opacity:1}'
+    ].join('');
+    document.head.appendChild(st);
+  }
+
+  function ensureButton() {
+    btn = $('#bridget-open');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.id = 'bridget-open';
+      btn.type = 'button';
+      document.body.appendChild(btn);
+    }
+    btn.classList.add('um-bop');
+    btn.innerHTML = '<span class="um-bop-dot" aria-hidden="true"></span><span>Bridget</span>';
+    btn.setAttribute('aria-label', 'Bridget — voice command');
+    btn.setAttribute('title', 'Bridget — speak to her (no keyboard required)');
+    btn.removeAttribute('aria-controls');
+    btn.setAttribute('data-relay', 'offline');
+    setState('ready');
+    btn.addEventListener('click', function () {
+      gestureSeen = true;
+      /* le bouton coupe toujours immédiatement toute parole en cours ou en file */
+      cancelSpeech();
+      if (wantListen) {
+        stopListen();
+        turnedOff = true;
+        showPill('Bridget paused.');
+      } else if (turnedOff) {
+        /* retour de Bridget (v22.08) : salutation courte, puis écoute */
+        turnedOff = false;
+        speak("Yes, I'm here.").then(function () { startListen(false); });
+        showPill("Yes, I'm here.", 3000);
+      } else {
+        startListen(true);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------- curseur visuel + sous-titre */
+  var cursor = null, pill = null, pillTimer = 0, cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+  function ensureOverlay() {
+    if (!cursor) {
+      cursor = document.createElement('div'); cursor.id = 'um-bop-cursor'; cursor.setAttribute('aria-hidden', 'true');
+      document.documentElement.appendChild(cursor);
+      cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+    }
+    if (!pill) {
+      pill = document.createElement('div'); pill.id = 'um-bop-pill'; pill.setAttribute('aria-live', 'polite');
+      document.documentElement.appendChild(pill);
+    }
+  }
+  function showPill(text, ms) {
+    ensureOverlay();
+    pill.textContent = text;
+    pill.classList.add('on');
+    clearTimeout(pillTimer);
+    pillTimer = setTimeout(function () { pill.classList.remove('on'); }, ms || 4200);
+  }
+  function centerOf(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
+  async function glideTo(el) {
+    if (!el) return;
+    ensureOverlay();
+    try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
+    var c = centerOf(el);
+    cx = c.x; cy = c.y;
+    cursor.classList.add('on');
+    cursor.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+    await wait(580);
+  }
+  function ripple() {
+    var r = document.createElement('div');
+    r.className = 'um-bop-ripple';
+    r.style.left = cx + 'px'; r.style.top = cy + 'px';
+    document.documentElement.appendChild(r);
+    setTimeout(function () { r.remove(); }, 700);
+  }
+  async function pointClick(el) {
+    if (!el) return false;
+    await glideTo(el);
+    ripple();
+    el.click();
+    await wait(220);
+    return true;
+  }
+  async function pointType(el, value) {
+    if (!el) return false;
+    await glideTo(el);
+    ripple();
+    if (el.focus) el.focus();
+    var proto = el instanceof HTMLSelectElement ? HTMLSelectElement.prototype : (el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype);
+    var desc = Object.getOwnPropertyDescriptor(proto, 'value');
+    var s = String(value);
+    if (desc && desc.set) {
+      if (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'search' || !el.type)) {
+        desc.set.call(el, '');
+        for (var i = 0; i < s.length; i++) { desc.set.call(el, s.slice(0, i + 1)); el.dispatchEvent(new Event('input', { bubbles: true })); await wait(28); }
+      } else desc.set.call(el, s);
+    } else el.value = s;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+    await wait(180);
+    return true;
+  }
+  function hideCursorLater() { setTimeout(function () { if (cursor && state !== 'acting') cursor.classList.remove('on'); }, 2500); }
+
+  /* ---------------------------------------------------------------- parole */
+  var speaking = false;
+  var lastSpoken = '', lastSpokenEnd = 0;
+  var speechGen = 0;           /* incrémenté à chaque annulation : les fins de parole périmées sont ignorées */
+  var pausedForSpeech = false; /* vrai quand nous avons nous-mêmes suspendu l'écoute pendant que Bridget parle */
+
+  function wantListenSafe() { return typeof wantListen !== 'undefined' && wantListen; }
+
+  function cancelSpeech() {
+    speechGen++;
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    speaking = false;
+    if (btn) btn.removeAttribute('data-speaking');
+    if (state === 'speaking') setState(wantListenSafe() ? 'listening' : 'ready');
+  }
+
+  function pauseRecForSpeech() {
+    if (typeof restartTimer !== 'undefined') clearTimeout(restartTimer);
+    if (!rec) return;
+    pausedForSpeech = true;
+    var r = rec;
+    rec = null; /* l'ancien objet devient inerte (ses gestionnaires vérifient rec !== r) */
+    try { r.abort(); } catch (e) { try { r.stop(); } catch (e2) {} }
+    listening = false;
+  }
+  function resumeListenAfterSpeech() {
+    if (!wantListenSafe() || typeof scheduleRestart !== 'function') return;
+    pausedForSpeech = false;
+    scheduleRestart(350);
+  }
+
+  function speak(text) {
+    return new Promise(function (resolve) {
+      cancelSpeech(); /* la nouvelle parole ne s'empile jamais derrière l'ancienne */
+      if (!text || !window.speechSynthesis) { resolve(false); return; }
+      var gen = speechGen;
+      var done = false, started = false, guard = 0, hard = 0;
+      function finish(ok) {
+        if (done) return;
+        done = true;
+        clearTimeout(guard); clearTimeout(hard);
+        if (gen !== speechGen) { resolve(false); return; } /* annulée entre-temps */
+        speaking = false;
+        lastSpokenEnd = performance.now();
+        if (btn) btn.removeAttribute('data-speaking');
+        if (state === 'speaking') setState(wantListenSafe() ? 'listening' : 'ready');
+        resumeListenAfterSpeech();
+        resolve(ok);
+      }
+      try {
+        var u = new SpeechSynthesisUtterance(String(text));
+        u.lang = lang();
+        var vs = speechSynthesis.getVoices() || [];
+        var v = vs.filter(function (x) { return x.lang === u.lang; })[0] || vs.filter(function (x) { return x.lang && x.lang.slice(0, 2) === u.lang.slice(0, 2); })[0];
+        if (v) u.voice = v;
+        lastSpoken = String(text);
+        speaking = true; /* posé avant speak() : l'écoute est suspendue avant que Bridget parle */
+        pauseRecForSpeech();
+        if (btn) btn.setAttribute('data-speaking', '1');
+        u.onstart = function () {
+          if (gen !== speechGen) return;
+          started = true; speaking = true;
+          if (state !== 'acting' && state !== 'listening') setState('speaking');
+          if (btn) btn.setAttribute('data-speaking', '1');
+        };
+        u.onend = function () { finish(true); };
+        u.onerror = function () { finish(started); };
+        speechSynthesis.speak(u);
+        /* si la lecture n'a pas commencé en ~1,2 s (lecture automatique bloquée), on rend la main sans attendre */
+        guard = setTimeout(function () {
+          if (gen !== speechGen) { finish(false); return; }
+          if (!started && !(window.speechSynthesis && speechSynthesis.speaking)) {
+            try { speechSynthesis.cancel(); } catch (e) {}
+            finish(false);
+          }
+        }, 1200);
+        hard = setTimeout(function () { finish(started); }, Math.min(30000, 2500 + String(text).length * 90));
+      } catch (e) { finish(false); }
+    });
+  }
+  function narrate(text) { showPill(text); return speak(text); }
+
+  /* ---------------------------------------------------------------- règle 4 : relais local 127.0.0.1:8765 */
+  function relayFetch(path, opts, ms) {
+    opts = opts || {};
+    var ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 2500);
+    if (ctl) opts.signal = ctl.signal;
+    opts.mode = 'cors';
+    opts.cache = 'no-store';
+    return fetch(RELAY + path, opts).then(function (r) { clearTimeout(t); return r; }, function (e) { clearTimeout(t); throw e; });
+  }
+  function relayPost(path, body, ms) {
+    return relayFetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, ms);
+  }
+  function markRelay() { if (btn) btn.setAttribute('data-relay', relayOnline ? 'online' : 'offline'); }
+  async function relayHealth() {
+    try { var r = await relayFetch('/health', { method: 'GET' }, 1800); relayOnline = !!(r && r.ok); }
+    catch (e) { relayOnline = false; }
+    markRelay();
+    return relayOnline;
+  }
+
+  /* ---------------------------------------------------------------- règle 2 : UM_SNAPSHOT */
+  function currentSys() {
+    return safe(function () { return window.__umProbe().sys; }, '') || safe(function () { return $('#sys').value; }, '') || '';
+  }
+  function universeOf(sysId) {
+    var cur = $('#um-universes [data-universe][aria-current="true"]');
+    if (cur) return cur.getAttribute('data-universe');
+    var by = window.UM_FLOOR_BY, id = sysId, n = 0;
+    while (id && n++ < 24) {
+      if (id === 'world') return 'finance';
+      if (id === 'art' || id === 'music') return 'art';
+      if (id === 'health' || String(id).indexOf('sante') === 0) return 'sante';
+      if (id === 'sports' || id === 'nhl' || id === 'football' || String(id).indexOf('fb-') === 0) return 'sport';
+      if (id === 'travel-us' || String(id).indexOf('travel') === 0) return 'travel';
+      var f = by && by[id];
+      if (!f || !f.parent) break;
+      id = f.parent;
+    }
+    return '';
+  }
+  function appHas(c) { var a = $('.app'); return !!(a && a.classList.contains(c)); }
+  function UM_SNAPSHOT() {
+    var sys = currentSys();
+    var agg = safe(function () { return window.__umAggregates(); }, null);
+    var picks = safe(function () { return window.__umPickList(); }, []) || [];
+    var obs2 = safe(function () { return window.__umObservedC2(); }, null);
+    var obs3 = safe(function () { return window.__umObservedC3(); }, null);
+    var card = safe(function () { return window.__umCardinal.state(); }, null);
+    var mines = safe(function () { return JSON.parse(localStorage.getItem('um.myClass2.v1') || '[]'); }, []);
+    var sysSel = $('#sys');
+    var controls = {};
+    ['um-vue', 'play', 'tgL', 'tgR', 'ghost', 'mFourier', 'mFree', 'um-bar-x', 'um-sel-x', 'um-cardinal-btn', 'um-mine-new', 'copyState', 'hub-center', 'resetCut', 'gClose', 'volMinus', 'volPlus']
+      .forEach(function (id) { var el = document.getElementById(id); controls[id] = el ? { present: true, visible: visible(el), pressed: el.getAttribute('aria-pressed') } : { present: false }; });
+    var fam = card && card.families ? (Array.isArray(card.families) ? card.families.length : Object.keys(card.families).length) : 0;
+    return {
+      ts: new Date().toISOString(),
+      build: safe(function () { return document.querySelector('meta[name="um-build"]').content; }, ''),
+      level: obs3 != null ? 'class3' : (obs2 != null ? 'class2' : (picks.length ? (picks[0].kind === 2 ? 'class2' : 'class1') : 'system')),
+      universe: universeOf(sys),
+      system: sys,
+      systemName: agg ? agg.c4 : (sysSel && sysSel.selectedOptions[0] ? sysSel.selectedOptions[0].textContent : ''),
+      hash: location.hash,
+      selection: picks.map(function (p) { return { kind: p.kind, idx: p.idx, name: p.name }; }),
+      observedC2: obs2 == null ? null : { idx: obs2, label: safe(function () { var l = window.__umC2Label(obs2); return l && (l.card || l.name); }, null) },
+      observedC3: obs3 == null ? null : { z: obs3, name: agg && agg.c3 ? agg.c3[obs3] : null },
+      cardinal: card ? { active: !!card.active, menuOpen: !!card.menuOpen, mode: card.mode, scope: card.scope, families: fam } : null,
+      creations: Array.isArray(mines) ? mines.map(function (m) { return { id: m.id, name: m.name }; }) : [],
+      panels: {
+        attributes: !appHas('noL'),
+        fiche: !appHas('noR'),
+        gaussian: appHas('gOpen'),
+        fullView: document.body.classList.contains('um-vue') || safe(function () { return !!window.__umVue.on(); }, false),
+        topBarHidden: document.body.classList.contains('um-bar-off'),
+        selectionLayerHidden: document.body.classList.contains('um-v84-nosel')
+      },
+      transport: {
+        playLabel: safe(function () { var p = $('#play'); return p ? p.textContent.trim() : null; }, null),
+        prog: safe(function () { var s = $('#scrub'); return s ? +s.value : null; }, null),
+        volume: safe(function () { return window.__umVol || null; }, null)
+      },
+      counts: agg ? { c1: agg.c1, c2: (agg.c2 || []).length, c3: (agg.c3 || []).length } : null,
+      controls: controls,
+      relay: relayOnline ? 'online' : 'offline',
+      bridget: { state: state, listening: listening }
+    };
+  }
+  window.UM_SNAPSHOT = UM_SNAPSHOT;
+
+  function diffSnap(a, b) {
+    var d = {};
+    ['universe', 'system', 'hash', 'level'].forEach(function (k) { if (a[k] !== b[k]) d[k] = { before: a[k], after: b[k] }; });
+    if (JSON.stringify(a.selection) !== JSON.stringify(b.selection)) d.selection = { before: a.selection.map(function (p) { return p.name; }), after: b.selection.map(function (p) { return p.name; }) };
+    if (JSON.stringify(a.observedC2) !== JSON.stringify(b.observedC2)) d.observedC2 = { before: a.observedC2, after: b.observedC2 };
+    if (JSON.stringify(a.observedC3) !== JSON.stringify(b.observedC3)) d.observedC3 = { before: a.observedC3, after: b.observedC3 };
+    if (JSON.stringify(a.cardinal) !== JSON.stringify(b.cardinal)) d.cardinal = { before: a.cardinal, after: b.cardinal };
+    if (JSON.stringify(a.creations) !== JSON.stringify(b.creations)) d.creations = { before: a.creations.length, after: b.creations.length };
+    Object.keys(a.panels).forEach(function (k) { if (a.panels[k] !== b.panels[k]) { d.panels = d.panels || {}; d.panels[k] = { before: a.panels[k], after: b.panels[k] }; } });
+    /* la lecture avance d'elle-même : on compare lecture/pause et volume, pas la progression qui défile */
+    var ta = { play: a.transport.playLabel, volume: a.transport.volume }, tb = { play: b.transport.playLabel, volume: b.transport.volume };
+    if (JSON.stringify(ta) !== JSON.stringify(tb)) d.transport = { before: ta, after: tb };
+    return d;
+  }
+
+  /* ---------------------------------------------------------------- règle 5 : niveaux + pile réversible */
+  var LEVELS = ['universe', 'system', 'class3', 'class2', 'class1', 'attribute', 'view'];
+  var HIST = [];
+  function captureRestore() {
+    var s = $('#sys');
+    return {
+      hash: location.hash,
+      sys: s ? s.value : currentSys(),
+      picks: (safe(function () { return window.__umPickList(); }, []) || []).map(function (p) { return { kind: p.kind, idx: p.idx }; }),
+      obsC2: safe(function () { return window.__umObservedC2(); }, null),
+      obsC3: safe(function () { return window.__umObservedC3(); }, null),
+      mines: safe(function () { return localStorage.getItem('um.myClass2.v1'); }, null),
+      cardinalActive: safe(function () { return !!window.__umCardinal.state().active; }, false),
+      prog: safe(function () { var sc = $('#scrub'); return sc ? +sc.value / 1000 : null; }, null),
+      vol: safe(function () { var v = $('#vol'); return v ? v.value : null; }, null),
+      classes: {
+        vue: document.body.classList.contains('um-vue'),
+        barOff: document.body.classList.contains('um-bar-off'),
+        nosel: document.body.classList.contains('um-v84-nosel'),
+        noL: appHas('noL'), noR: appHas('noR'), gOpen: appHas('gOpen')
+      }
+    };
+  }
+  function pushHistory(label, level) {
+    HIST.push({ label: label, level: level || 'view', ts: Date.now(), restore: captureRestore() });
+    if (HIST.length > 60) HIST.shift();
+  }
+  async function applyRestore(r) {
+    if (r.mines != null && safe(function () { return localStorage.getItem('um.myClass2.v1'); }, null) !== r.mines) {
+      /* restaure les créations sans passer par le bouton de retrait (qui ouvre un confirm du moteur) */
+      try { localStorage.setItem('um.myClass2.v1', r.mines); } catch (e) {}
+      if (window.__umRemanifest) safe(function () { window.__umRemanifest(); });
+      await wait(500);
+    }
+    var s = $('#sys');
+    if (r.hash !== location.hash) { location.hash = r.hash; await wait(700); }
+    if (s && r.sys && s.value !== r.sys) { await pointType(s, r.sys); await wait(600); }
+    if (!r.cardinalActive && safe(function () { return !!window.__umCardinal.state().active; }, false)) { safe(function () { window.__umCardinal.dismiss(); }); await wait(300); }
+    var now = (safe(function () { return window.__umPickList(); }, []) || []).map(function (p) { return { kind: p.kind, idx: p.idx }; });
+    if (now.length && window.__umSetMany) safe(function () { window.__umSetMany(now, false); });
+    if (r.picks.length && window.__umSetMany) safe(function () { window.__umSetMany(r.picks, true); });
+    if (window.__umObserveC2) safe(function () { window.__umObserveC2(r.obsC2 == null ? -1 : r.obsC2); });
+    if (window.__umObserveC3 && r.obsC3 != null) safe(function () { window.__umObserveC3(r.obsC3); });
+    var c = r.classes;
+    if (window.__umVue) {
+      var on = safe(function () { return !!window.__umVue.on(); }, document.body.classList.contains('um-vue'));
+      if (on !== c.vue) safe(function () { c.vue ? window.__umVue.enter() : window.__umVue.leave(); });
+    }
+    var bx = $('#um-bar-x');
+    if (bx && document.body.classList.contains('um-bar-off') !== c.barOff) bx.click();
+    var sx = $('#um-sel-x');
+    if (sx && document.body.classList.contains('um-v84-nosel') !== c.nosel) sx.click();
+    var tl = $('#tgL'); if (tl && appHas('noL') !== c.noL) tl.click();
+    var tr = $('#tgR'); if (tr && appHas('noR') !== c.noR) tr.click();
+    if (appHas('gOpen') !== c.gOpen) {
+      if (!c.gOpen) { var gc = $('#gClose'); if (gc) gc.click(); else { var ap = $('.app'); if (ap) ap.classList.remove('gOpen'); } }
+      else { var tile = $$('#rack .tile').filter(visible)[0] || $('#rack .tile'); if (tile) tile.click(); }
+    }
+    if (r.prog != null && window.__umSetProg) safe(function () { window.__umSetProg(r.prog); });
+    if (r.vol != null) { var v = $('#vol'); if (v && v.value !== r.vol) { v.value = r.vol; v.dispatchEvent(new Event('input', { bubbles: true })); v.dispatchEvent(new Event('change', { bubbles: true })); } }
+    await wait(250);
+  }
+
+  /* ---------------------------------------------------------------- recherche d'objets par nom */
+  function aggregates() { return safe(function () { return window.__umAggregates(); }, null) || { c1Items: [], c2: [], c3: [] }; }
+  function findObject(name, kindWanted) {
+    var q = norm(name);
+    if (!q) return null;
+    var agg = aggregates(), cands = [];
+    if (kindWanted !== 1) (agg.c2 || []).forEach(function (c) { cands.push({ kind: 2, idx: c.idx, name: c.name }); });
+    if (kindWanted !== 2) (agg.c1Items || []).forEach(function (c) { cands.push({ kind: 1, idx: c.idx, name: c.name }); });
+    var exact = cands.filter(function (c) { return norm(c.name) === q; });
+    if (exact.length) return { best: exact[0], ties: exact.length };
+    var starts = cands.filter(function (c) { return norm(c.name).indexOf(q) === 0; });
+    if (starts.length) return { best: starts[0], ties: starts.length };
+    if (q.length < 3) return null; /* un fragment trop court ne désigne rien de sûr */
+    var incl = cands.filter(function (c) { var n = norm(c.name); return n.indexOf(q) >= 0 || (n.length > 2 && q.indexOf(n) >= 0); });
+    if (incl.length) return { best: incl[0], ties: incl.length };
+    return null;
+  }
+  function findSystem(name) {
+    var q = norm(name);
+    if (!q) return null;
+    var opts = $$('#sys option').map(function (o) { return { id: o.value, name: o.textContent.trim() }; });
+    var hit = opts.filter(function (o) { return norm(o.id) === q || norm(o.name) === q; })[0]
+      || opts.filter(function (o) { return norm(o.name).indexOf(q) >= 0 || norm(o.id).indexOf(q) >= 0; })[0];
+    if (hit) return hit;
+    var r = safe(function () { return window.UM_RESOLVE(q); }, '');
+    if (r) return { id: r, name: r };
+    return null;
+  }
+  function refElement(ref) {
+    if (!ref) return null;
+    var sel = ref.kind === 2 ? '[data-c2="' + ref.idx + '"]' : '[data-c1="' + ref.idx + '"]';
+    return $$(sel).filter(visible)[0] || null;
+  }
+  function c3Index(word) {
+    var w = norm(word).replace(/^(la |le |l |classe 3 |objet de controle |controle )+/, '');
+    var syms = aggregates().c3 || [];
+    for (var i = 0; i < syms.length; i++) if (norm(syms[i]) === w) return i;
+    var map = { omega: 0, tete: 0, head: 0, 'phi moins': 1, 'lambda moins': 1, sigma: 2, ventre: 2, belly: 2, 'phi plus': 3, 'lambda plus': 3, alpha: 4, queue: 4, tail: 4 };
+    var keys = Object.keys(map);
+    for (var k = 0; k < keys.length; k++) if (w.indexOf(keys[k]) >= 0) return map[keys[k]];
+    return null;
+  }
+
+  /* ---------------------------------------------------------------- règle 2 : opérations sur les hooks réels */
+  var missing = [];
+  async function doUniverse(key) {
+    var b = $('#um-universes button[data-universe="' + key + '"]');
+    if (!b) return { ok: false, say: T('Je ne trouve pas cet univers dans la barre.', 'I cannot find that universe in the bar.') };
+    await pointClick(b);
+    await wait(700);
+    return { ok: true };
+  }
+  function resolveRef(c, kindWanted) {
+    if (c.ref) return { ref: c.ref, ties: 1 };
+    if (c.kind != null && c.idx != null && !(c.target || c.name)) return { ref: { kind: +c.kind, idx: +c.idx }, ties: 1 };
+    var f = findObject(c.target || c.name || '', kindWanted != null ? kindWanted : c.kind);
+    return f ? { ref: f.best, ties: f.ties } : null;
+  }
+
+  var OPS = {
+    snapshot: { level: 'view', readonly: true, run: async function () { return { ok: true }; } },
+    describe: { level: 'view', readonly: true, run: async function () { return { ok: true }; } },
+
+    universe: { level: 'universe', run: async function (c) {
+      var k = norm(c.target || c.name || '');
+      var alias = { finance: 'finance', art: 'art', sante: 'sante', health: 'sante', sport: 'sport', sports: 'sport', voyage: 'travel', travel: 'travel' };
+      if (!alias[k]) return { ok: false, say: T('Quel univers : Finance, Art, Santé, Sport ou Voyage ?', 'Which universe: Finance, Art, Health, Sport or Travel?') };
+      return doUniverse(alias[k]);
+    } },
+    system: { level: 'system', run: async function (c) {
+      var s = $('#sys');
+      if (!s) return { ok: false, missing: 'select#sys' };
+      var hit = c.id ? { id: c.id } : findSystem(c.target || c.name || '');
+      if (!hit) return { ok: false, say: T('Je ne trouve pas ce système dans la liste des Classe 4.', 'I cannot find that system in the Class 4 list.') };
+      await pointType(s, hit.id);
+      await wait(800);
+      return { ok: true };
+    } },
+    ascend: { level: 'system', run: async function () {
+      var hc = $('#hub-center');
+      if (hc && visible(hc)) await pointClick(hc);
+      else if (typeof window.__umClimb === 'function') { await glideTo($('#stage') || document.body); ripple(); window.__umClimb(); }
+      else if (typeof window.__umAct === 'function') window.__umAct({ action: 'fold' });
+      else return { ok: false, missing: '__umClimb / #hub-center' };
+      await wait(700);
+      return { ok: true };
+    } },
+    descend: { level: 'class2', run: async function (c) {
+      if (typeof window.__umAct !== 'function') return { ok: false, missing: '__umAct' };
+      var rr = resolveRef(c);
+      if (!rr) return { ok: false, say: T('Dans quel objet dois-je descendre ? Je ne le trouve pas ici.', 'Which object should I descend into? I cannot find it here.') };
+      var el = refElement(rr.ref); if (el) await glideTo(el);
+      ripple();
+      var out = window.__umAct({ clicks: 2, kind: rr.ref.kind, idx: rr.ref.idx });
+      await wait(800);
+      return { ok: true, engine: out };
+    } },
+    select: { level: 'class1', run: async function (c) {
+      if (typeof window.__umSelect !== 'function') return { ok: false, missing: '__umSelect' };
+      var rr = resolveRef(c);
+      if (!rr) return { ok: false, say: T('Je ne trouve pas cet objet dans ce système.', 'I cannot find that object in this system.') };
+      var el = refElement(rr.ref); if (el) await glideTo(el);
+      ripple();
+      window.__umSelect({ kind: rr.ref.kind, idx: rr.ref.idx });
+      await wait(300);
+      return { ok: true, ambiguity: rr.ties > 1 ? rr.ties : 0 };
+    } },
+    toggle: { level: 'class1', run: async function (c) {
+      if (typeof window.__umTogglePick !== 'function') return { ok: false, missing: '__umTogglePick' };
+      var rr = resolveRef(c);
+      if (!rr) return { ok: false, say: T('Je ne trouve pas cet objet à ajouter ou retirer.', 'I cannot find that object to add or remove.') };
+      var el = refElement(rr.ref); if (el) await glideTo(el);
+      ripple();
+      window.__umTogglePick({ kind: rr.ref.kind, idx: rr.ref.idx });
+      await wait(300);
+      return { ok: true, ambiguity: rr.ties > 1 ? rr.ties : 0 };
+    } },
+    multiselect: { level: 'class2', run: async function (c) {
+      if (typeof window.__umSetMany !== 'function' && typeof window.__umAct !== 'function') return { ok: false, missing: '__umSetMany' };
+      var names = c.targets || c.names || (c.target ? [c.target] : []);
+      var refs = [], lost = [];
+      names.forEach(function (n) { var f = typeof n === 'object' ? { best: n } : findObject(n, c.kind); if (f) refs.push(f.best); else lost.push(n); });
+      if (!refs.length) return { ok: false, say: T('Je ne trouve aucun de ces objets.', 'I cannot find any of those objects.') };
+      for (var i = 0; i < refs.length; i++) {
+        var el = refElement(refs[i]); if (el) await glideTo(el);
+        ripple();
+        /* règle archipotente v21.84 : un clic sur une Classe 2 la met en évidence ; plusieurs critères se combinent par intersection */
         if (refs[i].kind === 2 && typeof window.__umAct === 'function') window.__umAct({ clicks: 1, kind: 2, idx: refs[i].idx, toggle: true });
         else if (window.__umSetPick) window.__umSetPick({ kind: refs[i].kind, idx: refs[i].idx }, true);
         await wait(250);
