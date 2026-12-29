@@ -4,10 +4,12 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>The Offices</title>
+<!-- YB-208 (28 Dec 2026) : the Hub Offices boots the new standalone version — one selection list (agent proposition + Bazaar) over the faded 144-office template. The original grok.me app stays frozen, linked only as an archive. -->
 <link rel="icon" href="data:,"/>
 <meta name="theme-color" content="#0e0d0c"/>
 <style>
-html,body{margin:0;padding:0;height:100%;background:#0e0d0c;overflow:hidden}
+html,body{margin:0;padding:0;min-height:100%;background:#0e0d0c;color:#efe5d1;font-family:Georgia,"Times New Roman",serif}
+main{max-width:1280px;margin:0 auto;padding:64px 18px 32px}
 iframe{display:block;width:100vw;height:100dvh;border:0;background:#0e0d0c}
 noscript a{color:#e8dcc8;font-family:Georgia,serif}
 /* Escape navigation (top-right, over empty dark space above the clock) */
@@ -22,10 +24,12 @@ noscript a{color:#e8dcc8;font-family:Georgia,serif}
 </style>
 </head>
 <body>
-<iframe src="https://sail-breeze-plaza-civic.grok.me" title="The Offices" allow="fullscreen"></iframe>
+<main><section id="officesMerge" data-base="menu/" data-vendor="../engine/vendor/" data-feed="feed/" aria-label="The Offices · One Selection List"></section></main>
+<script src="menu/offices-merge.js?v=22.18"></script>
 <nav class="escape-bar" aria-label="Navigation de sortie">
   <a class="escape-pill" href="../" aria-label="Retour au Hub">← Hub</a>
   <a class="escape-pill" href="./menu/" aria-label="Menu des agents et Haïku">Agent Menu &amp; Haïku →</a>
+  <a class="escape-pill" href="https://sail-breeze-plaza-civic.grok.me" target="_blank" rel="noopener" aria-label="Original Offices, archive">Archive · original</a>
 </nav>
 <noscript><p style="padding:16px"><a href="https://sail-breeze-plaza-civic.grok.me">The Offices</a></p></noscript>
 </body>
