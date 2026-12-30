@@ -465,13 +465,13 @@ const S={
   sghost:TWO&&(()=>{try{return localStorage.getItem('um.fantomeCourt')!=='0'}catch(e){return true}})(), /* v20.75 short ghost */
   gCount:(()=>{const clamp=v=>{const n=Math.round(+v);return Number.isFinite(n)?Math.max(0,Math.min(10,n)):5};
     if(window.__umGhostCount!=null)return clamp(window.__umGhostCount);
-    try{const ls=localStorage.getItem('um.fantomeCount');if(ls!=null&&ls!=='')return clamp(ls)}catch(e){}
+    try{if(localStorage.getItem('um.fantomeCount')==='0')return 0}catch(e){} /* v22.19: no count slider any more; 5 copies, or none (button Fantôme) */
     try{if(TWO&&localStorage.getItem('um.fantomeCourt')==='0')return 0;if(!TWO&&localStorage.getItem('um.fantome')==='0')return 0}catch(e){}
     return 5})(),
   gCountPrev:5,
-  gclk:window.__umGclk||'vol',gtau:window.__umGtau!=null?window.__umGtau:0,
+  gclk:window.__umGclk||'vol',gtau:0,
   layers:{c1:true,sec:true,cty:true,ind:false,genre:true,region:true,key:false,mode:false,expl:false,tsig:false,conf:true,assoc:true,league:true,lvl:false,mv:false,div:true,club:true,nat:true,pos:true,drnd:false,dyr:false,age:false,hand:false,xfer:false,ptrail:false,c3:true,c4:true,bounds:true,trails:false,ghost:true,gpaths:false,tlabels:true,links:true,labels:true,spacing:true,z0:false,z0c2:true,z0c3:true,c4v:false,c3d:false,micro:true,c4gh:true}, /* rev. 23.12 (Éric, 11 Nov., 13 h 38): on opening, no line between the objects; each one is a layer to switch on. Rev. 23.13: the LNH transfer trail too. Rev. 23.19: the central object's trajectory ghost is a layer, silent when no drift applies. */
-  thr:window.__umThr!=null?window.__umThr:10,thrW:window.__umThrW||'tv',
+  thr:0,thrW:'tv', /* v22.19 (Éric, voice, 29 Dec 2026): « Lancer », its weight, « Mémoire » and the second ghost slider are erased from the top bar; the throw ahead is off */
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
   volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
   obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
@@ -1116,7 +1116,7 @@ function microFrame(t,dt){
   }
   MBALL.forEach(m=>{if(m.count){m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}});
   const zr=document.getElementById('zzRel');
-  if(zr)zr.textContent=REL.own?(REL.indep?'indépendant':'1 · propre'):f8r(CY(REL.ratio[0],REL.ratio[1],t))+' / '+REL.name;
+  if(zr)zr.textContent=REL.own?(REL.indep?'indépendant':document.documentElement.lang==='en'?'1 · own':'1 · propre'):f8r(CY(REL.ratio[0],REL.ratio[1],t))+' / '+REL.name;
   if(window.__C4LIVE){const path=c4Path||orbit,live=path?path.at(t):[core.position.x,core.position.y,core.position.z],attr=c4AttrAt(t),skin=c4Skin(live,attr&&attr.stretch);
     let mesh=null;if(attr&&MB4[attr.shape]&&MB4[attr.shape].count){const e=new THREE.Matrix4();MB4[attr.shape].getMatrixAt(MB4[attr.shape].count-1,e);mesh=[+e.elements[12].toFixed(5),+e.elements[13].toFixed(5),+e.elements[14].toFixed(5)];}
     window.__C4LIVE.anchor=[0,0,0];
@@ -1811,6 +1811,9 @@ function pickObjects(){if(!S.pickSet)return false;for(const k of S.pickSet){cons
    The selection is on when at least one Class 2 object is picked. It holds the picked objects and the Class 1 members of every
    picked Class 2. Its volume and ghost multiply the top-bar values for those objects only. Positions never change. */
 function selC2On(){if(!S.pickSet)return false;for(const k of S.pickSet)if(k.charAt(0)==='2')return true;return false}
+/* v22.19 (Éric, voice, 29 Dec 2026, 22 h 06 – 22 h 08): « when I click on the selection, I want to be able to tweak it » ; « there's only one
+   value ». The selection's volume holds whatever is picked, Class 1 or Class 2 (with its members): the size and the ghosts together, one value. */
+function inSelVol(kind,idx){return !!(S.pickSet&&S.pickSet.has(kind+':'+idx))||inSelObs(kind,idx)}
 function inSelObs(kind,idx){
   if(!selC2On())return false;
   if(S.pickSet.has(kind+':'+idx))return true;
@@ -1909,8 +1912,8 @@ window.__umHLState=function(){return {mode:HL.mode,c1:HL.c1?[...HL.c1]:null,c2:H
 window.__umHLRestore=function(st){if(!st){HL.mode=null}else{HL.mode=st.mode;if(st.mode==='set'){HL.c1=new Set(st.c1||[]);HL.c2=new Set(st.c2||[])}}HL.key='';dirty=true;return true};
 window.__umHL=function(){const H=hlNow();return {mode:H?HL.mode:null,c1:H?[...H.c1]:[],c2:H?[...H.c2]:[],min:+hlMin().toFixed(4),vin:+hlIn().toFixed(4),vout:+hlOut().toFixed(4)}};
 /* v21.72: the IN / OUT highlight volume hook removed */
-function selVolOf(kind,idx){return S.selVol!==1&&inSelObs(kind,idx)?S.selVol:1}
-function selGhostOf(kind,idx){return (S.selVol!==1||S.selGhost!==1)&&inSelObs(kind,idx)?S.selVol*S.selGhost:1}
+function selVolOf(kind,idx){return S.selVol!==1&&inSelVol(kind,idx)?S.selVol:1}
+function selGhostOf(kind,idx){return selVolOf(kind,idx)}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx)});const f=c2PickSet();if(f)f.forEach(i=>ids.add(i))} /* v21.70: picked Class 2 intersect across types */if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
 /* Ghost size factor, same scopes as the objects. Classe 2 keeps the extra gC2 on every Class 1
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
@@ -1943,7 +1946,7 @@ function ghostLum(){const v=S.gAll||1;return Math.max(0,Math.min(8,v))}
 function ghostLumK(kind,idx){
   let k=1;
   const base=S.gAll||1;try{k*=(ghostFactor(kind,idx)||base)/base}catch(e){}
-  try{if(S.selGhost!==1&&inSelObs(kind,idx))k*=S.selGhost}catch(e){}
+  try{if(S.selGhost!==1&&inSelVol(kind,idx))k*=S.selGhost}catch(e){}
   return Math.max(0,Math.min(8,k));
 }
 function buildReplicas(){
@@ -2715,18 +2718,32 @@ function setGMode(m,opts){
 const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
 /* v21.51 add-on: C draws the chosen analysis over the curve (its own range, the same width: outline in light blue) and compares the
    two lines over the objects present at T₁: n, medians, Spearman's rank correlation. */
+/* v22.19 (Éric, voice, 29 Dec 2026): « Horloge » leaves the top bar. Its columns are the preset comparatives of C, in every attribute
+   window, when the data file holds them ; the full analysis list of the file stays below them. Choosing a clock column still sets the
+   spacing of the ghosts, as the top-bar control did. Two-take markets hold only volume and traded value; the other files, their own list. */
+const CMPSRC={vol:'lvol',tv:'tv1',aret:'ret1',vol20:'vol20',sess:null};
+const CMPCLK=(HK||GC)?[]:GCLK.filter(c=>!TWO||c.id==='vol'||c.id==='tv');
+const CMPLN={};
+function cmpLine(id){
+  if(!id)return null;if(id.slice(0,4)!=='clk:')return LN[id]?{B:LN[id],f:id,label:LINEINFO[id].label}:null;
+  const c=id.slice(4),g=CMPCLK.find(x=>x.id===c);if(!g)return null;const src=CMPSRC[c];
+  if(c==='aret'&&!CMPLN.aret)CMPLN.aret=LN.ret1.map(x=>Math.abs(Math.log(1+x)));
+  if(c==='sess'&&!CMPLN.sess)CMPLN.sess=new Float64Array(NF).fill(1);
+  return {B:CMPLN[c]||LN[src],f:src,label:g.label};
+}
+function cmpId(k){return S.cmp[k]!==undefined?S.cmp[k]:CMPCLK.some(c=>c.id===S.gclk)?'clk:'+S.gclk:null}
 S.cmp=S.cmp||{};let cmpStats='';const CMPCOL='#7fd8ff';
 function cmpDraw(){
-  cmpStats='';if(S.gmode!=='C'||!gGeom)return;const k=S.open,id=S.cmp[k];if(!id||!LN[id])return;const me=eff(k),A=LN[me],B=LN[id];
+  cmpStats='';if(S.gmode!=='C'||!gGeom)return;const k=S.open,cl=cmpLine(cmpId(k));if(!cl)return;const id=cl.f,me=eff(k),A=LN[me],B=cl.B,CF=x=>id?fmt(id,x):String(x);
   const vals=[],pairs=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
   if(vals.length<2){cmpStats='Aucune valeur de cette analyse à T₁ pour ces objets.';return}
   vals.sort((x,y)=>x-y);const lo=quant(vals,.005),hi=quant(vals,.995),span=(hi-lo)||1,{L,w,T,h}=gGeom,NB=40,bins=new Array(NB).fill(0);
   vals.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
   gx.save();gx.strokeStyle=CMPCOL;gx.lineWidth=2;gx.beginPath();bins.forEach((c,b)=>{const x=L+(b+.5)/NB*w,y=T+h-c/mx*h*.92;b?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();
-  gx.fillStyle=CMPCOL;gx.font='600 14px system-ui, sans-serif';gx.textAlign='left';gx.fillText('C · '+fmt(id,lo),L,T+14);gx.textAlign='right';gx.fillText(fmt(id,hi),L+w,T+14);gx.restore();
+  gx.fillStyle=CMPCOL;gx.font='600 14px system-ui, sans-serif';gx.textAlign='left';gx.fillText('C · '+CF(lo),L,T+14);gx.textAlign='right';gx.fillText(CF(hi),L+w,T+14);gx.restore();
   const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=new Array(a.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;const m=(i+j)/2;for(let t=i;t<=j;t++)r[o[t][1]]=m;i=j+1}return r};
   let rho=null;if(pairs.length>2){const ra=rk(pairs.map(p=>p[0])),rb=rk(pairs.map(p=>p[1])),n=pairs.length,ma=(n-1)/2;let sab=0,saa=0,sbb=0;for(let t=0;t<n;t++){const da=ra[t]-ma,db=rb[t]-ma;sab+=da*db;saa+=da*da;sbb+=db*db}rho=saa&&sbb?sab/Math.sqrt(saa*sbb):null}
-  cmpStats=`<span style="color:${CMPCOL}">${esc(LINEINFO[id].label)}</span> · n ${vals.length} à T₁ · médiane ${fmt(id,quant(vals,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`);
+  cmpStats=`<span style="color:${CMPCOL}">${esc(cl.label)}</span> · n ${vals.length} à T₁ · médiane ${CF(quant(vals,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`);
 }
 function benchOf(k){const z=S.trapZ,b=trapAxis(z,k);if(b)return {lo:b.lo,hi:b.hi,set:true};const P=POOL[k]||[];return P.length?{lo:quant(P,.4),hi:quant(P,.6),set:false}:null}
 function benchDraw(){
@@ -2747,11 +2764,16 @@ function gmodePaint(){
   if(m==='A'){box.innerHTML='<b>A · Analyse</b> — choisissez ci-dessus la ligne de données de '+esc(ATTR[k].name)+'.';return}
   if(m==='C'){ /* v21.51 add-on (Éric, voice, 8 Dec 2026, 0 h 16): « in the C window you can already assign the same analysis list that
      you have in the A window, so I can process some tests of comparison between data ». The rest of C stays a placeholder. */
-    const a=$('asel'),cur=S.cmp[k]||'';
-    box.innerHTML='<b>C · Analyse comparative</b> — comparer avec :<div class="gm-row"><select id="gCmp" aria-label="Analyse de comparaison" style="flex:1;min-width:0"><option value="">— choisir une analyse —</option>'+
-      (a?[...a.options].map(o=>`<option value="${esc(o.value)}"${o.value===cur?' selected':''}>${esc(o.textContent)}</option>`).join(''):'')+'</select></div>'+
-      (cur&&cmpStats?`<div>${cmpStats}</div>`:'')+'<div><span class="inc">[INCOMPLET]</span> autres comparaisons (autre fenêtre de temps…) à définir.</div>';
-    const g=$('gCmp');if(g)g.addEventListener('change',()=>{S.cmp[k]=g.value||null;drawGauss()});return}
+    const a=$('asel'),cur=cmpId(k)||'',own=a?[...a.options].map(o=>`<option value="${esc(o.value)}"${o.value===cur?' selected':''}>${esc(o.textContent)}</option>`).join(''):'';
+    const top='<b>C · Analyse comparative</b> — comparer avec :<div class="gm-row"><select id="gCmp" aria-label="Analyse de comparaison" style="flex:1;min-width:0"><option value="">— choisir une analyse —</option>'+
+      (CMPCLK.length?'<optgroup label="Horloge">'+CMPCLK.map(c=>`<option value="clk:${c.id}"${'clk:'+c.id===cur?' selected':''}>${esc(c.label)}</option>`).join('')+'</optgroup><optgroup label="Toutes les analyses">'+own+'</optgroup>':own)+'</select></div>';
+    const st=(cur&&cmpStats?cmpStats:'');
+    /* v22.19: while the sequence plays the window repaints at every session; the open list must not be rebuilt under the hand */
+    if(box._cTop===top&&$('gCmp')&&$('gCmpSt')){if(box._cSt!==st){$('gCmpSt').innerHTML=st;box._cSt=st}return}
+    box.innerHTML=top+'<div id="gCmpSt">'+st+'</div><div><span class="inc">[INCOMPLET]</span> autres comparaisons (autre fenêtre de temps…) à définir.</div>';box._cTop=top;box._cSt=st;
+    const g=$('gCmp');if(g)g.addEventListener('change',()=>{S.cmp[k]=g.value||null;
+      if(g.value.slice(0,4)==='clk:'){S.gclk=g.value.slice(4);window.__umGclk=S.gclk;if(!TWO){buildGhost();syncGhostUI();renderFiche()}dirty=true}
+      drawGauss()});return}
   const lam=[1,3].map(z=>`<button type="button" data-tz="${z}" aria-pressed="${S.trapZ===z}">${C3SYM[z]}</button>`).join('');
   const axes=[0,1,2].map(kk=>`<button type="button" data-tk="${kk}" aria-pressed="${k===kk}">${['X','Y','Z'][kk]} ${trapAxis(S.trapZ,kk)?'✓':'—'}</button>`).join('');
   let html=`<b>B · Benchmark</b> · piège <span class="gm-row" style="display:inline-flex">${lam}</span><div class="gm-row">${axes}</div>`;
@@ -2789,7 +2811,7 @@ function lambdaOpen(z){
   APPEL.classList.remove('noL');const tl=$('tgL');if(tl)tl.setAttribute('aria-pressed','true');
   setGMode('B',{k:S.open<=2?S.open:0,force:true});
 }
-window.__umCmp=function(id){const k=S.open;if(id!==undefined){S.cmp[k]=id;drawGauss()}return {id:S.cmp[k]||null,stats:cmpStats}};
+window.__umCmp=function(id){const k=S.open;if(id!==undefined){S.cmp[k]=id;drawGauss()}return {id:cmpId(k),stats:cmpStats}};
 window.__umGMode=function(m,k){if(m)setGMode(m,k!=null?{k}:null);return {mode:S.gmode,open:S.open,trapZ:S.trapZ,boxShown:!!($('gModeBox')&&$('gModeBox').innerHTML)}};
 window.__umTrap=function(z,k,lo,hi){if(z!=null&&k!==undefined)setTrap(z,k,lo,hi);const o={};[1,3].forEach(zz=>{o[zz]={on:trapOn(zz),caught:trapCaught(zz),listed:[c3Pop(zz,0).length,c3Pop(zz,1).length],axes:[0,1,2].map(kk=>trapAxis(zz,kk))}});
   o.n1=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(RN(i*F+(t?S.T1:S.T0)))n++;return n});o.vis=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+(t?S.T1:S.T0)])n++;return n}); /* v21.66: n1 = renormalised population; vis = present (caught takes included) */o.pool=[0,1,2].map(kk=>(POOL[kk]||[]).length);o.cut=[0,1,2].map(kk=>S.cut[kk].c.slice());return o}; /* v21.50 test hook */
@@ -2839,7 +2861,7 @@ window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o
    Fantôme is pressed with it). The separate per-class volumes, the « Volume du fantôme » control and the per-row volumes are gone. */
 const VOL_LIM=v=>Math.max(.05,Math.min(1000,v));
 const VT={c1:false,c2:false,ghost:false,sel:false,all:true};
-function selCount(){let n=0;if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')n++});return n}
+function selCount(){let n=0;if(S.pickSet)S.pickSet.forEach(k=>{const c=k.charAt(0);if(c==='1'||c==='2')n++});return n}
 function vtActive(){const a=['c1','c2','ghost','sel','all'].filter(k=>VT[k]&&(k!=='sel'||selCount()>0));return a.length?a:['all']}
 function vtGet(k){return k==='c1'?(S.volC1||1):k==='c2'?(S.volC2||1):k==='ghost'?(S.gAll||1):k==='sel'?(S.selVol||1):S.volAll}
 function vtSet(k,v){if(k==='c1')S.volC1=v;else if(k==='c2')S.volC2=v;else if(k==='ghost')S.gAll=v;else if(k==='sel')S.selVol=v;else S.volAll=v}
@@ -2861,7 +2883,7 @@ function finishVol(fromSlider,heavy){
 function scaleTargets(r,fromSlider){
   const act=vtActive();
   act.forEach(k=>vtSet(k,VOL_LIM(vtGet(k)*r)));
-  if(act.indexOf('sel')>=0&&act.indexOf('ghost')>=0)S.selGhost=VOL_LIM((S.selGhost||1)*r);
+  if(act.indexOf('sel')>=0)S.selGhost=S.selVol; /* v22.19: one value for the selection and its ghosts */
   finishVol(fromSlider,act.some(k=>k!=='all'));
 }
 function stepVol(dir){scaleTargets(dir>0?1.25:1/1.25)}
@@ -2877,6 +2899,7 @@ $('volMinus').addEventListener('click',()=>stepVol(-1));
 $('volPlus').addEventListener('click',()=>stepVol(1));
 document.querySelectorAll('#volSel [data-vt]').forEach(b=>b.addEventListener('click',()=>{
   const k=b.dataset.vt;VT[k]=!VT[k];
+  if(VT[k]){if(k==='all')['c1','c2','ghost','sel'].forEach(x=>VT[x]=false);else VT.all=false} /* v22.19: Tout stayed pressed under Sélection and moved everything */
   if(!['c1','c2','ghost','sel','all'].some(x=>VT[x]))VT.all=true;
   paintVol();
 }));
@@ -2909,12 +2932,14 @@ const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S
 const SELF=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
 function selRefresh(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildReplicas();buildShortGhost();dirty=true}
 let SELSIG; /* v21.72 (Éric, voix, 14 déc. 2026, ~3 h 35): the brown selection strip (#selStrip) is deleted from the Hub; only the engine state follows the selection */
+let VTKEEP=null; /* v22.19: what the volume held before a selection took it */
 function paintSel(force){
-  const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});
+  const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{const c=k.charAt(0);if(c==='1'||c==='2')ids.push(k)});
   const sig=SYS.id+'|'+ids.join(',');
   if(force!==true&&SELSIG===sig)return;
   const was=SELSIG;SELSIG=sig;
-  if(!ids.length){if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
+  if(!ids.length){if(VTKEEP){if(VT.sel)Object.assign(VT,VTKEEP);VTKEEP=null}if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
+  if(!VTKEEP){VTKEEP=Object.assign({},VT);['c1','c2','ghost','all'].forEach(x=>VT[x]=false);VT.sel=true} /* v22.19: a selection takes the one volume by itself; released, the volume returns to what it held */
   paintVol();
   if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
 }
@@ -2923,7 +2948,7 @@ window.__umRestI=function(r){if(r!=null){const top=1/RESTDIM;S.restI=Math.max(.0
 window.__umRestDim=restDim;
 window.__umSelLit=function(kind,idx){return selOn()&&selLit(kind,idx)}; /* v21.54 */
 window.__umVolShown=function(idx){const o=O2[idx];if(!o||!o.body)return false;for(const ch of o.body.children)if(ch.isMesh&&ch.visible)return true;return false}; /* v21.54: the Class 2 volume as drawn */
-window.__umSelVol=function(r){if(r!=null&&selCount()){S.selVol=VOL_LIM((S.selVol||1)*r);selRefresh();paintVol()}return S.selVol||1};
+window.__umSelVol=function(r){if(r!=null&&selCount()){S.selVol=S.selGhost=VOL_LIM((S.selVol||1)*r);selRefresh();paintVol()}return S.selVol||1};
 window.__umSelObs=function(){const ids=[];if(S.pickSet)S.pickSet.forEach(k=>{if(k.charAt(0)==='2')ids.push(+k.slice(2))});return {on:ids.length>0,c2:ids,vol:S.selVol,ghost:S.selGhost}};
 window.__umInSel=function(kind,idx){return inSelObs(kind,idx)};
 paintVol();
@@ -2962,7 +2987,7 @@ function drawLegend(){
   if(S.layers.micro)h+=`<span class="brk"></span><span>objet central dans le microcosme : il parcourt la progression Z0 transposée (T₀ → T₁) ; forme, couleur, étirement et angles suivent le collapse</span>`;
   if(S.layers.c4gh&&S.layers.micro)h+=`<span class="brk"></span><span>fantôme court de l'objet central : 5 copies par défaut (0 à 10), 22,5 % du parcours, derrière T₁ le long de la courbe, sans fondu exponentiel ; les marques T₀ et T₁ restent ; caché sans dérive</span>`;
   if(S.layers.c4)h+=`<span class="brk"></span><span>singularité : point sombre, liseré clair, au centre exact du système, où l'on plonge vers l'infini</span>`;
-  if(S.ghost)h+=`<span class="brk"></span><span>fantômes : copies de l'objet${N1>150?', déployées pour le titre ou le cardinal choisi':''} ; secteurs :</span>`+CARDS.filter(c=>c.ty==='sec').map(c=>`<span><span class="gl" style="background:${secCol(c.name)}"></span>${esc(c.name)}</span>`).join('')+`<span>· à la taille du canon, sans symbole ; lancés : creux · horloge : ${esc((GCLKL[S.gclk]||'').toLowerCase())}, un fantôme par médiane cumulée du titre ; elle règle seulement l'espacement${GHOST.ruler?` · règle du système : bord à bord (×1) au plus serré → ×${GHOST.ruler.max.toFixed(0)} au plus large · ${GHOST.ruler.n.toLocaleString('fr-CA')} fantômes, dont ${GHOST.ruler.out.toLocaleString('fr-CA')} creux : sur la paroi, hors bornes, hors règle`:''}</span>`;
+  if(S.ghost)h+=`<span class="brk"></span><span>fantômes : copies de l'objet${N1>150?', déployées pour le titre ou le cardinal choisi':''} ; secteurs :</span>`+CARDS.filter(c=>c.ty==='sec').map(c=>`<span><span class="gl" style="background:${secCol(c.name)}"></span>${esc(c.name)}</span>`).join('')+`<span>· à la taille du canon, sans symbole · horloge : ${esc((GCLKL[S.gclk]||'').toLowerCase())}, un fantôme par médiane cumulée du titre ; elle règle seulement l'espacement${GHOST.ruler?` · règle du système : bord à bord (×1) au plus serré → ×${GHOST.ruler.max.toFixed(0)} au plus large · ${GHOST.ruler.n.toLocaleString('fr-CA')} fantômes, dont ${GHOST.ruler.out.toLocaleString('fr-CA')} creux : sur la paroi, hors bornes, hors règle`:''}</span>`;
   if(HK)h+=HKLEG;
   $('legend').innerHTML=h;
 }
@@ -2981,10 +3006,8 @@ function syncGhostUI(){
   if(gcDec)gcDec.disabled=!!GCSNAP||n<=SG.min;
   if(gcInc)gcInc.disabled=!!GCSNAP||n>=SG.max;
   const aggGhost=!!(window.__umAgg&&__umAgg.any&&__umAgg.any('ghost'));
-  ['gwBox','gtauBox','thrBox'].forEach(id=>{const el=$(id);if(el)el.hidden=TWO||!(ghostOn||aggGhost)});
   if($('gvol'))$('gvol').value=String(Math.round(Math.log2(S.gvol)*100));
   if($('gvolN'))$('gvolN').textContent='×'+fmtGV(S.gvol);
-  if($('gclk'))$('gclk').value=S.gclk;if($('gtau'))$('gtau').value=String(S.gtau);if($('thr'))$('thr').value=String(S.thr);if($('thrW'))$('thrW').value=S.thrW;
   if($('sub'))$('sub').textContent='le corps · Universal Metaphor · moteur v2 · rév. 23.17 + relatif 23.20 · '+(ghostOn?'fantôme · '+n+' slots cycloïdal F':(String(SYS.id).indexOf('travel')===0&&!GCSNAP?'deux prises · deux trimestres':HK||(GC&&!GCSNAP)?'deux prises · deux saisons':GC?'un instantané · T₀ = T₁':'deux prises'));
   drawLegend();
 }
@@ -3017,10 +3040,6 @@ function setGhost(on){
   setGhostCount(want?(S.gCountPrev||SG.n):0);
 }
 if(gBtn)gBtn.addEventListener('click',()=>setGhost());
-onEl('gCount','input',e=>{setGhostCount(+e.target.value)});
-onEl('gCount','change',e=>{setGhostCount(+e.target.value)});
-onEl('gCountDec','click',()=>{setGhostCount((S.gCount|0)-1)});
-onEl('gCountInc','click',()=>{setGhostCount((S.gCount|0)+1)});
 window.__umSetGhostCount=setGhostCount;
 window.__umGetGhostCount=()=>S.gCount|0;
 window.__umSetProg=function(p){setProg(p);buildShortGhost();dirty=true;return S.prog};
@@ -3040,13 +3059,9 @@ window.__umGhostInspect=function(kind,idx){
   return {sys:SYS.id,two:TWO,count:S.gCount|0,prog:+(S.prog||0).toFixed(4),span:+_sgLastSpan.toFixed(5),visible:!!SGREP.group.visible,totalInstances:SGREP.n|0,zones,target:{kind:k,idx:id},slots};
 };
 function onEl(id,ev,fn){const el=$(id);if(el)el.addEventListener(ev,fn)}
-onEl('gclk','change',e=>{S.gclk=e.target.value;window.__umGclk=S.gclk;buildGhost();syncGhostUI();renderFiche();dirty=true});
-onEl('gtau','change',e=>{S.gtau=+e.target.value;window.__umGtau=S.gtau;dirty=true});
 onEl('gvol','input',e=>{if($('gvolN'))$('gvolN').textContent='×'+fmtGV(Math.pow(2,+e.target.value/100))});
 onEl('gvol','change',e=>{S.gvol=Math.pow(2,+e.target.value/100);window.__umGvol=S.gvol;buildGhost();if(TWO&&S.sghost)buildShortGhost();renderFiche();dirty=true});
 /* v21.72 (Éric, voix, 14 déc. 2026 : un seul volume) : « Volume au contact » (#gContact), second chemin vers le volume, retiré. */
-onEl('thr','change',e=>{S.thr=+e.target.value;window.__umThr=S.thr;buildThrowWin();THR.d=-1;syncGhostUI();dirty=true});
-onEl('thrW','change',e=>{S.thrW=e.target.value;window.__umThrW=S.thrW;buildThrowWin();THR.d=-1;dirty=true});
 
 /* ---------------- Picking: hover, click, double-click ---------------- */
 const ray=new THREE.Raycaster(),mouse=new THREE.Vector2(),tip=$('tip');

@@ -160,8 +160,6 @@ html body :is(.panel>h2,#right details>summary,#um-rg-couches>summary){font:700 
 html body :is(.um-c3h b,#um-varbar .um-u-h){font:700 16px/1.3 system-ui,"Segoe UI",sans-serif!important}
 html body #gPol{color:var(--d-fg)!important}
 /* Variations and Couches: box and words 4 px apart, so a strip holds its row */
-html body :is(#um-varbar,.um-row,.um-gset,.um-agg,#layers) label.chk{gap:4px!important;padding:0!important}
-@media (min-width:981px){html body #thrBox select{max-width:212px!important}}
 html body #banner{max-width:calc(100% - 24px)!important;width:max-content!important;flex-wrap:wrap!important;font-size:14px!important;line-height:1.35!important;padding:8px 12px!important}
 html body #right details>summary{white-space:normal!important}
 html body #hub-up .hint{line-height:1.3!important}
@@ -185,7 +183,7 @@ html body.um-vue .app:not(.noL)>header{padding-left:calc(var(--strip) - 2px)!imp
    the three « Fantôme Classe 1 / 2 / 4 » switches share one « Fantôme » caption. Rows 4 px apart (spacing scale). */
 html body:not(.um-menu):not(.um-vue) header>.modes{display:contents!important}
 html body header{gap:4px 12px!important;align-content:flex-start!important}
-html body header :is(.transport,.brand,.readouts,.seg,[id=um-varbar],[id=um-tools],.vol,#gwBox,#gtauBox,#thrBox,#um-universes){flex:0 1 auto!important}
+html body header :is(.transport,.brand,.readouts,.seg,[id=um-varbar],[id=um-tools],.vol,#um-universes){flex:0 1 auto!important}
 html body header #scrub{flex:0 1 160px!important;width:160px!important}
 html body header>#um-universes{order:0!important}
 html body header #um-tools{order:1!important}
@@ -203,10 +201,6 @@ html body header .readouts .gep{white-space:normal!important;max-width:150px!imp
 @media (min-width:981px){html body header :is(.vol,#um-varbar){padding-top:0!important;padding-bottom:0!important}}
 html body header #um-varbar label.chk{max-width:120px!important}
 html body #um-act-c2b{white-space:normal!important;line-height:1.15!important;max-width:130px!important}
-html body #um-varbar .um-gset{display:inline-flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
-html body #um-varbar .um-gset .um-gcap{font:600 14px/1.2 system-ui,"Segoe UI",sans-serif!important;color:var(--d-edge)!important}
-/* « poids » no longer cut: the select is as wide as its longest choice */
-@media (min-width:981px){html body #thrBox select#thrW{max-width:none!important;width:auto!important}}
 /* Gauss table: the zone glyph in text colour (Ω was 6.3:1), its colour on the swatch beside it */
 html body .zt td:first-child{color:var(--d-fg)!important;white-space:nowrap!important}
 html body .zt .zsw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px var(--d-bg)}
@@ -215,7 +209,6 @@ html body .zt .zsw{display:inline-block;width:12px;height:12px;border-radius:3px
 @media (min-width:981px){html body #right>.rclose{top:0!important;bottom:0!important;height:var(--d-ic)!important;margin-bottom:calc(-1 * var(--d-ic))!important;pointer-events:none}html body #right>.rclose>*{pointer-events:auto}}
 /* selects show their whole chosen value (Classe 4 system name) */
 @media (min-width:981px){html body header #sys{max-width:240px!important}}
-html body header #um-varbar label.chk:has(input[data-agg="4"]){max-width:240px!important}
 /* icon column 120 px: tile words keep 4 px side padding so « écrasement » stays whole */
 html body #rack .tile{padding-left:4px!important;padding-right:4px!important}
 
@@ -283,10 +276,7 @@ html body header>.brand{order:3!important}
 html body header>.transport{order:4!important}
 html body header .mstrip>.seg{order:10!important}
 html body header #ghost{order:11!important}
-html body header #gwBox{order:12!important}
-html body header #gtauBox{order:13!important}
 html body header #gContact{order:14!important}
-html body header #thrBox{order:15!important}
 html body header .vol:not(.um-tools){order:20!important}
 html body header #um-varbar{order:21!important;flex:1 1 100%!important}
 html body header .readouts>button{order:22!important}

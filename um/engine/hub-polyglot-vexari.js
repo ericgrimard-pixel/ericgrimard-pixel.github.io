@@ -7,6 +7,8 @@
   'use strict';
   if (window.__umPolyglot && window.__umPolyglot.version === '1.0') return;
 
+  /* v22.19 : a floor change drops every listener that has no signal of its own; the language selector lost its start-up (Nasdaq-100) and its change. */
+  var KEEP = { signal: new AbortController().signal };
   var STORAGE_KEY = 'um_lang';
   var SUPPORTED = [
     { code: 'fr', label: 'Français',   short: 'FR', dir: 'ltr', bcp47: 'fr' },
@@ -496,7 +498,7 @@
       '</div>';
     pop.querySelector('.vx-close').addEventListener('click', function () {
       pop.classList.remove('open');
-    });
+    }, KEEP);
     document.body.appendChild(pop);
     return pop;
   }
@@ -519,7 +521,7 @@
     });
     sel.addEventListener('change', function () {
       setLanguage(sel.value, true);
-    });
+    }, KEEP);
 
     var badge = document.createElement('button');
     badge.type = 'button';
@@ -530,7 +532,7 @@
     badge.addEventListener('click', function () {
       var pop = buildVexariLegendPopup();
       pop.classList.toggle('open');
-    });
+    }, KEEP);
 
     wrap.appendChild(sel);
     wrap.appendChild(badge);
@@ -574,7 +576,7 @@
 
     isApplying = true;
     try {
-      if (IS_HUB) applyHubTranslations();
+      if (IS_HUB) { applyHubTranslations(); applyBarEnglish(); }
       if (IS_MENU) applyMenuTranslations();
     } finally {
       isApplying = false;
@@ -584,6 +586,52 @@
       window.dispatchEvent(new CustomEvent('um-lang-change', { detail: { code: norm, dir: meta.dir, bcp47: meta.bcp47 } }));
     } catch (e) {}
     return norm;
+  }
+
+  /* v22.19 (Éric, voice, 29 Dec 2026, 22 h 05: « it doesn't even show in English even if I ask you »): the top bar and the attribute
+     window, word for word, in English. Exact labels only; names, dates and numbers are left alone; French comes back as it was. */
+  var EN_LABELS = {
+    'Cardinaux': 'Cardinals', '⚖ Cardinaux': '⚖ Cardinals', '▼ Afficher la barre': '▼ Show bar', 'Classe 4': 'Class 4', 'Classe 1': 'Class 1', 'Classe 2': 'Class 2',
+    'Fourier · 3 entrées': 'Fourier · 3 inputs', 'Libre': 'Free', 'Fantôme': 'Ghost', 'Tout': 'All', 'Sélection': 'Selection', 'Portes': 'Doors', 'Modèle': 'Model', 'Outils': 'Tools',
+    'T₀ → T₁ en 10 s': 'T₀ → T₁ in 10 s', 'en 30 s': 'in 30 s', 'en 1 min': 'in 1 min', 'Activer toute la Classe 2': 'Activate all of Class 2',
+    '◧ Attributs': '◧ Attributes', 'Objets ◨': 'Objects ◨', 'Fiche ▣': 'Card ▣', '⛶ Vue pleine': '⛶ Full view', 'Relatif': 'Relative', '1 · propre': '1 · own',
+    'Résidu GEP 99 % · visible': 'GEP residue 99% · visible',
+    'Forme': 'Shape', 'Étirement-écrasement': 'Stretch-squash', 'Couleur': 'Colour', 'Avant-arrière': 'Forward-back', 'Centre-extérieur': 'Centre-outside',
+    'Fenêtre gaussienne': 'Gaussian window', 'Analyse': 'Analysis', 'C · Analyse comparative': 'C · Comparative analysis', '— comparer avec :': '— compare with:', '— choisir une analyse —': '— choose an analysis —',
+    'Horloge': 'Clock', 'Toutes les analyses': 'All analyses',
+    'Volume du jour': 'Daily volume', 'Valeur échangée du jour': 'Daily traded value', '|Rendement du jour|': '|Daily return|', 'Rendement du jour': 'Daily return',
+    'Volatilité 20 séances': '20-session volatility', 'Volatilité 20 séances, annualisée': '20-session volatility, annualised', 'Séance (horloge du calendrier, témoin)': 'Session (calendar clock, control)',
+    'Rendement depuis janvier': 'Return since January', 'Rendement depuis T₀ (nul à T₀)': 'Return since T₀ (zero at T₀)', 'Valeur échangée, moyenne 20 séances': 'Traded value, 20-session average',
+    'Rendement 5 séances': '5-session return', 'Momentum 20 séances': '20-session momentum', "Recul depuis le sommet de l'année": 'Drawdown from the year high', 'Cours de clôture': 'Closing price',
+    '[INCOMPLET]': '[INCOMPLETE]', 'autres comparaisons (autre fenêtre de temps…) à définir.': 'other comparisons (another time window…) to be defined.',
+    'à droite : le plus grand = meilleur': 'right: the largest = best', 'à droite : le plus petit = meilleur': 'right: the smallest = best',
+    'Bornes 20 / 40 / 60 / 80 · déplaçables': 'Bounds 20 / 40 / 60 / 80 · movable', 'Bornes déplacées · non fixées': 'Bounds moved · not fixed', 'Rétablir 20 / 40 / 60 / 80': 'Reset 20 / 40 / 60 / 80'
+  };
+  var EN_PARTS = [[/ à T₁ · médiane /, ' at T₁ · median '], [/ · corrélation de rang avec /, ' · rank correlation with '], [/, (\d+) objets\) :/, ', $1 objects):'], [/ titres\b/, ' shares'], [/ · deux séances$/, ' · two sessions'], [/ · année$/, ' · year']];
+  var barFr = new WeakMap(), barObs = null, barTimer = null;
+  function applyBarEnglish() {
+    [document.querySelector('header'), document.getElementById('left')].forEach(function (root) {
+      if (!root) return;
+      var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
+      while ((n = w.nextNode())) {
+        if (n.parentNode && n.parentNode.closest('#um-lang-wrap,script,style')) continue;
+        var m = barFr.get(n), v = n.nodeValue;
+        if (m && v !== m.en) { barFr.delete(n); m = null; }            /* the engine wrote a new text */
+        if (currentLang !== 'en') { if (m) { n.nodeValue = m.fr; barFr.delete(n); } continue; }
+        if (m) continue;
+        var t = v.trim(), e = Object.prototype.hasOwnProperty.call(EN_LABELS, t) ? v.replace(t, function () { return EN_LABELS[t]; }) : v;
+        if (e === v && t) EN_PARTS.forEach(function (p) { e = e.replace(p[0], p[1]); });
+        if (e !== v) { barFr.set(n, { fr: v, en: e }); n.nodeValue = e; }
+      }
+    });
+    if (!barObs && typeof MutationObserver !== 'undefined') {
+      barObs = new MutationObserver(function (ms) {
+        if (currentLang !== 'en' || barTimer) return;
+        if (ms.every(function (x) { var q = x.target.nodeType === 1 ? x.target : x.target.parentNode; return q && q.closest && q.closest('.ro,#date'); })) return; /* the running numbers */
+        barTimer = setTimeout(function () { barTimer = null; applyBarEnglish(); }, 60);
+      });
+      [document.querySelector('header'), document.getElementById('left')].forEach(function (x) { if (x) barObs.observe(x, { childList: true, subtree: true, characterData: true }); });
+    }
   }
 
   /* Lightweight debounced observer to keep dynamic Hub headers & Menu Haïku synced */
@@ -627,7 +675,7 @@
   };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', init, KEEP);
   } else {
     init();
   }

@@ -139,7 +139,7 @@
   function couches(){ var s=document.querySelector('#um-rg-couches>summary'); if(s){ var t=s.textContent; var n=t.replace(/^\s*☑\s*/,'').replace(/\s*·\s*(\d+)\/(\d+)\s*cochées/,' · $1/$2'); if(n!==t) s.textContent=n; } }
 
   /* ---------- (4) pas de texte : la prose se replie ; Portes = boutons vers les systèmes ---------- */
-  function doors(){ var t=document.querySelector('#um-tools button[data-pane="portes"]'); if(t&&t.textContent!=='Portes') t.textContent='Portes'; var dt=$('um-drawer-t'); if(dt&&/^Portes/.test(dt.textContent)&&dt.textContent!=='Portes') dt.textContent='Portes';
+  function doors(){ var t=document.querySelector('#um-tools button[data-pane="portes"]'); var pl=document.documentElement.lang==='en'?'Doors':'Portes'; if(t&&t.textContent!==pl) t.textContent=pl; var dt=$('um-drawer-t'); if(dt&&/^Portes/.test(dt.textContent)&&dt.textContent!=='Portes') dt.textContent='Portes';
     var p=$('um-pane-portes'); if(!p) return; var box=$('um-v87-doors');
     if(!box){ box=document.createElement('div'); box.id='um-v87-doors'; box.setAttribute('role','group'); box.setAttribute('aria-label','Portes'); }
     if(p.firstChild!==box) p.insertBefore(box,p.firstChild);

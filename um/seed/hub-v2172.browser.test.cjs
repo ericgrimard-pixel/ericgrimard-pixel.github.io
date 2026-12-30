@@ -78,7 +78,7 @@ ok(await p.evaluate(()=>document.querySelector('meta[name="um-build"]').content)
  const sel=await p.evaluate(()=>window.__umSelObs());ok(sel.on&&sel.c2.length>0,'(3) the selection still works without the strip ('+sel.c2.length+' Class 2)');
  await shot(p,null,'v2172-selection-no-strip.png');
  // (7) the kept volume path: the header volume, target « Sélection »
- const v=await p.evaluate(()=>{const s=document.querySelector('#volSel [data-vt="sel"]');if(!s||s.hidden)return {shown:false};s.click();const a=window.__umVol.selVol;document.getElementById('volPlus').click();const b2=window.__umVol.selVol;s.click();return {shown:true,a,b:b2}});
+ const v=await p.evaluate(()=>{const s=document.querySelector('#volSel [data-vt="sel"]');if(!s||s.hidden)return {shown:false};if(s.getAttribute('aria-pressed')!=='true')s.click();const a=window.__umVol.selVol;document.getElementById('volPlus').click();const b2=window.__umVol.selVol;s.click();return {shown:true,a,b:b2}});
  ok(v.shown&&v.b>v.a,'(7) the selection volume is reached through the one header volume (Sélection: '+v.a+' → '+v.b+')');
  ok(await p.evaluate(()=>!document.getElementById('selVolMinus')&&!document.getElementById('um-ix-v')),'(7) the duplicate volume controls are gone (#selVolMinus, #um-ix-v)')}
 // (3) every other window closes

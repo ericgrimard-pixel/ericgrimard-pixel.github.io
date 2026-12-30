@@ -652,19 +652,7 @@
       a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
       (document.getElementById('um-pane-portes')||rSys).appendChild(a); /* v21.30: not a pick-and-choose control: it leaves the panel (Outils · Portes) */
     }
-    if(!$('um-invite-left')){
-      /* v21.41 correction (Éric, voice, 5 Dec 2026, 0 h 07 and 0 h 08): ✉ Invitation sits
-         on the right side of the top bar, right-aligned, not above the icons column.
-         The copy in Outils · Portes (#um-invite-first) stays. Moved, not removed. */
-      const bar=$('um-universes');
-      if(bar){
-        const a=document.createElement('a'); a.id='um-invite-left';
-        a.href='/um/door/invite-email-v2/'; a.target='_blank'; a.rel='noopener';
-        a.textContent='✉ Invitation';
-        a.title='Aperçu du courriel d\u2019invitation. Rien n\u2019est envoyé.';
-        bar.appendChild(a);
-      }
-    }
+    /* v22.19 (Éric, voix, 29 déc. 2026) : ✉ Invitation (#um-invite-left) quitte la barre du haut ; il vit dans The Offices (/um/offices/). */
     if(nav.parentNode!==rSys) rSys.appendChild(nav);
     const dS=$('um-rg-sante'); if(dS&&!dS.dataset.u91){ dS.open=false; dS.dataset.u91='1'; }
     c2();
@@ -1076,7 +1064,7 @@
     +'#um-c2-pin{position:static;flex:0 0 auto;display:flex;flex-direction:column;height:auto;min-height:0;max-height:none;overflow:visible;border:1px solid #e8c872;border-radius:8px;background:#0a1019}'
     /* v21.29: right column locked left, Class 2 first, Agrégats compact (collapsed, one click opens) */
     +'#um-c2-pin>#um-u-c2{border-top:0;border-bottom:1px solid #2a3340;padding:6px 9px;justify-content:flex-start;align-content:flex-start}'
-    +'#um-c2-pin .um-u-row,#um-agg,#um-agg .um-row,#um-agg .um-gset .um-grow,#hub-nav{justify-content:flex-start;text-align:left}'
+    +'#um-c2-pin .um-u-row,#um-agg,#um-agg .um-row,#hub-nav{justify-content:flex-start;text-align:left}'
     +'#um-agg .um-agg-tg{flex:1 1 100%;display:block;width:100%;margin:0;padding:2px 0;text-align:left;background:transparent;border:0;border-radius:0;cursor:pointer;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg.um-agg-closed{padding:4px 9px;border-bottom:0}'
     +'#um-agg.um-agg-empty{display:none}'
@@ -1086,8 +1074,6 @@
     +'#um-act-c2b,#um-ghost-c2,#um-hide-c2{flex:0 0 auto;font:700 12px/1.25 system-ui,sans-serif;color:#05080d;background:#e8c872;border:2px solid #fff;border-radius:6px;padding:6px 8px;cursor:pointer}'
     +'#um-agg .um-u-h{flex:1 1 100%;font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}'
     +'#um-agg label{font:600 12px/1.3 system-ui,sans-serif}'
-    +'#um-agg .um-gset{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;padding:4px 0 2px;border-bottom:1px solid #334}'
-    +'#um-agg .um-gset .um-grow{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}'
     +'#um-agg input:indeterminate{accent-color:#b388ff}'
     +'#um-agg .um-row{flex:1 1 100%;display:flex;align-items:center;gap:4px;min-width:0}'
     +'#um-agg .um-row>.chk{flex:0 1 auto;min-width:0}'
@@ -1209,23 +1195,7 @@
       h.textContent=(aggOpen?'▾ ':'▸ ')+'Agrégats · visible / fantôme / masqué';
     });
     box.appendChild(h);
-    /* v21.30: the per-class ghost volumes (« Volume des fantômes ») are gone — one volume, one selector (top bar). The ghost
-       on / off of Classes 1, 2 and 4 stays: three toggles on the variation bar. */
-    const gc=window.__umGhostClass?__umGhostClass.get():{on:{1:true,2:true,4:true}};
-    const gset=document.createElement('span'); gset.className='um-gset'; gset.setAttribute('aria-label','Fantôme par classe');
-    [1,2,4].forEach(function(k){
-      const lab=document.createElement('label'); lab.className='chk';
-      const input=document.createElement('input'); input.type='checkbox'; input.id='um-g'+k; input.checked=gc.on[k]!==false;
-      input.setAttribute('aria-label','Fantôme Classe '+k);
-      input.addEventListener('change',function(){ if(window.__umGhostClass) __umGhostClass.setOn(k,input.checked); });
-      /* v21.51 (Éric, chat, 7 Dec 2026, 23 h 45: « Fusionne les commandes en double du bandeau »): the word « Fantôme » was
-         written three times in a row (« Fantôme Classe 1 », « Fantôme Classe 2 », « Fantôme Classe 4 »). One caption « Fantôme · Classe »,
-         then the three switches « 1 · 2 · 4 ». Same inputs (#um-g1, #um-g2, #um-g4), same names for screen readers. */
-      lab.title='Fantôme Classe '+k;
-      lab.appendChild(input); lab.appendChild(document.createTextNode(' '+k));
-      gset.appendChild(lab);
-    });
-    { const cap=document.createElement('b'); cap.className='um-gcap'; cap.textContent='Fantôme · Classe'; gset.insertBefore(cap, gset.firstChild); }
+    /* v22.19 (Éric, voix, 29 déc. 2026, 22 h 10) : les quatre cases du bout (Fantôme · Classe 1, 2, 4 et Classe 4) sont retirées ; bouton Fantôme et Volume suffisent. */
     const t0=performance.now();
     const probe=window.__umProbe?__umProbe():null;
     if(probe&&openedFor!==probe.sys){
@@ -1258,7 +1228,6 @@
        « Masquer toute la Classe 2 » repeated the Classe 2 switch beside them (visible · fantôme · masqué). That switch now sets the
        whole Classe 2 the same way (sub-states cleared); the two buttons are built but no longer placed. */
     window.__umSetClass2=setClass2;
-    B.appendChild(gset);
     /* v21.27 (Éric, voice, 30 Nov 2026: the right panel holds only what is useful, reactive with the scene, no endless lists).
        The per-object list of every Class 2 of the system (v21.12, nested in v21.21) and the « Sans Classe 2 » list of every
        Class 1 (v21.21) are no longer drawn here. The Class 2 objects the scene shows are in « Classe 2 · objets » (#um-u-c2),
@@ -1281,7 +1250,6 @@
       if(!(window.__umMineHome&&__umMineHome(c)===here)) return; /* v21.81: a creation shows only in its home field */
       row(box,'mine:'+c.id,'✦ '+c.name,true);
     });
-    row(B,'4','Classe 4 · '+(data.c4||'objet central'));
     /* v21.41: in selection mode the selection's visibility (chips, fantôme, masquer, volume, réinitialiser) sits on this bar */
     /* v21.30: the panel keeps only what is chosen among several (types, creations); empty, the block is not drawn. */
     box.classList.toggle('um-agg-empty',box.children.length<=1);
