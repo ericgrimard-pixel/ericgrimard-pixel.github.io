@@ -357,6 +357,13 @@
     applyHubDynamicHeaders();
   }
 
+  /* v22.20 : write a header only when its text really changes (each write wakes the #fiche observer again); in English only a Vexari
+     phrase is undone, and the word-for-word layer (applyBarEnglish) does the rest */
+  function setTextIfNew(el, t, onlyVx) {
+    var vx = !!el.querySelector('.um-vx-phrase');
+    if (onlyVx && !vx) return;
+    if (vx || el.textContent !== t) el.textContent = t;
+  }
   function applyHubDynamicHeaders() {
     var ctxH = document.getElementById('um-v72-ctxh');
     if (ctxH) {
@@ -366,6 +373,8 @@
         if (ctxH.querySelector('.um-vx-phrase')) ctxH.textContent = baseCtx;
       } else if (currentLang === 'vx') {
         ctxH.innerHTML = renderVexariPhrase(DICT.dyn_ctx.vx, 15, baseCtx);
+      } else if (currentLang === 'en') { /* v22.20 : English goes word for word through applyBarEnglish (#right), on the header's current text */
+        if (ctxH.querySelector('.um-vx-phrase')) ctxH.textContent = ctxH.__umT || baseCtx;
       } else {
         var rep = DICT.dyn_ctx[currentLang] || 'Context';
         ctxH.textContent = baseCtx.replace(/^Contexte/, rep);
@@ -377,14 +386,14 @@
       var raw = origTextMap.get(el) || el.textContent.trim();
       if (/^Diagnostic/i.test(raw)) {
         if (!origTextMap.has(el)) origTextMap.set(el, raw);
-        if (currentLang === 'fr') el.textContent = origTextMap.get(el);
+        if (currentLang === 'fr' || currentLang === 'en') setTextIfNew(el, origTextMap.get(el), currentLang === 'en'); /* v22.20 : English word for word in applyBarEnglish */
         else if (currentLang === 'vx') el.innerHTML = renderVexariPhrase(DICT.dyn_diag.vx, 15, raw);
-        else el.textContent = raw.replace(/^Diagnostic/i, DICT.dyn_diag[currentLang] || 'Diagnostic');
+        else setTextIfNew(el, raw.replace(/^Diagnostic/i, DICT.dyn_diag[currentLang] || 'Diagnostic'));
       } else if (/Cardinaux/i.test(raw)) {
         if (!origTextMap.has(el)) origTextMap.set(el, raw);
-        if (currentLang === 'fr') el.textContent = origTextMap.get(el);
+        if (currentLang === 'fr' || currentLang === 'en') setTextIfNew(el, origTextMap.get(el), currentLang === 'en');
         else if (currentLang === 'vx') el.innerHTML = renderVexariPhrase(DICT.dyn_card.vx, 15, raw);
-        else el.textContent = raw.replace(/Cardinaux/i, DICT.dyn_card[currentLang] || 'Cardinals');
+        else setTextIfNew(el, raw.replace(/Cardinaux/i, DICT.dyn_card[currentLang] || 'Cardinals'));
       }
     });
   }
@@ -607,14 +616,45 @@
     'à droite : le plus grand = meilleur': 'right: the largest = best', 'à droite : le plus petit = meilleur': 'right: the smallest = best',
     'Bornes 20 / 40 / 60 / 80 · déplaçables': 'Bounds 20 / 40 / 60 / 80 · movable', 'Bornes déplacées · non fixées': 'Bounds moved · not fixed', 'Rétablir 20 / 40 / 60 / 80': 'Reset 20 / 40 / 60 / 80'
   };
-  var EN_PARTS = [[/ à T₁ · médiane /, ' at T₁ · median '], [/ · corrélation de rang avec /, ' · rank correlation with '], [/, (\d+) objets\) :/, ', $1 objects):'], [/ titres\b/, ' shares'], [/ · deux séances$/, ' · two sessions'], [/ · année$/, ' · year']];
+  /* v22.20 (Éric, voix, 30 déc. 2026, revision of the Dec 29 changes): the right panel too, word for word — the Context window, the
+     governance hierarchy, Diagnostic · Card, the line-up, the zone names and the Class 2 kinds. Same rule: exact labels; names, dates
+     and numbers are left alone; French comes back as it was. */
+  Object.assign(EN_LABELS, {
+    'Contexte · survol ou carte épinglée': 'Context · hover or pinned card', 'Association / ligue': 'Association / league', 'Équipe': 'Team', 'Poste': 'Position',
+    'Main': 'Hand', 'Origine': 'Origin', 'Cohorte': 'Cohort', 'Pays': 'Country', 'Secteur': 'Sector', 'Industrie': 'Industry', 'Autres Classe 2': 'Other Class 2', 'Classe 3': 'Class 3',
+    'Diagnostic · Fiche': 'Diagnostic · Card', 'Hiérarchie de gouvernance': 'Governance hierarchy', 'Éléments': 'Elements', 'Membres': 'Members',
+    'Statuts': 'Statuses', 'Relevé de lecture': 'Reading record', 'Contenu': 'Content', 'Composition nationale': 'National composition', 'Diagnostics du club': 'Club diagnostics',
+    'Diagnostics LNH T₀ → T₁': 'NHL diagnostics T₀ → T₁', 'Bibliothèque de Classe 4': 'Class 4 library', 'Système réécrit à ce niveau': 'System rewritten at this level',
+    'Lancers pondérés par la Classe 2': 'Launches weighted by Class 2', 'Lancers de ses membres': 'Launches of its members', 'Ratio pondéré de la Classe 2': 'Weighted ratio of Class 2',
+    'Manifeste le collapse de ses contenus': 'Manifests the collapse of its contents', 'Objet central · Classe 4 vivante · dérive-comme-signal': 'Central object · living Class 4 · drift-as-signal',
+    'Lignes de Fiche': 'Card lines', 'Conférence': 'Conference', 'Nationalité': 'Nationality', 'Ronde de repêchage': 'Draft round', 'Cohorte de repêchage': 'Draft cohort',
+    "Bande d'âge": 'Age band', 'Tir': 'Shot', 'Ligue': 'League', 'Niveau': 'Level', 'Rang final': 'Final rank', 'Points par match': 'Points per match',
+    'Part de victoires': 'Share of wins', 'Part de nuls': 'Share of draws', 'Part de défaites': 'Share of losses', 'Niveau de division (1 = plus haut)': 'Division level (1 = highest)',
+    'Mouvement T₀ → T₁': 'Movement T₀ → T₁', 'Matchs joués': 'Matches played', 'Différence de buts par match': 'Goal difference per match', 'Buts marqués par match': 'Goals scored per match',
+    'Buts encaissés par match': 'Goals conceded per match', 'Tonalité': 'Key', 'Mesure': 'Time signature', 'Durée': 'Duration', 'Énergie (0 à 1)': 'Energy (0 to 1)',
+    'Valence, humeur positive (0 à 1)': 'Valence, positive mood (0 to 1)', 'Présence du public (liveness, 0 à 1)': 'Audience presence (liveness, 0 to 1)', 'Popularité Spotify (0 à 100)': 'Spotify popularity (0 to 100)',
+    'Parole (speechiness, 0 à 1)': 'Speech (speechiness, 0 to 1)', 'Intensité sonore moyenne': 'Average loudness', 'Instrumental (0 à 1)': 'Instrumental (0 to 1)', 'Dansabilité (0 à 1)': 'Danceability (0 to 1)',
+    'Acoustique (0 à 1)': 'Acoustic (0 to 1)', "Pourcentage d'arrêts (gardiens)": 'Save percentage (goalies)', 'Portefeuille': 'Portfolio', 'Exposition': 'Exhibition', 'Alignement': 'Line-up',
+    'Voyage': 'Trip', 'Œuvre': 'Artwork', 'Ω Oméga': 'Ω Omega', 'φ⁻ phi moins': 'φ⁻ phi minus', 'Oméga': 'Omega', 'phi moins': 'phi minus',
+    '⚖ Relâcher': '⚖ Release', 'Données absentes [INCOMPLET]': 'Data missing [INCOMPLETE]', '[INCOMPLET] aucune donnée dans ce champ': '[INCOMPLETE] no data in this field',
+    '[À TRANCHER] hors des 4 groupes': '[TO DECIDE] outside the 4 groups', 'Accepter': 'Accept', 'Annuler': 'Cancel', 'Fermer': 'Close'
+  });
+  var EN_PARTS = [[/ à T₁ · médiane /, ' at T₁ · median '], [/ · corrélation de rang avec /, ' · rank correlation with '], [/, (\d+) objets\) :/, ', $1 objects):'], [/ titres\b/, ' shares'], [/ · deux séances$/, ' · two sessions'], [/ · année$/, ' · year'],
+    /* v22.20 : right panel */
+    [/^Contexte · /, 'Context · '], [/^Alignement · /, 'Line-up · '], [/^Œuvre · /, 'Artwork · '], [/^Portefeuille idéal · /, 'Ideal portfolio · '],
+    [/^Mes créations · /, 'My creations · '], [/ · rangée de référence \(/, ' · reference row ('], [/^Diagnostics du club/, 'Club diagnostics'],
+    [/ poste\(s\) encore ouvert\(s\) : Accepter attend l\u2019alignement complet\./, ' position(s) still open: Accept waits for the full line-up.'], [/ postes · /, ' positions · '], [/ · joueurs$/, ' · players'], [/ ouvert\(s\)/, ' open'],
+    [/^Alignement complet : nommez l\u2019équipe, puis Accepter\./, 'Full line-up: name the team, then Accept.'], [/(^|[^\wÀ-ÿ])Classe ([1-4])(?![\d])/g, '$1Class $2'], [/Oméga/g, 'Omega'], [/phi moins/g, 'phi minus'],
+    [/ membres(?![\wÀ-ÿ])/g, ' members'], [/\[INCOMPLET\]/g, '[INCOMPLETE]'], [/\[À TRANCHER\]/g, '[TO DECIDE]']];
   var barFr = new WeakMap(), barObs = null, barTimer = null;
-  function applyBarEnglish() {
-    [document.querySelector('header'), document.getElementById('left')].forEach(function (root) {
-      if (!root) return;
+  function barRoots() { return [document.querySelector('header'), document.getElementById('left'), document.getElementById('right')]; } /* v22.20 : + #right */
+  function applyBarEnglish(only) {
+    (only || barRoots()).forEach(function (root) {
+      if (root && root.nodeType === 3) root = root.parentNode;
+      if (!root || root.nodeType !== 1) return;
       var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n;
       while ((n = w.nextNode())) {
-        if (n.parentNode && n.parentNode.closest('#um-lang-wrap,script,style')) continue;
+        if (n.parentNode && n.parentNode.closest('#um-lang-wrap,script,style,textarea,[contenteditable]')) continue;
         var m = barFr.get(n), v = n.nodeValue;
         if (m && v !== m.en) { barFr.delete(n); m = null; }            /* the engine wrote a new text */
         if (currentLang !== 'en') { if (m) { n.nodeValue = m.fr; barFr.delete(n); } continue; }
@@ -625,12 +665,18 @@
       }
     });
     if (!barObs && typeof MutationObserver !== 'undefined') {
+      var barTodo = new Set(); /* v22.20 : the right panel changes often, so only the parts that changed are walked again */
       barObs = new MutationObserver(function (ms) {
-        if (currentLang !== 'en' || barTimer) return;
-        if (ms.every(function (x) { var q = x.target.nodeType === 1 ? x.target : x.target.parentNode; return q && q.closest && q.closest('.ro,#date'); })) return; /* the running numbers */
-        barTimer = setTimeout(function () { barTimer = null; applyBarEnglish(); }, 60);
+        if (currentLang !== 'en') return;
+        ms.forEach(function (x) { var q = x.target.nodeType === 1 ? x.target : x.target.parentNode; if (q && q.closest && !q.closest('.ro,#date')) barTodo.add(q); }); /* the running numbers */
+        if (barTimer || !barTodo.size) return;
+        barTimer = setTimeout(function () {
+          barTimer = null; var list = Array.from(barTodo); barTodo.clear();
+          list = list.filter(function (q) { return q.isConnected && !list.some(function (o) { return o !== q && o.contains(q); }); });
+          applyBarEnglish(list);
+        }, 60);
       });
-      [document.querySelector('header'), document.getElementById('left')].forEach(function (x) { if (x) barObs.observe(x, { childList: true, subtree: true, characterData: true }); });
+      barRoots().forEach(function (x) { if (x) barObs.observe(x, { childList: true, subtree: true, characterData: true }); });
     }
   }
 

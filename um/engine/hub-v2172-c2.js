@@ -8,7 +8,12 @@
      deux clics sur un élément le promeuvent (plongée existante, inchangée) ; deux clics dans le vide défont un état à la fois,
      jusqu'à la liste complète ; deux clics sur l'objet central ramènent d'un coup à la liste complète.
    SPORT : choix simple par type de Classe 2 ; simple / multiple propre à chaque sport non spécifié → [INCOMPLET].
-   ART et SANTÉ : rien (parqués). */
+   ART et SANTÉ : rien (parqués).
+   v22.20 (Claude, 30 déc. 2026 ; Éric, voix, 30 déc. 2026, ~0 h 48 : « the museums have been completely unlinked … all the other fields have to
+   be plugged in a completely coherent manner according to the new template ») : le parcage de l'Art et de la Santé est levé. Musées, musique,
+   Santé et Voyage prennent les mêmes gestes que la finance et le sport : l'historique des sélections, deux clics dans le vide = un état en
+   arrière, deux clics sur l'objet central = la liste complète (règle de v22.15b : seul le double-clic désengage). Les quatre groupes de la
+   liste restent propres à la finance ; rien d'autre ne change. */
 (function(){
   const $=id=>document.getElementById(id);
   const KEEP={capture:true,signal:new AbortController().signal}; /* engine.js ties every listener to the running system; this one lives across systems (as hub-v2144.js) */
@@ -22,7 +27,7 @@
     const id=sysId(); let t=''; try{ t=T.of(id,{kind:1}); }catch(e){ return ''; }
     if(t==='tableau') return 'fin'; /* v21.72 (Éric, 14 déc. 17 h 11): Finance = le tableau noir */
     if(id==='sports'||SPORT.indexOf(t)>=0) return 'sport';
-    return '';
+    return (id&&id!=='world')?'gen':''; /* v22.20 : tous les autres univers (était : '' = parqué) */
   }
   function all(){ try{ return window.__umC2All?__umC2All():[]; }catch(e){ return []; } }
   function tyOf(idx){ const c=all()[idx]; return c?c.ty:''; }

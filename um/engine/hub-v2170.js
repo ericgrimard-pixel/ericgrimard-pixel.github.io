@@ -68,7 +68,7 @@
       if(k==='ana'){ if(cur.ref) h='<i>'+esc(cur.ref.name||safe(()=>window.__umCard&&'',''))+'</i> · Classe '+cur.ref.kind+' · '+cur.set.length+' Classe 2 liée(s) · '+esc(cur.src); }
       else if(by[k]) h=by[k].map(c=>'<i class="um-v70-c" data-c2="'+c.idx+'" title="'+esc(c.tyl)+'">'+esc(c.name)+'</i>').join(' ');
       v.innerHTML=h||'—'; v.dataset.empty=h?'0':'1'; v.title=h?v.textContent:''; v.closest('.um-v70-s').classList.toggle('on',!!h); });
-    const h=$('um-v72-ctxh'); if(h){ const t=cur.ref?'Contexte · '+(cur.ref.name||('Classe '+cur.ref.kind+' #'+cur.ref.idx)):'Contexte · survol ou carte épinglée'; if(h.textContent!==t) h.textContent=t; }
+    const h=$('um-v72-ctxh'); if(h){ const t=cur.ref?'Contexte · '+(cur.ref.name||('Classe '+cur.ref.kind+' #'+cur.ref.idx)):'Contexte · survol ou carte épinglée'; if(h.__umT!==t){ h.__umT=t; h.textContent=t; } } /* v22.20 : compared with what it last wrote, so the English word-for-word layer is not undone every 200 ms */
     b.dataset.src=cur.src; }
   /* ---------- (6) la rangée de référence Classe 2, sous l'alignement ---------- */
   let rowSig='';

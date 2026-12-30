@@ -90,7 +90,8 @@ const order = await page.evaluate(() => {
   const btn = c2 ? c2.querySelector('button') : null;
   return {
     c2First: !!pin && pin.firstElementChild === c2,
-    barHasVariations: !!bar && ['1', '2', '4'].every(k => !!bar.querySelector('input[data-agg="' + k + '"]')) && !!bar.querySelector('#um-act-c2b') && !bar.querySelector('#um-ghost-c2') && !bar.querySelector('#um-hide-c2') && /* v21.41: doubles of the Classe 2 switch, gone */ [1, 2, 4].every(k => !!bar.querySelector('#um-g' + k)),
+    /* v22.19 (Éric, voix, 29 déc. 2026, 22 h 10) : les quatre cases du bout (Fantôme · Classe 1, 2, 4 et Classe 4) sont retirées ; restent Classe 1, Classe 2 et « Activer toute la Classe 2 » */
+    barHasVariations: !!bar && ['1', '2'].every(k => !!bar.querySelector('input[data-agg="' + k + '"]')) && !bar.querySelector('input[data-agg="4"]') && !!bar.querySelector('#um-act-c2b') && !bar.querySelector('#um-ghost-c2') && !bar.querySelector('#um-hide-c2') && /* v21.41: doubles of the Classe 2 switch, gone */ [1, 2, 4].every(k => !document.getElementById('um-g' + k)),
     panelNoVariations: !document.querySelector('#right input[data-agg="1"], #right input[data-agg="2"], #right input[data-agg="4"], #right #um-act-c2b, #right #um-ghost-c2, #right #um-hide-c2'),
     /* v21.66 (Éric, voix, 12 déc. 2026, 18 h 37 – 18 h 41): ONE volume slider at the top of the right column (#um-ix-v) is ordered; no other */
     noRanges: !document.querySelector('#right input[type=range]:not(#um-ix-v), #um-varbar input[type=range], #um-agg input[type=range], #gvol, #volC1Minus, #volC2Minus, #gvolMinus, #right #selVolMinus'),
@@ -195,6 +196,7 @@ const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage' && me
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
 /* v21.28 (1 Dec 2026) « on the shelf » remplacé par v22.06 (25 déc. 2026) : un bouton, visible, et aucun panneau ouvert à l'ouverture */
 const voiceOk = voice.oneButton && voice.w > 0 && voice.panelHidden;
-const aggOk = reach.agg && reach.agg.has && reach.agg.c1 && reach.agg.c2 && reach.agg.c4 && !reach.agg.c3 && reach.agg.mine && reach.agg.layersC3;
+/* v22.19 (Éric, 29 déc. 2026, 22 h 10) : la case Classe 4 quitte la barre des variations */
+const aggOk = reach.agg && reach.agg.has && reach.agg.c1 && reach.agg.c2 && !reach.agg.c4 && !reach.agg.c3 && reach.agg.mine && reach.agg.layersC3;
 if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || !reach.seedBadgeGone || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk || !panelOk) process.exit(1);
 console.log('panel access checks passed');

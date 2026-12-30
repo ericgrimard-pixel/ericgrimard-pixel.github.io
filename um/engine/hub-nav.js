@@ -761,7 +761,7 @@
       const x=document.createElement('button'); x.type='button'; x.textContent='×'; x.title='Fermer la population de cet objet de contrôle'; x.setAttribute('aria-label','Fermer la population');
       x.addEventListener('click',function(){ if(window.__umObserveC3) __umObserveC3(null); sig=''; c2(); });
       hd.appendChild(x); box.appendChild(hd);
-      if(c3Was!==c3.z){ c3Was=c3.z; c3Open=false; }
+      if(c3Was!==c3.z){ c3Was=c3.z; c3Open=true; } /* v22.20 (Éric, 29 déc. 2026, 21 h 46, note 14QFkaue… ; déjà le 7 déc.) : « les objets alpha, sigma, oméga et lambda … quand on clique, on doit voir la liste de ce qui y est contenu » — un clic sur un objet de contrôle ouvre sa liste (était : repliée, v21.89) ; « ▾ » la replie toujours */
       const fl=document.createElement('button'); fl.type='button'; fl.className='um-fold'; fl.dataset.fold='c3'; fl.setAttribute('aria-expanded',String(c3Open));
       fl.textContent=(c3Open?'▾ ':'▸ ')+c3.members.length+' membres'+((c3.exited||[]).length?' · '+c3.exited.length+' sortis':'');
       fl.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); c3Open=!c3Open; sig=''; c2(); });

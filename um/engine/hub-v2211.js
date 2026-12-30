@@ -164,7 +164,7 @@
     var now=performance.now();
     if(now-lastDown>600) base=snap(); /* premier appui de la paire seulement */
     lastDown=now;
-  },true);
+  },KEEP); /* env-plug 30 déc. 2026 : signal propre, sinon retiré au changement d’univers */
   function unwind(){
     commit();
     var B=base; base=null;
@@ -191,5 +191,5 @@
     if(t.closest&&t.closest('#bridget-panel,#bridget-demo,.bridget')) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     unwind();
-  },true);
+  },KEEP); /* env-plug 30 déc. 2026 : signal propre, sinon le double-clic ne remonte plus après un changement d’univers */
 })();

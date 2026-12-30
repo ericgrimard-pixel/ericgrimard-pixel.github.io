@@ -7,7 +7,15 @@
    Sous Diagnostic · Fiche (#um-diag-dock), dans #um-right-body : #um-hier montre d'abord seulement la plus grande classe de conteneurs ;
    un clic sur un conteneur développe seulement ses enfants réels au niveau suivant (intersection exacte des Classe 1) et le sélectionne
    (intersection multi-axes avec les Classe 2 déjà retenues, ex. Main = Droitier) ; chaque niveau développé a son × ; « × Tout » replie tout ;
-   le survol allume les membres exacts à 100 % et baisse le reste à 5 % ; le double-clic remonte aussi les pas de la hiérarchie. */
+   le survol allume les membres exacts à 100 % et baisse le reste à 5 % ; le double-clic remonte aussi les pas de la hiérarchie.
+   v22.20 (Claude, 30 déc. 2026) — Éric, voix, 30 déc. 2026, ~0 h 48 : « all the other sports are not linked, and the museums have been completely
+   unlinked … all the other fields have to be plugged in a completely coherent manner according to the new template. » Gabarit hockey branché sur
+   tous les sports : (1) un étage est un sport quand il descend de l'univers Sports (UM_FLOOR_BY) ou quand son terrain est un terrain de sport, pas
+   seulement quand il porte club / team / pos ; le football (FIFA) et ses 23 étages fb-* tombaient dans l'ordre générique, où les tranches dérivées
+   (classement, bilan buts, mouvement, niveau) devenaient des niveaux de gouvernance ; (2) la chaîne lit la confédération avant l'association et la
+   ligue (FIFA : Confédération → Association → Ligue → Clubs) ; hockey, NFL, MLB, NBA, rugby et cricket inchangés ; (3) un étage de sport sans
+   niveau de gouvernance (une seule ligue, ex. Premier League) montre directement sa Classe 1, comme le bas de la chaîne hockey, au lieu d'un
+   panneau vide. Musées, musique, Santé, Voyage : l'ordre de leur feuille (fentes de Contexte), inchangé. */
 (function(){
   'use strict';
   var R=document.getElementById('right'); if(!R) return;
@@ -33,17 +41,28 @@
   var st=document.createElement('style'); st.id='um-v2212-css'; st.textContent=css; (document.head||document.documentElement).appendChild(st);
 
   /* ---------- lecture de la feuille de données ---------- */
-  var SPORT_CHAIN=['lg','league','assoc','conf','conference','div','division','club','team','unit','role','pg','pos','position'];
+  var SPORT_CHAIN=['conf','conference','lg','assoc','league','div','division','club','team','unit','role','pg','pos','position']; /* v22.20 : conf avant assoc et ligue (FIFA : confédération → association → ligue) ; était lg, league, assoc, conf */
   var SPORT_SECONDARY={hand:1,nat:1,dyr:1,drnd:1,age:1,bats:1,throws:1,tier:1,coh:1,orig:1};
   var FIN_CHAIN=['continent','cont','cty','country','floor','parquet','market','mkt','exchange','sec','sector','ind','industry'];
   var SLOT_TY={team:['club','team'],orig:['nat','cty','orig'],coh:['dyr','drnd','age','coh'],conf:['conf','lg','assoc','league'],pos:['pg','pos'],hand:['hand','bats','throws'],div:['div']};
   function agg(){ try{ return window.__umAggregates?window.__umAggregates():null; }catch(e){ return null; } }
+  /* v22.20 : un étage descend-il de l'univers Sports ? (même remontée des parents que universe-bar.js ; le terrain du survol en secours) */
+  function sportFloor(id){
+    var by=window.UM_FLOOR_BY||{}, x=id, n=0;
+    while(x && n++<40){ if(x==='sports') return x!==id; var f=by[x]; if(!f||!f.parent) break; x=f.parent; }
+    try{ var T=window.UM_TERRAIN; if(T&&T.isSport&&T.of) return !!T.isSport(T.of(id,{kind:1})); }catch(e){}
+    return false;
+  }
   function sysId(){ try{ return window.__umAggSys?window.__umAggSys():''; }catch(e){ return ''; } }
   var model=null, modelKey='';
   function build(){
     var A=agg(); if(!A||!A.c2) return null;
     var sys=sysId();
     var key=sys+'|'+A.c2.length+'|'+A.c1;
+    /* env-plug 30 déc. 2026 : l'ordre d'une feuille (musique, Voyage…) suit les fentes de Contexte ; si le modèle est construit
+       avant que les fentes du nouvel étage soient écrites, il gardait l'ordre par nombre de conteneurs (routes : transporteur avant aéroport).
+       La signature des fentes entre dans la clé : le modèle est refait quand les fentes de l'étage arrivent. */
+    try{ key+='|'+[].slice.call(document.querySelectorAll('#um-v70-ctx .um-v70-s[data-slot]')).map(function(e){ return e.getAttribute('data-slot'); }).join(','); }catch(e){}
     if(model && modelKey===key) return model;
     var types={}, order=[];
     A.c2.forEach(function(c){
@@ -53,7 +72,7 @@
     });
     var label={}; try{ (window.__umC2All?window.__umC2All():[]).forEach(function(c){ if(!label[c.ty]) label[c.ty]=c.tyl; }); }catch(e){}
     var present=order.filter(function(t){ return types[t].cards.length>=1; });
-    var sportish=present.some(function(t){ return ['conf','lg','club','team','div','pos'].indexOf(t)>=0; }) && present.some(function(t){ return ['club','team','pos','lg'].indexOf(t)>=0; }) && !types.sec && !types.ind;
+    var sportish=(sportFloor(sys) && !types.sec && !types.ind) || (present.some(function(t){ return ['conf','lg','club','team','div','pos'].indexOf(t)>=0; }) && present.some(function(t){ return ['club','team','pos','lg'].indexOf(t)>=0; }) && !types.sec && !types.ind); /* v22.20 : l'univers Sports d'abord */
     var finance=!!(types.sec||types.ind) && !sportish;
     var chain=[], kind;
     if(sportish){
@@ -168,6 +187,15 @@
   function render(force){
     var H=host(); if(!H) return;
     var m=build();
+    if(m && !m.chain.length && (m.kind==='sport' || m.kind==='finance') && m.c1.length){ /* v22.20 : étage de sport sans niveau de gouvernance : sa Classe 1, directement */
+      /* env-plug 30 déc. 2026 : même règle pour un étage Finance sans niveau de conteneur réel (une industrie, ou secteur/industrie [INCOMPLET]) : ses entreprises, Classe 1, directement. Aucun niveau n'est inventé. */
+      H.hidden=false; path=[];
+      var flt0=axisFilter(m), h0='';
+      if(flt0.names.length) h0+='<div class="um-h-flt">∩ '+esc(flt0.names.join(' ∩ '))+'</div>';
+      h0+=playersHTML(m,0,flt0.set);
+      if(force || h0!==lastHTML){ H.innerHTML=h0; lastHTML=h0; }
+      return;
+    }
     if(!m || !m.chain.length){ if(H.innerHTML) H.innerHTML=''; H.hidden=true; lastHTML=''; return; }
     H.hidden=false;
     /* chemin valide pour ce système */
@@ -214,7 +242,7 @@
     var ids=inter(allC1(m),scope,flt);
     var names={}; m.c1.forEach(function(x){ names[x.idx]=x.name; });
     var h='<div class="um-h-lvl um-h-players" data-depth="'+depth+'" data-ty="c1">';
-    h+='<div class="um-h-lh"><span>Classe 1</span><span class="um-h-cnt">'+ids.length+'</span><button type="button" class="um-h-x" data-collapse="'+(depth-1)+'" title="Rétracter ce niveau" aria-label="Rétracter ce niveau">×</button></div>';
+    h+='<div class="um-h-lh"><span>Classe 1</span><span class="um-h-cnt">'+ids.length+'</span>'+(depth>0?'<button type="button" class="um-h-x" data-collapse="'+(depth-1)+'" title="Rétracter ce niveau" aria-label="Rétracter ce niveau">×</button>':'')+'</div>'; /* v22.20 : au niveau 0 (sport sans gouvernance), rien à rétracter */
     h+='<div class="um-h-items">';
     ids.sort(function(a,b){ return String(names[a]).localeCompare(String(names[b])); }).forEach(function(i){
       h+='<button type="button" class="um-h-b um-h-p'+(selLeaf===i?' um-h-sel':'')+'" data-h1="'+i+'" title="'+esc(names[i])+'">'+esc(names[i])+'</button>';
@@ -278,9 +306,13 @@
     if(b1){
       e.preventDefault(); e.stopPropagation();
       var i=+b1.getAttribute('data-h1');
+      var wasSel=(selLeaf===i) && picked(1,i); /* env-plug 30 déc. 2026 : déjà retenu */
       try{ if(window.__umSetPick) window.__umSetPick({kind:1,idx:i},true); }catch(err){}
       selLeaf=i;
-      render(true);
+      /* env-plug 30 déc. 2026 (Éric : double-clic = remonter d'un pas, partout) : un objet de Classe 1 déjà retenu n'est pas
+         redessiné ; le redessin remplaçait le bouton entre les deux clics du double-clic, qui n'était alors jamais émis, et un
+         double-clic sur un club (étage d'une seule ligue) ou un joueur retenu ne remontait pas. Même règle que le conteneur déjà développé. */
+      if(!wasSel) render(true);
       try{ if(window.__umCtxFocus) window.__umCtxFocus(); }catch(err){} /* v22.14 : la fenêtre de contexte montre l'objet retenu */
     }
   }, KEEP);
@@ -320,8 +352,8 @@
   document.addEventListener('pointerover', function(e){
     var t=e.target; var b=t && t.closest && t.closest('#um-hier [data-h2],#um-hier [data-h1]');
     if(b) hoverIn(b); else if(curKey) hoverOut();
-  }, true);
-  document.addEventListener('pointerout', function(e){ if(!e.relatedTarget && curKey) hoverOut(); }, true);
+  }, KEEP); /* env-plug 30 déc. 2026 : signal propre, sinon engine.js retire l’écouteur au premier changement d’univers */
+  document.addEventListener('pointerout', function(e){ if(!e.relatedTarget && curKey) hoverOut(); }, KEEP);
 
   /* ---------- « × Tout » replie toute la hiérarchie ---------- */
   function reset(){ path=[]; selLeaf=null; hierPicks=[]; hoverOut(); render(true); }
@@ -329,16 +361,17 @@
   window.addEventListener('click', function(e){
     var b=e.target && e.target.closest && e.target.closest('#um-diag-clear'); if(!b) return;
     setTimeout(reset,0);
-  }, true); /* capture sur window : passe avant « × Tout » (v22.11) qui arrête la propagation immédiate */
+  }, KEEP); /* capture sur window : passe avant « × Tout » (v22.11) qui arrête la propagation immédiate */
 
   /* ---------- suivi : système, sélections d'autres axes, reconstruction du corps ---------- */
-  var lastSys='', lastPicks='';
+  var lastSys='', lastPicks='', lastKey='';
   setInterval(function(){
     var s=sysId();
     if(s!==lastSys){ lastSys=s; model=null; path=[]; selLeaf=null; hierPicks=[]; lastHTML=''; }
     var pk=''; try{ pk=(window.__umPickList?window.__umPickList():[]).map(function(p){ return p.kind+':'+p.idx; }).sort().join(','); }catch(e){}
     var H=document.getElementById('um-hier'), B=document.getElementById('um-right-body');
-    if(pk!==lastPicks || !H || (B && H.parentNode!==B) || (H && !H.innerHTML && !H.hidden)){ lastPicks=pk; render(false); }
+    build(); var kchg=(modelKey!==lastKey); lastKey=modelKey; /* v22.20b : un nouvel étage (ou ses données arrivées) redessine la hiérarchie ; sinon un étage d'une seule ligue gardait celle de l'étage d'avant */
+    if(kchg || pk!==lastPicks || !H || (B && H.parentNode!==B) || (H && !H.innerHTML && !H.hidden)){ lastPicks=pk; render(false); }
     else host();
   }, 300);
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', function(){ render(true); }); else render(true);

@@ -65,6 +65,35 @@
         r.info=(o.pos||['—']).join('/')+' · '+(t.sg||'—')+' · '+(o.lg||['—']).join('/')+(r.take===0?' · '+D.dates[0]+' seulement':''); r.short=(o.pos||['—']).join('/')+' · '+(t.sg||'—'); r.noTeam=!t.sg; return r; },
       filters:[{k:'lg',label:'Ligue',all:'Toutes',name:(D,v)=>v},{k:'club',label:'Équipe',all:'Toutes',name:(D,c)=>c,dep:'lg'}],
       fnote:'Équipe : sigle de l\u2019objet (dernière équipe, champ sg = teamID). Ligue : colonne lgID (un joueur échangé entre ligues porte les deux). <span class="inc">[INCOMPLET]</span> Division : absente des données MLB.' },
+    /* v22.20 (Claude, 30 déc. 2026 ; Éric, voix, 30 déc. 2026, ~0 h 48 : « all the other sports are not linked … all the other fields have to be
+       plugged in a completely coherent manner according to the new template ») : NBA, rugby et cricket (étages v21.95) n'avaient pas d'alignement ;
+       même cœur, même structure que la LNH, la NFL et la MLB. Codes de poste : la colonne pos de chaque source, telle quelle ; gabarits standard
+       de partants, marqués [INCOMPLET] comme les autres (aucune source ne porte d'effectif par poste). Rien d'inventé. */
+    { id:'nba', title:'NBA', floor:s=>s==='nba',
+      slots:[['PG','Meneurs','meneur',1,['PG']],['SG','Arrières','arrière',1,['SG']],['SF','Ailiers','ailier',1,['SF']],['PF','Ailiers forts','ailier fort',1,['PF']],['C','Pivots','pivot',1,['C']]],
+      tpl:'Effectif par poste absent des données : gabarit NBA standard des cinq partants (1 PG, 1 SG, 1 SF, 1 PF, 1 C = 5). Banc : aucune source ne fixe sa répartition par poste.',
+      field:'colonne pos', codeName:c=>c,
+      row:(D,i)=>{ const t=D.t[i], o=c2of(D,i), r={i,name:t.s,codes:o.pos||[],take:tk(D,t),f:{conf:o.conf||[],div:o.div||[],club:t.sg||null}};
+        r.info=(o.pos||['—']).join('/')+' · '+(t.sg||'—')+' · '+(o.div||['—']).join('/')+(r.take===0?' · '+D.dates[0]+' seulement':''); r.short=(o.pos||['—']).join('/')+' · '+(t.sg||'—'); r.noTeam=!t.sg; return r; },
+      filters:[{k:'conf',label:'Conférence',all:'Toutes',name:(D,v)=>v},{k:'div',label:'Division',all:'Toutes',name:(D,v)=>v,dep:'conf'},{k:'club',label:'Équipe',all:'Toutes',name:(D,c)=>c,dep:'div'}],
+      fnote:'Équipe : sigle de l\u2019objet (dernière équipe de la prise la plus récente, champ sg). Conférence et division : colonnes conf et div de la source (un joueur échangé entre conférences porte les deux).' },
+    { id:'rugby', title:'Rugby', floor:s=>s==='rugby',
+      slots:[['Prop','Piliers','pilier',2,['Prop']],['Hooker','Talonneurs','talonneur',1,['Hooker']],['Lock','Deuxièmes lignes','deuxième ligne',2,['Lock']],['Back row','Troisièmes lignes','troisième ligne',3,['Back row']],
+        ['Scrum-half','Demis de mêlée','demi de mêlée',1,['Scrum-half']],['Fly-half','Demis d\u2019ouverture','demi d\u2019ouverture',1,['Fly-half']],['Centre','Centres','centre',2,['Centre']],['Wing','Ailiers','ailier',2,['Wing']],['Fullback','Arrières','arrière',1,['Fullback']]],
+      tpl:'Effectif par poste absent des données : gabarit rugby à XV standard des partants (2 piliers, 1 talonneur, 2 deuxièmes lignes, 3 troisièmes lignes, 1 demi de mêlée, 1 demi d\u2019ouverture, 2 centres, 2 ailiers, 1 arrière = 15). Codes : colonne pos de la source (9 postes ; le pilier gauche et le pilier droit n\u2019y sont pas distingués).',
+      field:'colonne pos', codeName:c=>c,
+      row:(D,i)=>{ const t=D.t[i], o=c2of(D,i), r={i,name:t.s,codes:o.pos||[],take:tk(D,t),f:{unit:o.unit||[],club:t.sg||null}};
+        r.info=(o.pos||['—']).join('/')+' · '+(t.sg||'—')+(r.take===0?' · '+D.dates[0]+' seulement':''); r.short=(o.pos||['—']).join('/')+' · '+(t.sg||'—'); r.noTeam=!t.sg; return r; },
+      filters:[{k:'club',label:'Nation',all:'Toutes',name:(D,c)=>c},{k:'unit',label:'Unité',all:'Toutes',name:(D,v)=>v}],
+      fnote:'Nation : sigle de l\u2019objet (champ sg). Unité : colonne unit de la source (avants, arrières).' },
+    { id:'cricket', title:'Cricket', floor:s=>s==='cricket',
+      slots:[['WK','Gardiens de guichet','gardien de guichet',1,['WK']],['BAT','Batteurs','batteur',4,['BAT']],['AR','Polyvalents','polyvalent',2,['AR']],['BWL','Lanceurs','lanceur',4,['BWL']]],
+      tpl:'Effectif par poste absent des données : gabarit standard d\u2019un onze de cricket (1 WK, 4 BAT, 2 AR, 4 BWL = 11). La source ne marque qu\u2019un seul gardien de guichet (WK) sur 259 joueurs ; rien n\u2019est réattribué.',
+      field:'colonne pos', codeName:c=>c,
+      row:(D,i)=>{ const t=D.t[i], o=c2of(D,i), r={i,name:t.s,codes:o.pos||[],take:tk(D,t),f:{club:t.sg||null}};
+        r.info=(o.pos||['—']).join('/')+' · '+(t.sg||'—')+(r.take===0?' · '+D.dates[0]+' seulement':''); r.short=(o.pos||['—']).join('/')+' · '+(t.sg||'—'); r.noTeam=!t.sg; return r; },
+      filters:[{k:'club',label:'Franchise',all:'Toutes',name:(D,c)=>c}],
+      fnote:'Franchise : sigle de l\u2019objet (dernière franchise de la prise la plus récente, champ sg).' },
     { id:'football', title:'Football', floor:s=>s==='football'||/^fb-/.test(s||''), noPlayers:true,
       slots:[['GK','Gardiens de but','gardien de but',1,[]],['D','Défenseurs','défenseur',4,[]],['M','Milieux','milieu',4,[]],['F','Attaquants','attaquant',2,[]]],
       tpl:'Gabarit football standard (1 GK, 4 D, 4 M, 2 F = 11).',
@@ -100,6 +129,26 @@
       dims:[
         {k:'team',label:'Équipe',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
         {k:'pg',label:'Groupe de postes',v:(D,i)=>c2of(D,i).pg||[],name:(D,v)=>v}]},
+    /* v22.20 : NBA, rugby, cricket — même mode sélection ; seules les colonnes de leur source */
+    nba:{ tree:['conf','div','team'],
+      hand:()=>[{lab:'Main',v:null}],
+      dims:[
+        {k:'conf',label:'Conférence',v:(D,i)=>c2of(D,i).conf||[],name:(D,v)=>v},
+        {k:'div',label:'Division',v:(D,i)=>c2of(D,i).div||[],name:(D,v)=>v},
+        {k:'team',label:'Équipe',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
+        {k:'role',label:'Unité',v:(D,i)=>c2of(D,i).role||[],name:(D,v)=>v},
+        {k:'age',label:'Cohorte d\u2019âge',v:(D,i)=>c2of(D,i).age||[],name:(D,v)=>v}]},
+    rugby:{ tree:['team'],
+      hand:()=>[],
+      dims:[
+        {k:'team',label:'Nation',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
+        {k:'unit',label:'Unité',v:(D,i)=>c2of(D,i).unit||[],name:(D,v)=>v},
+        {k:'tier',label:'Sélections',v:(D,i)=>c2of(D,i).tier||[],name:(D,v)=>v}]},
+    cricket:{ tree:['team'],
+      hand:()=>[{lab:'Main',v:null}],
+      dims:[
+        {k:'team',label:'Franchise',v:(D,i)=>D.t[i].sg||null,name:(D,v)=>v},
+        {k:'tier',label:'Charge de matchs',v:(D,i)=>c2of(D,i).tier||[],name:(D,v)=>v}]},
     football:{ tree:[], hand:()=>[], dims:[] } };
   /* la main en toutes lettres, sur chaque entrée de joueur : « Gauche » / « Droite » (ou Ambidextre), [INCOMPLET] si la source ne l'a pas */
   function handHtml(c,D,i){ const h=(SEL[c.id]||SEL.football).hand(D,i); if(!h.length) return '';

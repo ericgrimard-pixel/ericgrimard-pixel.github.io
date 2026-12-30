@@ -90,13 +90,8 @@ const bounds = await page.evaluate(() => {
   gc.dispatchEvent(down);
   gc.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: r.left + r.width * 0.55, clientY: r.top + 30, pointerId: 1 }));
   gc.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: r.left + r.width * 0.55, clientY: r.top + 30, pointerId: 1 }));
-  const thr = document.getElementById('thr');
-  thr.value = '5';
-  thr.dispatchEvent(new Event('change', { bubbles: true }));
-  const thrW = document.getElementById('thrW');
-  thrW.value = 'eq';
-  thrW.dispatchEvent(new Event('change', { bubbles: true }));
-  return { before, after: document.getElementById('lockmsg').textContent, thr: window.__umThr, thrW: window.__umThrW };
+  /* v22.19 (Éric, voix, 29 déc. 2026) : « Lancer » et son poids (#thr, #thrW, #thrBox) sont effacés de la barre du haut ; le lancer devant l'objet est éteint */
+  return { before, after: document.getElementById('lockmsg').textContent, thrGone: !document.getElementById('thr') && !document.getElementById('thrW') && !document.getElementById('thrBox') };
 });
 
 const parity = await page.evaluate(() => {
@@ -158,7 +153,7 @@ const report = { reopen, gauss, bounds, parity, brigitte, errors };
 console.log(JSON.stringify(report, null, 2));
 const idsOk = Object.values(gauss.present).every(Boolean);
 const gaussOk = gauss.open && gauss.w > 40 && gauss.h > 40 && gauss.rows >= 5;
-const thrOk = bounds.thr === 5 && bounds.thrW === 'eq';
+const thrOk = bounds.thrGone; /* v22.19 : était thr 5 et poids « eq » réglés par l'usager */
 /* v22.11 (Éric, voix, 27 déc. 2026, ~0 h 42 – 0 h 51) : un clic ne désengage jamais, le double-clic remonte d'un pas partout — il n'agit plus sur l'objet (clicks 2 n'est plus exigé) */
 const same = parity.panel && parity.panel.some(c => c.clicks === 1 && c.kind === parity.direct.kind && c.idx === parity.direct.idx);
 const actOk = parity.identify === 'identify' && parity.more && parity.full;

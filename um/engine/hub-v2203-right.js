@@ -99,7 +99,12 @@
       /* v22.11 : une fente de Contexte (Équipe, Origine, Cohorte…) allume les Classe 2 de son type réel (club, nat, dyr…) */
       var SLOTTY={team:['club','team'],orig:['nat','cty','orig'],coh:['dyr','drnd','age','coh'],conf:['conf','lg','assoc','league'],pos:['pg','pos'],hand:['hand','bats','throws'],div:['div']};
       var tys=SLOTTY[slot]||[slot];
-      A.c2.forEach(function(c,i){ if(c.ty==='cardw') return; if(tys.indexOf(c.ty)>=0 || (slot==='c2' && ['sec','ind','cty'].indexOf(c.ty)<0)) ids.push(i); }); }
+      /* v22.20 (Éric, voix, 30 déc. 2026, ~0 h 48 : tous les champs branchés de façon cohérente) : hors finance, la fente « Classe 2 » allume
+         seulement les types qui n'ont pas leur propre fente (unité, tranche, bilan…), comme hub-v2170 les y range ; elle allumait tous les types */
+      var own=[]; Object.keys(SLOTTY).forEach(function(k){ own=own.concat(SLOTTY[k]); });
+      var finU=false; try{ finU=!!(window.UM_TERRAIN&&UM_TERRAIN.of(sys,{kind:1})==='tableau'); }catch(e){}
+      var c2out=finU?['sec','ind','cty']:own;
+      A.c2.forEach(function(c,i){ if(c.ty==='cardw') return; if(tys.indexOf(c.ty)>=0 || (slot==='c2' && c2out.indexOf(c.ty)<0)) ids.push(i); }); }
     if(!ids.length) return null;
     return {key:'g:'+slot+':'+ids.join(','),spec:withMembers(ids)};
   }
