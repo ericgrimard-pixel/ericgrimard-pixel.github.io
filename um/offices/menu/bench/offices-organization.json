@@ -1,0 +1,1671 @@
+{
+ "meta": {
+  "title": "The Offices · organization into four cohorts and four legions",
+  "request": "Éric, voice, 30 Dec 2026 1:51 PM: organize the real Offices as four cohorts (72 angels) and four legions (72 demons), one of each per element, respecting the principalities and sub-qualifications.",
+  "source_of_truth": "um/offices/menu/bench/operational_model_v1.json",
+  "generated_by": "um/offices/menu/bench/build_offices_organization.py",
+  "structure": "element -> cohort (celestial) | legion (infernal) -> line -> choir | ranks -> office id -> assigned agent (assigned_tool.tool_id)",
+  "references_only": "Office details (planet, zodiac sign, principle, Sephirah, metal, the demon's own legions number, counterpart) are read from the source by id; they are not copied here.",
+  "qualification_fields": {
+   "celestial": [
+    "planet",
+    "zodiac_sign",
+    "principle",
+    "sephirah",
+    "counterpart"
+   ],
+   "infernal": [
+    "planet",
+    "zodiac_sign",
+    "principle",
+    "metal",
+    "legions",
+    "ranks",
+    "counterpart"
+   ]
+  }
+ },
+ "lines_order": [
+  "Governance",
+  "Sub-governance",
+  "Labor"
+ ],
+ "elements": [
+  {
+   "element": "Air",
+   "governor_ref": {
+    "file_field": "governance.elemental_governors",
+    "index": 0
+   },
+   "quarter": "East",
+   "information_domain": "Text",
+   "cohort": {
+    "kind": "cohort",
+    "polarity": "celestial",
+    "label": "Cohort · Air · Text",
+    "head": "Raphael",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "choir": "Cherubim",
+        "offices": [
+         {
+          "id": "celestial-13",
+          "counterpart_id": "infernal-13",
+          "assigned_agent": "qwen25-32b",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-14",
+          "counterpart_id": "infernal-14",
+          "assigned_agent": "qwen25-7b",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-15",
+          "counterpart_id": "infernal-15",
+          "assigned_agent": "phi-4",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-16",
+          "counterpart_id": "infernal-16",
+          "assigned_agent": "crewai",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Thrones",
+        "offices": [
+         {
+          "id": "celestial-17",
+          "counterpart_id": "infernal-17",
+          "assigned_agent": "outlines",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-18",
+          "counterpart_id": "infernal-18",
+          "assigned_agent": "gliner",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "choir": "Powers",
+        "offices": [
+         {
+          "id": "celestial-37",
+          "counterpart_id": "infernal-37",
+          "assigned_agent": "vanna",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-38",
+          "counterpart_id": "infernal-38",
+          "assigned_agent": "deepseek-r1",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-39",
+          "counterpart_id": "infernal-39",
+          "assigned_agent": "mistral-nemo",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-40",
+          "counterpart_id": "infernal-40",
+          "assigned_agent": "langgraph",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Virtues",
+        "offices": [
+         {
+          "id": "celestial-41",
+          "counterpart_id": "infernal-41",
+          "assigned_agent": "smolagents",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-42",
+          "counterpart_id": "infernal-42",
+          "assigned_agent": "nuextract",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "choir": "Archangels",
+        "offices": [
+         {
+          "id": "celestial-61",
+          "counterpart_id": "infernal-61",
+          "assigned_agent": "finbert",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-62",
+          "counterpart_id": "infernal-62",
+          "assigned_agent": "qwen25-32b",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-63",
+          "counterpart_id": "infernal-63",
+          "assigned_agent": "qwen25-7b",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-64",
+          "counterpart_id": "infernal-64",
+          "assigned_agent": "phi-4",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Angels",
+        "offices": [
+         {
+          "id": "celestial-65",
+          "counterpart_id": "infernal-65",
+          "assigned_agent": "crewai",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-66",
+          "counterpart_id": "infernal-66",
+          "assigned_agent": "outlines",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "legion": {
+    "kind": "legion",
+    "polarity": "infernal",
+    "label": "Legion · Air · Text",
+    "head": "Oriens",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "ranks": [
+         "King"
+        ],
+        "offices": [
+         {
+          "id": "infernal-13",
+          "counterpart_id": "celestial-13",
+          "assigned_agent": "deepseek-r1",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "King",
+         "President"
+        ],
+        "offices": [
+         {
+          "id": "infernal-61",
+          "counterpart_id": "celestial-61",
+          "assigned_agent": "vanna",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Duke"
+        ],
+        "offices": [
+         {
+          "id": "infernal-15",
+          "counterpart_id": "celestial-15",
+          "assigned_agent": "langgraph",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-16",
+          "counterpart_id": "celestial-16",
+          "assigned_agent": "smolagents",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-18",
+          "counterpart_id": "celestial-18",
+          "assigned_agent": "finbert",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-41",
+          "counterpart_id": "celestial-41",
+          "assigned_agent": "outlines",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-42",
+          "counterpart_id": "celestial-42",
+          "assigned_agent": "gliner",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-64",
+          "counterpart_id": "celestial-64",
+          "assigned_agent": "langgraph",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "ranks": [
+         "Marquis"
+        ],
+        "offices": [
+         {
+          "id": "infernal-14",
+          "counterpart_id": "celestial-14",
+          "assigned_agent": "mistral-nemo",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-37",
+          "counterpart_id": "celestial-37",
+          "assigned_agent": "qwen25-32b",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "infernal-63",
+          "counterpart_id": "celestial-63",
+          "assigned_agent": "mistral-nemo",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-65",
+          "counterpart_id": "celestial-65",
+          "assigned_agent": "smolagents",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-66",
+          "counterpart_id": "celestial-66",
+          "assigned_agent": "nuextract",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President"
+        ],
+        "offices": [
+         {
+          "id": "infernal-39",
+          "counterpart_id": "celestial-39",
+          "assigned_agent": "phi-4",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-62",
+          "counterpart_id": "celestial-62",
+          "assigned_agent": "deepseek-r1",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-17",
+          "counterpart_id": "celestial-17",
+          "assigned_agent": "nuextract",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "ranks": [
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-38",
+          "counterpart_id": "celestial-38",
+          "assigned_agent": "qwen25-7b",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-40",
+          "counterpart_id": "celestial-40",
+          "assigned_agent": "crewai",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "label_note": "An element legion is one of the four groups of 18 infernal offices. It is not a demon's own \"legions\" number (e.g. Bael 66), which stays a qualification of that office."
+   }
+  },
+  {
+   "element": "Earth",
+   "governor_ref": {
+    "file_field": "governance.elemental_governors",
+    "index": 1
+   },
+   "quarter": "North",
+   "information_domain": "Numbers",
+   "cohort": {
+    "kind": "cohort",
+    "polarity": "celestial",
+    "label": "Cohort · Earth · Numbers",
+    "head": "Uriel",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "choir": "Seraphim",
+        "offices": [
+         {
+          "id": "celestial-07",
+          "counterpart_id": "infernal-07",
+          "assigned_agent": "duckdb",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-08",
+          "counterpart_id": "infernal-08",
+          "assigned_agent": "pandas-ai",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Cherubim",
+        "offices": [
+         {
+          "id": "celestial-09",
+          "counterpart_id": "infernal-09",
+          "assigned_agent": "chronos-t5",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-10",
+          "counterpart_id": "infernal-10",
+          "assigned_agent": "scipy",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-11",
+          "counterpart_id": "infernal-11",
+          "assigned_agent": "beancount",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-12",
+          "counterpart_id": "infernal-12",
+          "assigned_agent": "plotly",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "choir": "Dominions",
+        "offices": [
+         {
+          "id": "celestial-31",
+          "counterpart_id": "infernal-31",
+          "assigned_agent": "mido",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-32",
+          "counterpart_id": "infernal-32",
+          "assigned_agent": "supercollider",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Powers",
+        "offices": [
+         {
+          "id": "celestial-33",
+          "counterpart_id": "infernal-33",
+          "assigned_agent": "pandas",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-34",
+          "counterpart_id": "infernal-34",
+          "assigned_agent": "tapas-wtq",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-35",
+          "counterpart_id": "infernal-35",
+          "assigned_agent": "timesfm",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-36",
+          "counterpart_id": "infernal-36",
+          "assigned_agent": "sympy",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "choir": "Principalities",
+        "offices": [
+         {
+          "id": "celestial-55",
+          "counterpart_id": "infernal-55",
+          "assigned_agent": "vega-lite",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-56",
+          "counterpart_id": "infernal-56",
+          "assigned_agent": "matplotlib",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "choir": "Archangels",
+        "offices": [
+         {
+          "id": "celestial-57",
+          "counterpart_id": "infernal-57",
+          "assigned_agent": "fluidsynth",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-58",
+          "counterpart_id": "infernal-58",
+          "assigned_agent": "duckdb",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-59",
+          "counterpart_id": "infernal-59",
+          "assigned_agent": "pandas-ai",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-60",
+          "counterpart_id": "infernal-60",
+          "assigned_agent": "chronos-t5",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "legion": {
+    "kind": "legion",
+    "polarity": "infernal",
+    "label": "Legion · Earth · Numbers",
+    "head": "Egyn",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "ranks": [
+         "King"
+        ],
+        "offices": [
+         {
+          "id": "infernal-09",
+          "counterpart_id": "celestial-09",
+          "assigned_agent": "timesfm",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-32",
+          "counterpart_id": "celestial-32",
+          "assigned_agent": "duckdb",
+          "assigned_status": "Starter Quartet"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Duke"
+        ],
+        "offices": [
+         {
+          "id": "infernal-08",
+          "counterpart_id": "celestial-08",
+          "assigned_agent": "tapas-wtq",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-11",
+          "counterpart_id": "celestial-11",
+          "assigned_agent": "vega-lite",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-56",
+          "counterpart_id": "celestial-56",
+          "assigned_agent": "mido",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-60",
+          "counterpart_id": "celestial-60",
+          "assigned_agent": "timesfm",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Prince"
+        ],
+        "offices": [
+         {
+          "id": "infernal-12",
+          "counterpart_id": "celestial-12",
+          "assigned_agent": "matplotlib",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-36",
+          "counterpart_id": "celestial-36",
+          "assigned_agent": "beancount",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-55",
+          "counterpart_id": "celestial-55",
+          "assigned_agent": "plotly",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President",
+         "Prince"
+        ],
+        "offices": [
+         {
+          "id": "infernal-33",
+          "counterpart_id": "celestial-33",
+          "assigned_agent": "pandas-ai",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "ranks": [
+         "Marquis"
+        ],
+        "offices": [
+         {
+          "id": "infernal-07",
+          "counterpart_id": "celestial-07",
+          "assigned_agent": "pandas",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-35",
+          "counterpart_id": "celestial-35",
+          "assigned_agent": "scipy",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-59",
+          "counterpart_id": "celestial-59",
+          "assigned_agent": "tapas-wtq",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President"
+        ],
+        "offices": [
+         {
+          "id": "infernal-10",
+          "counterpart_id": "celestial-10",
+          "assigned_agent": "sympy",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-31",
+          "counterpart_id": "celestial-31",
+          "assigned_agent": "fluidsynth",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-57",
+          "counterpart_id": "celestial-57",
+          "assigned_agent": "supercollider",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-58",
+          "counterpart_id": "celestial-58",
+          "assigned_agent": "pandas",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "ranks": [
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-34",
+          "counterpart_id": "celestial-34",
+          "assigned_agent": "chronos-t5",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "label_note": "An element legion is one of the four groups of 18 infernal offices. It is not a demon's own \"legions\" number (e.g. Bael 66), which stays a qualification of that office."
+   }
+  },
+  {
+   "element": "Fire",
+   "governor_ref": {
+    "file_field": "governance.elemental_governors",
+    "index": 2
+   },
+   "quarter": "South",
+   "information_domain": "Images",
+   "cohort": {
+    "kind": "cohort",
+    "polarity": "celestial",
+    "label": "Cohort · Fire · Images",
+    "head": "Michael",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "choir": "Seraphim",
+        "offices": [
+         {
+          "id": "celestial-01",
+          "counterpart_id": "infernal-01",
+          "assigned_agent": "qwen25-vl",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-02",
+          "counterpart_id": "infernal-02",
+          "assigned_agent": "llava-video",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-03",
+          "counterpart_id": "infernal-03",
+          "assigned_agent": "sdxl-base",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-04",
+          "counterpart_id": "infernal-04",
+          "assigned_agent": "wan21-i2v",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-05",
+          "counterpart_id": "infernal-05",
+          "assigned_agent": "cogvideox",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-06",
+          "counterpart_id": "infernal-06",
+          "assigned_agent": "manim",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "choir": "Dominions",
+        "offices": [
+         {
+          "id": "celestial-25",
+          "counterpart_id": "infernal-25",
+          "assigned_agent": "docling",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-26",
+          "counterpart_id": "infernal-26",
+          "assigned_agent": "donut-cord",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-27",
+          "counterpart_id": "infernal-27",
+          "assigned_agent": "deplot",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-28",
+          "counterpart_id": "infernal-28",
+          "assigned_agent": "opencv",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-29",
+          "counterpart_id": "infernal-29",
+          "assigned_agent": "ffmpeg",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-30",
+          "counterpart_id": "infernal-30",
+          "assigned_agent": "qwen25-vl",
+          "assigned_status": "Starter Quartet"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "choir": "Principalities",
+        "offices": [
+         {
+          "id": "celestial-49",
+          "counterpart_id": "infernal-49",
+          "assigned_agent": "llava-video",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-50",
+          "counterpart_id": "infernal-50",
+          "assigned_agent": "sdxl-base",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-51",
+          "counterpart_id": "infernal-51",
+          "assigned_agent": "wan21-i2v",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-52",
+          "counterpart_id": "infernal-52",
+          "assigned_agent": "cogvideox",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-53",
+          "counterpart_id": "infernal-53",
+          "assigned_agent": "manim",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-54",
+          "counterpart_id": "infernal-54",
+          "assigned_agent": "docling",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "legion": {
+    "kind": "legion",
+    "polarity": "infernal",
+    "label": "Legion · Fire · Images",
+    "head": "Amaymon",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "ranks": [
+         "King"
+        ],
+        "offices": [
+         {
+          "id": "infernal-01",
+          "counterpart_id": "celestial-01",
+          "assigned_agent": "internvl25",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-51",
+          "counterpart_id": "celestial-51",
+          "assigned_agent": "ltx-video",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Duke"
+        ],
+        "offices": [
+         {
+          "id": "infernal-02",
+          "counterpart_id": "celestial-02",
+          "assigned_agent": "flux-schnell",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-06",
+          "counterpart_id": "celestial-06",
+          "assigned_agent": "mermaid",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-26",
+          "counterpart_id": "celestial-26",
+          "assigned_agent": "table-transformer",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-28",
+          "counterpart_id": "celestial-28",
+          "assigned_agent": "comfyui",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-29",
+          "counterpart_id": "celestial-29",
+          "assigned_agent": "controlnet",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-49",
+          "counterpart_id": "celestial-49",
+          "assigned_agent": "flux-schnell",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-52",
+          "counterpart_id": "celestial-52",
+          "assigned_agent": "hunyuan-video",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Duke",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-54",
+          "counterpart_id": "celestial-54",
+          "assigned_agent": "paddleocr",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Prince"
+        ],
+        "offices": [
+         {
+          "id": "infernal-03",
+          "counterpart_id": "celestial-03",
+          "assigned_agent": "wan21-t2v",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "ranks": [
+         "Marquis"
+        ],
+        "offices": [
+         {
+          "id": "infernal-04",
+          "counterpart_id": "celestial-04",
+          "assigned_agent": "ltx-video",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-30",
+          "counterpart_id": "celestial-30",
+          "assigned_agent": "internvl25",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Marquis",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-27",
+          "counterpart_id": "celestial-27",
+          "assigned_agent": "sam2",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President"
+        ],
+        "offices": [
+         {
+          "id": "infernal-05",
+          "counterpart_id": "celestial-05",
+          "assigned_agent": "hunyuan-video",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-53",
+          "counterpart_id": "celestial-53",
+          "assigned_agent": "mermaid",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-25",
+          "counterpart_id": "celestial-25",
+          "assigned_agent": "paddleocr",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "ranks": [
+         "Knight"
+        ],
+        "offices": [
+         {
+          "id": "infernal-50",
+          "counterpart_id": "celestial-50",
+          "assigned_agent": "wan21-t2v",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "label_note": "An element legion is one of the four groups of 18 infernal offices. It is not a demon's own \"legions\" number (e.g. Bael 66), which stays a qualification of that office."
+   }
+  },
+  {
+   "element": "Water",
+   "governor_ref": {
+    "file_field": "governance.elemental_governors",
+    "index": 3
+   },
+   "quarter": "West",
+   "information_domain": "Sounds",
+   "cohort": {
+    "kind": "cohort",
+    "polarity": "celestial",
+    "label": "Cohort · Water · Sounds",
+    "head": "Gabriel",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "choir": "Thrones",
+        "offices": [
+         {
+          "id": "celestial-19",
+          "counterpart_id": "infernal-19",
+          "assigned_agent": "kokoro",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-20",
+          "counterpart_id": "infernal-20",
+          "assigned_agent": "piper",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-21",
+          "counterpart_id": "infernal-21",
+          "assigned_agent": "musicgen",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-22",
+          "counterpart_id": "infernal-22",
+          "assigned_agent": "mmaudio",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-23",
+          "counterpart_id": "infernal-23",
+          "assigned_agent": "faster-whisper",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-24",
+          "counterpart_id": "infernal-24",
+          "assigned_agent": "whisperx",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "choir": "Virtues",
+        "offices": [
+         {
+          "id": "celestial-43",
+          "counterpart_id": "infernal-43",
+          "assigned_agent": "essentia",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-44",
+          "counterpart_id": "infernal-44",
+          "assigned_agent": "basic-pitch",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-45",
+          "counterpart_id": "infernal-45",
+          "assigned_agent": "liveportrait",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-46",
+          "counterpart_id": "infernal-46",
+          "assigned_agent": "deepfilternet",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-47",
+          "counterpart_id": "infernal-47",
+          "assigned_agent": "kokoro",
+          "assigned_status": "Starter Quartet"
+         },
+         {
+          "id": "celestial-48",
+          "counterpart_id": "infernal-48",
+          "assigned_agent": "piper",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "choir": "Angels",
+        "offices": [
+         {
+          "id": "celestial-67",
+          "counterpart_id": "infernal-67",
+          "assigned_agent": "musicgen",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-68",
+          "counterpart_id": "infernal-68",
+          "assigned_agent": "mmaudio",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-69",
+          "counterpart_id": "infernal-69",
+          "assigned_agent": "faster-whisper",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-70",
+          "counterpart_id": "infernal-70",
+          "assigned_agent": "whisperx",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-71",
+          "counterpart_id": "infernal-71",
+          "assigned_agent": "essentia",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "celestial-72",
+          "counterpart_id": "infernal-72",
+          "assigned_agent": "basic-pitch",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "legion": {
+    "kind": "legion",
+    "polarity": "infernal",
+    "label": "Legion · Water · Sounds",
+    "head": "Paimon",
+    "lines": [
+     {
+      "line": "Governance",
+      "groups": [
+       {
+        "ranks": [
+         "King"
+        ],
+        "offices": [
+         {
+          "id": "infernal-20",
+          "counterpart_id": "celestial-20",
+          "assigned_agent": "chatterbox",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-68",
+          "counterpart_id": "celestial-68",
+          "assigned_agent": "whisper-turbo",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "King",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-45",
+          "counterpart_id": "celestial-45",
+          "assigned_agent": "demucs",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Duke"
+        ],
+        "offices": [
+         {
+          "id": "infernal-19",
+          "counterpart_id": "celestial-19",
+          "assigned_agent": "f5-tts",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-23",
+          "counterpart_id": "celestial-23",
+          "assigned_agent": "qwen2-audio",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-47",
+          "counterpart_id": "celestial-47",
+          "assigned_agent": "f5-tts",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-67",
+          "counterpart_id": "celestial-67",
+          "assigned_agent": "bark",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-71",
+          "counterpart_id": "celestial-71",
+          "assigned_agent": "pyannote-audio",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Prince"
+        ],
+        "offices": [
+         {
+          "id": "infernal-70",
+          "counterpart_id": "celestial-70",
+          "assigned_agent": "librosa",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "Earl",
+         "Prince"
+        ],
+        "offices": [
+         {
+          "id": "infernal-22",
+          "counterpart_id": "celestial-22",
+          "assigned_agent": "whisper-turbo",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Sub-governance",
+      "groups": [
+       {
+        "ranks": [
+         "Marquis"
+        ],
+        "offices": [
+         {
+          "id": "infernal-24",
+          "counterpart_id": "celestial-24",
+          "assigned_agent": "librosa",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-43",
+          "counterpart_id": "celestial-43",
+          "assigned_agent": "pyannote-audio",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-44",
+          "counterpart_id": "celestial-44",
+          "assigned_agent": "sadtalker",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-69",
+          "counterpart_id": "celestial-69",
+          "assigned_agent": "qwen2-audio",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President"
+        ],
+        "offices": [
+         {
+          "id": "infernal-48",
+          "counterpart_id": "celestial-48",
+          "assigned_agent": "chatterbox",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       },
+       {
+        "ranks": [
+         "President",
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-21",
+          "counterpart_id": "celestial-21",
+          "assigned_agent": "bark",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "line": "Labor",
+      "groups": [
+       {
+        "ranks": [
+         "Earl"
+        ],
+        "offices": [
+         {
+          "id": "infernal-46",
+          "counterpart_id": "celestial-46",
+          "assigned_agent": "pedalboard",
+          "assigned_status": "Placeholder"
+         },
+         {
+          "id": "infernal-72",
+          "counterpart_id": "celestial-72",
+          "assigned_agent": "sadtalker",
+          "assigned_status": "Placeholder"
+         }
+        ]
+       }
+      ]
+     }
+    ],
+    "label_note": "An element legion is one of the four groups of 18 infernal offices. It is not a demon's own \"legions\" number (e.g. Bael 66), which stays a qualification of that office."
+   }
+  }
+ ],
+ "centre": {
+  "id": "E0",
+  "source": "offices_195.csv row E0",
+  "element": null,
+  "names": "Esmeralda (jour) / ESTHER (nuit)",
+  "level": "0 · Intellect premier",
+  "rank": "Intellect premier",
+  "field": "Tous",
+  "commands": "Tout le système",
+  "status": "proposed"
+ },
+ "first_circuit_seats": [
+  {
+   "domain": "Text",
+   "element": "Air",
+   "office": "celestial-13",
+   "status": "proposed"
+  },
+  {
+   "domain": "Numbers",
+   "element": "Earth",
+   "office": "celestial-58",
+   "status": "proposed"
+  },
+  {
+   "domain": "Images",
+   "element": "Fire",
+   "office": "celestial-01",
+   "status": "proposed"
+  },
+  {
+   "domain": "Sounds",
+   "element": "Water",
+   "office": "celestial-19",
+   "status": "proposed"
+  }
+ ],
+ "multi_rank_demons": [
+  {
+   "id": "infernal-17",
+   "name": "Botis",
+   "ranks": [
+    "President",
+    "Earl"
+   ],
+   "line": "Sub-governance",
+   "element": "Air"
+  },
+  {
+   "id": "infernal-21",
+   "name": "Marax",
+   "ranks": [
+    "President",
+    "Earl"
+   ],
+   "line": "Sub-governance",
+   "element": "Water"
+  },
+  {
+   "id": "infernal-22",
+   "name": "Ipos",
+   "ranks": [
+    "Earl",
+    "Prince"
+   ],
+   "line": "Governance",
+   "element": "Water"
+  },
+  {
+   "id": "infernal-25",
+   "name": "Glasya-Labolas",
+   "ranks": [
+    "President",
+    "Earl"
+   ],
+   "line": "Sub-governance",
+   "element": "Fire"
+  },
+  {
+   "id": "infernal-27",
+   "name": "Ronove",
+   "ranks": [
+    "Marquis",
+    "Earl"
+   ],
+   "line": "Sub-governance",
+   "element": "Fire"
+  },
+  {
+   "id": "infernal-33",
+   "name": "Gaap",
+   "ranks": [
+    "President",
+    "Prince"
+   ],
+   "line": "Governance",
+   "element": "Earth"
+  },
+  {
+   "id": "infernal-45",
+   "name": "Vine",
+   "ranks": [
+    "King",
+    "Earl"
+   ],
+   "line": "Governance",
+   "element": "Water"
+  },
+  {
+   "id": "infernal-54",
+   "name": "Murmur",
+   "ranks": [
+    "Duke",
+    "Earl"
+   ],
+   "line": "Governance",
+   "element": "Fire"
+  },
+  {
+   "id": "infernal-61",
+   "name": "Zagan",
+   "ranks": [
+    "King",
+    "President"
+   ],
+   "line": "Governance",
+   "element": "Air"
+  }
+ ],
+ "contradictions_listed_not_fixed": [
+  "Two celestial offices share the name Lauviah (celestial-11, celestial-17); their counterparts name \"Lauviah\", so the link is resolved by mutual reference, not by name alone.",
+  "infernal-17 Botis holds ranks President / Earl, which belong to different lines (Sub-governance and Labor); placed by its own line field: Sub-governance.",
+  "infernal-21 Marax holds ranks President / Earl, which belong to different lines (Sub-governance and Labor); placed by its own line field: Sub-governance.",
+  "infernal-22 Ipos holds ranks Earl / Prince, which belong to different lines (Governance and Labor); placed by its own line field: Governance.",
+  "infernal-25 Glasya-Labolas holds ranks President / Earl, which belong to different lines (Sub-governance and Labor); placed by its own line field: Sub-governance.",
+  "infernal-27 Ronove holds ranks Marquis / Earl, which belong to different lines (Sub-governance and Labor); placed by its own line field: Sub-governance.",
+  "infernal-33 Gaap holds ranks President / Prince, which belong to different lines (Governance and Sub-governance); placed by its own line field: Governance.",
+  "infernal-45 Vine holds ranks King / Earl, which belong to different lines (Governance and Labor); placed by its own line field: Governance.",
+  "infernal-54 Murmur holds ranks Duke / Earl, which belong to different lines (Governance and Labor); placed by its own line field: Governance.",
+  "infernal-61 Zagan holds ranks King / President, which belong to different lines (Governance and Sub-governance); placed by its own line field: Governance."
+ ],
+ "checks": {
+  "offices_in_source": 144,
+  "offices_placed": 144,
+  "placed_exactly_once": true,
+  "duplicates": [],
+  "missing": [],
+  "counterpart_links": 72,
+  "counterpart_links_resolve_both_ways": true,
+  "counterpart_failures": [],
+  "counts": {
+   "Air": {
+    "cohort": {
+     "total": 18,
+     "by_line": {
+      "Governance": 6,
+      "Sub-governance": 6,
+      "Labor": 6
+     }
+    },
+    "legion": {
+     "total": 18,
+     "by_line": {
+      "Governance": 8,
+      "Sub-governance": 8,
+      "Labor": 2
+     }
+    }
+   },
+   "Earth": {
+    "cohort": {
+     "total": 18,
+     "by_line": {
+      "Governance": 6,
+      "Sub-governance": 6,
+      "Labor": 6
+     }
+    },
+    "legion": {
+     "total": 18,
+     "by_line": {
+      "Governance": 10,
+      "Sub-governance": 7,
+      "Labor": 1
+     }
+    }
+   },
+   "Fire": {
+    "cohort": {
+     "total": 18,
+     "by_line": {
+      "Governance": 6,
+      "Sub-governance": 6,
+      "Labor": 6
+     }
+    },
+    "legion": {
+     "total": 18,
+     "by_line": {
+      "Governance": 11,
+      "Sub-governance": 6,
+      "Labor": 1
+     }
+    }
+   },
+   "Water": {
+    "cohort": {
+     "total": 18,
+     "by_line": {
+      "Governance": 6,
+      "Sub-governance": 6,
+      "Labor": 6
+     }
+    },
+    "legion": {
+     "total": 18,
+     "by_line": {
+      "Governance": 10,
+      "Sub-governance": 6,
+      "Labor": 2
+     }
+    }
+   }
+  }
+ }
+}
