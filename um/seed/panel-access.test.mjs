@@ -1,4 +1,5 @@
-/* Headless Chrome: the blank menu stays, and a universe can open attributes and the full right panel. */
+/* Headless Chrome: the blank menu stays, and a universe can open attributes and the full right panel.
+   v22.18c (Claude, 29 déc. 2026) : réécrit par les chemins d'aujourd'hui, même but ; chaque écart à l'ancienne version porte l'ordre daté d'Éric qui le fixe. */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -96,32 +97,56 @@ const order = await page.evaluate(() => {
     singleVolume: !!document.getElementById('vol') && !!document.getElementById('volMinus') && !!document.getElementById('volPlus') && document.querySelectorAll('#volSel [data-vt]').length === 5,
     inDrawer,
     drawerClosed: drawer.hidden && getComputedStyle(drawer).display === 'none',
-    leftLocked: !!btn && btn.getBoundingClientRect().left - c2.getBoundingClientRect().left < 24
+    /* v21.82 (Éric, voix, 15 déc. 2026, 19 h 10 – 20 h 28) : « those windows are the entry door » — la liste de Classe 2 n'existe que dépliée depuis le Contexte ; fermée à l'ouverture */
+    c2Closed: !!c2 && c2.classList.contains('um-v70-closed') && getComputedStyle(c2).display === 'none'
   };
 });
-await page.click('#um-tools [data-pane=lecture]');
-const drawerOpens = await page.evaluate(() => { const d = document.getElementById('um-drawer'); return !d.hidden && getComputedStyle(d).display !== 'none' && !document.getElementById('um-pane-lecture').hidden; });
+/* v21.82 : une fente du Contexte déplie, juste dessous, les Classes 2 de ce champ */
+const slot = await page.$('#um-v70-ctx .um-v70-s.um-door[data-slot]:not([data-slot="ana"])');
+if (slot) await page.evaluate(el => el.click(), slot);
+await page.waitForFunction(() => { const c2 = document.getElementById('um-u-c2'); return c2 && getComputedStyle(c2).display !== 'none'; }, { timeout: 5000 }).catch(() => {});
+Object.assign(order, await page.evaluate(() => {
+  const c2 = document.getElementById('um-u-c2');
+  const btn = c2 ? [...c2.querySelectorAll(':scope > .um-pick > button[data-c2]')].find(b => b.getBoundingClientRect().width > 0) : null;
+  return {
+    slotOpens: !!btn,
+    leftLocked: !!btn && btn.getBoundingClientRect().left - c2.getBoundingClientRect().left < 24,
+    /* v21.82 : plus de boutons latéraux ▸ ○ ◌ dans la liste */
+    noSideButtons: !!c2 && !c2.querySelector('.um-unroll, .um-sel, .um-gh')
+  };
+}));
+await page.evaluate(() => {
+});
+/* v21.87 (Éric, voix, 16 déc. 2026, 20 h 49 ; 21 h 02), point (4) : « Aucun texte ni document affiché » — l'outil « Lecture » sort ; le tiroir s'ouvre par « Modèle » */
+const lectureGone = await page.evaluate(() => { const b = document.querySelector('#um-tools [data-pane=lecture]'); return !b || getComputedStyle(b).display === 'none'; });
+await page.click('#um-tools [data-pane=modele]');
+const drawerOpens = lectureGone && await page.evaluate(() => { const d = document.getElementById('um-drawer'); return !d.hidden && getComputedStyle(d).display !== 'none' && !document.getElementById('um-pane-modele').hidden && document.getElementById('um-pane-lecture').hidden; });
 const reach = await page.evaluate(() => {
-  const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-rg-foot', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState', 'gwBox']; /* v21.28: Bridget unplugged (Éric, 1 Dec 2026) — no button in the interface */
+  /* v21.87 (4) : « Portes » ne garde que des boutons vers les systèmes — #um-rg-foot et #um-invite-first restent dans le dépôt, masqués (vérifiés plus bas) */
+  const ids = ['tgL', 'tgR', 'left', 'rack', 'fiche', 'modele', 'legend', 'layers', 'srcText', 'um-rg-sante', 'um-gaps', 'um-rg-couches', 'um-more-all', 'um-u-c2', 'um-u-sys', 'hub-nav', 'copyState'];
   const display = {};
   ids.forEach(id => {
     const el = document.getElementById(id);
     display[id] = !!(el && getComputedStyle(el).display !== 'none');
   });
   const sections = [...document.querySelectorAll('#right section')];
-  const noneHidden = sections.every(el => getComputedStyle(el).display !== 'none');
+  /* une section du panneau est montrée, sauf : vide par état ([hidden], ex. #um-stack-strip) ; Art seulement (#um-art-right, v21.85) ; légende et source retirées par v21.87 (4) ;
+     dans une rubrique pliée (Couches pliée à l'ouverture, v21.70 – v21.76 ; « make it foldable », v21.87) */
+  const excused = el => el.hidden || el.id === 'um-art-right' || el.classList.contains('src') || !!el.querySelector('#legend') || !!(el.parentElement && el.parentElement.closest('details:not([open])'));
+  const noneHidden = sections.every(el => excused(el) || getComputedStyle(el).display !== 'none');
   const folds = [...document.querySelectorAll('#right details.um-fold')];
   const collapsed = folds.length > 0 && folds.every(d => !d.classList.contains('um-open'));
   const modeleOpen = !!document.querySelector('#modele') && getComputedStyle(document.getElementById('modele')).display !== 'none';
-  const gap = document.querySelector('#seed-badge .um-gap-badge');
-  const gapBox = gap ? gap.getBoundingClientRect() : { width: 0 };
+  /* v21.84 (Éric, voix, 16 déc. 2026, 1 h 15 – 1 h 26) : la ligne du haut #seed-badge est retirée ; son X reste (#um-sel-x) */
+  const seedBadgeGone = !document.getElementById('seed-badge');
   const hidden = id => {
     const el = document.getElementById(id);
     return !el || getComputedStyle(el).display === 'none';
   };
   return {
-    display, noneHidden, folds: folds.map(d => d.id), collapsed, modeleOpen, gapW: gapBox.width,
-    orderedOut: !hidden('mFourier') && !hidden('mFree') && !document.getElementById('session') && !!document.getElementById('km') && !hidden('um-rg-door') && !hidden('um-invite-first') && !document.getElementById('tgV'),
+    display, noneHidden, folds: folds.map(d => d.id), collapsed, modeleOpen, seedBadgeGone,
+    /* v21.87 (4) : #um-rg-foot (avec #um-rg-door) et #um-invite-first sont masqués dans « Portes » */
+    orderedOut: !hidden('mFourier') && !hidden('mFree') && !document.getElementById('session') && !!document.getElementById('km') && hidden('um-rg-foot') && hidden('um-invite-first') && !document.getElementById('tgV'),
     agg: (function () {
       const box = document.getElementById('um-varbar');
       const text = box ? box.innerText : '';
@@ -131,19 +156,21 @@ const reach = await page.evaluate(() => {
     })()
   };
 });
-await page.click('#um-rg-sante > summary');
-const oneOpen = await page.evaluate(() => document.getElementById('um-rg-sante').classList.contains('um-open'));
+/* v21.87 (4) : la prose (Santé · lacunes) se replie dans l'outil Lecture, qui sort de l'interface : elle reste pliée et hors de vue */
+const oneOpen = await page.evaluate(() => { const d = document.getElementById('um-rg-sante'); return !!d && !d.classList.contains('um-open') && document.getElementById('um-pane-lecture').hidden; });
 const voice = await page.evaluate(async () => {
   const btn = document.getElementById('bridget-open');
   const box = btn ? btn.getBoundingClientRect() : { width: 0 };
   const line = window.BridgetDemo && window.BridgetDemo.voiceModel ? await window.BridgetDemo.voiceModel('bonjour') : '';
   const panel = document.getElementById('bridget-panel');
-  return { w: box.width, line, said: (document.getElementById('bridget-caption') || {}).textContent || '', panelHidden: !panel || panel.hidden, unplugged: !btn && !panel && !window.BridgetDemo && !window.BridgetHub && !document.querySelector('script[src*="bridget"]') };
+  /* v22.06 (Éric, voix, 25 déc. 2026, ~21 h 35), règle 1 : un seul bouton #bridget-open, partout ; v22.14 (27 déc. 2026) : muette à l'ouverture, rien ne s'ouvre seul */
+  return { w: box.width, line, said: (document.getElementById('bridget-caption') || {}).textContent || '', panelHidden: !panel || panel.hidden, oneButton: document.querySelectorAll('#bridget-open').length === 1 && !window.BridgetDemo };
 });
 const hook = await page.evaluate(() => {
   const text = window.__umMoreText('fiche');
-  const w = document.getElementById('um-fiche-win'); /* v21.41: the unified fiche window */
-  const open = !!w && !w.hidden && !w.classList.contains('um-closed') && w.contains(document.getElementById('fiche'));
+  /* v21.92 : la fiche est logée dans Diagnostic · Fiche (#um-diag-dock), gardée en observation ; v22.13 : Contexte en tête, Diagnostic · Fiche dans le corps du panneau */
+  const d = document.getElementById('um-diag-dock'), f = document.getElementById('fiche');
+  const open = !!d && !!f && d.contains(f) && getComputedStyle(d).display !== 'none' && getComputedStyle(f).display !== 'none';
   return { open, len: (text || '').length };
 });
 await page.click('#tgL');
@@ -161,13 +188,13 @@ await shot('panel-390.png');
 
 await browser.close();
 server.close();
-const panelOk = order.c2First && order.barHasVariations && order.panelNoVariations && order.noRanges && order.singleVolume && order.inDrawer && order.drawerClosed && order.leftLocked && drawerOpens;
+const panelOk = order.c2First && order.barHasVariations && order.panelNoVariations && order.noRanges && order.singleVolume && order.inDrawer && order.drawerClosed && order.c2Closed && order.slotOpens && order.leftLocked && order.noSideButtons && drawerOpens;
 const report = { order, drawerOpens, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
 console.log(JSON.stringify(report, null, 2));
 const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage' && menu.tgW === 0;
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
-/* v21.28: Bridget is on the shelf (Éric, 1 Dec 2026): the interface must not load her, show her button, or open her panel. */
-const voiceOk = voice.unplugged && voice.w === 0 && voice.panelHidden;
+/* v21.28 (1 Dec 2026) « on the shelf » remplacé par v22.06 (25 déc. 2026) : un bouton, visible, et aucun panneau ouvert à l'ouverture */
+const voiceOk = voice.oneButton && voice.w > 0 && voice.panelHidden;
 const aggOk = reach.agg && reach.agg.has && reach.agg.c1 && reach.agg.c2 && reach.agg.c4 && !reach.agg.c3 && reach.agg.mine && reach.agg.layersC3;
-if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || reach.gapW < 1 || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk || !panelOk) process.exit(1);
+if (errors.length || !menuOk || !idsShown || !reach.orderedOut || !aggOk || !reach.noneHidden || !reach.collapsed || !reach.modeleOpen || !reach.seedBadgeGone || !oneOpen || !hook.open || !leftHidden || !leftBack || !voiceOk || !panelOk) process.exit(1);
 console.log('panel access checks passed');

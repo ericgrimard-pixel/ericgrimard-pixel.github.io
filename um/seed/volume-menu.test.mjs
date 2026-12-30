@@ -1,4 +1,6 @@
-/* Headless, v21.41: as v21.30, but the selection's volume (−/+) is on the Variations bar, not the top selector. Was v21.30: ONE volume + selector (Classe 1, Classe 2, Fantôme, Sélection, Tout) on the top bar; was v21.27: three volumes (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
+/* Headless, v22.18c (Claude, 29 déc. 2026) : réécrit par les chemins d'aujourd'hui, même but — chaque écart porte l'ordre daté d'Éric.
+   v21.82 : la liste de Classe 2 s'ouvre par une fente du Contexte, sans boutons latéraux ▸ ○ ◌ ; v21.84 : un clic sur un nom = le clic de la scène ;
+   v21.81 : « Mes créations » ne montre que les créations du champ affiché. Was v21.41: as v21.30, but the selection's volume (−/+) is on the Variations bar, not the top selector. Was v21.30: ONE volume + selector (Classe 1, Classe 2, Fantôme, Sélection, Tout) on the top bar; was v21.27: three volumes (Classe 1, Classe 2, Fantôme), the selection strip with its own volume and
    ghost, the Class 2 row that lists only what the scene shows and opens its visible members, ghost volumes still grouped. */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -42,23 +44,27 @@ const errors = [];
 page.on('pageerror', e => errors.push(String(e.message || e)));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
 await page.setViewport({ width: 1280, height: 800 });
-await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('um.myClass2.v1')) localStorage.setItem('um.myClass2.v1', JSON.stringify([{ id: 't1', name: 'Ma création', parts: [{ kind: 2, idx: 0 }] }])); } catch (e) {} });
+await page.evaluateOnNewDocument(() => { try { if (!localStorage.getItem('um.myClass2.v1')) localStorage.setItem('um.myClass2.v1', JSON.stringify([{ id: 't1', name: 'Ma création', home: 'health', parts: [{ kind: 2, idx: 0, sys: 'health' }] }])); /* v21.81 (Éric, voix, 15 déc. 2026, 20 h 02) : une création n'apparaît que dans son champ — elle porte donc le sien */ } catch (e) {} });
 await page.goto(base + '/um/#/sante', { waitUntil: 'domcontentloaded', timeout: 120000 });
 await page.waitForSelector('#um-varbar', { timeout: 20000 });
-await page.waitForFunction(() => window.__umProbe && document.querySelector('#um-u-c2 [data-c2]'), { timeout: 20000 });
+await page.waitForFunction(() => window.__umProbe && document.querySelector('#um-u-c2 [data-c2]') && document.querySelector('#um-v70-ctx .um-v70-s.um-door'), { timeout: 20000 });
 
 function census() {
   const p = __umProbe();
+  const c2 = document.getElementById('um-u-c2');
   const vis2 = p.visible.filter(v => v.kind === 2).map(v => v.idx);
-  const vis1 = new Set(p.visible.filter(v => v.kind === 1).map(v => v.idx));
-  const row = [...document.querySelectorAll('#um-u-c2 [data-c2]')].map(b => +b.dataset.c2);
-  const nest = [...document.querySelectorAll('#um-u-c2 .um-u-nest [data-c1]')].map(b => +b.dataset.c1);
+  const row = [...c2.querySelectorAll(':scope > .um-pick:not(.um-ctx-hide) > button[data-c2]')].map(b => +b.dataset.c2);
   const bar = ['volMinus', 'volPlus', 'vol', 'volNum'].every(id => !!document.getElementById(id)) && [...document.querySelectorAll('#volSel [data-vt]')].map(b => b.dataset.vt).join(',') === 'c1,c2,ghost,sel,all';
   const gone = ['volC1Minus', 'volC2Minus', 'gvolMinus', 'gvol', 'selGhMinus'].every(id => !document.getElementById(id)) && !document.querySelector('#um-agg .um-gset, #um-agg input[type=range], #um-varbar input[type=range]');
   const selBtn = document.querySelector('#volSel [data-vt=sel]');
   return {
-    vis2, row, nest, nestVisible: nest.every(i => vis1.has(i)), bar, gone,
+    vis2, row, bar, gone,
+    closed: row.length === 0, /* no Class 2 of the data in view */
+    sideButtons: [...c2.querySelectorAll(':scope > .um-pick')].filter(e => e.querySelector(':scope > button[data-c2]')).reduce((n, e) => n + e.querySelectorAll('.um-unroll, .um-sel, .um-gh').length, 0), /* v21.82 : no side buttons ▸ ○ ◌ on the Class 2 list */
+    /* reported, not judged: a user creation manifested in the same window keeps its ○ ◌ (v21.31) — whether v21.82 covers it is Éric's call */
+    mineInList: [...c2.querySelectorAll(':scope > .um-pick')].filter(e => !e.querySelector(':scope > button[data-c2]') && e.querySelector('[data-gh^="mine:"]')).length,
     selChipHidden: !!selBtn && selBtn.hidden,
+    selChipShown: !!selBtn && !selBtn.hidden && getComputedStyle(selBtn).display !== 'none',
     aggC2Rows: document.querySelectorAll('#um-agg [data-agg^="2:"]').length,
     loose: !!document.querySelector('#um-agg .um-loose'),
     strip: !!document.getElementById('selStrip'), /* v21.72: the strip is deleted */
@@ -74,49 +80,42 @@ async function target(list) {
     btns.forEach(b => { if (want.indexOf(b.dataset.vt) < 0 && b.getAttribute('aria-pressed') === 'true') b.click(); });
   }, list);
 }
-/* v21.72: the Class 2 list is folded by default since v21.70 (▸ Classe 2 · objets); open it through its own toggle before clicking a name */
-await page.evaluate(() => { const t = document.getElementById('um-v70-c2tg'); if (t && t.getAttribute('aria-expanded') !== 'true') t.click(); });
-await page.waitForFunction(() => { const e = document.querySelector('#um-u-c2 [data-c2]'); return e && e.getBoundingClientRect().width > 0; }, { timeout: 5000 });
+/* a DOM click (detail 1) on the element itself: the list reorders under the hover mark, a click by coordinates can land on a neighbour */
+const clickEl = sel => page.evaluate(q => { const e = document.querySelector(q); if (!e) return false; e.click(); return true; }, sel);
 const before = await page.evaluate(census);
-await page.click('#um-u-c2 [data-c2]');
-/* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08): the name selects the whole group without unrolling it; the round ▸ beside it unrolls. */
-await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && !document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
-await page.click('#um-u-c2 > .um-pick > .um-unroll');
-await page.waitForFunction(() => window.__umObservedC2 && __umObservedC2() != null && document.querySelector('#um-u-c2 .um-u-nest'), { timeout: 5000 });
+/* v21.82 (Éric, voix, 15 déc. 2026, 19 h 10 – 20 h 28) : « those windows are the entry door to what is underneath » — a Contexte slot unrolls,
+   just below, every Class 2 of its field; its count is written on the slot */
+const slotKey = await page.$eval('#um-v70-ctx .um-v70-s.um-door[data-slot]:not([data-slot="ana"])', s => s.dataset.slot);
+const slotSel = '#um-v70-ctx .um-v70-s[data-slot="' + slotKey + '"]';
+await clickEl(slotSel);
+await page.waitForFunction(() => { const c2 = document.getElementById('um-u-c2'); return getComputedStyle(c2).display !== 'none'; }, { timeout: 5000 });
+const opened = await page.evaluate(census);
+const slotN = await page.$eval(slotSel, s => +(s.dataset.n || 0));
+/* v21.84 (Éric, voix, 16 déc. 2026, 1 h 15 – 1 h 26) RÈGLE ARCHIPOTENTE : one click on a Class 2 in the window = the click in the scene (light it, multi-select) */
+const firstIdx = opened.row[0], secondIdx = opened.row[1];
+await clickEl('#um-u-c2 > .um-pick > button[data-c2="' + firstIdx + '"]');
+await page.waitForFunction(i => window.__umSelObs && __umSelObs().c2.indexOf(i) >= 0, { timeout: 5000 }, firstIdx);
 const one = await page.evaluate(census);
-await page.evaluate(() => { const b = document.querySelectorAll('#um-u-c2 > .um-pick > .um-sel')[1]; b.click(); });
+await clickEl('#um-u-c2 > .um-pick > button[data-c2="' + secondIdx + '"]');
 await page.waitForFunction(() => window.__umSelObs && __umSelObs().c2.length === 2, { timeout: 5000 }); /* v21.72: no strip */
 const two = await page.evaluate(census);
-/* v21.31: ghost state on every pickable item and on the selection (same states as Agrégats). */
-const ghState = (kind, idx) => page.evaluate((k, i) => window.__umAgg.of(k, i), kind, idx);
-const firstKey = await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.dataset.gh);
-const firstIdx = +firstKey.slice(2);
-await page.click('#um-u-c2 > .um-pick > .um-gh');
-const gItem1 = { st: await ghState(2, firstIdx), pressed: await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.getAttribute('aria-pressed')) };
-await page.click('#um-u-c2 > .um-pick > .um-gh');
-const gItem2 = { st: await ghState(2, firstIdx), pressed: await page.$eval('#um-u-c2 > .um-pick > .um-gh', b => b.getAttribute('aria-pressed')) };
-const member = await page.$('#um-u-c2 .um-u-nest .um-gh');
-let gMember = { present: !!member };
-if (member) {
-  const mk = await member.evaluate(b => b.dataset.gh), mi = +mk.slice(2);
-  await member.click();
-  gMember.on = await ghState(1, mi);
-  await page.click('#um-u-c2 .um-u-nest .um-gh[data-gh="' + mk + '"]');
-  gMember.off = await ghState(1, mi);
-}
-const mineState = async () => page.evaluate(() => ({ st: __umAggState.get('mine:t1'), pressed: document.querySelector('#um-u-mine .gh').getAttribute('aria-pressed') }));
-await page.click('#um-u-mine .gh');
+/* v21.82 : another click on the slot folds it; v21.89 : what is being dealt with stays in view */
+await clickEl(slotSel);
+await new Promise(r => setTimeout(r, 400));
+const folded = await page.evaluate(census);
+await clickEl(slotSel); /* reopen for the rest */
+/* v21.31 ghost on « Mes créations » : its ◌ stays (v21.82 removed the side buttons of the Class 2 list only) */
+const mineState = async () => page.evaluate(() => { const g = document.querySelector('#um-u-mine .gh'); return { st: __umAggState.get('mine:t1'), pressed: g ? g.getAttribute('aria-pressed') : null }; });
+const mineShown = await page.evaluate(() => !!document.querySelector('#um-u-mine [data-id="t1"]'));
+if (mineShown) await clickEl('#um-u-mine .gh');
 const gMine1 = await mineState();
-await page.click('#um-u-mine .gh');
+if (mineShown) await clickEl('#um-u-mine .gh');
 const gMine2 = await mineState();
-/* v21.72 (Éric, voix, 14 déc. 2026): « Fantôme de la sélection » went with the strip; the per-item ◌ (checked above) stays. */
+/* v21.72 (Éric, voix, 14 déc. 2026): « Fantôme de la sélection » went with the strip */
 const gSel1 = { gone: await page.evaluate(() => !document.getElementById('selGhostBtn')) };
-const gSel2 = gSel1;
-/* v21.41 (Éric, voice, 4 Dec 2026, 22 h 32): the top bar holds the system only; the selection's volume sits on the Variations bar, in the selection strip. */
-/* v21.72: the strip is deleted; the selection's volume is the header's « Sélection » target, visible while a selection exists */
-const selChipShown = await page.evaluate(() => { const b = document.querySelector('#volSel [data-vt=sel]'); return !document.getElementById('selStrip') && !!b && !b.hidden && getComputedStyle(b).display !== 'none'; });
+const selChipShown = two.selChipShown && !two.strip;
 /* v21.53 (Éric, voice, 8 Dec 2026, 22 h 08 – 22 h 12): the selection's volume no longer sizes (erases) the selection; − lowers the
-   intensity of everything not selected. Up to v21.52 this clicked + twice and checked the selection grew × 1.5625. */
+   intensity of everything not selected. */
 for (let k = 0; k < 2; k++) await page.evaluate(() => window.__umRestI(1 / 1.25)); /* v21.72: the strip's − is gone; the engine hook stays */
 const sized = await page.evaluate(() => {
   const s = __umSelObs(), p = __umProbe();
@@ -134,19 +133,19 @@ fs.mkdirSync(ART, { recursive: true });
 await page.screenshot({ path: path.join(ART, 'volume-menu-sante.png') });
 await browser.close();
 server.close();
-const report = { before, one, two, gItem1, gItem2, gMember, gMine1, gMine2, gSel1, gSel2, selChipShown, sized, reset, bar, errors };
+const report = { before, opened, slotN, one, two, folded, mineShown, gMine1, gMine2, gSel1, selChipShown, sized, reset, bar, errors };
 console.log(JSON.stringify(report, null, 2));
 const near = (a, b) => Math.abs(a - b) < 0.02;
 const ok = !errors.length
   && before.bar && before.gone && before.selChipHidden
-  && before.aggC2Rows === 0 && !before.loose
-  && before.row.join(',') === before.vis2.join(',')
-  && !before.strip
-  && one.obs === one.row[0] && one.nest.length > 0 && one.nestVisible
-  && !two.strip && two.chips === 0 && selChipShown
-  && gItem1.st === 'ghost' && gItem1.pressed === 'true' && gItem2.st === 'on' && gItem2.pressed === 'false'
-  && gMine1.st === 'ghost' && gMine1.pressed === 'true' && gMine2.st === 'on' && gMine2.pressed === 'false'
-  && gMember.present && gMember.on === 'ghost' && gMember.off === 'on'
+  && before.aggC2Rows === 0 && !before.loose && !before.strip
+  && before.closed && before.row.length === 0 /* v21.82 : closed until a slot opens it */
+  && !opened.closed && opened.sideButtons === 0 && opened.row.length === slotN && slotN > 1
+  && opened.row.every(i => opened.vis2.indexOf(i) >= 0) /* the list names only what the scene shows */
+  && one.sel.c2.length === 1 && one.sel.c2[0] === firstIdx && one.obs === firstIdx && one.selChipShown
+  && !two.strip && two.chips === 0 && selChipShown && two.sel.c2.indexOf(secondIdx) >= 0
+  && folded.row.length === 2 && [firstIdx, secondIdx].every(i => folded.row.indexOf(i) >= 0) /* v21.89 */
+  && mineShown && gMine1.st === 'ghost' && gMine1.pressed === 'true' && gMine2.st === 'on' && gMine2.pressed === 'false'
   && gSel1.gone
   && near(sized.vol, 1) && near(sized.a, 1) && near(sized.b, 1) && (sized.other == null || near(sized.other, 1)) && near(sized.rest, 0.64)
   && near(reset.a, 1) && near(reset.rest, 1)
