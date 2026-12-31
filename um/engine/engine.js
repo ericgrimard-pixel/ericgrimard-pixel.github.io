@@ -2290,9 +2290,13 @@ function bloomK(depth){
   return depth<=bloomLevel?1:0;
 }
 if(SYS.id==='world'){
+  let bloomGhostTimer=null;
   window.__umSetBloom=function(level){
     bloomPrev=bloomLevel;bloomLevel=level;bloomT0=performance.now();dirty=true;
     if(TWO&&S.sghost)buildShortGhost(); /* v20.83: the short ghost follows the opened layers */
+    clearTimeout(bloomGhostTimer);
+    /* v22.21 (Éric, 31 Dec 2026, 1 h 40): rebuild Finance ghosts once the objects are fully open, even while paused */
+    bloomGhostTimer=setTimeout(()=>{bloomGhostTimer=null;if(alive&&TWO&&S.sghost){buildShortGhost();dirty=true}},810);
   };
   window.__umBloomInfo=function(){
     const layers={}, floors=[];
