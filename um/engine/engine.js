@@ -1686,6 +1686,7 @@ function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
    ghost diameter apart, so the trail is at most N object lengths long and copies sit one behind the other instead
    of collapsing inside the head when the object moves slowly. If the object has not yet travelled N lengths, the
    copies spread evenly over the path it has travelled since T0. */
+const SG_CYCLOID_TIME=true; /* proposed addition, 31 Dec 2026: see sgSlotTimes */
 const SG_SAMPLES=48;
 function sgDiameter(kind,idx){
   const R=(kind===2?.2:.1)*DENS;
@@ -1695,6 +1696,26 @@ function sgDiameter(kind,idx){
 }
 function sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess){
   const out=new Array(nCopy);
+  /* Proposed addition (Éric, voice, 31 Dec 2026, 1 h 35 and 2 h 13): living ghosts on the cycloid timing, trail length set by the ghost volume.
+     Range, measured along the object's own path (the cycloidal F-curve, each axis through the existing CY):
+     minimum = each ghost overlaps half of the next, nCopy gaps of half the object's size; maximum = the span of 10 objects.
+     The ghost volume (Fantôme, S.gAll and the per-object ghost factors) places the length inside that range, on its logarithmic
+     slider (×0.25 → minimum, ×16 → maximum; ×1 → 1/3 of the way). The trail never goes back before T0.
+     The nCopy ghosts are then laid at equal steps of time between the object and the tail, so their spacing follows the cycloid:
+     a gain starts fast and lands softly (spread at the start, bunched at landing), a loss starts slowly and accelerates. */
+  if(SG_CYCLOID_TIME){
+    const size=sgDiameter(kind,idx),Lmin=nCopy*0.5*size,Lmax=10*size;
+    let gv=S.gAll||1;try{gv=(ghostFactor(kind,idx)||gv)*((S.selGhost!==1&&inSelVol(kind,idx))?S.selGhost:1)}catch(e){}
+    const f=Math.max(0,Math.min(1,(Math.log2(Math.max(gv,1e-6))+2)/6)),L=Lmin+(Lmax-Lmin)*f;
+    const M=SG_SAMPLES,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0,ok=true;
+    for(let m=0;m<=M;m++){const t=cur*m/M;ts[m]=t;const ev=sgSlotEval(kind,idx,t,d0,d1,multiSess);if(!ev){ok=false;break}
+      if(prev)total+=Math.hypot(ev.pos[0]-prev[0],ev.pos[1]-prev[1],ev.pos[2]-prev[2]);cum[m]=total;prev=ev.pos}
+    let tb=0;
+    if(ok&&total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+      if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
+    tb=Math.max(0,Math.min(cur,tb));
+    for(let k=1;k<=nCopy;k++)out[k-1]=cur-(cur-tb)*(k/nCopy);
+    return out}
   const fallback=()=>{const span=Math.min(cur,nCopy*SG.step);for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur-span*(k/nCopy));return out};
   const M=SG_SAMPLES,ts=new Array(M+1),cum=new Array(M+1);
   let prev=null,total=0;
@@ -1749,6 +1770,11 @@ function buildShortGhost(){
       const tk=tks[k-1];
       const ev=sgSlotEval(kind,idx,tk,d0,d1,multiSess);
       if(!ev)continue;
+      /* Proposed addition (Éric, voice, 31 Dec 2026, 2 h 14): the tail (oldest) ghost keeps every attribute of the object at T0.
+         Ghost k takes its attributes at the moment cur·(1 − k/nCopy): the first ghost is near the current moment, the tail is at T0,
+         the ones between move back toward T0. Position stays on the trail. Same CY interpolation as sgSlotEval. */
+      if(SG_CYCLOID_TIME){const ta=Math.max(0,cur*(1-k/nCopy)),ea=sgSlotEval(kind,idx,ta,d0,d1,multiSess);
+        if(ea){ev.shape=ea.shape;ev.s=ea.s;ev.col=ea.col;ev.q=ea.q;ev.rot=ea.rot;ev.ta=ta}}
       ev.kind=kind;ev.idx=idx;ev.k=k;ev.org=org;ev.vol=SG.vol;
       L.push(ev);added++;
     }
@@ -3072,7 +3098,7 @@ window.__umGhostInspect=function(kind,idx){
   const slots=list.filter(r=>r.kind===k&&r.idx===id).sort((a,b)=>a.k-b.k).map(r=>({
     k:r.k,t:+r.day.toFixed(5),pos:r.pos.map(x=>+x.toFixed(5)),
     col:r.col.map(x=>+x.toFixed(5)),stretch:+r.s.toFixed(5),shape:r.shape,
-    rot:r.rot.map(x=>+x.toFixed(5)),quat:r.q.map(x=>+x.toFixed(5)),org:+r.org.toFixed(5)
+    rot:r.rot.map(x=>+x.toFixed(5)),quat:r.q.map(x=>+x.toFixed(5)),org:+r.org.toFixed(5),ta:r.ta==null?null:+r.ta.toFixed(5)
   }));
   const zones=SGREP.zones.map((Z,zi)=>({zone:zi,instances:Z.objs[0]?Z.objs[0].geometry.instanceCount:0}));
   return {sys:SYS.id,two:TWO,count:S.gCount|0,prog:+(S.prog||0).toFixed(4),span:+_sgLastSpan.toFixed(5),visible:!!SGREP.group.visible,totalInstances:SGREP.n|0,zones,target:{kind:k,idx:id},slots};
