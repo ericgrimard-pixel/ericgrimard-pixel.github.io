@@ -134,7 +134,11 @@ function draw(time){
     const ca=rgb(o.za[5],LV.sat[o.za[9]]),cb=rgb(o.zb[5],LV.sat[o.zb[9]]),col='rgb('+ca.map((v,k)=>Math.round(v+(cb[k]-v)*E(cb[k]-v))).join(',')+')';
     const zs=prog<.5?o.za[3]:o.zb[3];
     items.push({i,q,R:(o.k===2?.2:.1)*q[3],z:zs,col,st:lv(LV.stretch,4),rot:(lv(LV.roll,8)*Math.PI/180)+lv(LV.spin,7)*time*.25,k:o.k,o});
-    if(on.g&&o.g.length)o.g.forEach((g,k)=>{const fr=.35*(k+1)/o.g.length;if(prog>=1-fr){const gq=proj(g);items.push({q:gq,R:(o.k===2?.2:.1)*gq[3]*.85,z:zs,col,st:1,rot:0,ghost:true})}});
+    /* v22.21 (Éric, 31 Dec 2026): each ghost keeps the shape, colour and angle the object had at its own moment gu */
+    if(on.g&&o.g.length)o.g.forEach((g,k)=>{const fr=.35*(k+1)/o.g.length;if(prog>=1-fr){const gq=proj(g),gu=o.gu?o.gu[k]:1-fr,
+      gi=Math.min(ease[0].length-1,Math.round(gu*(ease[0].length-1))),Eg=s=>ease[s>0?0:1][gi],lg=(arr,kk)=>{const a=arr[o.za[kk]],b=arr[o.zb[kk]];return a+(b-a)*Eg(b-a)},
+      gcol='rgb('+ca.map((v,kk)=>Math.round(v+(cb[kk]-v)*Eg(cb[kk]-v))).join(',')+')';
+      items.push({q:gq,R:(o.k===2?.2:.1)*gq[3]*.85,z:gu<.5?o.za[3]:o.zb[3],col:gcol,st:lg(LV.stretch,4),rot:(lg(LV.roll,8)*Math.PI/180)+lg(LV.spin,7)*time*.25,ghost:true})}});
   });
   D.c3.forEach(c=>{const q=proj(c.p);items.push({q,R:.3*q[3],c3:c})});
   items.push({q:proj([0,0,0]),R:.4*q0(),c4:true});
