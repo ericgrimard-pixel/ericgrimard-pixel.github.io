@@ -192,7 +192,7 @@ server.close();
 const panelOk = order.c2First && order.barHasVariations && order.panelNoVariations && order.noRanges && order.singleVolume && order.inDrawer && order.drawerClosed && order.c2Closed && order.slotOpens && order.leftLocked && order.noSideButtons && drawerOpens;
 const report = { order, drawerOpens, menu, reach, oneOpen, hook, leftHidden, leftBack, voice, errors };
 console.log(JSON.stringify(report, null, 2));
-const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage' && menu.tgW === 0;
+const menuOk = menu.labels.join('|') === 'Finance|Art|Santé|Sport|Voyage|Noosphère' && menu.tgW === 0; /* v22.21 (Éric, voix, 30 déc. 2026, 21 h 08) : porte Noosphère */
 const idsShown = reach.display && Object.values(reach.display).every(Boolean);
 /* v21.28 (1 Dec 2026) « on the shelf » remplacé par v22.06 (25 déc. 2026) : un bouton, visible, et aucun panneau ouvert à l'ouverture */
 const voiceOk = voice.oneButton && voice.w > 0 && voice.panelHidden;
