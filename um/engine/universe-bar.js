@@ -57,6 +57,8 @@
     showGap(!menu && emptySys(currentSys()));
   }
   function openKey(key) {
+    /* v22.21 (Éric, voix, 30 déc. 2026) : Noosphère est une porte ; elle ouvre sa page, en construction */
+    if (key === 'noosphere') { location.href = 'noosphere/'; return; }
     var spec = ORDER.filter(function (x) { return x.key === key; })[0];
     if (!spec) {
       if (typeof switchSys === 'function') {

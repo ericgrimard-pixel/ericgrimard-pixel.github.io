@@ -130,6 +130,7 @@
     'u_sante':      { fr: 'Santé', en: 'Health', zh: '健康', he: 'בריאות', yi: 'געזונט', ar: 'الصحة', ru: 'Здоровье', vx: 'Vela-Kor' },
     'u_sport':      { fr: 'Sport', en: 'Sports', zh: '体育', he: 'ספורט', yi: 'ספּאָרט', ar: 'الرياضة', ru: 'Спорт', vx: 'Trok-Zen' },
     'u_travel':     { fr: 'Voyage', en: 'Travel', zh: '旅行', he: 'מסעות', yi: 'רײַזע', ar: 'السفر', ru: 'Путешествия', vx: 'Orix-Nav' },
+    'u_noosphere':  { fr: 'Noosphère', en: 'Noosphere', zh: '智慧圈', he: 'נואוספרה', yi: 'נאָאָספֿער', ar: 'نوسفير', ru: 'Ноосфера', vx: 'Noo-Sfer' },
     'u_create':     { fr: 'Créer', en: 'Create', zh: '创建', he: 'יצירה', yi: 'שאַפֿן', ar: 'إنشاء', ru: 'Создать', vx: 'Nex-42' },
     'u_hide_bar':   { fr: '▲ Masquer la barre', en: '▲ Hide bar', zh: '▲ 隐藏顶栏', he: '▲ הסתר סרגל', yi: '▲ באַהאַלטן פּאַס', ar: '▲ إخفاء الشريط', ru: '▲ Скрыть панель', vx: 'Vex-Clo' },
     'brand_h1':     { fr: 'Manifestation', en: 'Manifestation', zh: '显化引擎', he: 'התגלמות', yi: 'מאַניפֿעסטאַציע', ar: 'التجلّي', ru: 'Манифестация', vx: 'Zel-Manifest' },
@@ -309,6 +310,7 @@
     setPureElement(document.querySelector('#um-universes button[data-universe="sante"]'), 'u_sante', 15);
     setPureElement(document.querySelector('#um-universes button[data-universe="sport"]'), 'u_sport', 15);
     setPureElement(document.querySelector('#um-universes button[data-universe="travel"]'), 'u_travel', 15);
+    setPureElement(document.querySelector('#um-universes button[data-universe="noosphere"]'), 'u_noosphere', 15);
     setPureElement(document.getElementById('um-menu-back'), 'u_create', 15);
     setPureElement(document.getElementById('um-bar-x'), 'u_hide_bar', 15);
 

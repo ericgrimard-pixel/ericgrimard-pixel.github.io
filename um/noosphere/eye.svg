@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 72" role="img" aria-label="Noosphere field eye">
+  <title>Noosphere field eye: the pupil is the centre of emission, rippling out in rings; the mast is a thin shadow line</title>
+  <path d="M6 36 C30 6 90 6 114 36 C90 66 30 66 6 36 Z" fill="none" stroke="#dbe3ee" stroke-width="2.2" stroke-linejoin="round"/>
+  <circle cx="60" cy="36" r="17" fill="#0a1019" stroke="#dbe3ee" stroke-width="1.6"/>
+  <circle cx="60" cy="33" r="12.5" fill="none" stroke="#e8c872" stroke-width="0.8" opacity="0.45"/>
+  <circle cx="60" cy="33" r="8.5" fill="none" stroke="#e8c872" stroke-width="0.9" opacity="0.7"/>
+  <circle cx="60" cy="33" r="4.6" fill="none" stroke="#e8c872" stroke-width="1"/>
+  <circle cx="60" cy="33" r="2.2" fill="#e8c872"/>
+  <path d="M60 35.5 L55.5 51 M60 35.5 L64.5 51 M56.6 47 L63.4 47" fill="none" stroke="#dbe3ee" stroke-width="0.7" opacity="0.38" stroke-linecap="round"/>
+</svg>

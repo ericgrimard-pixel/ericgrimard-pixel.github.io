@@ -1,0 +1,45 @@
+{
+  "domain": "Noosphere",
+  "status": "under construction",
+  "opened": "2026-12-30",
+  "by": "Éric Grimard (voice calls, 30 Dec 2026); written by Claude; open points stay open",
+  "note": "Noosphere note in ÉCHANGE (Doc 1PZdRwwcrNlhPxmym_oZW8lWOkNSgb7byLyNwAZD4qrY)",
+  "frame": {
+    "what": "A semantic and ontological topology. About 4,000 years ago putting it in a book changed everything; now we need more than a book to deal with information, knowledge, and the capacity to transform and use it.",
+    "reading": "location of emission and location of reaction",
+    "hexagram": ["who", "what", "when", "where", "how", "why"],
+    "flow": ["origin", "spread path", "reach", "rebound"],
+    "rule": "every reading is relative: each data point against its own baseline and against the mean of all points at T0 and at T1, every change in linear relation to the centre"
+  },
+  "fundamental_data_points": {
+    "count": 1234,
+    "file": "data/points.json",
+    "role": "each point is both speaker and subject",
+    "types": {"country": 198, "government": 198, "region": 35, "city": 280, "legislature": 30, "court": 10, "party": 25, "intergovernmental_organization": 80, "central_bank": 20, "company": 130, "media": 95, "source": 74, "ngo": 26, "institution": 18, "armed_group": 15},
+    "emission_place": "anchor (media, sources) and hq_city (organizations)",
+    "reaction_place": "country, region and city points"
+  },
+  "class_2": {
+    "status": "none built yet; a Class 2 comes only from columns that data supplies",
+    "first": "groupings by what is at stake, what is needed or feared (money, time, other resources)",
+    "then": "demographic parameters laid on top, so people in the same place can be seen living different pictures"
+  },
+  "axes": [
+    {"id": "impacted", "words": "how many people are directly impacted by the news", "open": "what counts as directly impacted, and from which data"},
+    {"id": "heard", "words": "how many people hear about the news, and from where", "open": "which audience figure per outlet and source"},
+    {"id": "when", "words": "the time of the news and of each mention", "open": "clock of the event, of the mentions, or both"},
+    {"id": "disproportion", "words": "the scale of a phenomenon against the smallness of its supposed responsible actors, good or bad; blamed actors grouped by their place", "open": "the measure of an actor's size, the rule naming the responsible, the scoring of good and bad"},
+    {"id": "persistence", "words": "frequency, volume, duration; long persistence with very low peaks marks a common denominator (a dust cloud)", "open": "the window, and where very long and very low begin"}
+  ],
+  "screen": "the geographic metric is the screen on which spreads meet, add up or cancel (two slits): flooding, poison soil, critical mass",
+  "observer": "the user is first made a stable, well-fed observer; the user chooses what feeds them, and the comparison is always shown (family, friends, boss, age group, country, general average)",
+  "noise": "a very small group misreading what a very large group is doing is identified as toxic noise, through a track record per source; nothing is tweaked, we take what is there",
+  "next_layers": ["polls, then other data: why a flow is stopped, amplified or modified; the gap between what is said and what is done"],
+  "sampling_frame": "first sampling: 1 year of news, put on top of 100 years of news, for perspective",
+  "first_live_input": {
+    "file": "data/counts-daily.json",
+    "what": "GDELT 2.0 hourly counts per data point (articles, events), summed by day",
+    "state": "7 days counted (24 to 31 Dec 2026); snapshot, refreshed when a new patch is pushed"
+  },
+  "languages": "names are matched as they stand; no other-language matching for now (Éric, 30 Dec)"
+}
