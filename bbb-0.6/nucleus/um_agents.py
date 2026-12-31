@@ -500,8 +500,8 @@ def surface_data(R, ns=32):
         thread.append(np.round(p, 4).tolist())
     return {"floor": fl.id, "name": fl.sys.get("name", fl.id), "T0": fl.dates[R.t0], "T1": fl.dates[R.t1],
             "attr": ATTR, "eff": R.eff, "objs": objs, "c3": c3, "z0": thread,
-            "ease": [[round(L.um_cyc(s / (ns - 1)), 6) for s in range(ns)],
-                     [round(1 - L.um_cyc(1 - s / (ns - 1)), 6) for s in range(ns)]],
+            "ease": [[round(1 - L.um_cyc(1 - s / (ns - 1)), 6) for s in range(ns)],  # rise: starts fast (Éric, 31 Dec 2026)
+                     [round(L.um_cyc(s / (ns - 1)), 6) for s in range(ns)]],  # fall: starts slowly
             "zz": [none(R.zz[R.t0]), none(R.zz[R.t1])], "c4": [R.c4v[0].round(6).tolist(), R.c4v[1].round(6).tolist()],
             "mirror": "HUB main 9d6989a · v21.63 · engine.js rev. 23.17 + relatif 23.20 · Nucleus v2"}
 

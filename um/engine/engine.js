@@ -2203,11 +2203,12 @@ function buildTrail(){
 }
 
 /* ---------------- Per-frame application ---------------- */
-/* Cycloidal half-arch (Éric, v20.2), for positions and colours alike: rise c(t) = (πt − sin πt)/π, descent 1 − c(1 − t);
+/* Cycloidal half-arch, for positions and colours alike (direction settled by Éric, 31 Dec 2026, as 13 Sep / END GAME G-3):
+   rise (gain) 1 − c(1 − t): starts fast, lands softly; descent (loss) c(t) = (πt − sin πt)/π: starts slowly, crashes on arrival;
    a channel or axis that does not change stays still. */
 const cyc=t=>(Math.PI*t-Math.sin(Math.PI*t))/Math.PI;
 const PICKGOLD=new THREE.Color(0xe8c872);
-function CY(a,b,t){const D=b-a;if(D>0)return a+D*cyc(t);if(D<0)return a+D*(1-cyc(1-t));return a}
+function CY(a,b,t){const D=b-a;if(D>0)return a+D*(1-cyc(1-t));if(D<0)return a+D*cyc(t);return a}
 const ease=CY,EZ=CY;
 const clamp1=x=>x<-1?-1:x>1?1:x;
 /* Colour (attribute 6) and saturation (attribute 10): every RGB channel follows the same half-arch. */
@@ -2537,6 +2538,20 @@ ATTR.forEach((A,k)=>{
     S.open=k;refreshRack();setGOpen(true);drawGauss();placeFly();renderFiche()});
 });
 $('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche();hoverAnaRefresh()});
+/* v22.21 (Éric, voice, 31 Dec 2026, 0 h 38): « when my list is open, I would like to be able to scroll there instead of clicking ».
+   Over an analysis list (A: #asel, C: #gCmp) the wheel steps to the next or previous analysis and applies it at once, as a click does;
+   ArrowUp / ArrowDown do the same while the list has the focus. One step per wheel notch; a click still works. UM_WHEEL_PICK_BEGIN */
+(function(){const SEL='#asel,#gCmp';let acc=0,last=0;
+  function step(sel,d){if(!sel||sel.disabled)return false;const o=sel.options,n=o.length;let i=sel.selectedIndex;
+    for(;;){i+=d;if(i<0||i>=n)return false;if(!o[i].disabled&&o[i].value!=='')break}
+    sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));return true}
+  document.addEventListener('wheel',e=>{const s=e.target&&e.target.closest?e.target.closest(SEL):null;if(!s)return;e.preventDefault();
+    const now=Date.now();if(now-last>400)acc=0;last=now;acc+=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    while(Math.abs(acc)>=50){const d=acc>0?1:-1;acc-=d*100;if(Math.abs(acc)<50)acc=0;step(s,d)}},{passive:false});
+  document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const s=e.target&&e.target.closest?e.target.closest(SEL):null;if(!s)return;
+    e.preventDefault();step(s,e.key==='ArrowDown'?1:-1)});
+  window.__umWheelPick=step;})();
+/* UM_WHEEL_PICK_END */
 function refreshRack(){
   ATTR.forEach((A,k)=>rack.children[k].setAttribute('aria-pressed',S.open===k?'true':'false'));
   const k=S.open,id=eff(k),sel=$('asel');
@@ -3679,7 +3694,7 @@ function statusBlock(){
   <li><span class="st p">PROPOSED</span>Pas de l'horloge = une médiane du titre sur la fenêtre [T₀ du titre, T₁] (médiane standard : moyenne des deux valeurs centrales quand leur nombre est pair ; recalculée quand T₀ ou T₁ bouge ; |rendement du jour| = |rendement log|, comme la volatilité 20 séances, et une séance plate compte dans sa médiane ; un volume nul est une absence et n'y compte pas ; alignée sur le prototype v19 de Grok, note du 5 nov., 20 h 15) (volume du jour ÷ volume médian du titre ; idem pour la valeur échangée, le |rendement du jour| et la volatilité 20 séances) ; « séance » sert de témoin. Le pas de la séance d+1 règle les fantômes du trajet d → d+1, posés en ligne droite dans l'espace des attributs. Diamètre commun = plus courte distance entre deux fantômes d'une même traîne, dans tout le système, hors paroi ; un fantôme posé sur la paroi (au-delà des bornes 0,5 % / 99,5 %) est hors règle : il est dessiné creux, compté, et ne règle pas la règle ; le Volume (F3) dilate l'espacement et le diamètre ensemble. Les copies sont à la taille du canon ; tant que le Volume ne les écarte pas, elles peuvent se chevaucher au plus serré : c'est le Volume au contact qui rétablit le bord à bord. Couleur = secteur. Mémoire : toute la période par défaut (5, 20 ou 63 séances en option). Couche « Fantôme · lignes de trajectoire » : traînées des cardinaux et chemin du titre choisi. En mode Fantôme, Fourier est calculé à chaque séance ; l'espacement des prises ne s'applique pas.</li>
   <li><span class="st o">OPEN</span>Chevauchements entre traînes de titres différents : la règle est appliquée à l'intérieur de chaque traîne ; deux titres au même état se superposent et ce n'est pas corrigé. Placement : Grok pose les titres sur le plan rendement cumulé × volatilité ; ici, la chambre toroïdale ajoute la valeur échangée sur 20 séances en profondeur.</li>
   <li><span class="st p">PROPOSED</span>Lancer devant l'objet réel (rév. 22) : depuis la séance sous le curseur, chaque titre lance h fantômes (5, 10 ou 20), même taille, un par pas médian (l'horloge future, inconnue, compte un pas par séance), sur la demi-arche cycloïdale. Les objets de Classe 2 portent le poids : déplacement lancé = moyenne pondérée des déplacements de ses cardinaux des niveaux actifs (secteur, pays, industrie) sur les h séances précédentes ; poids = valeur échangée du cardinal, ou égal. Précision : quand la séance d + h existe, point lancé contre point réel et contre l'immobile ; habileté = 1 − erreur ÷ erreur de l'immobile. C'est ici que l'âme (ESTHER, Esmeralda, CLAVIS) se branchera : l'écart entre fantômes lancés et fantômes passés est leur terrain.</li>
-  <li><span class="st o">OPEN</span>Appariement montée/descente : les formules d'Éric sont suivies telles qu'écrites (Grok signale que « ease-out » désigne d'ordinaire l'autre demi-arche). Icônes X et Y : posées selon les définitions d'Éric (X la diagonale, Y la verticale), alors que les fichiers « case 01 » et « case 02 » de Grok sont dans l'ordre inverse : à confirmer.</li>
+  <li><span class="st o">OPEN</span>Appariement montée/descente : tranché par Éric le 31 déc. 2026 — un gain part vite et arrive doucement, une perte part lentement et s'écrase (13 sept., END GAME G-3) ; le moteur suit ce sens. Icônes X et Y : posées selon les définitions d'Éric (X la diagonale, Y la verticale), alors que les fichiers « case 01 » et « case 02 » de Grok sont dans l'ordre inverse : à confirmer.</li>
   <li><span class="st o">OPEN</span>Pouvoir discriminant au-delà des coordonnées brutes ; seuil d'émergence des Poppers ; source du résidu GEP de 99 % ; pont avec l'âme (CLAVIS) non branché.</li></ul>`;
 }
 function attrRows(v0,v1,raw0,raw1,ks){

@@ -62,7 +62,8 @@ const CFULL=t=>t-Math.sin(2*Math.PI*t)/(2*Math.PI);                     // arche
 // v20.2 — canon Z0 : le fil Z0(T₀)→Z0(T₁) est linéaire ; toute floter = fil Z0(τ) + écart au fil, l'écart suivant la demi-arche cycloïdale axe par axe.
 // Appariement v20.2 (formules d'Éric, 5 nov) : valeur qui monte → c(t) = (πt − sin πt)/π ; valeur qui descend → 1 − c(1 − t) ; valeur inchangée → immobile.
 // (En v20.1 l'appariement était inverse : 1 − c(1 − t) à la montée. Pour y revenir : ARCH_V201 = true.)
-const ARCH_V201=false;const RISE=t=>ARCH_V201?COUT(t):CIN(t),FALL=t=>ARCH_V201?CIN(t):COUT(t);
+const ARCH_V201=true; // Éric, 31 Dec 2026: gain starts fast (ease-out), loss starts slowly (ease-in), as 13 Sep / END GAME G-3
+const RISE=t=>ARCH_V201?COUT(t):CIN(t),FALL=t=>ARCH_V201?CIN(t):COUT(t);
 function arch(v0,v1,t){return v1>v0?v0+(v1-v0)*RISE(t):v1<v0?v0+(v1-v0)*FALL(t):v0;} // règle cycloïdale sur une valeur (axe, canal de couleur…)
 function cycAbs(p0,p1,t){return [arch(p0[0],p1[0],t),arch(p0[1],p1[1],t)];}
 // ---------- couleur : la règle cycloïdale s'applique aussi aux couleurs (lecture relative au fil Z0) ----------

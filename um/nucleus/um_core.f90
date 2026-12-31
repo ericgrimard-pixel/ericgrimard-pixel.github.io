@@ -57,10 +57,17 @@ contains
     z=sum(h)/n
   end function
   ! Transversal: cycloidal transition T0->T1 at s in [0,1]
+  ! Direction settled by Éric, 31 Dec 2026 (13 Sep / END GAME G-3): a rise starts fast and lands softly,
+  ! a fall starts slowly and crashes; a move of zero stays.
   pure function um_cycloid(z0,z1,s) result(z) bind(C,name="um_cycloid")
     real(c_double), value :: z0,z1,s
     real(c_double) :: z,t
-    t=PI_*s
-    z = z0+(z1-z0)*(t-sin(t))/PI_
+    if (z1 > z0) then
+      t=PI_*(1d0-s)
+      z = z0+(z1-z0)*(1d0-(t-sin(t))/PI_)
+    else
+      t=PI_*s
+      z = z0+(z1-z0)*(t-sin(t))/PI_
+    end if
   end function
 end module

@@ -679,17 +679,18 @@ contains
   end function
 
   ! [engine.js: CY] — kept v1 name, revised content: the easing depends on the sign of the move.
-  ! D > 0: z0 + D cyc(s);  D < 0: z0 + D (1 − cyc(1 − s));  D = 0: stays.
-  ! (v1 used the D > 0 branch for both signs.)  See the dossier: [À VÉRIFIER] against the corpus.
+  ! D > 0: z0 + D (1 − cyc(1 − s)) (starts fast, lands softly);  D < 0: z0 + D cyc(s) (starts slowly, crashes);  D = 0: stays.
+  ! Direction settled by Éric, 31 Dec 2026 (13 Sep / END GAME G-3); branches swapped from v2.1.
+  ! (v1 used one branch for both signs.)
   pure function um_cycloid(z0, z1, s0) result(z) bind(C, name="um_cycloid")
     real(c_double), value :: z0, z1, s0
     real(c_double) :: z, dd, s
     s = min(1d0, max(0d0, s0))      ! YB1 T38 (11 Dec): s outside [0, 1] overshot; the engine only passes [0, 1]
     dd = z1 - z0
     if (dd > 0d0) then
-      z = z0 + dd*um_cyc(s)
-    else if (dd < 0d0) then
       z = z0 + dd*(1d0 - um_cyc(1d0 - s))
+    else if (dd < 0d0) then
+      z = z0 + dd*um_cyc(s)
     else
       z = z0
     end if

@@ -1516,10 +1516,11 @@ function buildTrail(){
 }
 
 /* ---------------- Per-frame application ---------------- */
-/* Cycloidal half-arch (Éric, v20.2), for positions and colours alike: rise c(t) = (πt − sin πt)/π, descent 1 − c(1 − t);
+/* Cycloidal half-arch, for positions and colours alike (direction settled by Éric, 31 Dec 2026, as 13 Sep / END GAME G-3):
+   rise (gain) 1 − c(1 − t): starts fast, lands softly; descent (loss) c(t) = (πt − sin πt)/π: starts slowly, crashes on arrival;
    a channel or axis that does not change stays still. */
 const cyc=t=>(Math.PI*t-Math.sin(Math.PI*t))/Math.PI;
-function CY(a,b,t){const D=b-a;if(D>0)return a+D*cyc(t);if(D<0)return a+D*(1-cyc(1-t));return a}
+function CY(a,b,t){const D=b-a;if(D>0)return a+D*(1-cyc(1-t));if(D<0)return a+D*cyc(t);return a}
 const ease=CY,EZ=CY;
 const clamp1=x=>x<-1?-1:x>1?1:x;
 /* Colour (attribute 6) and saturation (attribute 10): every RGB channel follows the same half-arch. */
@@ -1716,6 +1717,20 @@ ATTR.forEach((A,k)=>{
     S.open=k;refreshRack();setGOpen(true);drawGauss();placeFly();renderFiche()});
 });
 $('asel').addEventListener('change',e=>{const k=S.open;S.assign[k]=e.target.value;if(k===9)S.km=e.target.value==='km';S.cut[k].auto=true;rebuild();syncControls();drawGauss();renderFiche()});
+/* v22.21 (Éric, voice, 31 Dec 2026, 0 h 38): « when my list is open, I would like to be able to scroll there instead of clicking ».
+   Over an analysis list (A: #asel, C: #gCmp) the wheel steps to the next or previous analysis and applies it at once, as a click does;
+   ArrowUp / ArrowDown do the same while the list has the focus. One step per wheel notch; a click still works. UM_WHEEL_PICK_BEGIN */
+(function(){const SEL='#asel,#gCmp';let acc=0,last=0;
+  function step(sel,d){if(!sel||sel.disabled)return false;const o=sel.options,n=o.length;let i=sel.selectedIndex;
+    for(;;){i+=d;if(i<0||i>=n)return false;if(!o[i].disabled&&o[i].value!=='')break}
+    sel.selectedIndex=i;sel.dispatchEvent(new Event('change',{bubbles:true}));return true}
+  document.addEventListener('wheel',e=>{const s=e.target&&e.target.closest?e.target.closest(SEL):null;if(!s)return;e.preventDefault();
+    const now=Date.now();if(now-last>400)acc=0;last=now;acc+=e.deltaMode===1?e.deltaY*33:e.deltaY;
+    while(Math.abs(acc)>=50){const d=acc>0?1:-1;acc-=d*100;if(Math.abs(acc)<50)acc=0;step(s,d)}},{passive:false});
+  document.addEventListener('keydown',e=>{if(e.key!=='ArrowDown'&&e.key!=='ArrowUp')return;const s=e.target&&e.target.closest?e.target.closest(SEL):null;if(!s)return;
+    e.preventDefault();step(s,e.key==='ArrowDown'?1:-1)});
+  window.__umWheelPick=step;})();
+/* UM_WHEEL_PICK_END */
 function refreshRack(){
   ATTR.forEach((A,k)=>rack.children[k].setAttribute('aria-pressed',S.open===k?'true':'false'));
   const k=S.open,id=eff(k),sel=$('asel');
