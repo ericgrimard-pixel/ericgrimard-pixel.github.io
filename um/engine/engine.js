@@ -1201,6 +1201,29 @@ function c4HeadX(u){
   const n0=C4N[0],n1=C4N[1],A=(n0?0:1)*10,B=(n1?1:0)*10,tt=Math.max(0,Math.min(1,+u||0));
   return CY(C4V[A],C4V[B],tt);
 }
+/* Proposed addition (Éric, voice, 31 Dec 2026, 1 h 35, 2 h 13 and 2 h 14; « every modification is always applicable everywhere »):
+   the Class 4 central object gets the same living ghosts as Class 1 and Class 2 (sgSlotTimes).
+   Ghosts sit at equal steps of time on the object's own path (the orbit is sampled at equal time, so their spacing follows the cycloid:
+   a gain starts fast and lands softly, a loss starts slowly and accelerates). Trail length, measured along that path:
+   minimum = each ghost overlaps half of the next (n gaps of half the object's size), maximum = the span of 10 objects; the ghost volume
+   (Fantôme, S.gAll) places it in that range on its logarithmic slider (×0.25 → minimum, ×16 → maximum, ×1 → 1/3), never before T₀.
+   Ghost k takes its attributes at the moment play·(1 − k/n): the tail (oldest) ghost keeps every attribute of the object at T₀.
+   Replaces, for the central object only, the fixed 5 copies over 22.5 % kept on 27 Dec 2026 (v22.14b); the count rule (0 / 5 / 10) is unchanged. */
+const C4_LIVE=true;
+function c4LiveStep(orbit,obj,play,n){
+  const size=2*C4O.R*(core.scale.x||1),Lmin=n*0.5*size,Lmax=10*size;
+  const gv=S.gAll||1,f=Math.max(0,Math.min(1,(Math.log2(Math.max(gv,1e-6))+2)/6)),L=Lmin+(Lmax-Lmin)*f;
+  const M=48,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0;
+  for(let m=0;m<=M;m++){const t=play*m/M,p=orbit.at(t);ts[m]=t;if(prev)total+=Math.hypot(p[0]-prev[0],p[1]-prev[1],p[2]-prev[2]);cum[m]=total;prev=p}
+  let tb=0;
+  if(total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+    if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
+  tb=Math.max(0,Math.min(play,tb));
+  const span=play-tb,copies=[];
+  for(let k=1;k<=n;k++){const tk=play-span*(k/n),ta=Math.max(0,play*(1-k/n));copies.push({k,f:play-tk,u:ta,day:tk,pos:orbit.at(tk)})}
+  return {obj:obj,play:play,copies,markers:[orbit.pts[0],orbit.pts[orbit.pts.length-1]],sideLine:false,tau:0,n:n,len:span,span:span,
+    live:1,lenMin:Lmin,lenMax:Lmax,lenTarget:L,path:total};
+}
 function c4GhostFrame(tau,orbit){
   const microOn=!!(S.layers.c4gh&&G.c4.visible);
   const zD=Math.hypot(Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]);
@@ -1222,7 +1245,7 @@ function c4GhostFrame(tau,orbit){
   if(microOn&&has&&c4Count>0&&play>1e-4){
     const obj=orbit.at(play);
     const api=window.UM_C4_GHOST;
-    step=api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts,play:play,n:c4Count}):null;
+    step=C4_LIVE?c4LiveStep(orbit,obj,play,c4Count):(api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts,play:play,n:c4Count}):null);
     if(!step){
       const span=Math.min(play,c4Count*SG.step),copies=[];
       for(let k=1;k<=c4Count;k++){const tk=Math.max(0,play-span*(k/c4Count));copies.push({k,f:play-tk,u:tk,day:tk,pos:orbit.at(tk)})}
@@ -1253,14 +1276,14 @@ function c4GhostFrame(tau,orbit){
     window.__UM_C4ORBIT.obj=step.obj.map(x=>+x.toFixed(5));
     window.__UM_C4ORBIT.sideLine=0;
     window.__UM_C4ORBIT.moved=step.moved?1:0;
-    window.__UM_C4ORBIT.mode='short';
+    window.__UM_C4ORBIT.mode=step.live?'live':'short';
     window.__UM_C4ORBIT.copies=step.n;
     window.__UM_C4ORBIT.len=step.len;
     window.__UM_C4ORBIT.tau=step.tau;
   }else C4SG.forEach(c=>c.root.visible=false);
   C4GH.visible=!!(microOn&&has&&(c4gEnds.visible||shown));
   if(window.__C4LIVE){const live=orbit.at(play);
-    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:c4Count,len:+(step&&step.span||0).toFixed(4),tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:'court',mode:'short',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
+    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:c4Count,len:+(step&&step.span||0).toFixed(4),tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:step&&step.live?'live':'court',mode:step&&step.live?'live':'short',lenMin:+(step&&step.lenMin||0).toFixed(5),lenMax:+(step&&step.lenMax||0).toFixed(5),singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
     window.__C4LIVE.z0pos=live.map(x=>+x.toFixed(5));}
 }
 function relBlock(){

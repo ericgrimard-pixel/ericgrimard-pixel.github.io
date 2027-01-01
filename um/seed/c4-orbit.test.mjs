@@ -65,6 +65,9 @@ async function at(tau) {
       copies: live.ghost ? live.ghost.copies : null,
       n: live.ghost ? live.ghost.n : null,
       len: live.ghost ? live.ghost.len : null,
+      mode: live.ghost ? live.ghost.mode : null,
+      lenMin: live.ghost ? live.ghost.lenMin : null,
+      lenMax: live.ghost ? live.ghost.lenMax : null,
       ref: window.__UM_C4ORBIT && window.__UM_C4ORBIT.ref,
       k: window.__UM_C4ORBIT && window.__UM_C4ORBIT.k
     };
@@ -92,6 +95,6 @@ const ok = !errors.length
   && samples.every(s => s.standIn === 0 && s.ref === 't0' && s.place.indexOf('micro(Z0') > 0)
   && end.copies === 5
   && end.n === 5
-  && Math.abs(end.len - 0.225) < 1e-9; /* v22.14 : recette v21.98 gardée (Éric, 27 déc. 2026) */
+  && end.mode === 'live' && end.len > 0 && end.len <= 1 + 1e-9 && end.lenMin > 0 && end.lenMax > end.lenMin; /* proposed (Éric, voice, 31 Dec 2026, 1 h 35 – 2 h 14): living ghosts for the central object, length set by the ghost volume between min and max; replaces the fixed 22.5 % kept on 27 Dec 2026 (v22.14) */
 if (!ok) process.exit(1);
 console.log('class 4 orbit checks passed');
