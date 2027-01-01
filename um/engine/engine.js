@@ -3135,7 +3135,10 @@ window.__umLumOf=function(kind,idx){const o=kind===1?O1[idx]:kind===2?O2[idx]:ki
   return {L:+lumOf(kind,idx|0).toFixed(4),face:o&&o.faceMat?+o.faceMat.opacity.toFixed(4):null,edge:o&&o.edgeMat?+o.edgeMat.opacity.toFixed(4):null,
     rgb:o&&o.faceMat?[o.faceMat.color.r,o.faceMat.color.g,o.faceMat.color.b].map(x=>+x.toFixed(4)):null,scale:kind===3&&C3[idx]?+C3[idx].scale.x.toFixed(4):kind===4?+C4O.orient.scale.x.toFixed(4):null}}; /* v22.22 test hook */
 function paintScope(){paintVol()}
-function setScope(k){
+/* Zoom fix (Claude, 1 Jan 2027, read-only check asked by Éric, voice, 1 Jan, 3 h 15 UTC: « horizontal reading »): this Volume scope function
+   was also named setScope, the same name as the zoom (line ~174) in the same scope, so it replaced the zoom and the fiche's
+   « Réécrire le système à ce niveau » button did nothing. Renamed setVolScope; the zoom keeps setScope. Nothing else changes. */
+function setVolScope(k){
   if(k!=='all'&&k!=='c1'&&k!=='c2')return;
   S.volScope=k;S.gScope=k;finishVol(false,true);
   const p=$('vol-scope-panel');if(p)p.hidden=true;
@@ -3156,7 +3159,7 @@ function openChoix(){
   p.querySelector('#vol-scope-alloff').onclick=()=>{S.gOn={};openChoix();paintScope();if(S.ghost)buildReplicas()};
   p.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{S.gOn[inp.dataset.ci]=inp.checked;if(!inp.checked)delete S.gPick[inp.dataset.ci];paintScope();if(S.ghost)buildReplicas()});
 }
-['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
+['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setVolScope(k))});
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
 /* v21.27 — selection strip, under the top bar, while at least one Class 2 is selected: the selected Class 2 (× removes one),
    Volume de la sélection, Fantôme de la sélection, Réinitialiser. Same step (× 1.25) and limits as the top bar. */
