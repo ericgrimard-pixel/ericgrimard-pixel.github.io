@@ -112,6 +112,48 @@ ok(/lumApply\(o,LUM,\.14,\.85\)/.test(js) && /lumApply\(o,LUM,\.5,\.95\)/.test(j
 ok(/const v=\(S\.gAll\|\|1\)\*\(S\.lumAll\|\|1\)/.test(js), 'Tout › Luminosité lights the ghosts too');
 ok(/VTK\.forEach\(x=>VT\[x\]=false\);VT\.sel=true/.test(js), 'a selection takes the one volume, Classes 3 and 4 released too');
 
+
+/* 4. the same selector on the 8 standalone door pages and manifestation-engine (Éric's standing rule, 8 Dec 2026: every modification
+   applies everywhere). Their Tout › Taille keeps each page's own volume (door pages: END GAME F3, the environment dilates). */
+const pages = fs.readdirSync(path.join(um, 'door/systems')).map(d => 'door/systems/' + d + '/index.html').filter(f => fs.existsSync(path.join(um, f))).concat(['engine/manifestation-engine.html']);
+ok(pages.length === 9, 'nine pages: ' + pages.length);
+for (const f of pages) {
+  const h = fs.readFileSync(path.join(um, f), 'utf8');
+  const door = f.startsWith('door/');
+  const vsel = (/<span id="volSel"[\s\S]*?<\/span>/.exec(h) || [''])[0];
+  const t = [...vsel.matchAll(/data-vt="(\w+)"/g)].map(m => m[1]).join(',');
+  const pp = [...h.matchAll(/data-vp="(\w+)"/g)].map(m => m[1]).join(',');
+  const one = (h.match(/id="volMinus"/g) || []).length === 1 && (h.match(/id="vol"/g) || []).length === 1;
+  const hooks = /o\.root\.scale\.setScalar\(\(/.test(h) && /lumApply\(o,lumOf\(3,z\),\.14,\.85\)/.test(h) && /lumApply\(o,lumOf\(4,0\),\.5,\.95\);o\.orient\.scale\.setScalar\(S\.volC4\|\|1\)/.test(h) && /gLumV\(\)/.test(h) && /id="um-v2222-vol"/.test(h);
+  const noDead = !/id="vol-scope-all"|id="gvolMinus"/.test(h);
+  ok(t === 'c1,c2,c3,c4,ghost,sel,all' && pp === 'size,lum' && one && hooks && noDead, f + ': selector, one volume, size and light hooks');
+  /* run its volume block */
+  const blk = /\/\* v22\.22 \(Éric, voix, 31 déc\. 2026, 12 h 06 – 12 h 08\) — the Hub's volume selector, here too[\s\S]*?\npaintVol\(\);/.exec(h);
+  if (!blk) { ok(false, f + ': volume block found'); continue; }
+  const B = {}; const mk = (q, key, v) => { const o = { dataset: { [key]: v }, attrs: {}, hidden: false, ls: [], setAttribute(k, x) { this.attrs[k] = x; }, addEventListener(e, fn) { this.ls.push(fn); }, click() { this.ls.forEach(fn => fn()); } }; (B[q] = B[q] || []).push(o); return o; };
+  ['c1', 'c2', 'c3', 'c4', 'ghost', 'sel', 'all'].forEach(k => mk('#volSel [data-vt]', 'vt', k)); ['size', 'lum'].forEach(k => mk('#volProp [data-vp]', 'vp', k));
+  const E = {}; ['vol', 'volNum', 'volMinus', 'volPlus'].forEach(id => { E[id] = { value: '', ls: {}, addEventListener(e, fn) { (this.ls[e] = this.ls[e] || []).push(fn); }, click() { (this.ls.click || []).forEach(fn => fn()); } }; });
+  const SS = { exp: 1, volAll: 1, volC2: 1, gAll: 1, sel: null, volScope: 'all' };
+  const c = { S: SS, Math, Object, Array, window: {}, dirty: false, CARDS: [{ mset: new Set([3]) }], $: id => E[id], document: { querySelectorAll: q => B[q] || [] },
+    setExp: v => { if (door) SS.exp = v; else { SS.volAll = v; SS.exp = v; } } };
+  vm.createContext(c); vm.runInContext(blk[0], c);
+  const W2 = c.window;
+  E.volPlus.click(); const allK = door ? 'exp' : 'volAll';
+  const st0 = W2.__umVolState();
+  W2.__umVolTarget(['c2'], ['lum']); E.volPlus.click(); const st1 = W2.__umVolState();
+  W2.__umVolTarget(['ghost'], ['size']); E.volPlus.click(); const st2 = W2.__umVolState();
+  W2.__umVolTarget(['c4', 'c3'], ['size', 'lum']); E.volMinus.click(); const st3 = W2.__umVolState();
+  SS.sel = { kind: 2, idx: 0 }; c.volSelTick(); const took = W2.__umVolTarget().targets.join();
+  E.volPlus.click(); const st4 = W2.__umVolState(); const sz = [c.volSz(2, 0), c.volSz(1, 3), c.volSz(1, 4)];
+  SS.sel = null; c.volSelTick(); const back = W2.__umVolTarget().targets.join(); const st5 = W2.__umVolState();
+  ok(near(SS[allK], 1.25) && near(st0.all, 1.25)
+    && near(st1.lumC2, 1.25) && near(st1.volC2, 1)
+    && near(st2.gSize, 1.25) && near(st2.gAll, 1)
+    && near(st3.volC3, .8) && near(st3.lumC3, .8) && near(st3.volC4, .8) && near(st3.lumC4, .8)
+    && took === 'sel' && near(st4.selVol, 1.25) && near(sz[0], 1.25) && near(sz[1], 1.25) && near(sz[2], 1)
+    && back === 'c3,c4' && near(st5.selVol, 1), f + ': Tout keeps the page volume; 2 light, Fantôme size, 3 + 4 both, selection takes the volume');
+}
+
 console.log(n - fails + '/' + n);
 if (fails) process.exit(1);
 console.log('volume size and brightness checks passed');
