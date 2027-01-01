@@ -38,7 +38,7 @@ html body :where(button,.tile,#um-universes a,summary):not(:disabled):not([id="b
 html body :is(button,select,input,summary,a,.tile,[tabindex]):focus-visible{outline:3px solid #FFFFFF!important;outline-offset:2px!important}
 html body option{background:var(--d-bot)!important;color:var(--d-fg)!important;font:500 15px system-ui,sans-serif!important}
 html body select{padding-right:28px!important}
-html body :is(#um-universes,header,.readouts,.modes,.transport,#um-varbar,.um-tools,#volSel,.vol) a:not([hidden]){display:inline-flex;align-items:center!important}
+html body :is(#um-universes,header,.readouts,.modes,.transport,#um-varbar,.um-tools,#volSel,#volProp,.vol) a:not([hidden]){display:inline-flex;align-items:center!important}
 html body :is(#um-universes a,a#um-invite-left):not([hidden]){display:inline-flex;align-items:center!important;text-decoration:none!important}
 html body button:not([id="bridget-open"]):not([hidden]):not(.um-dup){align-items:center!important;justify-content:center!important;gap:4px!important}
 html body button[hidden],html body .tile[hidden]{display:none!important}
@@ -193,7 +193,7 @@ html body header #um-universes{gap:8px!important}
 html body header #um-universes>button{padding-left:8px!important;padding-right:8px!important}
 html body header #um-tools button{white-space:normal!important;line-height:1.15!important;max-width:120px!important}
 html body header .vol{gap:4px!important}
-html body header #volSel button{padding-left:8px!important;padding-right:8px!important}
+html body header :is(#volSel,#volProp) button{padding-left:8px!important;padding-right:8px!important}
 html body header #volNum{width:72px!important;padding-left:6px!important;padding-right:4px!important}
 html body header #vol{width:80px!important}
 html body header .readouts .ro{display:inline-flex!important;flex-direction:column!important;align-items:flex-start!important;line-height:1.2!important;gap:0!important}
@@ -295,7 +295,7 @@ html body header .mstrip[hidden]{display:none!important}
 html body header #scrub{flex:0 0 120px!important;width:120px!important;min-width:120px!important}
 html body header #sys{width:200px!important;max-width:none!important}
 html body header #um-invite-left{margin-left:0!important}
-html body header :is(.seg,#volSel,.take){flex-wrap:nowrap!important;max-width:none!important}
+html body header :is(.seg,#volSel,#volProp,.take){flex-wrap:nowrap!important;max-width:none!important}
 html body header #seed-badge{flex:0 0 100%!important;display:block!important;white-space:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;height:var(--d-hh)!important;padding:0 8px!important;line-height:calc(var(--d-hh) - 2px)!important;scrollbar-width:none}
 html body header #seed-badge.um-closed{display:none!important}
 html body header #seed-badge::-webkit-scrollbar,html body header :is(#um-universes,#um-tools,.brand,.transport,.mstrip,.vol,#um-varbar,.readouts)::-webkit-scrollbar{display:none}

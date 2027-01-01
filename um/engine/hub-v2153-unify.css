@@ -38,6 +38,6 @@ html body :is(#seed-badge,#hub-up,#banner):not([hidden]){
   box-shadow:0 0 0 1px rgba(5,8,13,.9),inset 1px 0 0 var(--d-edge),inset -1px 0 0 var(--d-edge),inset 0 1px 0 var(--d-edge),inset 0 -3px 0 var(--d-bg),inset 0 -6px 10px rgba(0,0,0,.28),0 4px 10px rgba(0,0,0,.35)!important}
 
 /* ---- 4. margins: no button touches another button or the edge of its frame (≥ 4 px) ---- */
-html body :is(.seg,#volSel){gap:4px!important}
+html body :is(.seg,#volSel,#volProp){gap:4px!important}
 html body #um-fiche-win>.um-wx,html body #um-fiche-win .fw-h>.um-wx{top:4px!important;right:4px!important}
 }

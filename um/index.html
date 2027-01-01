@@ -2,7 +2,7 @@
 <html lang="fr"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="um-build" content="v22.20">
+<meta name="um-build" content="v22.22">
 <!-- um-deploy: v21.52 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 -> v21.09 -> v21.10 -> v21.11 -> v21.12 -> v21.13 -> v21.14 -> v21.15 -> v21.16 -> v21.17 -> v21.18 -> v21.19 -> v21.20 -> v21.21 -> v21.22 -> v21.23 -> v21.24 -> v21.25 -> v21.26 -> v21.27 -> v21.28 -> v21.29 -> v21.30 -> v21.31 -> v21.32 -> v21.33 -> v21.34 -> v21.35 -> v21.36 -> v21.37 -> v21.38 -> v21.39 -> v21.40 -> v21.41 -> v21.42 -> v21.43 -> v21.44 -> v21.45 -> v21.46 -> v21.47 -> v21.48 -> v21.49 -> v21.50 -> v21.51 -> v21.52 -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
@@ -11,9 +11,9 @@
 <link rel="icon" type="image/svg+xml" href="preview-mark.svg">
 <link rel="stylesheet" href="engine/hub-v2129.css?v=21.32">
 <link rel="stylesheet" href="engine/hub-v2130.css?v=21.32">
-<link rel="stylesheet" href="engine/hub-v2151-design.css?v=22.19">
+<link rel="stylesheet" href="engine/hub-v2151-design.css?v=22.22">
 <link rel="stylesheet" href="engine/hub-v2153.css?v=21.53">
-<link rel="stylesheet" href="engine/hub-v2153-unify.css?v=21.53"> <!-- v21.53 (Éric, 8 Dec 2026, 22 h 48): one edge, one margin, one relief for every button and frame -->
+<link rel="stylesheet" href="engine/hub-v2153-unify.css?v=22.22"> <!-- v21.53 (Éric, 8 Dec 2026, 22 h 48): one edge, one margin, one relief for every button and frame -->
 <meta property="og:type" content="website">
 <meta property="og:title" content="Manifestation — Universal Metaphor">
 <meta property="og:description" content="Universal Metaphor — le HUB public. Manifestation, le corps, moteur v2.">
@@ -359,6 +359,8 @@ canvas.vbars{width:100%;height:70px;display:block;margin-top:6px}
 .vsel button{padding:1px 8px;font:600 12px/1.3 system-ui,sans-serif}
 .vsel button[aria-pressed="true"]{background:#e8c872;color:#05080d;border-color:#e8c872}
 .vsel button[hidden]{display:none}
+#volProp{margin-right:6px;padding-right:6px;border-right:1px solid rgba(232,200,114,.35)} /* v22.22: Taille · Luminosité, then the targets */
+#volSel button[data-vt^="c"]{min-width:26px}
 #um-varbar{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:4px 10px;padding:3px 8px;border:1px solid var(--line-2);border-radius:5px;font:500 12px/1.3 system-ui,sans-serif}
 #um-varbar:empty{display:none}
 #um-varbar .um-u-h{font:700 11px/1.3 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#e8c872}
@@ -536,7 +538,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
       </div>
       <button id="ghost" type="button" aria-pressed="false">Fantôme</button>
       </div>
-      <span class="vol" title="Un seul volume. Le sélecteur dit ce que − / + et le curseur règlent : Classe 1, Classe 2, Fantôme, Sélection ou Tout (plusieurs à la fois possible). Les positions restent fixes ; seuls les maillages grossissent ou rétrécissent autour de leur point. Fantôme règle l’intensité lumineuse des fantômes (opacité et luminosité), jamais leur taille : un fantôme garde toujours la taille de l’objet auquel il se rapporte."><b>Volume</b><span id="volSel" class="vsel" role="group" aria-label="Ce que le volume règle (plusieurs choix possibles)"><button type="button" data-vt="c1" aria-pressed="false">Classe 1</button><button type="button" data-vt="c2" aria-pressed="false">Classe 2</button><button type="button" data-vt="ghost" aria-pressed="false" title="Fantôme : intensité lumineuse des fantômes (le fantôme garde la taille de son objet)">Fantôme</button><button type="button" data-vt="sel" aria-pressed="false" hidden>Sélection</button><button type="button" data-vt="all" aria-pressed="true">Tout</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b></span>
+      <span class="vol" title="Un seul volume. Taille et Luminosité disent ce que − / + et le curseur règlent (l’un, l’autre ou les deux ; aucun = le réglage par défaut : la taille, et la lumière pour Fantôme). Les cibles : Classe 1, 2, 3, 4, Fantôme, Sélection ou Tout (plusieurs à la fois possible). Les positions restent fixes ; seuls les maillages grossissent ou rétrécissent autour de leur point. Par défaut, Fantôme règle l’intensité lumineuse des fantômes ; avec Taille, il règle leur taille, en plus de celle de leur objet."><b>Volume</b><span id="volProp" class="vsel" role="group" aria-label="Taille ou luminosité (l’un, l’autre ou les deux)"><button type="button" data-vp="size" aria-pressed="false" title="Taille : − / + et le curseur règlent la taille des cibles choisies">Taille</button><button type="button" data-vp="lum" aria-pressed="false" title="Luminosité : − / + et le curseur règlent l’intensité lumineuse des cibles choisies">Luminosité</button></span><span id="volSel" class="vsel" role="group" aria-label="Ce que le volume règle (plusieurs choix possibles)"><button type="button" data-vt="c1" aria-pressed="false" title="Classe 1" aria-label="Classe 1">1</button><button type="button" data-vt="c2" aria-pressed="false" title="Classe 2" aria-label="Classe 2">2</button><button type="button" data-vt="c3" aria-pressed="false" title="Classe 3" aria-label="Classe 3">3</button><button type="button" data-vt="c4" aria-pressed="false" title="Classe 4 (réglable même là où elle n’est pas encore dessinée)" aria-label="Classe 4">4</button><button type="button" data-vt="ghost" aria-pressed="false" title="Fantôme : par défaut l’intensité lumineuse des fantômes ; avec Taille, leur taille">Fantôme</button><button type="button" data-vt="sel" aria-pressed="false" hidden>Sélection</button><button type="button" data-vt="all" aria-pressed="true">Tout</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b></span>
       <div id="um-varbar" role="group" aria-label="Variations : visible, fantôme, masqué"></div>
       <span id="um-tools" class="vol" role="group" aria-label="Outils sortis du panneau de droite"><b>Outils</b><button type="button" data-pane="modele" aria-pressed="false" title="Modèle : fournisseur, adresse, clé, test">Modèle</button><button type="button" data-pane="lecture" aria-pressed="false" title="Fiche · lecture, Santé · lacunes, Plus de texte">Lecture</button><button type="button" data-pane="portes" aria-pressed="false" title="Portes · démo, Autres / More (légende, source), invitation">Portes · légende</button></span>
     </div>
@@ -700,7 +702,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
 <script src="engine/terrain.js?v=21.95"></script> <!-- v21.71 (Éric, voix, 13 déc. 2026, 18 h 47): the « terrain » template of the hover card -->
 <script src="engine/art-works.js?v=21.85"></script>
 <script src="engine/hub-art-right.js?v=22.05"></script> <!-- v21.99 (Éric, voix, 21 déc. 2026, ~14 h 52) : l’œuvre sélectionnée dans le panneau de droite, juste sous Diagnostic · Fiche -->
-<script src="engine/engine.js?v=22.21-lg"></script>
+<script src="engine/engine.js?v=22.22"></script>
 <script src="engine/sante-coupes.js?v=21.07"></script>
 <script src="engine/hub-nav.js?v=22.20"></script>
 <script src="engine/hub-v2129.js?v=21.32"></script>
@@ -731,7 +733,7 @@ html body.um-v84-nosel header :is(.brand,.transport,.readouts,.modes>:not(#um-to
 <script src="bridget/bridget-hub.js?v=21.07"></script>
 <script src="engine/bridget-demo.js?v=21.25"></script>
 -->
-<script src="engine/hub-polyglot-vexari.js?v=22.21"></script>
+<script src="engine/hub-polyglot-vexari.js?v=22.22"></script>
 <script src="engine/hub-v2203-right.js?v=22.20"></script> <!-- v22.03 (Éric, voix, 21 déc. 2026, ~19 h 39 – 19 h 46) : panneau de droite — Diagnostic · Fiche toujours en premier, œuvre juste dessous, coquilles « Plus de texte · » retirées, retour en haut ; survol panneau de droite → 3D (classes, objets, Cardinaux) -->
 <script src="engine/hub-v2211.js?v=22.13"></script> <!-- v22.11 (Éric, voix, 27 déc. 2026) : Diagnostic · Fiche premier enfant de #right, × Tout, × des fentes, double-clic = remonter d'un pas -->
 <script src="engine/hub-v2212-hier.js?v=22.20"></script> <!-- v22.12 (Éric, voix, 27 déc. 2026) : hiérarchie de gouvernance lue dans la feuille de données de chaque univers, sous Diagnostic · Fiche, rétractable à chaque niveau -->
