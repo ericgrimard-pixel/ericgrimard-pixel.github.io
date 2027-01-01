@@ -27,11 +27,17 @@ const DBG=`window.__dbgGate=function(){const r={N1,NC,F,TWO,GCSNAP:!!GCSNAP,HUBW
 window.__umProbe=function()`;
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
 const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
-const res=[];
-for(const id of IDS){
+/* v22.22 (Grok, 31 Dec 2026: the 24-system sweep ran past the 120 s limit; Éric, 31 Dec 2026, 19:46: « Complete task b4 push »):
+   same systems, same checks, same waits; the systems now run in parallel pages of one browser (UM_LG_CONC, default 4), the engine source is read once,
+   and UM_SHARD=k/n runs only the k-th of n slices (e.g. 1/3, 2/3, 3/3) when one run must fit a per-test time limit. Results print in the usual order. */
+const CONC=Math.max(1,parseInt(process.env.UM_LG_CONC||'4',10)||4);
+const SH=/^(\d+)\/(\d+)$/.exec(process.env.UM_SHARD||'');const RUN=SH?IDS.filter((_,i)=>i%(+SH[2])===(+SH[1])-1):IDS;
+const ENGINE_SRC=fs.readFileSync(path.join(ROOT,'um/engine/engine.js'),'utf8').replace('window.__umProbe=function()',DBG);
+const res=new Array(RUN.length);
+async function runOne(id,slot){
  const p=await b.newPage();await p.setViewport({width:1400,height:900});const errs=[];p.on('pageerror',e=>errs.push(String(e.message||e).slice(0,160)));
  await p.setRequestInterception(true);
- p.on('request',req=>{if(/\/um\/engine\/engine\.js/.test(req.url())){let s=fs.readFileSync(path.join(ROOT,'um/engine/engine.js'),'utf8');s=s.replace('window.__umProbe=function()',DBG);req.respond({status:200,contentType:'text/javascript',body:s})}else req.continue()});
+ p.on('request',req=>{if(/\/um\/engine\/engine\.js/.test(req.url())){req.respond({status:200,contentType:'text/javascript',body:ENGINE_SRC})}else req.continue()});
  const row={id};
  try{
   await p.goto('http://127.0.0.1:'+port+'/um/#'+id,{waitUntil:'domcontentloaded',timeout:90000});
@@ -49,8 +55,9 @@ for(const id of IDS){
    const c4=window.__C4LIVE&&window.__C4LIVE.ghost;out.c4=c4?{on:c4.on,copies:c4.copies,mode:c4.mode,len:c4.len}:null;
    return out});
  }catch(e){row.err=String(e.message||e).slice(0,200)}
- row.errs=errs.slice(0,3);res.push(row);await p.close();
+ row.errs=errs.slice(0,3);res[slot]=row;await p.close();
 }
+{let next=0;await Promise.all(Array.from({length:Math.min(CONC,RUN.length)},async()=>{while(next<RUN.length){const k=next++;await runOne(RUN[k],k)}}));}
 await b.close();server.close();
 let bad=0,n=0;const ck=(name,ok,info)=>{n++;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+name+(info!=null?' — '+info:''))};
 for(const row of res){const id=row.id;if(row.err){ck(id+': loads',false,row.err);continue}

@@ -2,6 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -76,8 +77,11 @@ async function at(tau) {
 
 const samples = [];
 for (const t of [0, 0.25, 0.5, 0.75, 1]) samples.push(await at(t));
-fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
-await page.screenshot({ path: '/opt/cursor/artifacts/c4-orbit-sante.png' });
+/* v22.22 (Grok, 31 Dec 2026: /opt/cursor/artifacts cannot be created on his machine, the test failed on main too; Éric, 31 Dec 2026, 19:46: « Complete task b4 push »):
+   the screenshot goes to UM_ARTIFACTS if set, else to a folder in the system temp dir, created here. It is only a picture; no check reads it. */
+const artDir = process.env.UM_ARTIFACTS || path.join(os.tmpdir(), 'um-artifacts');
+fs.mkdirSync(artDir, { recursive: true });
+await page.screenshot({ path: path.join(artDir, 'c4-orbit-sante.png') });
 await browser.close();
 server.close();
 const report = { samples, errors };
