@@ -12,12 +12,14 @@ def ck(n, ok):
 # a bent path: X rises fast then lands, Y falls slowly then crashes (the C2 direction), 32 samples like um_path
 c = lambda t: (math.pi * t - math.sin(math.pi * t)) / math.pi
 P = np.array([[1 - c(1 - u), 1 - c(u), 0.0] for u in np.linspace(0, 1, 32)])
-g, u = GF(P, 8)
-ck("8 ghosts, 8 moments", len(g) == 8 and len(u) == 8)
-ck("moments step back from the arrival by 0.35*k/8", all(abs(u[k] - (1 - .35 * (k + 1) / 8)) < 1e-12 for k in range(8)))
+g, u = GF(P, 5)
+ck("5 ghosts, 5 moments", len(g) == 5 and len(u) == 5)
+ck("moments step back from the arrival by k/5: the ghosts cover the whole run (31 Dec 2026, 17:13)", all(abs(u[k] - (1 - (k + 1) / 5)) < 1e-12 for k in range(5)))
+ck("the last ghost is the starting object: moment 0, at the start of the path", u[-1] == 0 and np.allclose(g[-1], P[0]))
+ck("surface data asks for five ghosts when the object moved", "_ghost_frames(path, 5 if ng.value else 0)" in src)
 ck("each ghost lies on the eased path (not on the straight chord)", max(abs(gi[0] + gi[1] - 1) for gi in g) > 0.05)
 lin = lambda t: P[min(30, int(t * 31))] + (P[min(31, int(t * 31) + 1)] - P[min(30, int(t * 31))]) * (t * 31 - min(30, int(t * 31)))
-ck("each ghost is the path at its own moment", all(np.allclose(g[k], lin(u[k])) for k in range(8)))
+ck("each ghost is the path at its own moment", all(np.allclose(g[k], lin(u[k])) for k in range(5)))
 ck("no ghosts when the core says the object did not move", len(GF(P, 0)[0]) == 0)
 page = open(os.path.join(N, "um_surface.html"), encoding="utf-8").read()
 ck("surface draws each ghost with its own shape (gu < .5 ? za : zb)", "z:gu<.5?o.za[3]:o.zb[3]" in page)

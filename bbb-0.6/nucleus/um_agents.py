@@ -451,11 +451,13 @@ def throw(R, d, h, eq=False):
 
 
 # ------------------------------------------------------------------ the surface's data (drawing only above this)
-def _ghost_frames(path, n, glen=0.35):
+def _ghost_frames(path, n, glen=1.0):
     """v22.21 (Éric, voice, 31 Dec 2026: « the ghosts are unable to keep track of the changes of shapes or colors or angles »).
     The short ghosts sit on the object's own eased path (the core's um_path, each axis by its own sign), not on a straight line,
     and each keeps its own moment u, so the surface draws it with the shape, colour and angle the object had there.
-    Same spacing as um_short_ghost: ghost k (1..n) is glen*k/n of the way back from the arrival."""
+    Same spacing as um_short_ghost: ghost k (1..n) is glen*k/n of the way back from the arrival.
+    Proposed (Éric, voice, 31 Dec 2026, 17:13, « a complete lecture »): glen = 1 and five ghosts, as on the Hub — the ghosts cover the
+    whole run at equal steps of time and the last one is the starting object (moment 0, place and attributes)."""
     P = np.asarray(path, float)
     m = len(P) - 1
     us, gs = [], []
@@ -483,7 +485,7 @@ def surface_data(R, ns=32):
         u = np.linspace(0, 1, ns)[:, None]
         path = pts + o0[None, :] * (1 - u) + o1[None, :] * u
         L.um_short_ghost(ptr(np.ascontiguousarray(path[0])), ptr(np.ascontiguousarray(path[-1])), 8, 0.35, ptr(g), ctypes.byref(ng))
-        gp, gu = _ghost_frames(path, ng.value)  # the core still says whether it moved (ng = 0 when it did not)
+        gp, gu = _ghost_frames(path, 5 if ng.value else 0)  # the core still says whether it moved (ng = 0 when it did not); five ghosts over the whole run (31 Dec 2026, 17:13)
         o = {"n": name, "k": kind, "p": np.round(path, 4).tolist(), "za": za, "zb": zb,
              "g": np.round(gp, 4).tolist(), "gu": [round(u, 6) for u in gu]}
         if extra:

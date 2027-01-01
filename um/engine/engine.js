@@ -1210,13 +1210,14 @@ function c4HeadX(u){
    Ghost k takes its attributes at the moment play·(1 − k/n): the tail (oldest) ghost keeps every attribute of the object at T₀.
    Replaces, for the central object only, the fixed 5 copies over 22.5 % kept on 27 Dec 2026 (v22.14b); the count rule (0 / 5 / 10) is unchanged. */
 const C4_LIVE=true;
+const C4_FULL_RUN=true; /* 31 Dec 2026, 17:13 (see LG_FULL_RUN): the ghosts cover the whole run T₀ → now, the tail is the starting object */
 function c4LiveStep(orbit,obj,play,n){
   const size=2*C4O.R*(core.scale.x||1),Lmin=n*0.5*size,Lmax=10*size;
   const gv=S.gAll||1,f=Math.max(0,Math.min(1,(Math.log2(Math.max(gv,1e-6))+2)/6)),L=Lmin+(Lmax-Lmin)*f;
   const M=48,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0;
   for(let m=0;m<=M;m++){const t=play*m/M,p=orbit.at(t);ts[m]=t;if(prev)total+=Math.hypot(p[0]-prev[0],p[1]-prev[1],p[2]-prev[2]);cum[m]=total;prev=p}
   let tb=0;
-  if(total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+  if(!C4_FULL_RUN&&total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
     if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
   tb=Math.max(0,Math.min(play,tb));
   const span=play-tb,copies=[];
@@ -1710,6 +1711,16 @@ function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
    of collapsing inside the head when the object moves slowly. If the object has not yet travelled N lengths, the
    copies spread evenly over the path it has travelled since T0. */
 const SG_CYCLOID_TIME=true; /* proposed addition, 31 Dec 2026: see sgSlotTimes */
+/* Proposed addition (Éric, voice, 31 Dec 2026, 17:13): « the last ghost object, he should still carry the characteristic of the starting
+   object. So we have a complete lecture. It's useless if at the end of the run we lose that distinction. So we have five objects and the
+   distance between them, to express what happened during that time period, and in what intensity »; « I really want to see something else
+   than straight lines in my living ghosts ».
+   The n ghosts now cover the whole elapsed run, T₀ → now, at equal steps of time: ghost k is the object itself at the moment cur·(1 − k/n),
+   position and every attribute, so the tail ghost is the starting object (place, shape, colour, angles) and the five read the period from
+   start to now. Equal time steps on the C2 cycloid make the distance between ghosts the intensity of the move. The whole run shows the
+   object's real 3D curve (per-axis C2, the Z0 thread, the cylinder); a trail cut to a short length showed only its last, almost straight piece.
+   Replaces the 2 h 13 min–max length set by the ghost volume (that code stays below, behind this flag); the ghost volume keeps brightness. */
+const LG_FULL_RUN=true;
 const SG_SAMPLES=48;
 function sgDiameter(kind,idx){
   const R=(kind===2?.2:.1)*DENS;
@@ -1726,6 +1737,7 @@ function sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess){
      slider (×0.25 → minimum, ×16 → maximum; ×1 → 1/3 of the way). The trail never goes back before T0.
      The nCopy ghosts are then laid at equal steps of time between the object and the tail, so their spacing follows the cycloid:
      a gain starts fast and lands softly (spread at the start, bunched at landing), a loss starts slowly and accelerates. */
+  if(SG_CYCLOID_TIME&&LG_FULL_RUN){for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur*(1-k/nCopy));return out}
   if(SG_CYCLOID_TIME){
     const size=sgDiameter(kind,idx),Lmin=nCopy*0.5*size,Lmax=10*size;
     let gv=S.gAll||1;try{gv=(ghostFactor(kind,idx)||gv)*((S.selGhost!==1&&inSelVol(kind,idx))?S.selGhost:1)}catch(e){}

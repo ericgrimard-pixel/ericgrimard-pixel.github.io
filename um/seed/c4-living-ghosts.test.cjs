@@ -11,10 +11,10 @@ if(a<0||b<a){console.log('FAIL c4LiveStep not found');process.exit(1)}
 let bad=0,n=0;const ck=(name,ok,info)=>{n++;if(!ok)bad++;console.log((ok?'ok   ':'FAIL ')+name+(info!=null?' — '+info:''))};
 const CYC=t=>t-Math.sin(2*Math.PI*t)/(2*Math.PI); /* cycloid timing: slow at both ends */
 const gainE=t=>1-Math.pow(1-t,2),lossE=t=>t*t;   /* gain: fast then soft; loss: slow then fast */
-function run(ease,gAll,play,count){
+function run(ease,gAll,play,count,full){
   const N=400,pts=[];for(let i=0;i<=N;i++){const s=ease(i/N);pts.push([0.4*s,0.1*s,0])}
   const at=u=>{const x=Math.max(0,Math.min(1,u))*N,i=Math.min(N-1,Math.floor(x)),f=x-i,p=pts[i],q=pts[i+1];return [p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f]};
-  const ctx={Math,S:{gAll},C4O:{R:.012},core:{scale:{x:1}},Array};vm.createContext(ctx);
+  const ctx={Math,S:{gAll},C4O:{R:.012},core:{scale:{x:1}},Array,C4_FULL_RUN:full!==false};vm.createContext(ctx);
   vm.runInContext(src.slice(a,b)+';this.c4LiveStep=c4LiveStep;',ctx);
   return ctx.c4LiveStep({pts,at},at(play),play,count);
 }
@@ -28,7 +28,12 @@ for(const [name,ease] of [['gain',gainE],['loss',lossE],['cycloid',CYC]]){
   ck(name+': min ≤ target ≤ max',st.lenMin<=st.lenTarget+1e-12&&st.lenTarget<=st.lenMax+1e-12,[st.lenMin,st.lenTarget,st.lenMax].map(x=>x.toFixed(4)).join(' ≤ '));
   ck(name+': live flag',st.live===1);
 }
-{const lo=run(CYC,.25,1,5),hi=run(CYC,16,1,5),mid=run(CYC,1,1,5);
+/* Éric, 31 Dec 2026, 17:13 (« a complete lecture »): the ghosts cover the whole run, the tail is the starting object in place and attributes. */
+for(const [name,ease] of [['gain',gainE],['loss',lossE],['cycloid',CYC]])for(const g of [.25,1,16]){const st=run(ease,g,.8,5);
+ ck(name+' ×'+g+': trail covers the whole run (tail at T₀ in place)',Math.abs(st.span-st.play)<1e-12&&st.copies[4].day===0);
+ ck(name+' ×'+g+': each ghost is the object at its own moment (place time = attribute time)',st.copies.every(c=>Math.abs(c.day-c.u)<1e-12));}
+/* Legacy 2 h 13 range, kept behind C4_FULL_RUN = false */
+{const lo=run(CYC,.25,1,5,false),hi=run(CYC,16,1,5,false),mid=run(CYC,1,1,5,false);
  ck('volume ×0.25 → minimum',Math.abs(lo.lenTarget-lo.lenMin)<1e-12);
  ck('volume ×16 → maximum',Math.abs(hi.lenTarget-hi.lenMax)<1e-12);
  ck('volume ×1 → one third of the range',Math.abs(mid.lenTarget-(mid.lenMin+(mid.lenMax-mid.lenMin)/3))<1e-12);

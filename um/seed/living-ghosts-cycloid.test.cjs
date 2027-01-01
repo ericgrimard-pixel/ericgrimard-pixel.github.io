@@ -66,7 +66,8 @@ const zone=v=>v<-.6?0:v<-.2?1:v<.2?2:v<.6?3:4;
  // volume sets the trail length: higher ghost volume -> tails reach further back
  const reach=k=>{const t=data.runs[k].objs.map(o=>Math.min(...o.slots.map(s=>s.t)));return med(t)};
  const rmin=reach('v0.25_p1'),rdef=reach('v1_p1'),rmax=reach('v16_p1');
- ck('ghost volume lengthens the trail (median tail moment: min volume > default > max volume, at T1)',rmin>rdef&&rdef>=rmax,'×0.25 '+rmin+' · ×1 '+rdef+' · ×16 '+rmax);
+ /* Éric, voice, 31 Dec 2026, 17:13 (« a complete lecture »): the ghosts cover the whole run T₀ → now, whatever the ghost volume; the tail is at T₀. Replaces the 2 h 13 check « ghost volume lengthens the trail ». */
+ ck('trail covers the whole run at every ghost volume (median tail moment 0 at ×0.25, ×1, ×16, at T1)',rmin===0&&rdef===0&&rmax===0,'×0.25 '+rmin+' · ×1 '+rdef+' · ×16 '+rmax);
  // tail attributes = T0
  for(const key of ['v0.25_p1','v1_p1','v16_p1']){
    const res={forme:[0,0],stretch:[0,0],pitch:[0,0],roll:[0,0],spin:[0,0],ta:[0,0]};const col=new Map();
