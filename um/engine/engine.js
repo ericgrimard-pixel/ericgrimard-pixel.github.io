@@ -46,6 +46,7 @@ const GCSNAP=GC&&!DATA.two; /* v20.85: a column system is a single snapshot unle
 document.getElementById('srcText').innerHTML=SYS.source;
 const PHI=(1+Math.sqrt(5))/2, TAU=Math.sqrt(PHI*PHI+5);
 const F=DATA.dates.length, TK=DATA.t, N1=TK.length;
+const TEN=F===2&&!!DATA.ten; /* 1 Jan 2027 (Éric, voice, 11 h 53: « there is still no data from Yahoo in Finance »): the top Finance floor keeps its two takes, and carries the ten analyses at both, measured on the Yahoo daily series (world-daily.js) */
 const TWO=F===2; /* a system delivered as two sessions only: each take is built from its own file */
 const WL=TWO?'tv1':'tv20'; /* weight of a cardinal's members */
 const ZN=['Ω','φ⁻','Σ','φ⁺','α'], ZNL=['Ω Oméga','φ⁻ phi moins','Σ Sigma','φ⁺ phi plus','α Alpha'];
@@ -371,8 +372,8 @@ const DERIVED={
   fl2:{label:'Fourier long (63 séances) · axe Z',fmt:'num'},
   km:{label:'Kobayashi Maru · collapse des neuf D₄ contre Z-ZERO',fmt:'num'}
 };
-if(TWO&&!HK&&!GC)LINES.find(l=>l.id==='ytd').label='Rendement depuis T₀ (nul à T₀)';
-const AVAIL=(HK||GC)?LINES.map(l=>l.id):TWO?['lprice','lvol','tv1','ytd']:LINES.map(l=>l.id);
+if(TWO&&!TEN&&!HK&&!GC)LINES.find(l=>l.id==='ytd').label='Rendement depuis T₀ (nul à T₀)';
+const AVAIL=(HK||GC)?LINES.map(l=>l.id):TWO&&!TEN?['lprice','lvol','tv1','ytd']:LINES.map(l=>l.id);
 const LINEINFO={};LINES.forEach(l=>LINEINFO[l.id]=l);Object.keys(DERIVED).forEach(k=>LINEINFO[k]=Object.assign({id:k},DERIVED[k]));
 const NF=N1*F;
 const LN={};
@@ -396,6 +397,8 @@ if(HK)hkFill();else if(GC)gcFill();else TK.forEach((t,i)=>{
     if(rs.length>=2){const m=rs.reduce((a,b)=>a+b,0)/rs.length;const vv=rs.reduce((a,b)=>a+(b-m)*(b-m),0)/(rs.length-1);LN.vol20[j]=Math.sqrt(vv*252)}
   }
 });
+if(TEN&&!HK&&!GC)TK.forEach((t,i)=>{for(let d=0;d<2;d++)LINES.forEach((l,q)=>{const x=t.x&&t.x[d]?t.x[d][q]:null; /* LINES order = the order written in world-ten.js */
+  if(t.x)LN[l.id][i*F+d]=x==null?NaN:x;else if(l.id!=='ytd'&&l.id!=='tv1'&&l.id!=='lprice'&&l.id!=='lvol')LN[l.id][i*F+d]=NaN})}); /* no daily series: the six windowed analyses stay absent, nothing filled */
 /* Ghost v19 (5 Nov., Éric, by voice): the universal rule. A ghost runs from the start point to the end point.
    The chosen column (volume first) only sets how often ghosts appear between the two: one ghost at each equal step of
    the column's cumulative amount, one step = the stock's own median session. Never one ghost per session.
@@ -455,7 +458,7 @@ const ATTR=[
 const FOURIER_LINES=['fs0','fs1','fs2','fl0','fl1','fl2'];
 const S={
   mode:TWO?'free':'fourier',km:false,
-  assign:HK?['pts','gp','toi','g','a','pm','ppg','shots','age','km']:GC?DATA.assign.slice():TWO?['lprice','lvol','tv1','ytd','ytd','lvol','ytd','lprice','tv1','km']:['ytd','vol20','tv20','dd','mom20','lvol','ret1','ret5','lprice','km'],
+  assign:HK?['pts','gp','toi','g','a','pm','ppg','shots','age','km']:GC?DATA.assign.slice():TWO&&!TEN?['lprice','lvol','tv1','ytd','ytd','lvol','ytd','lprice','tv1','km']:['ytd','vol20','tv20','dd','mom20','lvol','ret1','ret5','lprice','km'],
   cut:ATTR.map((_,k)=>({auto:true,line:null,c:[0,0,0,0],lo:0,hi:1,pol:(window.__umPol&&window.__umPol[k]===-1)?-1:1})), /* v21.47: pol = sense of the attribute (+1: the highest value expresses α; −1: the lowest one does) */
   open:0,session:null,records:[],
   prog:0,playing:false,dur:60,exp:(window.__umExp||(()=>{try{return Math.max(.05,Math.min(1000,+localStorage.getItem('um.volume')||1))}catch(e){return 1}})()),
@@ -535,7 +538,7 @@ function fixOrder(cu){
 }
 function normalizeAttr(k){
   const id=eff(k),raw=LN[id],P=[];
-  for(let i=0;i<N1;i++)for(const d of (TWO&&id==='ytd'?[S.T1]:[S.T0,S.T1])){const j=i*F+d;if(RN(j)&&!(TK[i]&&TK[i].nz0)&&Number.isFinite(raw[j]))P.push(raw[j])}
+  for(let i=0;i<N1;i++)for(const d of (TWO&&(id==='ytd'||(TEN&&id==='dd'))?[S.T1]:[S.T0,S.T1])){const j=i*F+d;if(RN(j)&&!(TK[i]&&TK[i].nz0)&&Number.isFinite(raw[j]))P.push(raw[j])}
   P.sort((a,b)=>a-b);POOL[k]=P;
   const cu=S.cut[k];
   if(!S.session&&(cu.auto||cu.line!==id)){cu.c=[.2,.4,.6,.8].map(q=>quant(P,q));cu.auto=true}
@@ -2841,7 +2844,7 @@ const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
    window, when the data file holds them ; the full analysis list of the file stays below them. Choosing a clock column still sets the
    spacing of the ghosts, as the top-bar control did. Two-take markets hold only volume and traded value; the other files, their own list. */
 const CMPSRC={vol:'lvol',tv:'tv1',aret:'ret1',vol20:'vol20',sess:null};
-const CMPCLK=(HK||GC)?[]:GCLK.filter(c=>!TWO||c.id==='vol'||c.id==='tv');
+const CMPCLK=(HK||GC)?[]:GCLK.filter(c=>!TWO||TEN||c.id==='vol'||c.id==='tv');
 const CMPLN={};
 /* v22.22 — C · fenêtre de temps (Éric, voix, 31 déc. 2026, 15 h 07 ; écrit 15 h 00). C compare A avec n'importe quelle analyse choisie ;
    la fenêtre de temps est facultative : sans fenêtre, C lit la fenêtre de A (T₀ → T₁), comme avant. Les autres fenêtres viennent de la
@@ -2860,6 +2863,10 @@ S.cfr=S.cfr||{};S.cfc=S.cfc||{};
 let CFTL=null;const CFCACHE=new Map();
 function cfTimeline(){
   if(CFTL)return CFTL;
+  if(TEN){const w=window.UM_WORLD_CF;if(!w)return {dates:DATA.dates.slice(),P:0,ok:false,ext:false}; /* not loaded yet: asked again at the next paint */
+    const nan=w.dates.map(()=>NaN),f0=x=>x.map(y=>y==null?NaN:y),i0=w.dates.findIndex(d=>d>='2026-01-01');
+    const c=TK.map(t=>{const q=!t.c1&&w.f[t.floor];return q?f0(q.c):nan}),v=TK.map(t=>{const q=!t.c1&&w.f[t.floor];return q?f0(q.v):nan});
+    CFTL={dates:w.dates,P:i0,ok:true,ext:true,c,v,i0,i1:w.dates.length-1};return CFTL}
   if(HK||GC||TWO){CFTL={dates:DATA.dates.slice(),P:0,ok:false,ext:false};return CFTL}
   const ext=window.UM_CFRAMES&&window.UM_CFRAMES[SYS.id],ed=(ext&&ext.data&&ext.data.dates)||[];
   let P=0;while(P<ed.length&&ed[P]<DATA.dates[0])P++;
@@ -2892,7 +2899,7 @@ function cfVal(id,i,d0,d){
   return NaN;
 }
 function cfRange(k){
-  const f=S.cfr[k]||'',T=cfTimeline(),P=T.P;let a=P+S.T0,b=P+S.T1;
+  const f=S.cfr[k]||'',T=cfTimeline(),P=T.P;let a=P+S.T0,b=P+S.T1;if(T.i1!=null){a=S.T0?T.i1:T.i0;b=S.T1?T.i1:T.i0}
   if(!f)return {f,a,b,ok:true};
   if(!T.ok)return {f,a,b,ok:false,why:'série quotidienne absente (deux séances seulement)'};
   if(CFSHIFT[f]){a-=CFSHIFT[f];b-=CFSHIFT[f]}

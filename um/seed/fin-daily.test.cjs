@@ -65,7 +65,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    ck('loader: combined file, a title listed late keeps its own first session',C.data.t[5].o===10&&h.data.t[5].o===0);
    ck('loader: combined file, A values are the file\'s values',t0.c[0]===full[0].c[Y0]&&t0.c.length===days.length-Y0);
    const r2=await loaderRun({manifest:{tst:{d:'lib-tst-daily-2025.js',v:'x',cOnly:true}},files:{'lib-tst-daily-2025.js':body}});r2.ctx.switchSys('tst');await wait(60);
-   ck('loader: cOnly (a floor that already has its year) keeps its A, takes only C',r2.LIB[0].data.dates.length===2&&!!r2.ctx.UM_CFRAMES.tst);}
+   ck('loader: cOnly, a floor whose own series is older takes the longer A of the file, and C (1 Jan 2027)',r2.LIB[0].data.dates.at(-1)===days.at(-1)&&!!r2.ctx.UM_CFRAMES.tst,r2.LIB[0].data.dates.at(-1));}
   {const r=await loaderRun({manifest:man,files:{},fail:['lib-tst-year.js','lib-tst-c2025.js']});r.ctx.switchSys('tst');await wait(60);
    ck('loader: a file that does not load leaves the two takes, the floor still opens',r.LIB[0].data.dates.length===2&&r.calls.length===1&&r.calls[0][1]===2);}
   {const r=await loaderRun({manifest:man,files:{'lib-tst-year.js':fileA,'lib-tst-c2025.js':fileC},cur:'tst'});await wait(60);
@@ -94,7 +94,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
   function engine(sysData,cframe){
     const ctx={Math,Float64Array,Number,Object,Array,Map,String,JSON,HK:false,GC:false,DATA:sysData,SYS:{id:'tst'},window:{UM_CFRAMES:cframe?{tst:cframe}:{}},
       S:{T0:0,T1:sysData.dates.length-1}};
-    ctx.F=sysData.dates.length;ctx.TK=sysData.t;ctx.N1=sysData.t.length;ctx.TWO=ctx.F===2;ctx.NF=ctx.N1*ctx.F;
+    ctx.F=sysData.dates.length;ctx.TK=sysData.t;ctx.N1=sysData.t.length;ctx.TWO=ctx.F===2;ctx.TEN=ctx.TWO&&!!sysData.ten;ctx.NF=ctx.N1*ctx.F;
     vm.createContext(ctx);vm.runInContext('var HKLINES=[];'+ENG.slice(a,b).replace(/^const /gm,'var ')+'\n'+ENG.slice(f0,f1).replace(/^const |^let /gm,'var ')+
       ';this.LN=LN;this.AVAIL=AVAIL;this.cfTimeline=cfTimeline;this.cfRange=cfRange;this.cfLine=cfLine;this.cfVal=cfVal;this.CFRAMES=CFRAMES;',ctx);
     return ctx;

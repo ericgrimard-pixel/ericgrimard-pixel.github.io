@@ -23,7 +23,11 @@
      coupé au 1er janvier de l'année de l'étage en A (cette année) et C (l'année d'avant). Une séance null garde le cours précédent avec
      volume 0 (absence pour le moteur), comme to_hub.py ; rien d'autre n'est rempli. */
   function split(d,y0){
-    const D=d.data.dates;let P=0;while(P<D.length&&D[P]<y0)P++;
+    let D=d.data.dates;
+    /* 1er janv. 2027 : la livraison 1 a été tirée le 31 déc. 2026 à 14 h 26 (Toronto), marchés d'Amérique du Nord encore ouverts : leur
+       barre du 31 déc. est partielle (volume médian à 14–31 % du volume habituel). Elle est retirée ; le 30 déc. est leur dernière séance. */
+    if(/^(sp500y|sp400|sp600|djt|dju|tsx60|tsxcomp|ipc)-daily$/.test(d.id)&&D[D.length-1]==='2026-12-31')D=D.slice(0,-1);
+    let P=0;while(P<D.length&&D[P]<y0)P++;
     const part=(lo,hi)=>{const dates=D.slice(lo,hi),t=[];
       d.data.t.forEach(x=>{const c=[],v=[];let o=-1,last=null;
         for(let g=Math.max(lo,x.o);g<hi&&g<x.o+x.c.length;g++){const k=g-x.o,cv=x.c[k],vv=x.v?x.v[k]:0;
@@ -42,7 +46,8 @@
     if(d&&d.data&&Array.isArray(d.data.dates)){const y0=String(host.data.dates[0]).slice(0,4)+'-01-01',sp=split(d,y0);
       const tag=' (série quotidienne Yahoo, essai NC, 2 janv. 2025 → dernière séance, coupée en A et C)';
       if(sp.a)ALT[id]=sp.a; /* v22.22b: the year of a cOnly floor stays at hand for the floors that borrow its titles */
-      if(!a&&sp.a&&!(m&&m.cOnly))a={id,name:d.name,source:(d.source||'')+tag,gap:d.gap||'',data:sp.a};
+      const hl=host.data.dates[host.data.dates.length-1],al=sp.a?sp.a.dates[sp.a.dates.length-1]:''; /* 1er janv. 2027 : cOnly ne garde la série de l'étage que si elle va aussi loin (sp500y, LQ45, VN30 s'arrêtaient au 4 nov. 2026) */
+      if(!a&&sp.a&&(!(m&&m.cOnly)||al>hl))a={id,name:d.name,source:(d.source||'')+tag,gap:d.gap||'',data:sp.a};
       if(!c&&sp.c)c={id:id+'-c2025',name:d.name,source:(d.source||'')+tag,data:sp.c}}
     if(a&&a.data&&Array.isArray(a.data.dates)&&a.data.dates.length>2&&Array.isArray(a.data.t)&&a.data.t.length){
       if(!host.twoTake)host.twoTake={data:host.data,name:host.name,source:host.source,gap:host.gap}; /* the two takes stay at hand */
@@ -82,11 +87,15 @@
     return SYMIDX;
   }
   function plan(id){
-    const h=LIB.find(x=>x.id===id);if(!isFin(h)||h.daily||h.borrowed||h.data.dates.length>2||FILES[id])return null;
+    const h=LIB.find(x=>x.id===id);if(!isFin(h)||h.daily||h.borrowed||FILES[id])return null;
+    /* 1er janv. 2027 (Éric, voix, 11 h 53) : un étage dont la série de l'année est plus vieille (DJIA, pays et secteurs des États-Unis… au 4 nov. 2026)
+       prend aussi la série Yahoo de ses titres, mais seulement si TOUS ses titres l'ont ; sinon il garde la sienne. */
+    const old=h.data.dates.length>2;
     const I=symIndex(),need=new Set();let cov=0;
     h.data.t.forEach(t=>{const c=(I[t.s]||[]).filter(f=>f!==id);if(!c.length)return;cov++;
       const f=c.find(f=>FILES[f]&&!(STATE[f]&&STATE[f].done));if(f)need.add(f)}); /* a listed floor not loaded yet is loaded: its series goes furthest and carries 2025 */
     if(cov<2||cov*2<h.data.t.length)return null;
+    if(old&&!h.data.t.every(t=>(I[t.s]||[]).some(f=>f!==id&&FILES[f])))return null;
     return {h,need:[...need].filter(f=>FILES[f])};
   }
   const SYMMAP=new WeakMap();const findSym=(P,sym)=>{let m=SYMMAP.get(P);if(!m){m=new Map();P.t.forEach(x=>m.set(x.s,x));SYMMAP.set(P,m)}return m.get(sym)};
@@ -110,6 +119,7 @@
         const uc=best.S.C&&findSym(best.S.C,row.s);if(uc)rc.push({row,D:best.S.C.dates,u:uc})});
       if(ra.length<2||ra.length*2<h.data.t.length)return false;
       const A=weave(ra),C=rc.length>=2?weave(rc):null;if(!A)return false;
+      if(h.data.dates.length>2&&(miss||A.dates[A.dates.length-1]<=h.data.dates[h.data.dates.length-1]))return false; /* never an older or a smaller series */
       if(!h.twoTake)h.twoTake={data:h.data,name:h.name,source:h.source,gap:h.gap};
       const gap=miss?'[INCOMPLET] '+miss+' titre(s) sans série quotidienne, hors de l’étage':'';
       h.data=A;h.daily=true;h.borrowed=true;h.nc=true;h.gap=[h.gap||'',gap].filter(Boolean).join(' ; ');h.name=String(h.name).replace('deux séances','année');relabel(id,h.name);
