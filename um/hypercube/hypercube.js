@@ -143,8 +143,15 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .hcBox svg.walls text{font:700 8px "IBM Plex Mono",ui-monospace,monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 #umHc .hcStage{position:absolute;left:18%;top:18%;width:64%;height:64%;box-sizing:border-box;border:1px solid #1c2738;background:radial-gradient(circle at 50% 45%,rgba(30,46,70,.35),rgba(3,6,11,.2))}
 #umHc .hcStage canvas{display:block;width:100%;height:100%;cursor:grab}
+#umHc .hcStage{cursor:grab}
 #umHc #umHcMode{position:absolute;right:0;top:0;width:20px;height:20px;padding:0;line-height:18px;z-index:3;font-size:12px}
 #umHc .hcTip{position:absolute;pointer-events:none;font:600 11px "IBM Plex Mono",ui-monospace,monospace;color:#e9eef6;background:rgba(8,13,21,.92);border:1px solid #2a3a52;border-radius:5px;padding:2px 7px;display:none;white-space:nowrap;z-index:2}
+#umHc .hcBox canvas.hcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
+#umHc .hcDock{flex:none;box-sizing:border-box;width:min(100%,46vh);min-height:30px;margin:-5px auto 0;padding:5px 7px;display:flex;align-items:center;gap:7px;border:1px solid #2a3a52;border-top:2px solid #52758f;border-radius:0 0 6px 6px;background:linear-gradient(rgba(12,19,30,.98),rgba(6,10,17,.98));font:500 11px/1.3 "IBM Plex Mono",ui-monospace,monospace}
+#umHc .hcDock.docked{border-top-color:var(--dockcol);box-shadow:0 -1px 5px rgba(127,216,255,.16)}
+#umHc .hcDock #umHcDockFace{flex:none;font-weight:700}
+#umHc .hcDock #umHcDockA{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dbe3ee}
+#umHc .hcBox svg.walls polygon.hcTugger{cursor:grab}
 #umHc .hcAx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:600 11px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
 #umHc .hcAx span{border:1px solid #1c2738;border-radius:5px;padding:1px 0;color:#8b98ad}#umHc .hcAx button{font-size:11px;line-height:18px;padding:0 3px}
 #umHc .hcAx span.live{color:#dbe3ee;border-color:#2a3a52}
@@ -191,6 +198,7 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   <div class="mut" id="umHcCmp"></div>
   <div class="hcBox" id="umHcBox"><svg class="walls" id="umHcWalls" viewBox="0 0 100 100" role="group" aria-label="L’intérieur du cube : quatre parois de quatre cases ; glisser pour tourner le cube"></svg>
     <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button></div>
+  <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockFace">—</span><span id="umHcDockA"></span></div>
   <div class="mut" id="umHcVox" aria-live="polite"></div>
   <div class="hcAx" id="umHcAx"></div>`;
   document.body.appendChild(d);UI=d;
@@ -198,7 +206,7 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
      axis, or change its comparative, « completely open to the user ». So X, Y and Z are three free switches (X, X + Y, X + Y + Z, or any other
      pair), and giving a cell of an axis not yet fed its analysis switches that axis on. */
   on(d.querySelector('#umHcX'),'click',()=>closeWin());
-  on(d.querySelector('#umHcA'),'change',e=>{const h=st(),o=slotOf(h.sel);o.a=e.target.value||null;o.cut=null;const ax=SLOTS.find(x=>x.id===h.sel).axis;if(o.a&&!h.scope[ax])h.scope[ax]=true;live(0)});
+  on(d.querySelector('#umHcA'),'change',e=>{const h=st(),o=slotOf(h.sel);o.a=e.target.value||null;o.cut=null;const ax=SLOTS.find(x=>x.id===h.sel).axis;if(o.a&&!h.scope[ax])h.scope[ax]=true;syncDock();live(0)});
   on(d.querySelector('#umHcLay'),'click',ev=>{const b=ev.target.closest('[data-lay]');if(!b)return;const e=cellOf(st().sel);
     if(b.dataset.lay==='+'){e.layers.push({a:null,c:null,cut:null});e.cur=e.layers.length-1}else e.cur=+b.dataset.lay;paintAll()});
   on(d.querySelector('#umHcC'),'change',e=>{slotOf(st().sel).c=e.target.value||null;paintAll()});
@@ -210,10 +218,26 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   on(d.querySelector('#umHcMode'),'click',()=>{const h=st();h.mode=h.mode==='centre'?'corner':'centre';h.vox=null;nest();live(0)});
   /* the walls: a tap picks a cell, a swipe turns the cube a quarter turn (Éric's drawing: « swipe » up, down, left, right) */
   const Wl=d.querySelector('#umHcWalls');let sw=null;
-  on(Wl,'pointerdown',e=>{const c=e.target.closest&&e.target.closest('[data-cell]');sw={x:e.clientX,y:e.clientY,c:c&&c.dataset.cell};Wl.setPointerCapture(e.pointerId);e.preventDefault()});
-  on(Wl,'pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,c=sw.c;sw=null;
+  let tug=null;
+  on(Wl,'pointerdown',e=>{const tg=e.target.closest&&e.target.closest('[data-tug]');const c=e.target.closest&&e.target.closest('[data-cell]');
+    tug=null;sw=null;
+    if(tg){const o=slotOf(st().sel),cu=ensureCut(o);if(cu){const n=+tg.dataset.tug,k=cu.pol===-1?3-n:n,r=Wl.getBoundingClientRect();
+      const inward=[50-parseFloat(tg.dataset.cx),50-parseFloat(tg.dataset.cy)],len=Math.hypot(...inward)||1;
+      tug={o,cu,k,n,c:c&&c.dataset.cell,x:e.clientX,y:e.clientY,v:cu.c[k],dx:inward[0]/len,dy:inward[1]/len,w:r.width||1,moved:false};
+    }}
+    else sw={x:e.clientX,y:e.clientY,c:c&&c.dataset.cell};
+    Wl.setPointerCapture(e.pointerId);e.preventDefault()});
+  on(Wl,'pointermove',e=>{if(!tug)return;const q=tug,dx=e.clientX-q.x,dy=e.clientY-q.y;
+    if(!q.moved&&Math.hypot(dx,dy)<3)return;q.moved=true;
+    const cu=q.cu,inward=(dx*q.dx+dy*q.dy)/q.w*2;
+    const sign=q.n<2?1:-1,pol=cu.pol===-1?-1:1;
+    moveKnife(cu,q.k,q.v+inward*sign*pol*(cu.hi-cu.lo)/2);
+    paintWalls();drawG(q.o);live(90)});
+  on(Wl,'pointerup',e=>{if(tug){const q=tug;tug=null;if(q.moved)live(0);else if(q.c){st().sel=q.c;paintAll()}return}
+    if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,c=sw.c;sw=null;
     if(Math.max(Math.abs(dx),Math.abs(dy))>22){turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'up':'down'));return}
     if(c){st().sel=c;paintAll()}});
+  on(Wl,'pointercancel',()=>{if(tug){const moved=tug.moved;tug=null;if(moved)live(0)}});
   on(Wl,'pointercancel',()=>{sw=null});
   const bar=d.querySelector('#umHcBar');let dg=null;
   on(bar,'pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;const r=d.getBoundingClientRect();dg={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId};bar.setPointerCapture(e.pointerId);e.preventDefault()});
@@ -227,7 +251,7 @@ function openWin(k){if(!API||k<0)return;const h=st(),d=buildUI();h.from=k;
   if(!h.scope.some(Boolean))h.scope=[0,1,2].map(a=>a===k); /* opened from X, it feeds X until a wider scope is chosen */
   if(!h.sel||!SLOTS.find(x=>x.id===h.sel)||SLOTS.find(x=>x.id===h.sel).axis!==k&&!activeSlots(SLOTS.find(x=>x.id===h.sel).axis).length)h.sel=SLOTS.find(x=>x.axis===k).id;
   const P=attrWin();if(P)P.style.visibility='hidden'; /* the hypercube takes the attribute window's place; it comes back on close */
-  d.classList.add('on');place();init3D();if(G3){nest();setGoal(true)}paintAll();home();paintBtn()}
+  d.classList.add('on');place();init3D();if(G3){nest();syncDock();G3.dockAnim=null;setGoal(true);G3.root.position.copy(G3.dock?G3.dockPos:new G3.T.Vector3())}paintAll();home();paintBtn()}
 function closeWin(){if(UI)UI.classList.remove('on');if(G3)G3.run=false;const P=attrWin();if(P)P.style.visibility='';paintBtn()}
 
 /* ---------------- the controls ---------------- */
@@ -247,6 +271,7 @@ function paintAll(){if(!UI)return;const h=st(),s=SLOTS.find(x=>x.id===h.sel),o=s
   const cmpEl=UI.querySelector('#umHcCmp');cmpEl.style.display=!o.a||!cmpEl.textContent?'none':'';
   UI.querySelector('#umHcAx').innerHTML=[0,1,2].map(a=>{const n=activeSlots(a).length;return `<span class="${h.scope[a]&&n?'live':''}" style="${h.scope[a]&&n?'color:'+AXC[a]:''}">${AX[a]} · ${h.scope[a]?(n?n+' → 1':'0'):'—'}</span>`}).join('')+`<button type="button" id="umHcTg" title="Λ : la zone d’atterrissage, la cible, le piège. Seuil d’acceptation : la part des cases de chaque axe qui doivent accepter l’objet (100 %, 75 %, 50 %) ; cliquer pour changer">Λ</button>`;
   const md=UI.querySelector('#umHcMode');md.textContent=h.mode==='centre'?'▣':'◰';md.title=h.mode==='centre'?'Au milieu : la zone acceptable de chaque case remplit la largeur du cube du milieu ; la cible est le dé du milieu (cliquer pour viser le coin, le petit miracle)':'Dans le coin : la cible est la meilleure zone sur les trois axes, au coin (+, +, +) (cliquer pour viser le centre)';
+  syncDock();
   paintWalls();
   drawG(o);paint3D()}
 /* the slot's Gaussian: same grammar as the attribute window (five zones, four knives, + at the right unless reversed), drawn small */
@@ -297,8 +322,34 @@ const WALLS=[{d:[0,1,0],P:(v,t)=>[50+(50-18*t)*v[0],18*t]},{d:[0,-1,0],P:(v,t)=>
   {d:[-1,0,0],P:(v,t)=>[18*t,50-(50-18*t)*v[1]]},{d:[1,0,0],P:(v,t)=>[100-18*t,50-(50-18*t)*v[1]]}];
 function wallCells(R){R=R||st().R;const out=[];WALLS.forEach(w=>{const F=faceAt(w.d,R);SLOTS.filter(c=>c.n===F.n&&c.s===F.s).forEach(c=>{
   const cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const v=mv(R,faceP(c.n,c.s,c.a+i*.5,c.b+j*.5));return w.P(v,(1-v[2])/2)});out.push({c,cs})})});return out}
+/* The lower outer and inner cells of the left and right walls are the four tuggers when A is assigned. */
+function tuggerKnife(cu,n){return cu.pol===-1?3-n:n}
+function tuggerTension(cu,n,defaults){
+ const k=tuggerKnife(cu,n),now=[cu.lo,...cu.c,cu.hi],base=[cu.lo,...defaults,cu.hi];
+ const z=[0,1,3,4][k],width=base[z+1]-base[z],delta=(now[z+1]-now[z])-width;
+ return width>0?delta/width:(delta===0?0:Math.sign(delta));
+}
+function tuggerColor(tension){
+ const base=[37,45,59],target=tension>=0?[39,103,111]:[112,65,105];
+ const a=Math.min(1,Math.abs(tension)),c=base.map((v,i)=>Math.round(v+(target[i]-v)*a));
+ return 'rgb('+c.join(',')+')';
+}
 function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W)return;const h=st();let out='';
-  wallCells().forEach(({c,cs})=>{const cx=cs.reduce((m,p)=>m+p[0],0)/4,cy=cs.reduce((m,p)=>m+p[1],0)/4,pts=cs.map(p=>(cx+(p[0]-cx)*.9).toFixed(2)+','+(cy+(p[1]-cy)*.9).toFixed(2)).join(' ');
+ const cells=wallCells(),o=h.sel?slotOf(h.sel):null,cu=o&&o.a?ensureCut(o):null,tuggers=new Map();
+ let defaults=null;
+ if(cu){
+  const P=pool(o.a);defaults=[.2,.4,.6,.8].map(q=>quant(P,q));
+  [2,3].forEach((wi,side)=>{
+   const lower=cells.slice(wi*4,wi*4+4).map(w=>({w,x:w.cs.reduce((m,p)=>m+p[0],0)/4,y:w.cs.reduce((m,p)=>m+p[1],0)/4}))
+    .sort((a,b)=>b.y-a.y).slice(0,2).sort((a,b)=>a.x-b.x);
+   lower.forEach((v,j)=>tuggers.set(v.w.c.id,{n:side*2+j,x:v.x,y:v.y}));
+  });
+ }
+  cells.forEach(({c,cs})=>{const cx=cs.reduce((m,p)=>m+p[0],0)/4,cy=cs.reduce((m,p)=>m+p[1],0)/4,pts=cs.map(p=>(cx+(p[0]-cx)*.9).toFixed(2)+','+(cy+(p[1]-cy)*.9).toFixed(2)).join(' ');
+    const tg=tuggers.get(c.id);
+    if(tg){const n=tg.n,k=tuggerKnife(cu,n),tension=tuggerTension(cu,n,defaults),edge=n<2?'#b58091':'#6c9fb5';
+      out+='<polygon class="hcTugger" data-tug="'+n+'" data-cell="'+c.id+'" data-cx="'+cx.toFixed(2)+'" data-cy="'+cy.toFixed(2)+'" data-tension="'+tension+'" points="'+pts+'" fill="'+tuggerColor(tension)+'" stroke="'+edge+'" stroke-width=".65"><title>'+esc('Tugger · '+(n<2?'−':'+')+' · borne '+(k+1)+' · '+(Math.abs(tension)<.005?'tension initiale':(tension>0?'étiré ':'resserré ')+Math.round(Math.abs(tension)*100)+' %')+' · '+c.label)+'</title></polygon>';
+      return}
     const q=cellLayers(c.id),set=q.length>0,cur=h.sel===c.id,live=h.scope[c.axis],col=cur?'#e8c872':set?AXC[c.axis]:'#8fa3c2';
     out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`+
       `<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" fill="${col}" fill-opacity="${live?(cur||set?1:.55):.3}">${esc(c.glyph)}</text>`});
@@ -344,9 +395,9 @@ function glyphTex(T,g){const cv=document.createElement('canvas');cv.width=cv.hei
 const HOME=[1.7,1.45,4.2];
 function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').insertAdjacentHTML('beforeend','<div class="mut inc" style="padding:8px">La 3D n’est pas chargée sur cette page.</div>');return}
   if(G3){G3.run=true;resize();loop();return}
-  const stage=UI.querySelector('#umHcStage'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setClearColor(0x03060b,0);stage.prepend(r.domElement);
+  const stage=UI.querySelector('#umHcStage'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setClearColor(0x03060b,0);r.domElement.classList.add('hcCanvas');const hcBox=UI.querySelector('#umHcBox');hcBox.insertBefore(r.domElement,hcBox.querySelector('#umHcMode'));
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.05,100);cam.position.set(...HOME);
-  const ctl=T.OrbitControls?new T.OrbitControls(cam,r.domElement):null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=2.4;ctl.maxDistance=14;ctl.enablePan=false}
+  const ctl=T.OrbitControls?new T.OrbitControls(cam,stage):null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=2.4;ctl.maxDistance=14;ctl.enablePan=false}
   const root=new T.Group();sc.add(root);
   /* silver edges, hair-thin (Éric, 15 Nov: thin as a hair, silver) */
   root.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2,2,2)),new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.85})));
@@ -369,11 +420,19 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
     const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cv),transparent:true,depthWrite:false}));sp.scale.set(.24,.24,1);return sp};
   AX.forEach((a,i)=>{for(const s of [1,-1]){const p=[0,0,0];p[i]=s*1.3;const l=lab(a+(s>0?'+':'−'),AXC[i]);l.position.set(...p);root.add(l)}});
   /* objects inside; the aimed ones drawn again, larger, in gold */
+  /* The current analysis's four knife positions, visible inside the cube; its fixed zone addresses remain. */
+  const tugCuts=new T.Group();tugCuts.visible=false;root.add(tugCuts);
+  for(let k=0;k<4;k++){
+   const mat=new T.MeshBasicMaterial({color:k<2?0xb58091:0x6c9fb5,transparent:true,opacity:.22,side:T.DoubleSide,depthTest:false,depthWrite:false});
+   const plane=new T.Mesh(new T.PlaneGeometry(2,2),mat);plane.renderOrder=5;
+   const edge=new T.LineSegments(new T.EdgesGeometry(plane.geometry),new T.LineBasicMaterial({color:k<2?0xc995a5:0x89b8ca,transparent:true,opacity:.95,depthTest:false,depthWrite:false}));
+   edge.renderOrder=6;plane.add(edge);tugCuts.add(plane);
+  }
   const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));root.add(pts);
   const tgG=new T.BufferGeometry(),tgP=new T.Points(tgG,new T.PointsMaterial({size:.075,color:0xe8c872,transparent:true,opacity:.95,depthWrite:false}));root.add(tgP);
-  G3={T,r,sc,cam,ctl,root,pick,dice,cell,cutL,pts,pg,tgG,counts:new Array(125).fill(0),run:true,ray:new T.Raycaster(),hover:null,goal:null,goalQ:null,nest:null};
-  const stageEl=r.domElement,tip=UI.querySelector('#umHcTip');let down=null;
-  const hit=e=>{const b=stageEl.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);G3.ray.setFromCamera(m,cam);const hs=G3.ray.intersectObjects(G3.dice.filter(d=>d.visible).concat(Object.values(G3.cell).filter(c=>c.visible)),false);return hs.length?hs[0].object:null};
+  G3={T,r,sc,cam,ctl,root,tugCuts,dock:null,dockPos:new T.Vector3(),pick,dice,cell,cutL,pts,pg,tgG,counts:new Array(125).fill(0),run:true,ray:new T.Raycaster(),hover:null,goal:null,goalQ:null,nest:null};
+  const stageEl=stage,tip=UI.querySelector('#umHcTip');let down=null;
+  const hit=e=>{const b=r.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);G3.ray.setFromCamera(m,cam);const hs=G3.ray.intersectObjects(G3.dice.filter(d=>d.visible).concat(Object.values(G3.cell).filter(c=>c.visible)),false);return hs.length?hs[0].object:null};
   on(stageEl,'pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
   on(stageEl,'pointermove',e=>{const o=hit(e);G3.hover=o;const b=stageEl.getBoundingClientRect();
     if(o){const c=o.userData.slot;tip.textContent=c?c.label+' → '+AX[c.axis]+' · '+(cellLayers(c.id).map(l=>label(l.a)).join(' + ')||'en veille'):dieText(o.userData.die);tip.style.display='block';tip.style.left=Math.min(b.width-40,e.clientX-b.left+12)+'px';tip.style.top=(e.clientY-b.top+10)+'px'}else tip.style.display='none';paint3D()});
@@ -381,9 +440,46 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   on(stageEl,'pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;if(moved)return;const o=hit(e);if(o){if(o.userData.slot)st().sel=o.userData.slot.id;else st().vox=o.userData.die;paintAll()}});
   on(stageEl,'dblclick',()=>home());
   new ResizeObserver(resize).observe(stage);resize();loop()}
-function resize(){if(!G3)return;const el=UI.querySelector('#umHcStage'),w=el.clientWidth||1,h=el.clientHeight||1;G3.r.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.updateProjectionMatrix()}
+function resize(){if(!G3)return;const el=UI.querySelector('#umHcStage'),box=UI.querySelector('#umHcBox'),w=box.clientWidth||1,h=box.clientHeight||1,inner=el.clientHeight||h*.64;G3.r.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.fov=2*Math.atan(Math.tan(18*Math.PI/180)*h/inner)*180/Math.PI;G3.cam.updateProjectionMatrix();if(G3.dock)placeDock()}
+/* Docking changes only the view; clearing A restores the existing orientation. */
+function dockCell(){if(!API)return null;const h=st(),c=SLOTS.find(x=>x.id===h.sel);return c&&slotOf(c.id).a?c:null}
+function dockQuaternion(c){
+ const T=G3.T,N=new T.Vector3();N.setComponent(c.n,c.s);
+ const Y=N.clone().negate(),X=new T.Vector3();X.setComponent((c.n+1)%3,1);
+ const Z=new T.Vector3().crossVectors(X,Y);
+ const m=new T.Matrix4().set(X.x,X.y,X.z,0,Y.x,Y.y,Y.z,0,Z.x,Z.y,Z.z,0,0,0,0,1);
+ const cam=new T.PerspectiveCamera();cam.position.set(...HOME).normalize().multiplyScalar(5.4);cam.lookAt(0,0,0);
+ return cam.quaternion.clone().multiply(new T.Quaternion().setFromRotationMatrix(m));
+}
+function placeDock(){
+ if(!G3||!G3.dock)return;const T=G3.T,c=SLOTS.find(x=>x.id===G3.dock);
+ const cam=new T.PerspectiveCamera(G3.cam.fov,G3.cam.aspect,.05,100);cam.position.set(...HOME).normalize().multiplyScalar(5.4);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+ const q=dockQuaternion(c),down=new T.Vector3(0,-1,0).applyQuaternion(cam.quaternion);
+ const lowest=d=>{let low=1;for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const v=new T.Vector3(x,y,z).applyQuaternion(q).addScaledVector(down,d).project(cam);low=Math.min(low,v.y)}return low};
+ let lo=0,hi=5;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(lowest(mid)>-1)lo=mid;else hi=mid}
+ G3.dockPos.copy(down.multiplyScalar(lo));
+}
+function syncDock(){
+ if(!UI||!API)return;const c=dockCell(),bar=UI.querySelector('#umHcDock'),face=UI.querySelector('#umHcDockFace'),name=UI.querySelector('#umHcDockA');
+ const text=c?label(slotOf(c.id).a):'';
+ face.textContent=c?c.label:'—';face.style.color=c?AXC[c.axis]:'';name.textContent=text;bar.title=c?c.label+' → '+AX[c.axis]+' · '+text:'';
+ bar.classList.toggle('docked',!!c);bar.style.setProperty('--dockcol',c?AXC[c.axis]:'#52758f');
+ if(!G3)return;const id=c?c.id:null;
+ if(G3.dock!==id){G3.dock=id;if(c)placeDock();home();setGoal(false);G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()}}
+}
+function paintTugCuts(){
+ if(!G3||!API)return;const c=dockCell(),g=G3.tugCuts;g.visible=!!c;if(!c)return;
+ const o=slotOf(c.id),cu=ensureCut(o),span=cu.hi-cu.lo,pol=cu.pol===-1?-1:1;
+ g.children.forEach((plane,k)=>{
+  const v=span>0?-1+2*(cu.c[k]-cu.lo)/span:KN[k+1],pos=Math.max(-1,Math.min(1,v))*pol;
+  plane.position.set(0,0,0);plane.position.setComponent(c.axis,pos);plane.rotation.set(0,0,0);
+  if(c.axis===0)plane.rotation.y=Math.PI/2;else if(c.axis===1)plane.rotation.x=Math.PI/2;
+  const n=pol===-1?3-k:k,col=n<2?0xb58091:0x6c9fb5;
+  plane.material.color.setHex(col);plane.children[0].material.color.setHex(col);
+ });
+}
 function setGoal(now){if(!G3)return;const T=G3.T,R=st().R,m=new T.Matrix4().set(R[0][0],R[0][1],R[0][2],0,R[1][0],R[1][1],R[1][2],0,R[2][0],R[2][1],R[2][2],0,0,0,0,1);
-  G3.goalQ=new T.Quaternion().setFromRotationMatrix(m);if(now)G3.root.quaternion.copy(G3.goalQ)}
+  G3.goalQ=G3.dock?dockQuaternion(SLOTS.find(x=>x.id===G3.dock)):new T.Quaternion().setFromRotationMatrix(m);if(now)G3.root.quaternion.copy(G3.goalQ)}
 function home(){if(!G3)return;G3.goal=new G3.T.Vector3(...HOME).normalize().multiplyScalar(5.4)}
 function nest(){if(!G3)return;const T=G3.T;if(G3.nest){G3.root.remove(G3.nest);G3.nest.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
   const g=new T.Group(),box=(lo,hi,col,op)=>{const s=hi-lo,c=(hi+lo)/2,l=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(s,s,s)),new T.LineBasicMaterial({color:col,transparent:true,opacity:op}));l.position.set(c,c,c);g.add(l)};
@@ -392,9 +488,18 @@ function nest(){if(!G3)return;const T=G3.T;if(G3.nest){G3.root.remove(G3.nest);G
 /* the aimed zone: in the corner, the best zone on all three axes; centred, the middle zone on all three */
 function inTarget(p,mode){return (mode||st().mode)==='centre'?p.every(x=>Math.abs(x)<.2):p.every(x=>x>=.6)}
 function loop(){if(!G3||!G3.run)return;requestAnimationFrame(loop);if(G3.goal){G3.cam.position.lerp(G3.goal,.14);if(G3.cam.position.distanceTo(G3.goal)<.01)G3.goal=null}
-  if(G3.goalQ){G3.root.quaternion.slerp(G3.goalQ,.2);if(Math.abs(G3.root.quaternion.dot(G3.goalQ))>.99999){G3.root.quaternion.copy(G3.goalQ);G3.goalQ=null}}
+  if(G3.dockAnim){const A=G3.dockAnim,u=Math.min(1,(performance.now()-A.start)/320),e=1-Math.pow(1-u,3);
+    const target=G3.dock?G3.dockPos:new G3.T.Vector3();
+    G3.root.position.copy(A.pos).lerp(target,e);
+    if(G3.goalQ)G3.root.quaternion.copy(A.q).slerp(G3.goalQ,e);
+    if(G3.goal)G3.cam.position.copy(A.cam).lerp(G3.goal,e);
+    if(u===1){G3.dockAnim=null;G3.goalQ=null;G3.goal=null}}
+  else{
+    if(G3.goalQ){G3.root.quaternion.slerp(G3.goalQ,.2);if(Math.abs(G3.root.quaternion.dot(G3.goalQ))>.99999){G3.root.quaternion.copy(G3.goalQ);G3.goalQ=null}}
+    if(G3.dock)G3.root.position.copy(G3.dockPos);else G3.root.position.set(0,0,0);
+  }
   G3.cam.lookAt(0,0,0);if(G3.ctl){G3.ctl.target.set(0,0,0);G3.ctl.update()}G3.r.render(G3.sc,G3.cam)}
-function paint3D(){if(!G3||!API)return;const h=st();
+function paint3D(){if(!G3||!API)return;const h=st();paintTugCuts();
   const S=API.S,V=API.V,N1=API.N1,Fq=API.F,lines=[0,1,2].map(a=>h.scope[a]&&activeSlots(a).length?axisLine(a):null),pos=[],col=[],tp=[],ZC=API.ZCOL||ZC0,zc=ZC.map(c=>new G3.T.Color(c)),ndl=needleFn();
   for(let i=0;i<N1;i++){const j=i*Fq+S.T1;const p=[0,1,2].map(a=>lines[a]?lines[a][j]:(V?V[j*10+a]:NaN));if(!p.every(Number.isFinite))continue;if(API.PRES&&!API.PRES[j]&&!lines.some(Boolean))continue;
     pos.push(p[0]*.97,p[1]*.97,p[2]*.97);if(h.mode==='centre'?ndl(j):inTarget(p,h.mode))tp.push(p[0]*.97,p[1]*.97,p[2]*.97);const m=(p[0]+p[1]+p[2])/3,z=m<-.6?0:m<-.2?1:m<.2?2:m<.6?3:4,c=zc[z];col.push(c.r*.6+.4,c.g*.6+.4,c.b*.6+.4)}
@@ -421,6 +526,6 @@ function bridge(api){API=api;if(UI)closeWin();mountBtn();
     if(k>=0&&!bridge.auto){bridge.auto=true;setTimeout(()=>{try{API.S.open=k;API.refreshRack&&API.refreshRack();API.drawGauss&&API.drawGauss()}catch(e){}openWin(k)},700)}}catch(e){}
 }
 bridge.isHC=true;window.__umHCBridge=bridge;
-window.__umHC={needleFn,moveKnife,slideFrame,slots:SLOTS,cells:SLOTS,faces:FACES,faceAt,wallCells,turn,inTarget,rot:ROT,mm,diceCounts,shellOf,aimedDie,state:()=>st(),apply,remove,open:k=>openWin(k==null?openAxis():k),close:closeWin,axisLine,api:()=>API};
+window.__umHC={needleFn,moveKnife,slideFrame,slots:SLOTS,cells:SLOTS,faces:FACES,faceAt,wallCells,turn,inTarget,rot:ROT,mm,diceCounts,shellOf,aimedDie,state:()=>st(),apply,remove,open:k=>openWin(k==null?openAxis():k),close:closeWin,axisLine,api:()=>API,view:()=>{if(!G3)return null;const T=G3.T;G3.root.updateMatrixWorld(true);G3.cam.updateMatrixWorld(true);return {dock:G3.dock,position:G3.root.position.toArray(),quaternion:G3.root.quaternion.toArray(),cameraDown:new T.Vector3(0,-1,0).applyQuaternion(G3.cam.quaternion).toArray(),normal:G3.dock?(()=>{const c=SLOTS.find(x=>x.id===G3.dock),v=new T.Vector3();v.setComponent(c.n,c.s);return v.applyQuaternion(G3.root.quaternion).toArray()})():null,corners:[-1,1].flatMap(x=>[-1,1].flatMap(y=>[-1,1].map(z=>new T.Vector3(x,y,z).applyMatrix4(G3.root.matrixWorld).project(G3.cam).toArray()))),cutsVisible:G3.tugCuts.visible,cuts:G3.tugCuts.children.map(p=>p.position.toArray())}}};
 const q=window.__umHCQ;if(q&&q.length)bridge(q[q.length-1]);
 })();
