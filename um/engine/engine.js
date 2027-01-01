@@ -2825,26 +2825,107 @@ const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
 const CMPSRC={vol:'lvol',tv:'tv1',aret:'ret1',vol20:'vol20',sess:null};
 const CMPCLK=(HK||GC)?[]:GCLK.filter(c=>!TWO||c.id==='vol'||c.id==='tv');
 const CMPLN={};
-function cmpLine(id){
-  if(!id)return null;if(id.slice(0,4)!=='clk:')return LN[id]?{B:LN[id],f:id,label:LINEINFO[id].label}:null;
+/* v22.22 — C · fenêtre de temps (Éric, voix, 31 déc. 2026, 15 h 07 ; écrit 15 h 00). C compare A avec n'importe quelle analyse choisie ;
+   la fenêtre de temps est facultative : sans fenêtre, C lit la fenêtre de A (T₀ → T₁), comme avant. Les autres fenêtres viennent de la
+   série quotidienne de l'étage (Yahoo, essai NC) : le fichier A (2 janv. 2026 → dernière séance) joint à son fichier C (2025,
+   window.UM_CFRAMES[étage], chargé par engine/fin-daily.js), donc toute fenêtre du 2 janv. 2025 à la dernière séance.
+   Semaine, mois, trimestre précédents : les deux dates reculent ensemble (5, 21, 63 séances ; « two dates have to be rolling
+   simultaneously »). Même fenêtre un an plus tôt : chaque date recule d'une année civile (la séance de ce jour ou la précédente).
+   Personnalisée : T₀′ et T₁′ au choix. Sans analyse choisie, C prend l'analyse de A (la même analyse sur une autre fenêtre).
+   Chaque objet de C va de sa valeur à T₀′ à sa valeur à T₁′ sur la demi-arche cycloïdale (gain : départ rapide, arrivée douce ;
+   perte : départ lent, fin abrupte), au pas de la lecture de A : A et C se lisent côte à côte selon la même loi. Les dix analyses de
+   base se recalculent sur la fenêtre (mêmes formules que plus haut, origine = T₀′) ; Fourier et Kobayashi Maru restent dans la fenêtre de A. */
+const CFRAMES=[['','Fenêtre de A (T₀ → T₁)'],['yr','Même fenêtre, un an plus tôt'],['w','Semaine précédente (5 séances)'],['m','Mois précédent (21 séances)'],['q','Trimestre précédent (63 séances)'],['cust','Personnalisée (T₀′ → T₁′)']];
+const CFSHIFT={w:5,m:21,q:63};
+const CFBASE={ytd:1,vol20:1,tv20:1,tv1:1,ret1:1,ret5:1,mom20:1,dd:1,lprice:1,lvol:1};
+S.cfr=S.cfr||{};S.cfc=S.cfc||{};
+let CFTL=null;const CFCACHE=new Map();
+function cfTimeline(){
+  if(CFTL)return CFTL;
+  if(HK||GC||TWO){CFTL={dates:DATA.dates.slice(),P:0,ok:false,ext:false};return CFTL}
+  const ext=window.UM_CFRAMES&&window.UM_CFRAMES[SYS.id],ed=(ext&&ext.data&&ext.data.dates)||[];
+  let P=0;while(P<ed.length&&ed[P]<DATA.dates[0])P++;
+  const dates=ed.slice(0,P).concat(DATA.dates),L=dates.length,exBy={};
+  if(ext&&P)ext.data.t.forEach(t=>{exBy[t.s]=t});
+  const c=new Array(N1),v=new Array(N1);
+  for(let i=0;i<N1;i++){const C=new Float64Array(L).fill(NaN),V=new Float64Array(L).fill(0),e=exBy[TK[i].s],t=TK[i];
+    if(e)e.c.forEach((x,k)=>{const d=e.o+k;if(d<P&&Number.isFinite(x)&&x>0){C[d]=x;V[d]=+e.v[k]||0}});
+    t.c.forEach((x,k)=>{const d=P+t.o+k;if(Number.isFinite(x)&&x>0){C[d]=x;V[d]=+t.v[k]||0}});
+    let last=NaN;for(let d=0;d<L;d++){if(Number.isFinite(C[d]))last=C[d];else if(Number.isFinite(last))C[d]=last} /* a hole keeps the previous close, volume 0 = absence */
+    c[i]=C;v[i]=V}
+  CFTL={dates,P,ok:true,ext:P>0,c,v};return CFTL;
+}
+function cfVal(id,i,d0,d){
+  const T=CFTL,c=T.c[i],v=T.v[i];let o=d0;while(o<=d&&!Number.isFinite(c[o]))o++;
+  if(o>d||!Number.isFinite(c[d]))return NaN;const cd=c[d];
+  switch(id){
+    case 'ytd':return cd/c[o]-1;
+    case 'ret1':return d>o?cd/c[d-1]-1:0;
+    case 'ret5':return cd/c[Math.max(o,d-5)]-1;
+    case 'mom20':return cd/c[Math.max(o,d-20)]-1;
+    case 'dd':{let hi=-Infinity;for(let e=o;e<=d;e++)hi=Math.max(hi,c[e]);return cd/hi-1}
+    case 'lprice':return Math.log10(cd);
+    case 'lvol':return Math.log10(Math.max(1,v[d]));
+    case 'tv1':return Math.log10(Math.max(1,cd*v[d]));
+    case 'tv20':{let s=0,k=0;for(let e=Math.max(o,d-19);e<=d;e++){s+=c[e]*v[e];k++}return Math.log10(Math.max(1,s/k))}
+    case 'vol20':{const rs=[];for(let e=Math.max(o+1,d-19);e<=d;e++)rs.push(Math.log(c[e]/c[e-1]));if(rs.length<2)return NaN;
+      const m=rs.reduce((a,b)=>a+b,0)/rs.length;return Math.sqrt(rs.reduce((a,b)=>a+(b-m)*(b-m),0)/(rs.length-1)*252)}
+  }
+  return NaN;
+}
+function cfRange(k){
+  const f=S.cfr[k]||'',T=cfTimeline(),P=T.P;let a=P+S.T0,b=P+S.T1;
+  if(!f)return {f,a,b,ok:true};
+  if(!T.ok)return {f,a,b,ok:false,why:'série quotidienne absente (deux séances seulement)'};
+  if(CFSHIFT[f]){a-=CFSHIFT[f];b-=CFSHIFT[f]}
+  else if(f==='yr'){const back=s=>{const y=String(+s.slice(0,4)-1).padStart(4,'0')+s.slice(4);let x=-1;for(let q=0;q<T.dates.length&&T.dates[q]<=y;q++)x=q;
+      if(x<0&&T.dates.length&&Date.parse(T.dates[0])-Date.parse(y)<=7*864e5)x=0; /* a 1 January session (India, Pakistan…) has none on or before 1 Jan of the year before: the first session of the file, within a week */
+      return x};
+    if(!T.ext)return {f,a,b,ok:false,why:'fichier C (année précédente) pas encore chargé'};a=back(T.dates[a]);b=back(T.dates[b])}
+  else if(f==='cust'){const cc=S.cfc[k]||{};if(cc.a!=null)a=cc.a;if(cc.b!=null)b=cc.b}
+  if(a<0||b<0||b<=a||b>=T.dates.length)return {f,a,b,ok:false,why:'fenêtre hors des données ('+T.dates[0]+' → '+T.dates[T.dates.length-1]+')'};
+  return {f,a,b,ok:true};
+}
+function cfLine(id,r){ /* the analysis recomputed on the frame: values at T₁′ (B) and T₀′ (B0), in the slots of A's T₁ */
+  const key=id+'|'+r.a+'|'+r.b;if(CFCACHE.has(key))return CFCACHE.get(key);
+  const B=new Float64Array(NF).fill(NaN),B0=new Float64Array(NF).fill(NaN),base=id==='aret'?'ret1':id;
+  for(let i=0;i<N1;i++){let x1=cfVal(base,i,r.a,r.b),x0=cfVal(base,i,r.a,r.a);
+    if(id==='aret'){x1=Math.abs(Math.log(1+x1));x0=Math.abs(Math.log(1+x0))}
+    B[i*F+S.T1]=x1;B0[i*F+S.T1]=x0}
+  const out={B,B0};if(CFCACHE.size>48)CFCACHE.clear();CFCACHE.set(key,out);return out;
+}
+function cmpLine(id,k){
+  if(!id)return null;const r=k!=null?cfRange(k):{f:'',ok:true};
+  if(id.slice(0,4)!=='clk:'){if(!LN[id])return null;
+    if(r.f&&r.ok&&CFBASE[id]){const L=cfLine(id,r);return {B:L.B,B0:L.B0,f:id,label:LINEINFO[id].label,fr:r}}
+    return {B:LN[id],f:id,label:LINEINFO[id].label,fr:r.f?Object.assign({},r,{ok:false,why:r.ok?'analyse calculée seulement dans la fenêtre de A':r.why}):null}}
   const c=id.slice(4),g=CMPCLK.find(x=>x.id===c);if(!g)return null;const src=CMPSRC[c];
   if(c==='aret'&&!CMPLN.aret)CMPLN.aret=LN.ret1.map(x=>Math.abs(Math.log(1+x)));
   if(c==='sess'&&!CMPLN.sess)CMPLN.sess=new Float64Array(NF).fill(1);
-  return {B:CMPLN[c]||LN[src],f:src,label:g.label};
+  if(r.f&&r.ok&&(c==='aret'||CFBASE[src])){const L=cfLine(c==='aret'?'aret':src,r);return {B:L.B,B0:L.B0,f:src,label:g.label,fr:r}}
+  return {B:CMPLN[c]||LN[src],f:src,label:g.label,fr:r.f?Object.assign({},r,{ok:false,why:r.ok?'analyse calculée seulement dans la fenêtre de A':r.why}):null};
 }
-function cmpId(k){return S.cmp[k]!==undefined?S.cmp[k]:CMPCLK.some(c=>c.id===S.gclk)?'clk:'+S.gclk:null}
-S.cmp=S.cmp||{};let cmpStats='';const CMPCOL='#7fd8ff';
+function cmpId(k){const x=S.cmp[k]!==undefined?S.cmp[k]:CMPCLK.some(c=>c.id===S.gclk)?'clk:'+S.gclk:null;return x||(S.cfr[k]?eff(k):x)} /* v22.22: a frame with no analysis chosen = A's own analysis on that frame */
+S.cmp=S.cmp||{};let cmpStats='',CMPLAST=null;const CMPCOL='#7fd8ff';
 function cmpDraw(){
-  cmpStats='';if(S.gmode!=='C'||!gGeom)return;const k=S.open,cl=cmpLine(cmpId(k));if(!cl)return;const id=cl.f,me=eff(k),A=LN[me],B=cl.B,CF=x=>id?fmt(id,x):String(x);
-  const vals=[],pairs=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
-  if(vals.length<2){cmpStats='Aucune valeur de cette analyse à T₁ pour ces objets.';return}
+  cmpStats='';CMPLAST=null;if(S.gmode!=='C'||!gGeom)return;const k=S.open,cl=cmpLine(cmpId(k),k);if(!cl)return;const id=cl.f,me=eff(k),A=LN[me],B=cl.B,CF=x=>id?fmt(id,x):String(x);
+  const fr=cl.fr&&cl.fr.ok?cl.fr:null,B0=cl.B0||null,TL=fr?cfTimeline():null;
+  /* v22.22: each object's C value travels from T₀′ to T₁′ on the cycloidal half-arch, at the pace of A's play; at rest, T₁′ */
+  const pr=S.prog,live=(S.playing||pr>0)&&pr<1,at=(b0,b1)=>live&&Number.isFinite(b0)?CY(b0,b1,pr):b1;
+  const vals=[],pairs=[],shown=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);
+    const b0=B0?B0[j]:B[i*F+S.T0];shown.push(at(b0,b));if(Number.isFinite(b0)&&live)vals.push(b0);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
+  if(!shown.length||shown.length<2){cmpStats=fr?'Aucune valeur de cette analyse à T₁′ pour ces objets.':'Aucune valeur de cette analyse à T₁ pour ces objets.';return}
   vals.sort((x,y)=>x-y);const lo=quant(vals,.005),hi=quant(vals,.995),span=(hi-lo)||1,{L,w,T,h}=gGeom,NB=40,bins=new Array(NB).fill(0);
-  vals.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
+  shown.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
   gx.save();gx.strokeStyle=CMPCOL;gx.lineWidth=2;gx.beginPath();bins.forEach((c,b)=>{const x=L+(b+.5)/NB*w,y=T+h-c/mx*h*.92;b?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();
   gx.fillStyle=CMPCOL;gx.font='600 14px system-ui, sans-serif';gx.textAlign='left';gx.fillText('C · '+CF(lo),L,T+14);gx.textAlign='right';gx.fillText(CF(hi),L+w,T+14);gx.restore();
   const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=new Array(a.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;const m=(i+j)/2;for(let t=i;t<=j;t++)r[o[t][1]]=m;i=j+1}return r};
   let rho=null;if(pairs.length>2){const ra=rk(pairs.map(p=>p[0])),rb=rk(pairs.map(p=>p[1])),n=pairs.length,ma=(n-1)/2;let sab=0,saa=0,sbb=0;for(let t=0;t<n;t++){const da=ra[t]-ma,db=rb[t]-ma;sab+=da*db;saa+=da*da;sbb+=db*db}rho=saa&&sbb?sab/Math.sqrt(saa*sbb):null}
-  cmpStats=`<span style="color:${CMPCOL}">${esc(cl.label)}</span> · n ${vals.length} à T₁ · médiane ${CF(quant(vals,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`);
+  const v1=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(PRES[j]&&Number.isFinite(B[j]))v1.push(B[j])}v1.sort((x,y)=>x-y);
+  const win=fr?` · fenêtre ${TL.dates[fr.a]} → ${TL.dates[fr.b]}`:'',t1=fr?'T₁′':'T₁';
+  CMPLAST={id:cmpId(k),line:id,frame:fr?fr.f:'',from:fr?TL.dates[fr.a]:DATA.dates[S.T0],to:fr?TL.dates[fr.b]:DATA.dates[S.T1],n:v1.length,median:quant(v1,.5),rho,live,prog:pr};
+  cmpStats=`<span style="color:${CMPCOL}">${esc(cl.label)}</span>${win} · n ${v1.length} à ${t1} · médiane ${CF(quant(v1,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`)+
+    (cl.fr&&!cl.fr.ok?` · <span class="inc">fenêtre ${esc(CFRAMES.find(x=>x[0]===cl.fr.f)[1])} : ${esc(cl.fr.why)} — fenêtre de A gardée</span>`:'');
 }
 function benchOf(k){const z=S.trapZ,b=trapAxis(z,k);if(b)return {lo:b.lo,hi:b.hi,set:true};const P=POOL[k]||[];return P.length?{lo:quant(P,.4),hi:quant(P,.6),set:false}:null}
 function benchDraw(){
@@ -2868,13 +2949,26 @@ function gmodePaint(){
     const a=$('asel'),cur=cmpId(k)||'',own=a?[...a.options].map(o=>`<option value="${esc(o.value)}"${o.value===cur?' selected':''}>${esc(o.textContent)}</option>`).join(''):'';
     const top='<b>C · Analyse comparative</b> — comparer avec :<div class="gm-row"><select id="gCmp" aria-label="Analyse de comparaison" style="flex:1;min-width:0"><option value="">— choisir une analyse —</option>'+
       (CMPCLK.length?'<optgroup label="Horloge">'+CMPCLK.map(c=>`<option value="clk:${c.id}"${'clk:'+c.id===cur?' selected':''}>${esc(c.label)}</option>`).join('')+'</optgroup><optgroup label="Toutes les analyses">'+own+'</optgroup>':own)+'</select></div>';
+    const T=cfTimeline(),fsel=S.cfr[k]||'',rr=cfRange(k);
+    const fopts=CFRAMES.map(([v,l])=>{const tst=(()=>{if(!v)return true;const keep=S.cfr[k];S.cfr[k]=v;const q=cfRange(k);S.cfr[k]=keep;return q.ok})();
+      return `<option value="${v}"${v===fsel?' selected':''}${tst?'':' disabled'}>${esc(l)}${tst?'':' — indisponible'}</option>`}).join('');
+    let ftop='<div class="gm-row"><span>fenêtre de temps (facultative) :</span><select id="gCfr" aria-label="Fenêtre de temps de C" style="flex:1;min-width:0">'+fopts+'</select></div>';
+    if(fsel==='cust'&&T.ok){const o=(sel)=>T.dates.map((d,q)=>`<option value="${q}"${q===sel?' selected':''}>${d}</option>`).join('');
+      ftop+='<div class="gm-row"><span>T₀′</span><select id="gCf0" aria-label="T₀ de C">'+o(rr.a)+'</select><span>T₁′</span><select id="gCf1" aria-label="T₁ de C">'+o(rr.b)+'</select></div>'}
+    const fnote=!T.ok?'<div><span class="inc">[INCOMPLET]</span> autres fenêtres de temps : il faut la série quotidienne de l’étage (essai Yahoo, tirage de Grok) ; ici, deux séances seulement.</div>'
+      :!T.ext?'<div><span class="inc">[INCOMPLET]</span> fenêtres de '+T.dates[0].slice(0,4)+' seulement : le fichier C (année précédente) de cet étage n’est pas chargé.</div>'
+      :'<div>Fenêtres disponibles : du '+T.dates[0]+' au '+T.dates[T.dates.length-1]+' ('+T.dates.length+' séances). Chaque objet de C suit la demi-arche cycloïdale de T₀′ à T₁′.</div>';
     const st=(cur&&cmpStats?cmpStats:'');
     /* v22.19: while the sequence plays the window repaints at every session; the open list must not be rebuilt under the hand */
-    if(box._cTop===top&&$('gCmp')&&$('gCmpSt')){if(box._cSt!==st){$('gCmpSt').innerHTML=st;box._cSt=st}return}
-    box.innerHTML=top+'<div id="gCmpSt">'+st+'</div><div><span class="inc">[INCOMPLET]</span> autres comparaisons (autre fenêtre de temps…) à définir.</div>';box._cTop=top;box._cSt=st;
+    const top2=top+ftop+fnote;
+    if(box._cTop===top2&&$('gCmp')&&$('gCmpSt')){if(box._cSt!==st){$('gCmpSt').innerHTML=st;box._cSt=st}return}
+    box.innerHTML=top2+'<div id="gCmpSt">'+st+'</div>';box._cTop=top2;box._cSt=st;
     const g=$('gCmp');if(g)g.addEventListener('change',()=>{S.cmp[k]=g.value||null;
       if(g.value.slice(0,4)==='clk:'){S.gclk=g.value.slice(4);window.__umGclk=S.gclk;if(!TWO){buildGhost();syncGhostUI();renderFiche()}dirty=true}
-      drawGauss()});return}
+      drawGauss()});
+    const gf=$('gCfr');if(gf)gf.addEventListener('change',()=>{const v=gf.value||'';if(v==='cust'&&!S.cfc[k]){const q=cfRange(k);S.cfc[k]={a:q.a,b:q.b}}S.cfr[k]=v;drawGauss()});
+    [['gCf0','a'],['gCf1','b']].forEach(([el,w])=>{const e=$(el);if(e)e.addEventListener('change',()=>{const q=cfRange(k);S.cfc[k]=Object.assign({a:q.a,b:q.b},S.cfc[k]||{},{[w]:+e.value});drawGauss()})});
+    return}
   const lam=[1,3].map(z=>`<button type="button" data-tz="${z}" aria-pressed="${S.trapZ===z}">${C3SYM[z]}</button>`).join('');
   const axes=[0,1,2].map(kk=>`<button type="button" data-tk="${kk}" aria-pressed="${k===kk}">${['X','Y','Z'][kk]} ${trapAxis(S.trapZ,kk)?'✓':'—'}</button>`).join('');
   let html=`<b>B · Benchmark</b> · piège <span class="gm-row" style="display:inline-flex">${lam}</span><div class="gm-row">${axes}</div>`;
@@ -2913,6 +3007,9 @@ function lambdaOpen(z){
   setGMode('B',{k:S.open<=2?S.open:0,force:true});
 }
 window.__umCmp=function(id){const k=S.open;if(id!==undefined){S.cmp[k]=id;drawGauss()}return {id:cmpId(k),stats:cmpStats}};
+window.__umCFrame=function(f,a,b){const k=S.open;if(f!==undefined){S.cfr[k]=f||'';if(f==='cust'){const T=cfTimeline(),ix=x=>typeof x==='string'?T.dates.indexOf(x):x;S.cfc[k]={a:ix(a),b:ix(b)}}drawGauss()} /* v22.22 test hook */
+  const T=cfTimeline(),r=cfRange(k);return {frame:S.cfr[k]||'',ok:r.ok,why:r.why||'',from:T.dates[r.a],to:T.dates[r.b],first:T.dates[0],lastSession:T.dates[T.dates.length-1],sessions:T.dates.length,ext:!!T.ext,daily:!!T.ok,
+    frames:CFRAMES.map(([v])=>{const keep=S.cfr[k];S.cfr[k]=v;const q=cfRange(k);S.cfr[k]=keep;return [v,q.ok]}),cmp:CMPLAST,avail:AVAIL.length,F}};
 window.__umGMode=function(m,k){if(m)setGMode(m,k!=null?{k}:null);return {mode:S.gmode,open:S.open,trapZ:S.trapZ,boxShown:!!($('gModeBox')&&$('gModeBox').innerHTML)}};
 window.__umTrap=function(z,k,lo,hi){if(z!=null&&k!==undefined)setTrap(z,k,lo,hi);const o={};[1,3].forEach(zz=>{o[zz]={on:trapOn(zz),caught:trapCaught(zz),listed:[c3Pop(zz,0).length,c3Pop(zz,1).length],axes:[0,1,2].map(kk=>trapAxis(zz,kk))}});
   o.n1=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(RN(i*F+(t?S.T1:S.T0)))n++;return n});o.vis=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+(t?S.T1:S.T0)])n++;return n}); /* v21.66: n1 = renormalised population; vis = present (caught takes included) */o.pool=[0,1,2].map(kk=>(POOL[kk]||[]).length);o.cut=[0,1,2].map(kk=>S.cut[kk].c.slice());return o}; /* v21.50 test hook */
