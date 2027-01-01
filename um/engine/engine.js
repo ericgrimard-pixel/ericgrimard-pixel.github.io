@@ -1218,7 +1218,8 @@ function c4LiveStep(orbit,obj,play,n){
   const M=48,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0;
   for(let m=0;m<=M;m++){const t=play*m/M,p=orbit.at(t);ts[m]=t;if(prev)total+=Math.hypot(p[0]-prev[0],p[1]-prev[1],p[2]-prev[2]);cum[m]=total;prev=p}
   let tb=0;
-  if(!C4_FULL_RUN&&total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+  const Lc=C4_FULL_RUN?Lmax:L; /* 1 Jan 2027: whole run, capped at 10 object lengths */
+  if(total>Lc){const target=total-Lc;let m=M;while(m>0&&cum[m]>target)m--;
     if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
   tb=Math.max(0,Math.min(play,tb));
   const span=play-tb,copies=[];
@@ -1722,6 +1723,7 @@ const SG_CYCLOID_TIME=true; /* proposed addition, 31 Dec 2026: see sgSlotTimes *
    object's real 3D curve (per-axis C2, the Z0 thread, the cylinder); a trail cut to a short length showed only its last, almost straight piece.
    Replaces the 2 h 13 min–max length set by the ghost volume (that code stays below, behind this flag); the ghost volume keeps brightness. */
 const LG_FULL_RUN=true;
+const LG_MAX_OBJ=10; /* 1 Jan 2027 (Éric, voice): the trail behind the living object is at most 10 object lengths; 0 = no cap */
 const SG_SAMPLES=48;
 function sgDiameter(kind,idx){
   const R=(kind===2?.2:.1)*DENS;
@@ -1738,7 +1740,20 @@ function sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess){
      slider (×0.25 → minimum, ×16 → maximum; ×1 → 1/3 of the way). The trail never goes back before T0.
      The nCopy ghosts are then laid at equal steps of time between the object and the tail, so their spacing follows the cycloid:
      a gain starts fast and lands softly (spread at the start, bunched at landing), a loss starts slowly and accelerates. */
-  if(SG_CYCLOID_TIME&&LG_FULL_RUN){for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur*(1-k/nCopy));return out}
+  if(SG_CYCLOID_TIME&&LG_FULL_RUN){
+    /* 1 Jan 2027 (Éric, voice, 03:14 UTC): « the entire result is the total length for the maximum length of 10 objects behind the living
+       object ». The trail behind the living object is the whole run, capped at LG_MAX_OBJ object lengths measured along the object's own path.
+       The five ghosts sit at equal steps of time inside it (20, 40, 60, 80, 100 % of the trail, counted back from the living object), so their
+       spacing follows the cycloid; each still carries every attribute of its own 20 % mark of the run (cur·(1 − k/n), set in emit), so the
+       100 % ghost is the starting state. The ghost volume does not change the length. */
+    let tb=0;
+    if(LG_MAX_OBJ>0){const L=LG_MAX_OBJ*sgDiameter(kind,idx),M=SG_SAMPLES,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0,ok=true;
+      for(let m=0;m<=M;m++){const t=cur*m/M;ts[m]=t;const ev=sgSlotEval(kind,idx,t,d0,d1,multiSess);if(!ev){ok=false;break}
+        if(prev)total+=Math.hypot(ev.pos[0]-prev[0],ev.pos[1]-prev[1],ev.pos[2]-prev[2]);cum[m]=total;prev=ev.pos}
+      if(ok&&total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+        if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
+      tb=Math.max(0,Math.min(cur,tb));}
+    for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur-(cur-tb)*(k/nCopy));return out}
   if(SG_CYCLOID_TIME){
     const size=sgDiameter(kind,idx),Lmin=nCopy*0.5*size,Lmax=10*size;
     let gv=S.gAll||1;try{gv=(ghostFactor(kind,idx)||gv)*((S.selGhost!==1&&inSelVol(kind,idx))?S.selGhost:1)}catch(e){}

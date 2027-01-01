@@ -1,6 +1,6 @@
 /* Living ghosts in every universe (Éric, voice, 31 Dec 2026, 12:03 and 12:16: « the completion for the living ghost all over »).
    Headless sweep of one system per universe and level (Finance and its floors, every sport, Art, MoMA, Cleveland, Music, Santé, Voyage).
-   For each (31 Dec 2026, 17:13: the five ghosts cover the whole run, the tail is the starting object in place and attributes): every object that moves between T₀ and T₁ and is on stage gets a trail; every trail has its 5 ghosts at equal steps of time
+   For each (31 Dec 2026, 17:13 and 1 Jan 2027, 03:14 UTC: the five ghosts cover the whole run, capped at 10 object lengths behind the living object; each carries every attribute of its 20 % mark, the last one the starting state): every object that moves between T₀ and T₁ and is on stage gets a trail; every trail has its 5 ghosts at equal steps of time
    (mid-run and at T₁); the tail ghost takes its attributes at T₀ (ta = 0); the Class 4 central object carries live ghosts.
    Finance opens on the minimal Hub (bloom 0, only the Class 4 object on stage), so its trails are checked after the bloom opens.
    A snapshot system (one take, e.g. Music) has nothing that moves and must show none. Read-only: a debug view of the engine's gates
@@ -24,6 +24,8 @@ const DBG=`window.__dbgGate=function(){const r={N1,NC,F,TWO,GCSNAP:!!GCSNAP,HUBW
   if(aggOf(2,ci)==='off'){r.c2.off++;continue}
   if(!multi&&!sgHasChange(CV,(ci*F+d0)*10,(ci*F+d1)*10)){r.c2.nochange++;continue} r.c2.eligible++}
  return r};
+window.__dbgArc=function(k,i,cur,tail){const multi=!TWO&&!!S.ghost,M=SG_SAMPLES,cum=[0];let prev=null,L=0;for(let m=0;m<=M;m++){const ev=sgSlotEval(k,i,cur*m/M,S.T0,S.T1,multi);if(!ev)return null;if(prev)L+=Math.hypot(ev.pos[0]-prev[0],ev.pos[1]-prev[1],ev.pos[2]-prev[2]);cum[m]=L;prev=ev.pos}
+ const x=cur>0?tail/cur*M:0,a=Math.min(M-1,Math.floor(x)),at=cum[a]+(cum[a+1]-cum[a])*(x-a);return {full:L,tailArc:L-at,cap:LG_MAX_OBJ*sgDiameter(k,i)}}; /* same grid as the engine (SG_SAMPLES over T0 -> now) */
 window.__umProbe=function()`;
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const port=server.address().port;
 const b=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader']});
@@ -45,9 +47,9 @@ async function runOne(id,slot){
   await new Promise(r=>setTimeout(r,3500));
   row.r=await p.evaluate(async()=>{const sleep=ms=>new Promise(r=>setTimeout(r,ms));
    const m=()=>{const g=window.__umGhostMetrics||{};return {prog:g.prog,total:g.total,c1n:g.c1n,c2n:g.c2n,vis:g.visible}};
-   const insp=()=>{const L=[];const seen=new Set();for(const k of [1,2]){for(let i=0;i<5000;i++){const g=__umGhostInspect(k,i);if(g.target.kind!==k||g.target.idx!==i)continue;if(!g.slots.length)continue;L.push(g.slots)}}
-     let eq=0,tail=0,full=0,whole=0;const n=__umGhostMetrics.gCount;for(const s of L){const dt=s.slice(1).map((x,j)=>s[j].t-x.t);if(dt.length===0||Math.max(...dt)-Math.min(...dt)<2e-4)eq++;const last=s[s.length-1];if(last&&last.ta===0)tail++;if(s.length===n)full++;if(last&&last.t===0)whole++}
-     return {trails:L.length,eq,tail,full,whole}};
+   const insp=()=>{const L=[];const seen=new Set();for(const k of [1,2]){for(let i=0;i<5000;i++){const g=__umGhostInspect(k,i);if(g.target.kind!==k||g.target.idx!==i)continue;if(!g.slots.length)continue;g.slots.kk=k;g.slots.ii=i;L.push(g.slots)}}
+     let eq=0,tail=0,full=0,whole=0,marks=0,capped=0;const n=__umGhostMetrics.gCount;for(const s of L){const dt=s.slice(1).map((x,j)=>s[j].t-x.t);if(dt.length===0||Math.max(...dt)-Math.min(...dt)<2e-4)eq++;const last=s[s.length-1];if(last&&last.ta===0)tail++;if(s.length===n)full++;if(last){const cur=s.length>1?s[0].t+(s[0].t-s[1].t):__umGhostMetrics.prog,a=__dbgArc(s.kk,s.ii,cur,last.t); /* the build's own moment: the timeline may have moved on since */if(a&&(a.full<=a.cap*(1+1e-6)?last.t===0:Math.abs(a.tailArc-a.cap)<=0.01*a.cap))whole++;if(a&&a.full>a.cap*(1+1e-6))capped++;if(s.every((x,j)=>x.ta!=null&&Math.abs(x.ta-cur*(1-(j+1)/s.length))<2e-4))marks++}}
+     return {trails:L.length,eq,tail,full,whole,marks,capped}};
    const out={sys:window.__umProbe().sys,open:m(),gate0:__dbgGate()};
    __umSetProg(0.5);await sleep(700);out.mid=m();out.midI=insp();
    __umSetProg(1);await sleep(700);out.end=m();out.endI=insp();out.gate1=__dbgGate();
@@ -69,6 +71,7 @@ for(const row of res){const id=row.id;if(row.err){ck(id+': loads',false,row.err)
  ck(id+': ghosts at equal steps of time (mid-run and T₁)',e.trails>0&&e.eq===e.trails&&m.eq===m.trails,e.eq+'/'+e.trails+' · '+m.eq+'/'+m.trails);
  ck(id+': tail ghost at T₀',e.tail===e.trails&&m.tail===m.trails,e.tail+'/'+e.trails);
  ck(id+': 5 ghosts per trail',e.full===e.trails,e.full+'/'+e.trails);
- ck(id+': trail covers the whole run, tail ghost at T₀ in place (Éric, 31 Dec 2026, 17:13)',e.whole===e.trails&&m.whole===m.trails,e.whole+'/'+e.trails+' · '+m.whole+'/'+m.trails);
+ ck(id+': each ghost carries every attribute of its 20 % mark of the run, the last one the starting state (Éric, 1 Jan 2027)',e.marks===e.trails&&m.marks===m.trails,e.marks+'/'+e.trails+' · '+m.marks+'/'+m.trails);
+ ck(id+': trail = whole run capped at 10 object lengths behind the living object (Éric, 1 Jan 2027)',e.whole===e.trails&&m.whole===m.trails,e.whole+'/'+e.trails+' · '+m.whole+'/'+m.trails+' (capped at T₁: '+e.capped+')');
  ck(id+': Class 4 central object has live ghosts',!!(x.c4&&x.c4.mode==='live'&&x.c4.copies===5),JSON.stringify(x.c4));}
 console.log(bad?bad+' of '+n+' failed':'all ok ('+n+'/'+n+')');process.exit(bad?1:0);})();

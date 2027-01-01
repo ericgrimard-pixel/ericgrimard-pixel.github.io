@@ -29,9 +29,11 @@ for(const [name,ease] of [['gain',gainE],['loss',lossE],['cycloid',CYC]]){
   ck(name+': live flag',st.live===1);
 }
 /* Éric, 31 Dec 2026, 17:13 (« a complete lecture »): the ghosts cover the whole run, the tail is the starting object in place and attributes. */
-for(const [name,ease] of [['gain',gainE],['loss',lossE],['cycloid',CYC]])for(const g of [.25,1,16]){const st=run(ease,g,.8,5);
- ck(name+' ×'+g+': trail covers the whole run (tail at T₀ in place)',Math.abs(st.span-st.play)<1e-12&&st.copies[4].day===0);
- ck(name+' ×'+g+': each ghost is the object at its own moment (place time = attribute time)',st.copies.every(c=>Math.abs(c.day-c.u)<1e-12));}
+for(const [name,ease] of [['gain',gainE],['loss',lossE],['cycloid',CYC]])for(const g of [.25,1,16])for(const play of [.3,.8,1]){const st=run(ease,g,play,5);
+ const L=Math.min(st.path,st.lenMax),P=[st.obj,...st.copies.map(c=>c.pos)];
+ /* 1 Jan 2027 (Éric): whole run, capped at 10 object lengths behind the living object; ghosts at equal time steps inside; attributes at the 20 % marks of the run */
+ ck(name+' ×'+g+' at '+play+': trail = whole run capped at 10 object lengths',st.path<=st.lenMax+1e-12?Math.abs(st.span-play)<1e-12:st.span<play,'path '+st.path.toFixed(3)+' cap '+st.lenMax.toFixed(3)+' span '+st.span.toFixed(3));
+ ck(name+' ×'+g+' at '+play+': each ghost carries the attributes of its 20 % mark, the last one the starting state',st.copies.every(c=>Math.abs(c.u-play*(1-c.k/5))<1e-12)&&st.copies[4].u===0);}
 /* Legacy 2 h 13 range, kept behind C4_FULL_RUN = false */
 {const lo=run(CYC,.25,1,5,false),hi=run(CYC,16,1,5,false),mid=run(CYC,1,1,5,false);
  ck('volume ×0.25 → minimum',Math.abs(lo.lenTarget-lo.lenMin)<1e-12);
