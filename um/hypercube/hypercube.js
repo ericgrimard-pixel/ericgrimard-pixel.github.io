@@ -130,7 +130,6 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .hcBar h2{margin:0;flex:1;font:700 13px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.06em;color:#e9eef6}
 #umHc button{font:600 11.5px/22px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;background:linear-gradient(#111b29,#0b121c);border:1px solid #2a3a52;border-radius:6px;padding:0 7px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 1px 2px rgba(0,0,0,.5)}
 #umHc button:hover{border-color:#a6dcff}#umHc button[aria-pressed="true"]{border-color:#e8c872;color:#e8c872;background:#1a1608}#umHc button:disabled{opacity:.45;cursor:default}
-#umHc .hcScope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #umHc .hcLbl{font:600 10.5px "IBM Plex Mono",ui-monospace,monospace;color:#8fa3c2;letter-spacing:.05em}
 #umHc label.r{display:grid;grid-template-columns:20px 1fr;align-items:center;gap:5px}
 #umHc label.r b{font:700 12.5px "IBM Plex Mono",ui-monospace,monospace;color:#e8c872;text-align:center}
@@ -146,7 +145,6 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .hcStage canvas{display:block;width:100%;height:100%;cursor:grab}
 #umHc #umHcMode{position:absolute;right:0;top:0;width:20px;height:20px;padding:0;line-height:18px;z-index:3;font-size:12px}
 #umHc .hcTip{position:absolute;pointer-events:none;font:600 11px "IBM Plex Mono",ui-monospace,monospace;color:#e9eef6;background:rgba(8,13,21,.92);border:1px solid #2a3a52;border-radius:5px;padding:2px 7px;display:none;white-space:nowrap;z-index:2}
-#umHc .hcCut{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 #umHc .hcAx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:600 11px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
 #umHc .hcAx span{border:1px solid #1c2738;border-radius:5px;padding:1px 0;color:#8b98ad}#umHc .hcAx button{font-size:11px;line-height:18px;padding:0 3px}
 #umHc .hcAx span.live{color:#dbe3ee;border-color:#2a3a52}
@@ -184,7 +182,6 @@ function place(){if(!UI||!UI.classList.contains('on'))return;const P=attrWin(),r
   UI.style.maxHeight=(H-8)+'px';UI.style.overflow='auto'}
 function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d.id='umHc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Hypercube');
   d.innerHTML=`<div class="hcBar" id="umHcBar"><h2>H³ · HYPERCUBE</h2><button type="button" id="umHcX" title="Fermer (l’hypercube reste appliqué)" aria-label="Fermer">✕</button></div>
-  <div class="hcScope" role="group" aria-label="Axes que l’hypercube nourrit"><button type="button" data-sc="0" title="L’hypercube nourrit X (ou ne le nourrit plus)">X</button><button type="button" data-sc="1" title="L’hypercube nourrit Y (ou ne le nourrit plus)">Y</button><button type="button" data-sc="2" title="L’hypercube nourrit Z (ou ne le nourrit plus)">Z</button></div>
   <div class="hcLbl" id="umHcPlace" aria-live="polite"></div>
   <div class="row" id="umHcLay" role="group" aria-label="Les analyses empilées sur cette case"></div>
   <label class="r"><b>A</b><select id="umHcA" aria-label="A · analyse de la case"></select></label>
@@ -194,14 +191,12 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   <div class="mut" id="umHcCmp"></div>
   <div class="hcBox" id="umHcBox"><svg class="walls" id="umHcWalls" viewBox="0 0 100 100" role="group" aria-label="L’intérieur du cube : quatre parois de quatre cases ; glisser pour tourner le cube"></svg>
     <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button></div>
-  <div class="hcCut" role="group" aria-label="Couper, trancher, découper en dés"><button type="button" data-cut="cut" title="Cut : le cube et ses plans de coupe (les quatre bornes de chaque axe)">Cut</button><button type="button" data-cut="slice" title="Slice : la tranche de la case choisie, perpendiculaire à l’axe de la case travaillée">Slice</button><button type="button" data-cut="dice" title="Dice : les 125 dés du cube (5 zones × 5 × 5), chacun à la mesure de ce qu’il contient">Dice</button></div>
   <div class="mut" id="umHcVox" aria-live="polite"></div>
   <div class="hcAx" id="umHcAx"></div>`;
   document.body.appendChild(d);UI=d;
   /* Éric, 1 Jan 2027, 3 h 02 (UTC): on any cell holding an analysis one can tweak it, add one on an unoccupied axis, change the analysis on an
      axis, or change its comparative, « completely open to the user ». So X, Y and Z are three free switches (X, X + Y, X + Y + Z, or any other
      pair), and giving a cell of an axis not yet fed its analysis switches that axis on. */
-  d.querySelectorAll('[data-sc]').forEach(b=>on(b,'click',()=>{const h=st(),n=+b.dataset.sc;h.scope[n]=!h.scope[n];live(0)}));
   on(d.querySelector('#umHcX'),'click',()=>closeWin());
   on(d.querySelector('#umHcA'),'change',e=>{const h=st(),o=slotOf(h.sel);o.a=e.target.value||null;o.cut=null;const ax=SLOTS.find(x=>x.id===h.sel).axis;if(o.a&&!h.scope[ax])h.scope[ax]=true;live(0)});
   on(d.querySelector('#umHcLay'),'click',ev=>{const b=ev.target.closest('[data-lay]');if(!b)return;const e=cellOf(st().sel);
@@ -212,7 +207,6 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
     const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(!k||/SELECT|INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
     if(!d.contains(document.activeElement)&&document.activeElement!==document.body)return;e.preventDefault();e.stopPropagation();turn(k)},{capture:true});
   on(d.querySelector('#umHcAx'),'click',e=>{if(!e.target.closest('#umHcTg'))return;const h=st();h.accept=ACCEPT[(ACCEPT.indexOf(h.accept||1)+1)%ACCEPT.length];paintAll()});
-  d.querySelectorAll('[data-cut]').forEach(b=>on(b,'click',()=>{st().cut=b.dataset.cut;paintAll()}));
   on(d.querySelector('#umHcMode'),'click',()=>{const h=st();h.mode=h.mode==='centre'?'corner':'centre';h.vox=null;nest();live(0)});
   /* the walls: a tap picks a cell, a swipe turns the cube a quarter turn (Éric's drawing: « swipe » up, down, left, right) */
   const Wl=d.querySelector('#umHcWalls');let sw=null;
@@ -239,7 +233,6 @@ function closeWin(){if(UI)UI.classList.remove('on');if(G3)G3.run=false;const P=a
 /* ---------------- the controls ---------------- */
 function opts(sel,none){return `<option value="">${esc(none||'— aucune (en veille) —')}</option>`+lineList().map(l=>`<option value="${esc(l.id)}"${l.id===sel?' selected':''}>${esc(l.label)}</option>`).join('')}
 function paintAll(){if(!UI)return;const h=st(),s=SLOTS.find(x=>x.id===h.sel),o=slotOf(s.id),cu=ensureCut(o);
-  UI.querySelectorAll('[data-sc]').forEach(b=>{const n=+b.dataset.sc;b.setAttribute('aria-pressed',h.scope[n]?'true':'false');b.style.color=h.scope[n]?AXC[n]:''});
   UI.querySelector('#umHcPlace').innerHTML=`CASE · <span style="color:${AXC[s.axis]}">${esc(s.label)}</span> → ${AX[s.axis]}${h.scope[s.axis]?'':' · <span class="inc">hors de la portée</span>'}`;
   const e=cellOf(s.id);UI.querySelector('#umHcLay').innerHTML=`<span class="hcLbl">PILE</span><span style="display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end">`+
     e.layers.map((l,i)=>`<button type="button" data-lay="${i}" aria-pressed="${i===e.cur}" title="${esc(l.a?label(l.a):'en veille')}">${i+1}</button>`).join('')+
@@ -249,9 +242,11 @@ function paintAll(){if(!UI)return;const h=st(),s=SLOTS.find(x=>x.id===h.sel),o=s
   UI.querySelector('#umHcCut').textContent=cu?(h.mode==='centre'?'Zone acceptable entre les bornes 2 et 3 → largeur du cube du milieu':(cu.auto?'Bornes 20 / 40 / 60 / 80 · déplaçables':'Bornes déplacées · résultat étiré')):'';
   let cmp='';if(o.a&&o.c&&API.LN[o.a]&&API.LN[o.c]){const r=spearman(API.LN[o.a],API.LN[o.c]);cmp=r.rho==null?'C : trop peu d’objets communs à T₁.':`C ↔ A : corrélation de rang ${r.rho.toFixed(2)} (Spearman, ${r.n} objets à T₁)`}
   UI.querySelector('#umHcCmp').textContent=cmp||(o.a?'':'Case en veille.');
+  UI.querySelector('#umHcG').style.display=o.a?'':'none';
+  pol.parentElement.style.display=o.a?'':'none';
+  const cmpEl=UI.querySelector('#umHcCmp');cmpEl.style.display=!o.a||!cmpEl.textContent?'none':'';
   UI.querySelector('#umHcAx').innerHTML=[0,1,2].map(a=>{const n=activeSlots(a).length;return `<span class="${h.scope[a]&&n?'live':''}" style="${h.scope[a]&&n?'color:'+AXC[a]:''}">${AX[a]} · ${h.scope[a]?(n?n+' → 1':'0'):'—'}</span>`}).join('')+`<button type="button" id="umHcTg" title="Λ : la zone d’atterrissage, la cible, le piège. Seuil d’acceptation : la part des cases de chaque axe qui doivent accepter l’objet (100 %, 75 %, 50 %) ; cliquer pour changer">Λ</button>`;
   const md=UI.querySelector('#umHcMode');md.textContent=h.mode==='centre'?'▣':'◰';md.title=h.mode==='centre'?'Au milieu : la zone acceptable de chaque case remplit la largeur du cube du milieu ; la cible est le dé du milieu (cliquer pour viser le coin, le petit miracle)':'Dans le coin : la cible est la meilleure zone sur les trois axes, au coin (+, +, +) (cliquer pour viser le centre)';
-  UI.querySelectorAll('[data-cut]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cut===h.cut?'true':'false'));
   paintWalls();
   drawG(o);paint3D()}
 /* the slot's Gaussian: same grammar as the attribute window (five zones, four knives, + at the right unless reversed), drawn small */
