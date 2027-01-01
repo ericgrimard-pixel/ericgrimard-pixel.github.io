@@ -206,7 +206,7 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   <div class="hcBox" id="umHcBox"><svg class="walls" id="umHcWalls" viewBox="0 0 100 100" role="group" aria-label="L’intérieur du cube : quatre parois de quatre cases ; glisser pour tourner le cube"></svg>
     <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button>
   <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockTxt"></span></div>
-  <div class="hcPol" id="umHcPolBox" role="group" aria-label="Sens de la face : le bout droit de la courbe est le meilleur"><button type="button" id="umHcPolL" title="Inverser le sens">−</button><button type="button" id="umHcPolR" title="Inverser le sens">+</button></div></div>
+  <div class="hcPol" id="umHcPolBox" role="group" aria-label="Sens de la face : le bout droit de la courbe est le meilleur"><button type="button" id="umHcPolL" title="Inverser le sens">←</button><button type="button" id="umHcPolR" title="Inverser le sens">→</button></div></div>
   <div class="mut" id="umHcVox" aria-live="polite"></div>
   <div class="hcAx" id="umHcAx"></div>`;
   document.body.appendChild(d);UI=d;
@@ -403,7 +403,11 @@ function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W
     if(tg){const n=tg.n,k=tuggerKnife(cu,n),tension=tuggerTension(cu,n,defaults),edge=n<2?'#b58091':'#6c9fb5';
       const halves=splitHalves(cs.map(p=>[cx+(p[0]-cx)*.9, cy+(p[1]-cy)*.9]));
       const title=esc('Tugger · borne '+(k+1)+' · '+(Math.abs(tension)<.005?'tension initiale':(tension>0?'étiré ':'resserré ')+Math.round(Math.abs(tension)*100)+' %')+' · '+c.label);
-      halves.forEach(hh=>{out+='<polygon class="hcTugger" data-tug="'+n+'" data-half="'+hh.half+'" data-cell="'+c.id+'" data-cx="'+cx.toFixed(2)+'" data-cy="'+cy.toFixed(2)+'" data-tension="'+tension+'" points="'+hh.pts+'" fill="'+tuggerColor(tension)+'" stroke="'+edge+'" stroke-width=".65"><title>'+title+'</title></polygon>'});
+      halves.forEach(hh=>{out+='<polygon class="hcTugger" data-tug="'+n+'" data-half="'+hh.half+'" data-cell="'+c.id+'" data-cx="'+cx.toFixed(2)+'" data-cy="'+cy.toFixed(2)+'" data-tension="'+tension+'" points="'+hh.pts+'" fill="'+tuggerColor(tension)+'" stroke="'+edge+'" stroke-width=".65"><title>'+title+'</title></polygon>';
+        const hp=hh.pts.split(' ').map(s=>s.split(',').map(Number));
+        const ax=hp.reduce((m,p)=>m+p[0],0)/hp.length, ay=hp.reduce((m,p)=>m+p[1],0)/hp.length;
+        const dir=hh.half==='upper'?1:-1, x1=ax-dir*1.5, x2=ax+dir*1.5;
+        out+='<path class="hcTugArrow" pointer-events="none" d="M'+x1.toFixed(2)+' '+ay.toFixed(2)+' L'+x2.toFixed(2)+' '+ay.toFixed(2)+' M'+(x2-dir*0.7).toFixed(2)+' '+(ay-0.55).toFixed(2)+' L'+x2.toFixed(2)+' '+ay.toFixed(2)+' L'+(x2-dir*0.7).toFixed(2)+' '+(ay+0.55).toFixed(2)+'" fill="none" stroke="#c5d0e0" stroke-opacity=".42" stroke-width=".28" stroke-linecap="round" stroke-linejoin="round"/>'});
       return}
     const q=cellLayers(c.id),set=q.length>0,cur=h.sel===c.id,live=h.scope[c.axis],col=cur?'#e8c872':set?AXC[c.axis]:'#8fa3c2';
     out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`});
@@ -543,6 +547,19 @@ function zoneOf(cu,v){
  let z=0;if(v<=xs[0])z=0;else if(v>=xs[5])z=4;else{for(let i=0;i<5;i++)if(v<xs[i+1]||i===4){z=i;break}}
  return cu.pol===-1?4-z:z;
 }
+function warpX(v,src,dst){
+ if(!Number.isFinite(v))return dst[0];
+ if(v<=src[0])return dst[0];
+ if(v>=src[5])return dst[5];
+ for(let i=0;i<5;i++){
+  if(v<=src[i+1]||i===4){
+   const w=src[i+1]-src[i];
+   const t=w>0?(v-src[i])/w:.5;
+   return dst[i]+t*(dst[i+1]-dst[i]);
+  }
+ }
+ return dst[5];
+}
 function paintFaceCurves(){
  if(!G3||!G3.faceMesh||!API)return;
  const ZC=API.ZCOL||ZC0,ZN=API.ZN||ZN0;
@@ -554,28 +571,39 @@ function paintFaceCurves(){
   x.clearRect(0,0,W,H);
   const P=pool(o.a),span=(cu.hi-cu.lo)||1,NEG=cu.pol===-1;
   const L=28,w=W-56,top=18,base=300,bandTop=318,bandH=150;
-  const X=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return L+(NEG?1-f:f)*w};
-  const e=[cu.lo,...cu.c,cu.hi];
+  const lin=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return L+(NEG?1-f:f)*w};
+  const src=[cu.lo,...[.2,.4,.6,.8].map(q=>quant(P,q)),cu.hi];
+  const dst=[cu.lo,...cu.c,cu.hi];
+  const X=v=>lin(warpX(v,src,dst));
+  const e=dst;
   for(let z=0;z<5;z++){
-   const a=X(e[z]),b=X(e[z+1]),zi=NEG?4-z:z;
+   const a=lin(e[z]),b=lin(e[z+1]),zi=NEG?4-z:z;
    x.fillStyle=ZC[zi]+'55';x.fillRect(Math.min(a,b),top,Math.abs(b-a),base-top);
   }
-  const NB=36,bins=new Array(NB).fill(0);
+  const NB=48,bins=new Array(NB).fill(0);
   P.forEach(v=>{if(v<cu.lo||v>cu.hi)return;bins[Math.min(NB-1,Math.floor((v-cu.lo)/span*NB))]++});
   const mx=Math.max(1,...bins);
+  const pts=bins.map((bn,b)=>{const v=cu.lo+span*(b+.5)/NB;return {v,py:base-(bn/mx)*(base-top-8)}});
   x.beginPath();
-  bins.forEach((bn,b)=>{const v=cu.lo+span*(b+.5)/NB,px=X(v),py=base-(bn/mx)*(base-top-8);b?x.lineTo(px,py):x.moveTo(px,py)});
-  x.strokeStyle='#ffffff';x.lineWidth=10;x.stroke();
-  x.strokeStyle='rgba(233,238,246,.55)';x.lineWidth=2;x.beginPath();x.moveTo(L,base);x.lineTo(L+w,base);x.stroke();
-  cu.c.forEach(v=>{const px=X(v);x.strokeStyle='#f4f7fb';x.lineWidth=3;x.beginPath();x.moveTo(px,top-6);x.lineTo(px,base);x.stroke()});
+  pts.forEach((pt,b)=>{const px=lin(pt.v);b?x.lineTo(px,pt.py):x.moveTo(px,pt.py)});
+  x.strokeStyle='rgba(220,230,245,.16)';x.lineWidth=3;x.stroke();
+  x.beginPath();
+  pts.forEach((pt,b)=>{const px=X(pt.v);b?x.lineTo(px,pt.py):x.moveTo(px,pt.py)});
+  x.lineTo(X(pts[pts.length-1].v),base);x.lineTo(X(pts[0].v),base);x.closePath();
+  x.fillStyle='rgba(255,255,255,.22)';x.fill();
+  x.beginPath();
+  pts.forEach((pt,b)=>{const px=X(pt.v);b?x.lineTo(px,pt.py):x.moveTo(px,pt.py)});
+  x.strokeStyle='#ffffff';x.lineWidth=12;x.stroke();
+  x.strokeStyle='rgba(233,238,246,.7)';x.lineWidth=2;x.beginPath();x.moveTo(L,base);x.lineTo(L+w,base);x.stroke();
+  cu.c.forEach(v=>{const px=lin(v);x.strokeStyle='#f4f7fb';x.lineWidth=3;x.beginPath();x.moveTo(px,top-6);x.lineTo(px,base);x.stroke()});
   const counts=[0,0,0,0,0];
   P.forEach(v=>{const z=zoneOf(cu,v);if(z>=0)counts[z]++});
   for(let z=0;z<5;z++){
-   const a=X(e[z]),b=X(e[z+1]),zi=NEG?4-z:z;
-   x.fillStyle=ZC[zi];x.globalAlpha=.72;x.fillRect(Math.min(a,b)+2,bandTop,Math.max(2,Math.abs(b-a)-4),bandH);
+   const a=lin(e[z]),b=lin(e[z+1]),zi=NEG?4-z:z;
+   x.fillStyle=ZC[zi];x.globalAlpha=.78;x.fillRect(Math.min(a,b)+2,bandTop,Math.max(2,Math.abs(b-a)-4),bandH);
    x.globalAlpha=1;
    x.fillStyle='#0b121c';x.font='700 28px "IBM Plex Mono",monospace';x.textAlign='center';
-   x.fillText(ZN[zi]+' · '+counts[zi],(a+b)/2,bandTop+72);
+   x.fillText(ZN[zi]+' · '+counts[zi],(a+b)/2,bandTop+78);
   }
   slot.tex.needsUpdate=true;slot.m.visible=true;
  }
