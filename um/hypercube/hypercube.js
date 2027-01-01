@@ -150,7 +150,8 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .hcDock{position:absolute;left:0;right:0;bottom:0;height:16px;z-index:3;pointer-events:none;box-sizing:border-box;border-top:2px solid #6f8fb0;background:linear-gradient(rgba(10,16,26,.55),rgba(6,10,17,.72));font:600 9px/14px "IBM Plex Mono",ui-monospace,monospace;transition:border-color .2s,box-shadow .2s}
 #umHc .hcDock.docked{border-top-color:var(--dockcol)}
 #umHc .hcDock.click{border-top-color:#e8c872;box-shadow:0 -2px 8px rgba(232,200,114,.55)}
-#umHc .hcDock i{position:absolute;top:-5px;width:1px;height:8px;background:#8fa3c2;opacity:.55}
+#umHc .hcDock i{position:absolute;top:-8px;width:2px;height:14px;background:#d5deea;opacity:.95}
+#umHc .hcDock i.fixed{background:#e8eef6}
 #umHc .hcDock b.mk{position:absolute;top:-7px;width:2px;height:12px;margin-left:-1px;border-radius:1px}
 #umHc .hcDock span{position:absolute;right:3px;bottom:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9d3e0;background:rgba(6,10,17,.6);padding:0 3px}
 #umHc .hcBox.locked svg.walls{filter:drop-shadow(0 0 1px rgba(232,200,114,.25))}
@@ -214,7 +215,7 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
      axis, or change its comparative, « completely open to the user ». So X, Y and Z are three free switches (X, X + Y, X + Y + Z, or any other
      pair), and giving a cell of an axis not yet fed its analysis switches that axis on. */
   on(d.querySelector('#umHcX'),'click',()=>closeWin());
-  on(d.querySelector('#umHcA'),'change',e=>{const h=st(),o=slotOf(h.sel);o.a=e.target.value||null;o.cut=null;const ax=SLOTS.find(x=>x.id===h.sel).axis;if(o.a&&!h.scope[ax])h.scope[ax]=true;syncDock();live(0)});
+  on(d.querySelector('#umHcA'),'change',e=>{const h=st(),sel=SLOTS.find(x=>x.id===h.sel),o=slotOf(h.sel);o.a=e.target.value||null;o.cut=null;if(o.a){SLOTS.filter(c=>c.n===sel.n&&c.s===sel.s&&c.id!==sel.id).forEach(c=>{const e2=cellOf(c.id);e2.layers.forEach(l=>{l.a=null;l.cut=null})})}const ax=sel.axis;if(o.a&&!h.scope[ax])h.scope[ax]=true;syncDock();live(0)});
   on(d.querySelector('#umHcLay'),'click',ev=>{const b=ev.target.closest('[data-lay]');if(!b)return;const e=cellOf(st().sel);
     if(b.dataset.lay==='+'){e.layers.push({a:null,c:null,cut:null});e.cur=e.layers.length-1}else e.cur=+b.dataset.lay;paintAll()});
   on(d.querySelector('#umHcC'),'change',e=>{slotOf(st().sel).c=e.target.value||null;paintAll()});
@@ -410,8 +411,9 @@ function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W
         out+='<path class="hcTugArrow" pointer-events="none" d="M'+x1.toFixed(2)+' '+ay.toFixed(2)+' L'+x2.toFixed(2)+' '+ay.toFixed(2)+' M'+(x2-dir*0.7).toFixed(2)+' '+(ay-0.55).toFixed(2)+' L'+x2.toFixed(2)+' '+ay.toFixed(2)+' L'+(x2-dir*0.7).toFixed(2)+' '+(ay+0.55).toFixed(2)+'" fill="none" stroke="#c5d0e0" stroke-opacity=".42" stroke-width=".28" stroke-linecap="round" stroke-linejoin="round"/>'});
       return}
     const q=cellLayers(c.id),set=q.length>0,cur=h.sel===c.id,live=h.scope[c.axis],col=cur?'#e8c872':set?AXC[c.axis]:'#8fa3c2';
-    out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`});
-  W.innerHTML='<rect x=".3" y=".3" width="99.4" height="99.4" fill="none" stroke="#2a3a52" stroke-width=".6"/>'+out}
+    out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.16:set?.10:.03)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.45:.18):.10}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`});
+  const marks=[.2,.4,.6,.8].map(q=>'<line class="hcFixedMark" x1="'+(q*100)+'" y1="96.2" x2="'+(q*100)+'" y2="99.6" stroke="#e8eef6" stroke-width="1.1" pointer-events="none"/>').join('');
+  W.innerHTML='<rect x=".3" y=".3" width="99.4" height="99.4" fill="none" stroke="#2a3a52" stroke-width=".6"/>'+marks+out}
 function turn(dir){if(!ROT[dir])return;const h=st();h.R=mm(ROT[dir],h.R);paintWalls();if(!G3)return;
   const T=G3.T;
   const axis=(dir==='left'||dir==='right')?new T.Vector3(0,0,-1).applyQuaternion(G3.cam.quaternion):new T.Vector3(1,0,0).applyQuaternion(G3.cam.quaternion);
@@ -466,13 +468,13 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   const ctl=null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=2.4;ctl.maxDistance=14;ctl.enablePan=false}
   const root=new T.Group();sc.add(root);
   /* silver edges, hair-thin (Éric, 15 Nov: thin as a hair, silver) */
-  root.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2,2,2)),new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.45})));
+  root.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2,2,2)),new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.16})));
   /* the tick scales along the three edges of the (+, +, +) corner: every tenth, the zone addresses longer */
   const tk=[];for(let ax=0;ax<3;ax++){const o1=(ax+1)%3,o2=(ax+2)%3;for(let k=-10;k<=10;k++){const L=[-6,-2,2,6].includes(k)?.09:.035,p=[0,0,0];p[ax]=k/10;p[o1]=1;p[o2]=1;const q1=p.slice(),q2=p.slice();q1[o1]=1-L;q2[o2]=1-L;tk.push(...p,...q1,...p,...q2)}}
-  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tk,3));root.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.3})));
+  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tk,3));root.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.12})));
   /* the cut planes: the four knife addresses of every axis, drawn on every face */
   const gp=[];for(let n=0;n<3;n++)for(const sg of [1,-1])for(const q of [-.6,-.2,.2,.6]){gp.push(...faceP(n,sg,q,-1,1.001),...faceP(n,sg,q,1,1.001),...faceP(n,sg,-1,q,1.001),...faceP(n,sg,1,q,1.001))}
-  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));const cutL=new T.LineSegments(gg,new T.LineBasicMaterial({color:0x5b6f8e,transparent:true,opacity:.22}));root.add(cutL);
+  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));const cutL=new T.LineSegments(gg,new T.LineBasicMaterial({color:0x5b6f8e,transparent:true,opacity:.10}));root.add(cutL);
   /* the cells that hold an analysis, and the one being worked, drawn on the see-through cube: a tap picks the cell to tweak */
   const cell={};SLOTS.forEach(c=>{const g=.04,ps=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>faceP(c.n,c.s,c.a+i*(.5-g),c.b+j*(.5-g),1.003));
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(ps.flat(),3));geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));geo.setIndex([0,1,2,0,2,3]);
@@ -494,7 +496,7 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
    const edge=new T.LineSegments(new T.EdgesGeometry(plane.geometry),new T.LineBasicMaterial({color:k<2?0xc995a5:0x89b8ca,transparent:true,opacity:.95,depthTest:false,depthWrite:false}));
    edge.renderOrder=6;plane.add(edge);tugCuts.add(plane);
   }
-  const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.55,depthWrite:false}));root.add(pts);
+  const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.22,depthWrite:false}));root.add(pts);
   const tgG=new T.BufferGeometry(),tgP=new T.Points(tgG,new T.PointsMaterial({size:.075,color:0xe8c872,transparent:true,opacity:.95,depthWrite:false}));root.add(tgP);
   const faceCurves=new T.Group();root.add(faceCurves);
   const faceMesh={};
@@ -523,7 +525,8 @@ function fitCube(){if(!G3)return;const T=G3.T;
  const ext=s=>{let m=0;const q=G3.root.quaternion;
   for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const v=new T.Vector3(x,y,z).applyQuaternion(q).multiplyScalar(s).project(cam);m=Math.max(m,Math.abs(v.x),Math.abs(v.y))}
   return m};
- let lo=.5,hi=6;for(let i=0;i<28;i++){const mid=(lo+hi)/2;if(ext(mid)<.985)lo=mid;else hi=mid}
+ const room=dockCell()?.86:.88;
+ let lo=.5,hi=6;for(let i=0;i<28;i++){const mid=(lo+hi)/2;if(ext(mid)<room)lo=mid;else hi=mid}
  G3.root.scale.setScalar(lo);G3.root.updateMatrixWorld(true);G3.fit=lo}
 function orientList(){if(G3.orients)return G3.orients;const T=G3.T,out=[],seen=new Set();
  const key0=()=> '1,0,0|0,1,0';const qs=[new T.Quaternion()];seen.add(key0());
@@ -569,16 +572,18 @@ function paintFaceCurves(){
   const o=slotOf(cell.id),cu=ensureCut(o);if(!cu){slot.m.visible=false;continue}
   const cv=slot.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;
   x.clearRect(0,0,W,H);
+  const work0=dockCell()||faceTowardBar();
+  const frontDraw=!!work0&&work0.n===n&&work0.s===s;
   const P=pool(o.a),span=(cu.hi-cu.lo)||1,NEG=cu.pol===-1;
   const L=28,w=W-56,top=18,base=300,bandTop=318,bandH=150;
   const lin=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return L+(NEG?1-f:f)*w};
-  const src=[cu.lo,...[.2,.4,.6,.8].map(q=>quant(P,q)),cu.hi];
-  const dst=[cu.lo,...cu.c,cu.hi];
-  const X=v=>lin(warpX(v,src,dst));
-  const e=dst;
+  const fixed=[cu.lo,...[.2,.4,.6,.8].map(q=>cu.lo+q*span),cu.hi];
+  const src=[cu.lo,...cu.c,cu.hi];
+  const X=v=>lin(warpX(v,src,fixed));
+  const e=fixed;
   for(let z=0;z<5;z++){
    const a=lin(e[z]),b=lin(e[z+1]),zi=NEG?4-z:z;
-   x.fillStyle=ZC[zi]+'55';x.fillRect(Math.min(a,b),top,Math.abs(b-a),base-top);
+   x.fillStyle=ZC[zi]+(frontDraw?'33':'55');x.fillRect(Math.min(a,b),top,Math.abs(b-a),base-top);
   }
   const NB=48,bins=new Array(NB).fill(0);
   P.forEach(v=>{if(v<cu.lo||v>cu.hi)return;bins[Math.min(NB-1,Math.floor((v-cu.lo)/span*NB))]++});
@@ -593,18 +598,26 @@ function paintFaceCurves(){
   x.fillStyle='rgba(255,255,255,.22)';x.fill();
   x.beginPath();
   pts.forEach((pt,b)=>{const px=X(pt.v);b?x.lineTo(px,pt.py):x.moveTo(px,pt.py)});
-  x.strokeStyle='#ffffff';x.lineWidth=12;x.stroke();
+  if(frontDraw){x.strokeStyle='rgba(4,8,14,.9)';x.lineWidth=13;x.stroke()}
+  x.beginPath();
+  pts.forEach((pt,b)=>{const px=X(pt.v);b?x.lineTo(px,pt.py):x.moveTo(px,pt.py)});
+  x.strokeStyle=frontDraw?'#ffffff':'#d5deea';x.lineWidth=frontDraw?7:6;x.stroke();
   x.strokeStyle='rgba(233,238,246,.7)';x.lineWidth=2;x.beginPath();x.moveTo(L,base);x.lineTo(L+w,base);x.stroke();
-  cu.c.forEach(v=>{const px=lin(v);x.strokeStyle='#f4f7fb';x.lineWidth=3;x.beginPath();x.moveTo(px,top-6);x.lineTo(px,base);x.stroke()});
+  fixed.slice(1,5).forEach(v=>{const px=lin(v);x.strokeStyle=frontDraw?'#ffffff':'#c5d0e0';x.lineWidth=frontDraw?2:3;x.beginPath();x.moveTo(px,top-8);x.lineTo(px,bandTop+bandH);x.stroke()});
   const counts=[0,0,0,0,0];
   P.forEach(v=>{const z=zoneOf(cu,v);if(z>=0)counts[z]++});
   for(let z=0;z<5;z++){
    const a=lin(e[z]),b=lin(e[z+1]),zi=NEG?4-z:z;
-   x.fillStyle=ZC[zi];x.globalAlpha=.78;x.fillRect(Math.min(a,b)+2,bandTop,Math.max(2,Math.abs(b-a)-4),bandH);
+   x.fillStyle=ZC[zi];x.globalAlpha=frontDraw?.92:.55;x.fillRect(Math.min(a,b)+2,bandTop,Math.max(2,Math.abs(b-a)-4),bandH);
    x.globalAlpha=1;
    x.fillStyle='#0b121c';x.font='700 28px "IBM Plex Mono",monospace';x.textAlign='center';
    x.fillText(ZN[zi]+' · '+counts[zi],(a+b)/2,bandTop+78);
   }
+  const work=dockCell()||faceTowardBar();
+  const front=!!work&&work.n===n&&work.s===s;
+  slot.m.material.opacity=front?1:.14;
+  slot.m.material.depthWrite=false;
+  slot.m.renderOrder=front?8:3;
   slot.tex.needsUpdate=true;slot.m.visible=true;
  }
 }
@@ -619,7 +632,12 @@ function dockQuaternion(c){
  const Z=new T.Vector3().crossVectors(X,Y);
  const m=new T.Matrix4().set(X.x,X.y,X.z,0,Y.x,Y.y,Y.z,0,Z.x,Z.y,Z.z,0,0,0,0,1);
  const cam=new T.PerspectiveCamera();cam.position.set(...HOME).normalize().multiplyScalar(5.4);cam.lookAt(0,0,0);
- return cam.quaternion.clone().multiply(new T.Quaternion().setFromRotationMatrix(m));
+ const q=cam.quaternion.clone().multiply(new T.Quaternion().setFromRotationMatrix(m));
+ const up=new T.Vector3(0,1,0).applyQuaternion(cam.quaternion);
+ const right=new T.Vector3(1,0,0).applyQuaternion(cam.quaternion);
+ const yaw=new T.Quaternion().setFromAxisAngle(up,10*Math.PI/180);
+ const pitch=new T.Quaternion().setFromAxisAngle(right,-6*Math.PI/180);
+ return pitch.multiply(yaw).multiply(q);
 }
 function placeDock(){
  if(!G3||!G3.dock)return;const T=G3.T,c=SLOTS.find(x=>x.id===G3.dock);
@@ -633,8 +651,7 @@ function barMarks(){
  const bar=UI.querySelector('#umHcDock');bar.querySelectorAll('i,b').forEach(e=>e.remove());
  const c=dockCell();if(!c)return;const o=slotOf(c.id),cu=ensureCut(o),span=(cu.hi-cu.lo)||1,pol=cu.pol===-1;
  const X=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return (pol?1-f:f)*100};
- [.2,.4,.6,.8].map(q=>cu.lo+q*span).forEach(v=>{const i=document.createElement('i');i.style.left=X(v)+'%';bar.appendChild(i)});
- cu.c.forEach((v,k)=>{const m=document.createElement('b');m.className='mk';const n=pol?3-k:k;m.style.background=n<2?'#b58091':'#6c9fb5';m.style.left=X(v)+'%';m.dataset.knife=k;bar.appendChild(m)});
+ [.2,.4,.6,.8].forEach(q=>{const i=document.createElement('i');i.className='fixed';i.style.left=((pol?1-q:q)*100)+'%';bar.appendChild(i)});
 }
 function syncDock(){
  if(!UI||!API)return;const c=dockCell(),bar=UI.querySelector('#umHcDock'),txt=UI.querySelector('#umHcDockTxt');
@@ -653,7 +670,8 @@ function syncDock(){
   if(c)lockClick()}
 }
 function paintTugCuts(){
- if(!G3||!API)return;const c=dockCell(),g=G3.tugCuts;g.visible=!!c;if(!c)return;
+ if(!G3||!API)return;const g=G3.tugCuts;g.visible=false;return;
+ const c=dockCell();if(!c)return;
  const o=slotOf(c.id),cu=ensureCut(o),span=cu.hi-cu.lo,pol=cu.pol===-1?-1:1;
  g.children.forEach((plane,k)=>{
   const v=span>0?-1+2*(cu.c[k]-cu.lo)/span:KN[k+1],pos=Math.max(-1,Math.min(1,v))*pol;
@@ -692,16 +710,16 @@ function paint3D(){if(!G3||!API)return;const h=st();paintTugCuts();
   G3.pg.setAttribute('position',new G3.T.Float32BufferAttribute(pos,3));G3.pg.setAttribute('color',new G3.T.Float32BufferAttribute(col,3));G3.pg.computeBoundingSphere();
   G3.tgG.setAttribute('position',new G3.T.Float32BufferAttribute(tp,3));G3.tgG.computeBoundingSphere();
   SLOTS.forEach(c=>{const m=G3.cell[c.id],set=cellLayers(c.id).length>0,cur=h.sel===c.id,live=h.scope[c.axis];m.visible=set||cur;if(!m.visible)return;
-    m.material.color.set(cur?'#e8c872':AXC[c.axis]);m.material.opacity=((cur?.5:.32)*(live?1:.5)+(G3.hover===m?.2:0))*.6});
+    m.material.color.set(cur?'#e8c872':AXC[c.axis]);m.material.opacity=((cur?.5:.32)*(live?1:.5)+(G3.hover===m?.2:0))*.28});
   /* cut, slice, dice */
   const P3=[];for(let t=0;t<pos.length;t+=3)P3.push([pos[t]/.97,pos[t+1]/.97,pos[t+2]/.97]);const C=G3.counts=diceCounts(P3),mx=Math.max(1,...C),aim=aimedDie(h.mode),vx=h.vox||aim,sa=SLOTS.find(x=>x.id===h.sel).axis;
   G3.dice.forEach(m=>{const [i,j,k]=m.userData.die,n=C[i+5*j+25*k],isAim=i===aim[0]&&j===aim[1]&&k===aim[2],isSel=i===vx[0]&&j===vx[1]&&k===vx[2];
     const inSlab=[i,j,k][sa]===vx[sa];m.visible=h.cut!=='cut'&&n>0&&(h.cut==='dice'||inSlab);if(!m.visible)return;
     const sc=.3+.62*Math.sqrt(n/mx);m.scale.setScalar(sc);const sh=shellOf(i,j,k,h.mode);
-    m.material.color.set(isAim?'#e8c872':isSel?'#ffffff':'#8fa3c2');m.material.opacity=Math.min(.92,(isAim||isSel?.55:.12+.4*n/mx)*(1-.1*Math.min(sh,4))+(G3.hover===m?.2:0))*.55});
+    m.material.color.set(isAim?'#e8c872':isSel?'#ffffff':'#8fa3c2');m.material.opacity=Math.min(.92,(isAim||isSel?.55:.12+.4*n/mx)*(1-.1*Math.min(sh,4))+(G3.hover===m?.2:0))*.22});
   paintFaceCurves();
   const ZCd=API.ZCOL||ZC0;
-  G3.dice.forEach(m=>{const [i,j,k]=m.userData.die;if(i===j&&j===k){m.visible=true;m.scale.setScalar(.92);m.material.color.set(ZCd[i]);m.material.opacity=.34}});
+  G3.dice.forEach(m=>{const [i,j,k]=m.userData.die;if(i===j&&j===k){m.visible=true;m.scale.setScalar(.92);m.material.color.set(ZCd[i]);m.material.opacity=.10}});
   G3.pts.visible=h.cut==='cut';G3.tgG&&(G3.tgG.drawRange.count=Infinity);
   const ve=UI&&UI.querySelector('#umHcVox');if(ve)ve.textContent=h.cut==='cut'?'Cut : les plans de coupe, quatre bornes par axe ; les objets à leur adresse.':(h.cut==='slice'?'Tranche '+AX[sa]+' '+zn(vx[sa])+' · ':'')+'Dé choisi : '+dieText(vx);
   const el=UI&&UI.querySelector('#umHcTg');if(el){el.textContent='Λ '+tp.length/3+(h.mode==='centre'?' · '+Math.round((h.accept||1)*100)+' %':'');el.style.color=tp.length?'#e8c872':''}}
