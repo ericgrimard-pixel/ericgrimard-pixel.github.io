@@ -138,19 +138,22 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .row{display:flex;gap:5px;align-items:center;justify-content:space-between}
 #umHc .mut{color:#8b98ad;font-size:11.5px}#umHc .inc{color:#ff9f6b}
 #umHc .hcBox{position:relative;width:min(100%,46vh);aspect-ratio:1/1;margin:0 auto}
-#umHc .hcBox svg.walls{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none}
+#umHc .hcBox svg.walls{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;z-index:2}
 #umHc .hcBox svg.walls polygon{cursor:pointer}#umHc .hcBox svg.walls polygon:hover{fill-opacity:.3}
 #umHc .hcBox svg.walls text{font:700 8px "IBM Plex Mono",ui-monospace,monospace;text-anchor:middle;dominant-baseline:central;pointer-events:none}
-#umHc .hcStage{position:absolute;left:18%;top:18%;width:64%;height:64%;box-sizing:border-box;border:1px solid #1c2738;background:radial-gradient(circle at 50% 45%,rgba(30,46,70,.35),rgba(3,6,11,.2))}
+#umHc .hcStage{position:absolute;left:18%;top:18%;width:64%;height:64%;box-sizing:border-box;border:0;background:none;pointer-events:none}
 #umHc .hcStage canvas{display:block;width:100%;height:100%;cursor:grab}
 #umHc .hcStage{cursor:grab}
 #umHc #umHcMode{position:absolute;right:0;top:0;width:20px;height:20px;padding:0;line-height:18px;z-index:3;font-size:12px}
 #umHc .hcTip{position:absolute;pointer-events:none;font:600 11px "IBM Plex Mono",ui-monospace,monospace;color:#e9eef6;background:rgba(8,13,21,.92);border:1px solid #2a3a52;border-radius:5px;padding:2px 7px;display:none;white-space:nowrap;z-index:2}
 #umHc .hcBox canvas.hcCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:1}
-#umHc .hcDock{flex:none;box-sizing:border-box;width:min(100%,46vh);min-height:30px;margin:-5px auto 0;padding:5px 7px;display:flex;align-items:center;gap:7px;border:1px solid #2a3a52;border-top:2px solid #52758f;border-radius:0 0 6px 6px;background:linear-gradient(rgba(12,19,30,.98),rgba(6,10,17,.98));font:500 11px/1.3 "IBM Plex Mono",ui-monospace,monospace}
-#umHc .hcDock.docked{border-top-color:var(--dockcol);box-shadow:0 -1px 5px rgba(127,216,255,.16)}
-#umHc .hcDock #umHcDockFace{flex:none;font-weight:700}
-#umHc .hcDock #umHcDockA{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dbe3ee}
+#umHc .hcDock{position:absolute;left:0;right:0;bottom:0;height:16px;z-index:3;pointer-events:none;box-sizing:border-box;border-top:2px solid #6f8fb0;background:linear-gradient(rgba(10,16,26,.55),rgba(6,10,17,.72));font:600 9px/14px "IBM Plex Mono",ui-monospace,monospace;transition:border-color .2s,box-shadow .2s}
+#umHc .hcDock.docked{border-top-color:var(--dockcol)}
+#umHc .hcDock.click{border-top-color:#e8c872;box-shadow:0 -2px 8px rgba(232,200,114,.55)}
+#umHc .hcDock i{position:absolute;top:-5px;width:1px;height:8px;background:#8fa3c2;opacity:.55}
+#umHc .hcDock b.mk{position:absolute;top:-7px;width:2px;height:12px;margin-left:-1px;border-radius:1px}
+#umHc .hcDock span{position:absolute;right:3px;bottom:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9d3e0;background:rgba(6,10,17,.6);padding:0 3px}
+#umHc .hcBox.locked svg.walls{filter:drop-shadow(0 0 1px rgba(232,200,114,.25))}
 #umHc .hcBox svg.walls polygon.hcTugger{cursor:grab}
 #umHc .hcAx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:600 11px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
 #umHc .hcAx span{border:1px solid #1c2738;border-radius:5px;padding:1px 0;color:#8b98ad}#umHc .hcAx button{font-size:11px;line-height:18px;padding:0 3px}
@@ -197,8 +200,8 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   <div class="row"><button type="button" id="umHcPol" title="Inverser le sens : le plus petit vient à droite et devient le meilleur"></button><span class="mut" id="umHcCut"></span></div>
   <div class="mut" id="umHcCmp"></div>
   <div class="hcBox" id="umHcBox"><svg class="walls" id="umHcWalls" viewBox="0 0 100 100" role="group" aria-label="L’intérieur du cube : quatre parois de quatre cases ; glisser pour tourner le cube"></svg>
-    <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button></div>
-  <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockFace">—</span><span id="umHcDockA"></span></div>
+    <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button>
+  <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockTxt"></span></div></div>
   <div class="mut" id="umHcVox" aria-live="polite"></div>
   <div class="hcAx" id="umHcAx"></div>`;
   document.body.appendChild(d);UI=d;
@@ -251,7 +254,7 @@ function openWin(k){if(!API||k<0)return;const h=st(),d=buildUI();h.from=k;
   if(!h.scope.some(Boolean))h.scope=[0,1,2].map(a=>a===k); /* opened from X, it feeds X until a wider scope is chosen */
   if(!h.sel||!SLOTS.find(x=>x.id===h.sel)||SLOTS.find(x=>x.id===h.sel).axis!==k&&!activeSlots(SLOTS.find(x=>x.id===h.sel).axis).length)h.sel=SLOTS.find(x=>x.axis===k).id;
   const P=attrWin();if(P)P.style.visibility='hidden'; /* the hypercube takes the attribute window's place; it comes back on close */
-  d.classList.add('on');place();init3D();if(G3){nest();syncDock();G3.dockAnim=null;setGoal(true);G3.root.position.copy(G3.dock?G3.dockPos:new G3.T.Vector3())}paintAll();home();paintBtn()}
+  d.classList.add('on');place();init3D();if(G3){nest();syncDock();G3.dockAnim=null;setGoal(true);G3.root.position.set(0,0,0);fitCube()}paintAll();home();paintBtn()}
 function closeWin(){if(UI)UI.classList.remove('on');if(G3)G3.run=false;const P=attrWin();if(P)P.style.visibility='';paintBtn()}
 
 /* ---------------- the controls ---------------- */
@@ -312,6 +315,7 @@ on(document,'pointerup',()=>{if(gDrag!==-1){gDrag=-1;live(0)}});
    right. So the window is the cube seen from inside: its four walls are the four faces around the back face, cell for cell, and the back
    wall is the live cube itself, turned the same way. A swipe on the walls (or an arrow key) turns the cube a quarter turn; walls and cube
    turn together. h.R holds the turn: it sends the cube's axes to the window's (x right, y up, z toward the viewer). */
+const ID3=[[1,0,0],[0,1,0],[0,0,1]];
 const ROT={right:[[0,0,1],[0,1,0],[-1,0,0]],left:[[0,0,-1],[0,1,0],[1,0,0]],up:[[1,0,0],[0,0,1],[0,-1,0]],down:[[1,0,0],[0,0,-1],[0,1,0]]};
 const mm=(A,B)=>A.map(r=>[0,1,2].map(j=>r[0]*B[0][j]+r[1]*B[1][j]+r[2]*B[2][j]));
 const mv=(A,p)=>A.map(r=>r[0]*p[0]+r[1]*p[1]+r[2]*p[2]);
@@ -335,7 +339,7 @@ function tuggerColor(tension){
  return 'rgb('+c.join(',')+')';
 }
 function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W)return;const h=st();let out='';
- const cells=wallCells(),o=h.sel?slotOf(h.sel):null,cu=o&&o.a?ensureCut(o):null,tuggers=new Map();
+ const cells=wallCells(ID3),o=h.sel?slotOf(h.sel):null,cu=o&&o.a?ensureCut(o):null,tuggers=new Map();
  let defaults=null;
  if(cu){
   const P=pool(o.a);defaults=[.2,.4,.6,.8].map(q=>quant(P,q));
@@ -354,7 +358,15 @@ function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W
     out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`+
       `<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" fill="${col}" fill-opacity="${live?(cur||set?1:.55):.3}">${esc(c.glyph)}</text>`});
   W.innerHTML='<rect x=".3" y=".3" width="99.4" height="99.4" fill="none" stroke="#2a3a52" stroke-width=".6"/>'+out}
-function turn(dir){if(!ROT[dir])return;const h=st();h.R=mm(ROT[dir],h.R);paintWalls();if(G3){setGoal();home()}}
+function turn(dir){if(!ROT[dir])return;const h=st();h.R=mm(ROT[dir],h.R);paintWalls();if(!G3)return;
+  const T=G3.T;
+  const axis=(dir==='left'||dir==='right')?new T.Vector3(0,0,-1).applyQuaternion(G3.cam.quaternion):new T.Vector3(1,0,0).applyQuaternion(G3.cam.quaternion);
+  const ang=(dir==='right'||dir==='down')?Math.PI/2:-Math.PI/2;
+  const rq=new T.Quaternion().setFromAxisAngle(axis,ang);
+  const from=G3.goalQ?G3.goalQ.clone():G3.root.quaternion.clone();
+  G3.goalQ=nearestOrient(rq.multiply(from));G3.snapLock=true;G3.pendingFace=true;
+  G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()};
+  home()}
 
 /* ---------------- the 3D cube: cut, sliced and diced ----------------
    Éric, 1 Jan 2027, 2 h 59 (UTC): the labelled cube is the interface (the walls of the window); « the important one is the one that is cut,
@@ -397,16 +409,16 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   if(G3){G3.run=true;resize();loop();return}
   const stage=UI.querySelector('#umHcStage'),r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.setClearColor(0x03060b,0);r.domElement.classList.add('hcCanvas');const hcBox=UI.querySelector('#umHcBox');hcBox.insertBefore(r.domElement,hcBox.querySelector('#umHcMode'));
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.05,100);cam.position.set(...HOME);
-  const ctl=T.OrbitControls?new T.OrbitControls(cam,stage):null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=2.4;ctl.maxDistance=14;ctl.enablePan=false}
+  const ctl=null;if(ctl){ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.minDistance=2.4;ctl.maxDistance=14;ctl.enablePan=false}
   const root=new T.Group();sc.add(root);
   /* silver edges, hair-thin (Éric, 15 Nov: thin as a hair, silver) */
-  root.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2,2,2)),new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.85})));
+  root.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(2,2,2)),new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.45})));
   /* the tick scales along the three edges of the (+, +, +) corner: every tenth, the zone addresses longer */
   const tk=[];for(let ax=0;ax<3;ax++){const o1=(ax+1)%3,o2=(ax+2)%3;for(let k=-10;k<=10;k++){const L=[-6,-2,2,6].includes(k)?.09:.035,p=[0,0,0];p[ax]=k/10;p[o1]=1;p[o2]=1;const q1=p.slice(),q2=p.slice();q1[o1]=1-L;q2[o2]=1-L;tk.push(...p,...q1,...p,...q2)}}
-  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tk,3));root.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.6})));
+  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tk,3));root.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9d3e0,transparent:true,opacity:.3})));
   /* the cut planes: the four knife addresses of every axis, drawn on every face */
   const gp=[];for(let n=0;n<3;n++)for(const sg of [1,-1])for(const q of [-.6,-.2,.2,.6]){gp.push(...faceP(n,sg,q,-1,1.001),...faceP(n,sg,q,1,1.001),...faceP(n,sg,-1,q,1.001),...faceP(n,sg,1,q,1.001))}
-  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));const cutL=new T.LineSegments(gg,new T.LineBasicMaterial({color:0x5b6f8e,transparent:true,opacity:.4}));root.add(cutL);
+  const gg=new T.BufferGeometry();gg.setAttribute('position',new T.Float32BufferAttribute(gp,3));const cutL=new T.LineSegments(gg,new T.LineBasicMaterial({color:0x5b6f8e,transparent:true,opacity:.22}));root.add(cutL);
   /* the cells that hold an analysis, and the one being worked, drawn on the see-through cube: a tap picks the cell to tweak */
   const cell={};SLOTS.forEach(c=>{const g=.04,ps=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>faceP(c.n,c.s,c.a+i*(.5-g),c.b+j*(.5-g),1.003));
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(ps.flat(),3));geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));geo.setIndex([0,1,2,0,2,3]);
@@ -423,12 +435,12 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   /* The current analysis's four knife positions, visible inside the cube; its fixed zone addresses remain. */
   const tugCuts=new T.Group();tugCuts.visible=false;root.add(tugCuts);
   for(let k=0;k<4;k++){
-   const mat=new T.MeshBasicMaterial({color:k<2?0xb58091:0x6c9fb5,transparent:true,opacity:.22,side:T.DoubleSide,depthTest:false,depthWrite:false});
+   const mat=new T.MeshBasicMaterial({color:k<2?0xb58091:0x6c9fb5,transparent:true,opacity:.14,side:T.DoubleSide,depthTest:false,depthWrite:false});
    const plane=new T.Mesh(new T.PlaneGeometry(2,2),mat);plane.renderOrder=5;
    const edge=new T.LineSegments(new T.EdgesGeometry(plane.geometry),new T.LineBasicMaterial({color:k<2?0xc995a5:0x89b8ca,transparent:true,opacity:.95,depthTest:false,depthWrite:false}));
    edge.renderOrder=6;plane.add(edge);tugCuts.add(plane);
   }
-  const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.9,depthWrite:false}));root.add(pts);
+  const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.55,depthWrite:false}));root.add(pts);
   const tgG=new T.BufferGeometry(),tgP=new T.Points(tgG,new T.PointsMaterial({size:.075,color:0xe8c872,transparent:true,opacity:.95,depthWrite:false}));root.add(tgP);
   G3={T,r,sc,cam,ctl,root,tugCuts,dock:null,dockPos:new T.Vector3(),pick,dice,cell,cutL,pts,pg,tgG,counts:new Array(125).fill(0),run:true,ray:new T.Raycaster(),hover:null,goal:null,goalQ:null,nest:null};
   const stageEl=stage,tip=UI.querySelector('#umHcTip');let down=null;
@@ -440,7 +452,25 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   on(stageEl,'pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y)>5;down=null;if(moved)return;const o=hit(e);if(o){if(o.userData.slot)st().sel=o.userData.slot.id;else st().vox=o.userData.die;paintAll()}});
   on(stageEl,'dblclick',()=>home());
   new ResizeObserver(resize).observe(stage);resize();loop()}
-function resize(){if(!G3)return;const el=UI.querySelector('#umHcStage'),box=UI.querySelector('#umHcBox'),w=box.clientWidth||1,h=box.clientHeight||1,inner=el.clientHeight||h*.64;G3.r.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.fov=2*Math.atan(Math.tan(18*Math.PI/180)*h/inner)*180/Math.PI;G3.cam.updateProjectionMatrix();if(G3.dock)placeDock()}
+/* the moving cube is as big as the permanent hollow frame and superposed on it */
+function fitCube(){if(!G3)return;const T=G3.T;
+ const cam=G3.cam.clone();cam.position.set(...HOME).normalize().multiplyScalar(5.4);cam.lookAt(0,0,0);cam.updateMatrixWorld(true);
+ const ext=s=>{let m=0;const q=G3.root.quaternion;
+  for(const x of [-1,1])for(const y of [-1,1])for(const z of [-1,1]){const v=new T.Vector3(x,y,z).applyQuaternion(q).multiplyScalar(s).project(cam);m=Math.max(m,Math.abs(v.x),Math.abs(v.y))}
+  return m};
+ let lo=.5,hi=6;for(let i=0;i<28;i++){const mid=(lo+hi)/2;if(ext(mid)<.985)lo=mid;else hi=mid}
+ G3.root.scale.setScalar(lo);G3.root.updateMatrixWorld(true);G3.fit=lo}
+function orientList(){if(G3.orients)return G3.orients;const T=G3.T,out=[],seen=new Set();
+ const key0=()=> '1,0,0|0,1,0';const qs=[new T.Quaternion()];seen.add(key0());
+ const rq=m=>new T.Quaternion().setFromRotationMatrix(new T.Matrix4().set(m[0][0],m[0][1],m[0][2],0,m[1][0],m[1][1],m[1][2],0,m[2][0],m[2][1],m[2][2],0,0,0,0,1));
+ while(qs.length){const q=qs.shift();out.push(q);for(const d of ['right','left','up','down']){const n=rq(ROT[d]).multiply(q);const key=qq=>[new T.Vector3(1,0,0).applyQuaternion(qq),new T.Vector3(0,1,0).applyQuaternion(qq)].map(v=>v.toArray().map(x=>Math.round(x)).join()).join('|');const k=key(n);if(!seen.has(k)){seen.add(k);qs.push(n)}}}
+ G3.orients=out;return out}
+function nearestOrient(q){const T=G3.T,base=dockQuaternion(SLOTS.find(c=>c.id==='fX+c1')||SLOTS[0]);
+ let best=null,bd=-1;for(const o of orientList()){const c=base.clone().multiply(o);const d=Math.abs(c.dot(q));if(d>bd){bd=d;best=c}}return best}
+function lockClick(){if(!UI)return;const box=UI.querySelector('#umHcBox'),bar=UI.querySelector('#umHcDock');box.classList.add('locked');bar.classList.remove('click');void bar.offsetWidth;bar.classList.add('click');clearTimeout(G3&&G3.clickT);if(G3)G3.clickT=setTimeout(()=>{bar.classList.remove('click')},420)}
+function faceTowardBar(){if(!G3)return null;const T=G3.T,down=new T.Vector3(0,-1,0).applyQuaternion(G3.cam.quaternion);let best=null,bd=-2;
+ SLOTS.forEach(c=>{if(c.q!==0)return;const n=new T.Vector3();n.setComponent(c.n,c.s);n.applyQuaternion(G3.root.quaternion);const d=n.dot(down);if(d>bd){bd=d;best=c}});return best}
+function resize(){if(!G3)return;const el=UI.querySelector('#umHcStage'),box=UI.querySelector('#umHcBox'),w=box.clientWidth||1,h=box.clientHeight||1,inner=el.clientHeight||h*.64;G3.r.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.fov=2*Math.atan(Math.tan(18*Math.PI/180)*h/inner)*180/Math.PI;G3.cam.updateProjectionMatrix();fitCube()}
 /* Docking changes only the view; clearing A restores the existing orientation. */
 function dockCell(){if(!API)return null;const h=st(),c=SLOTS.find(x=>x.id===h.sel);return c&&slotOf(c.id).a?c:null}
 function dockQuaternion(c){
@@ -459,13 +489,24 @@ function placeDock(){
  let lo=0,hi=5;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(lowest(mid)>-1)lo=mid;else hi=mid}
  G3.dockPos.copy(down.multiplyScalar(lo));
 }
+function barMarks(){
+ const bar=UI.querySelector('#umHcDock');bar.querySelectorAll('i,b').forEach(e=>e.remove());
+ const c=dockCell();if(!c)return;const o=slotOf(c.id),cu=ensureCut(o),span=(cu.hi-cu.lo)||1,pol=cu.pol===-1;
+ const X=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return (pol?1-f:f)*100};
+ [.2,.4,.6,.8].map(q=>cu.lo+q*span).forEach(v=>{const i=document.createElement('i');i.style.left=X(v)+'%';bar.appendChild(i)});
+ cu.c.forEach((v,k)=>{const m=document.createElement('b');m.className='mk';const n=pol?3-k:k;m.style.background=n<2?'#b58091':'#6c9fb5';m.style.left=X(v)+'%';m.dataset.knife=k;bar.appendChild(m)});
+}
 function syncDock(){
- if(!UI||!API)return;const c=dockCell(),bar=UI.querySelector('#umHcDock'),face=UI.querySelector('#umHcDockFace'),name=UI.querySelector('#umHcDockA');
+ if(!UI||!API)return;const c=dockCell(),bar=UI.querySelector('#umHcDock'),txt=UI.querySelector('#umHcDockTxt');
  const text=c?label(slotOf(c.id).a):'';
- face.textContent=c?c.label:'—';face.style.color=c?AXC[c.axis]:'';name.textContent=text;bar.title=c?c.label+' → '+AX[c.axis]+' · '+text:'';
- bar.classList.toggle('docked',!!c);bar.style.setProperty('--dockcol',c?AXC[c.axis]:'#52758f');
+ txt.textContent=c?c.label+' · '+text:'';bar.title=c?c.label+' → '+AX[c.axis]+' · '+text:'';
+ bar.classList.toggle('docked',!!c);bar.style.setProperty('--dockcol',c?AXC[c.axis]:'#6f8fb0');
+ barMarks();
  if(!G3)return;const id=c?c.id:null;
- if(G3.dock!==id){G3.dock=id;if(c)placeDock();home();setGoal(false);G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()}}
+ if(G3.dock!==id){G3.dock=id;home();
+  if(c){G3.goalQ=dockQuaternion(c)}else setGoal(false);
+  G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()};
+  if(c)lockClick()}
 }
 function paintTugCuts(){
  if(!G3||!API)return;const c=dockCell(),g=G3.tugCuts;g.visible=!!c;if(!c)return;
@@ -479,7 +520,7 @@ function paintTugCuts(){
  });
 }
 function setGoal(now){if(!G3)return;const T=G3.T,R=st().R,m=new T.Matrix4().set(R[0][0],R[0][1],R[0][2],0,R[1][0],R[1][1],R[1][2],0,R[2][0],R[2][1],R[2][2],0,0,0,0,1);
-  G3.goalQ=G3.dock?dockQuaternion(SLOTS.find(x=>x.id===G3.dock)):new T.Quaternion().setFromRotationMatrix(m);if(now)G3.root.quaternion.copy(G3.goalQ)}
+  G3.goalQ=new T.Quaternion().setFromRotationMatrix(m);if(now)G3.root.quaternion.copy(G3.goalQ)}
 function home(){if(!G3)return;G3.goal=new G3.T.Vector3(...HOME).normalize().multiplyScalar(5.4)}
 function nest(){if(!G3)return;const T=G3.T;if(G3.nest){G3.root.remove(G3.nest);G3.nest.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()})}
   const g=new T.Group(),box=(lo,hi,col,op)=>{const s=hi-lo,c=(hi+lo)/2,l=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(s,s,s)),new T.LineBasicMaterial({color:col,transparent:true,opacity:op}));l.position.set(c,c,c);g.add(l)};
@@ -488,15 +529,15 @@ function nest(){if(!G3)return;const T=G3.T;if(G3.nest){G3.root.remove(G3.nest);G
 /* the aimed zone: in the corner, the best zone on all three axes; centred, the middle zone on all three */
 function inTarget(p,mode){return (mode||st().mode)==='centre'?p.every(x=>Math.abs(x)<.2):p.every(x=>x>=.6)}
 function loop(){if(!G3||!G3.run)return;requestAnimationFrame(loop);if(G3.goal){G3.cam.position.lerp(G3.goal,.14);if(G3.cam.position.distanceTo(G3.goal)<.01)G3.goal=null}
-  if(G3.dockAnim){const A=G3.dockAnim,u=Math.min(1,(performance.now()-A.start)/320),e=1-Math.pow(1-u,3);
-    const target=G3.dock?G3.dockPos:new G3.T.Vector3();
-    G3.root.position.copy(A.pos).lerp(target,e);
+  if(G3.dockAnim){const A=G3.dockAnim;if(A.u==null)A.u=0;const raw=Math.min(1,(performance.now()-A.start)/320);A.u=Math.min(raw,A.u+.16);const u=A.u,e=1-Math.pow(1-u,3);
+    G3.root.position.set(0,0,0);
     if(G3.goalQ)G3.root.quaternion.copy(A.q).slerp(G3.goalQ,e);
     if(G3.goal)G3.cam.position.copy(A.cam).lerp(G3.goal,e);
-    if(u===1){G3.dockAnim=null;G3.goalQ=null;G3.goal=null}}
+    if(u===1){G3.dockAnim=null;G3.goalQ=null;G3.goal=null;fitCube();if(G3.snapLock){G3.snapLock=false;lockClick()}
+    G3.pendingFace=false;}}
   else{
     if(G3.goalQ){G3.root.quaternion.slerp(G3.goalQ,.2);if(Math.abs(G3.root.quaternion.dot(G3.goalQ))>.99999){G3.root.quaternion.copy(G3.goalQ);G3.goalQ=null}}
-    if(G3.dock)G3.root.position.copy(G3.dockPos);else G3.root.position.set(0,0,0);
+    G3.root.position.set(0,0,0);
   }
   G3.cam.lookAt(0,0,0);if(G3.ctl){G3.ctl.target.set(0,0,0);G3.ctl.update()}G3.r.render(G3.sc,G3.cam)}
 function paint3D(){if(!G3||!API)return;const h=st();paintTugCuts();
@@ -506,13 +547,13 @@ function paint3D(){if(!G3||!API)return;const h=st();paintTugCuts();
   G3.pg.setAttribute('position',new G3.T.Float32BufferAttribute(pos,3));G3.pg.setAttribute('color',new G3.T.Float32BufferAttribute(col,3));G3.pg.computeBoundingSphere();
   G3.tgG.setAttribute('position',new G3.T.Float32BufferAttribute(tp,3));G3.tgG.computeBoundingSphere();
   SLOTS.forEach(c=>{const m=G3.cell[c.id],set=cellLayers(c.id).length>0,cur=h.sel===c.id,live=h.scope[c.axis];m.visible=set||cur;if(!m.visible)return;
-    m.material.color.set(cur?'#e8c872':AXC[c.axis]);m.material.opacity=(cur?.5:.32)*(live?1:.5)+(G3.hover===m?.2:0)});
+    m.material.color.set(cur?'#e8c872':AXC[c.axis]);m.material.opacity=((cur?.5:.32)*(live?1:.5)+(G3.hover===m?.2:0))*.6});
   /* cut, slice, dice */
   const P3=[];for(let t=0;t<pos.length;t+=3)P3.push([pos[t]/.97,pos[t+1]/.97,pos[t+2]/.97]);const C=G3.counts=diceCounts(P3),mx=Math.max(1,...C),aim=aimedDie(h.mode),vx=h.vox||aim,sa=SLOTS.find(x=>x.id===h.sel).axis;
   G3.dice.forEach(m=>{const [i,j,k]=m.userData.die,n=C[i+5*j+25*k],isAim=i===aim[0]&&j===aim[1]&&k===aim[2],isSel=i===vx[0]&&j===vx[1]&&k===vx[2];
     const inSlab=[i,j,k][sa]===vx[sa];m.visible=h.cut!=='cut'&&n>0&&(h.cut==='dice'||inSlab);if(!m.visible)return;
     const sc=.3+.62*Math.sqrt(n/mx);m.scale.setScalar(sc);const sh=shellOf(i,j,k,h.mode);
-    m.material.color.set(isAim?'#e8c872':isSel?'#ffffff':'#8fa3c2');m.material.opacity=Math.min(.92,(isAim||isSel?.55:.12+.4*n/mx)*(1-.1*Math.min(sh,4))+(G3.hover===m?.2:0))});
+    m.material.color.set(isAim?'#e8c872':isSel?'#ffffff':'#8fa3c2');m.material.opacity=Math.min(.92,(isAim||isSel?.55:.12+.4*n/mx)*(1-.1*Math.min(sh,4))+(G3.hover===m?.2:0))*.55});
   G3.pts.visible=h.cut==='cut';G3.tgG&&(G3.tgG.drawRange.count=Infinity);
   const ve=UI&&UI.querySelector('#umHcVox');if(ve)ve.textContent=h.cut==='cut'?'Cut : les plans de coupe, quatre bornes par axe ; les objets à leur adresse.':(h.cut==='slice'?'Tranche '+AX[sa]+' '+zn(vx[sa])+' · ':'')+'Dé choisi : '+dieText(vx);
   const el=UI&&UI.querySelector('#umHcTg');if(el){el.textContent='Λ '+tp.length/3+(h.mode==='centre'?' · '+Math.round((h.accept||1)*100)+' %':'');el.style.color=tp.length?'#e8c872':''}}
