@@ -2796,14 +2796,17 @@ if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
  '#gModeBox button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}#gModeBox button:disabled{opacity:.5;cursor:default}'+
  '#gModeBox .inc{color:#ff9f6b}#gModeBox b{color:#ffd166;font-weight:600}'+
  '.app.gmA #asel{outline:2px solid #e8c872;outline-offset:1px}';document.head.appendChild(st)})();
-(function(){const L=$('left');if(!L||$('gModes'))return;const d=document.createElement('div');d.id='gModes';d.setAttribute('role','group');d.setAttribute('aria-label','Mode de la fenêtre de l’attribut');
+(function(){const L=$('left');if(!L)return;if(!$('gModes')){const d=document.createElement('div');d.id='gModes';d.setAttribute('role','group');d.setAttribute('aria-label','Mode de la fenêtre de l’attribut');
   [['A','Analyse : choisir l’analyse (la ligne de données) de l’attribut'],['B','Benchmark : deux bornes sur la courbe délimitent une cible ; sur X, Y, Z elles règlent le piège λ'],['C','Comparative : une autre analyse à comparer (autre fenêtre de temps…) [INCOMPLET]'],['D','Discriminant : quatre bornes qui serrent le milieu et définissent les côtés']].forEach(([m,t])=>{
     const b=document.createElement('button');b.type='button';b.dataset.gmode=m;b.textContent=m;b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',m==='D'?'true':'false');
-    b.addEventListener('click',()=>setGMode(m));d.appendChild(b)});
+    d.appendChild(b)});
   /* v21.51 (Éric, voice, 8 Dec 2026, 0 h 15): « not on top of the attribute symbols — in every window where you control the Gaussian
      curve; in every one of them you choose your A, B, C, D, and you can have none ». In the window, under its title row. */
   const gt=$('gtitle');gt.parentNode.insertBefore(d,gt);
-  const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}})();
+  const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}}
+/* v22.22 (Grok, 31 déc. 2026) : #gModes reste dans la page d’un étage à l’autre, mais boot() annule les écouteurs de l’exécution précédente
+   (BOOT.ac.abort) ; ses boutons A · B · C · D perdaient donc leur clic dès le premier changement d’étage. Le clic est relié à chaque boot. */
+document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.addEventListener('click',()=>setGMode(b.dataset.gmode)))})();
 function setGMode(m,opts){
   if(m!==null&&!/^[ABCD]$/.test(m))return false;
   if(m!==null&&m===S.gmode&&!(opts&&opts.force))m=null; /* v21.51: a click on the active mode leaves it: no mode (the window only reads) */
