@@ -4264,6 +4264,10 @@ requestAnimationFrame(tick);
 if(!REDUCED&&!(keep&&keep.st))setTimeout(()=>{if(alive){S.playing=true;updPlay()}},700);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawGauss();renderFiche()});
 addEventListener('resize',()=>{drawGauss();renderFiche()});
+/* Hypercube (Claude, 1 Jan 2027; Éric, voice, 31 Dec 2026): this run hands its state to um/hypercube/hypercube.js, which adds the
+   Hypercube option to the X, Y and Z windows only. Nothing else in the engine changes. UM_HC_BRIDGE */
+(function(){const api={sysId:SYS.id,S,LN,LINEINFO,LINES,AVAIL,N1,F,V,PRES,ZCOL,ZN,rebuild,refreshRack,drawGauss,renderFiche,TRAP};
+  const q=window.__umHCQ=window.__umHCQ||[];q.push(api);if(q.length>2)q.shift();if(window.__umHCBridge)window.__umHCBridge(api)})();
 BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
 if(keep&&keep.st){const k=keep.st; /* v21.89: see __umRemanifest({keep:true}) */
