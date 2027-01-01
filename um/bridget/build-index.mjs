@@ -162,6 +162,7 @@ for (const f of walk(root)) {
   if (!EXT.has(extname(f).toLowerCase())) continue;
   if (SENSITIVE.test(rel)) { skipped.push(rel + ' (nom sensible)'); continue; }
   if (statSync(f).size > MAX_BYTES) { skipped.push(rel + ' (trop gros)'); continue; }
+  if (rel === 'offices/menu/park/index.html') { skipped.push(rel + ' (horloge figée : Bridget la lirait comme l’heure réelle)'); continue; }
   const raw = readFileSync(f, 'utf8');
   const c = chunks(text(f, raw));
   if (c.length) docs.push({ title: title(f, raw), url: new URL(rel, base).href, section: '', selector: '', chunks: c });

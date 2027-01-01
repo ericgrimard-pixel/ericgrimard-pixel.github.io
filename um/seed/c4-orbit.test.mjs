@@ -2,6 +2,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -65,6 +66,9 @@ async function at(tau) {
       copies: live.ghost ? live.ghost.copies : null,
       n: live.ghost ? live.ghost.n : null,
       len: live.ghost ? live.ghost.len : null,
+      mode: live.ghost ? live.ghost.mode : null,
+      lenMin: live.ghost ? live.ghost.lenMin : null,
+      lenMax: live.ghost ? live.ghost.lenMax : null,
       ref: window.__UM_C4ORBIT && window.__UM_C4ORBIT.ref,
       k: window.__UM_C4ORBIT && window.__UM_C4ORBIT.k
     };
@@ -73,8 +77,11 @@ async function at(tau) {
 
 const samples = [];
 for (const t of [0, 0.25, 0.5, 0.75, 1]) samples.push(await at(t));
-fs.mkdirSync('/opt/cursor/artifacts', { recursive: true });
-await page.screenshot({ path: '/opt/cursor/artifacts/c4-orbit-sante.png' });
+/* v22.22 (Grok, 31 Dec 2026: /opt/cursor/artifacts cannot be created on his machine, the test failed on main too; Éric, 31 Dec 2026, 19:46: « Complete task b4 push »):
+   the screenshot goes to UM_ARTIFACTS if set, else to a folder in the system temp dir, created here. It is only a picture; no check reads it. */
+const artDir = process.env.UM_ARTIFACTS || path.join(os.tmpdir(), 'um-artifacts');
+fs.mkdirSync(artDir, { recursive: true });
+await page.screenshot({ path: path.join(artDir, 'c4-orbit-sante.png') });
 await browser.close();
 server.close();
 const report = { samples, errors };
@@ -92,6 +99,6 @@ const ok = !errors.length
   && samples.every(s => s.standIn === 0 && s.ref === 't0' && s.place.indexOf('micro(Z0') > 0)
   && end.copies === 5
   && end.n === 5
-  && Math.abs(end.len - 0.225) < 1e-9; /* v22.14 : recette v21.98 gardée (Éric, 27 déc. 2026) */
+  && end.mode === 'live' && end.len > 0 && end.len <= 1 + 1e-9 && end.lenMin > 0 && end.lenMax > end.lenMin; /* proposed (Éric, voice, 31 Dec 2026, 1 h 35 – 2 h 14): living ghosts for the central object, length set by the ghost volume between min and max; replaces the fixed 22.5 % kept on 27 Dec 2026 (v22.14) */
 if (!ok) process.exit(1);
 console.log('class 4 orbit checks passed');

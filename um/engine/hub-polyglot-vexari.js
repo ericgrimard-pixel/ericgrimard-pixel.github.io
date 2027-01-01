@@ -140,6 +140,8 @@
     'lbl_vol':      { fr: 'Volume', en: 'Volume', zh: '体积', he: 'נפח', yi: 'באַנד', ar: 'الحجم', ru: 'Объём', vx: 'Vol-42' },
     'vt_c1':        { fr: 'Classe 1', en: 'Class 1', zh: '一类', he: 'מחלקה 1', yi: 'קלאַס 1', ar: 'الفئة 1', ru: 'Класс 1', vx: 'K1' },
     'vt_c2':        { fr: 'Classe 2', en: 'Class 2', zh: '二类', he: 'מחלקה 2', yi: 'קלאַס 2', ar: 'الفئة 2', ru: 'Класс 2', vx: 'K2' },
+    'vp_size':      { fr: 'Taille', en: 'Size', zh: '大小', he: 'גודל', yi: 'גרייס', ar: 'الحجم', ru: 'Размер', vx: 'Siz-K' },
+    'vp_lum':       { fr: 'Luminosité', en: 'Brightness', zh: '亮度', he: 'בהירות', yi: 'ליכטיקייט', ar: 'السطوع', ru: 'Яркость', vx: 'Lum-K' },
     'vt_sel':       { fr: 'Sélection', en: 'Selection', zh: '已选', he: 'בחירה', yi: 'אויסקלײַב', ar: 'التحديد', ru: 'Выбор', vx: 'Sel-K' },
     'vt_all':       { fr: 'Tout', en: 'All', zh: '全部', he: 'הכל', yi: 'אַלץ', ar: 'الكل', ru: 'Все', vx: 'Om-42' },
     'lbl_tools':    { fr: 'Outils', en: 'Tools', zh: '工具', he: 'כלים', yi: 'געצײַג', ar: 'الأدوات', ru: 'Инструменты', vx: 'Tol-42' },
@@ -321,8 +323,9 @@
 
     setPureElement(document.getElementById('ghost'), 'btn_ghost', 15);
     setPureElement(document.querySelector('span.vol > b'), 'lbl_vol', 15);
-    setPureElement(document.querySelector('#volSel button[data-vt="c1"]'), 'vt_c1', 14);
-    setPureElement(document.querySelector('#volSel button[data-vt="c2"]'), 'vt_c2', 14);
+    /* v22.22 (Éric, voix, 31 déc. 2026, 12 h 08): the class targets are the digits 1 2 3 4, the same in every language; Taille · Luminosité are words */
+    setPureElement(document.querySelector('#volProp button[data-vp="size"]'), 'vp_size', 14);
+    setPureElement(document.querySelector('#volProp button[data-vp="lum"]'), 'vp_lum', 14);
     setPureElement(document.querySelector('#volSel button[data-vt="ghost"]'), 'btn_ghost', 14);
     setPureElement(document.querySelector('#volSel button[data-vt="sel"]'), 'vt_sel', 14);
     setPureElement(document.querySelector('#volSel button[data-vt="all"]'), 'vt_all', 14);

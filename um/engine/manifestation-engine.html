@@ -1,4 +1,4 @@
-<!doctype html><html><head><link rel="icon" href="data:,"><meta charset=utf8><meta name="um-build" content="v21.08"><!-- um-deploy: v21.08 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 --><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><link rel="icon" href="data:,"><meta charset=utf8><meta name="um-build" content="v21.08"><!-- um-deploy: v21.08 · lineage v20.99 -> v21.00 -> v21.01 -> v21.02 -> v21.03 -> v21.04 -> v21.05 -> v21.06 -> v21.07 -> v21.08 --><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="um-v2222-vol">/* v22.22 (Éric, voix, 31 déc. 2026, 12 h 06 – 12 h 08): the Hub volume selector, same look */.vsel{display:inline-flex;flex-wrap:wrap;gap:3px}.vsel button{padding:1px 8px;font:600 12px/1.3 system-ui,sans-serif}.vsel button[aria-pressed="true"]{background:#e8c872;color:#05080d;border-color:#e8c872}.vsel button[hidden]{display:none}#volProp{margin-right:6px;padding-right:6px;border-right:1px solid rgba(232,200,114,.35)}#volSel button[data-vt^="c"]{min-width:26px}</style></head><body>
 <title>UNIVERSAL METAPHOR</title>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <style id="um-min-v2107">#mFourier,#mFree,#session,.modes>.seg,#tgV,#km,.modes>label.chk,#umNetBar,.brand-thumb,#sub,a.soul{display:none!important}#vol-scope{display:inline-flex;border:1px solid #334;border-radius:3px;overflow:hidden;margin:0 4px}#vol-scope button{padding:2px 8px;font:700 12px/1.2 system-ui,sans-serif;background:transparent;color:inherit;border:0}#vol-scope button[aria-pressed="true"]{background:#e8c872;color:#05080d}#volScopeFactor,#gvolScopeFactor{min-width:2.4em;color:#e8c872;font:600 12px/1 ui-monospace,monospace}#vol-scope-panel{position:fixed;z-index:70;width:min(280px,calc(100vw - 16px));max-height:46vh;overflow:auto;background:#05080d;color:#fff;border:2px solid #e8c872;border-radius:10px;padding:8px;font:600 13px/1.35 system-ui,sans-serif}#vol-scope-panel[hidden]{display:none!important}#vol-scope-panel button{font:700 12px/1.2 system-ui,sans-serif;color:#05080d;background:#e8c872;border:0;border-radius:6px;padding:4px 8px}#vol-scope-panel label{display:flex;gap:6px;align-items:center;margin:3px 0}</style>
@@ -248,7 +248,7 @@ canvas.vbars{width:100%;height:70px;display:block;margin-top:6px}
       <label class="take" id="gtauBox" hidden>Mémoire <select id="gtau" aria-label="Mémoire des fantômes"><option value="0" selected>toute la période</option><option value="63">63 séances</option><option value="20">20 séances</option><option value="5">5 séances</option></select></label>
       <button id="gContact" type="button" hidden title="Règle le Volume pour qu'au plus serré du système deux fantômes d'une même traîne se touchent bord à bord (×1)">Volume au contact</button>
       <label class="take" id="thrBox" hidden>Lancer <select id="thr" aria-label="Horizon du lancer devant l'objet"><option value="0">non</option><option value="5">5 séances</option><option value="10" selected>10 séances</option><option value="20">20 séances</option></select><select id="thrW" aria-label="Poids porté par les objets de Classe 2"><option value="tv" selected>poids : valeur échangée</option><option value="eq">poids : égal</option></select></label>
-      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie."><b>Volume</b><span id="vol-scope" role="group" aria-label="Portée du volume"><button id="vol-scope-all" type="button" aria-pressed="true">Tous</button><button id="vol-scope-c2" type="button" aria-pressed="false">Classe 2</button><button id="vol-scope-pick" type="button" aria-pressed="false">Choix</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b><button id="gvolMinus" type="button" aria-label="Réduire les fantômes">Fantôme −</button><button id="gvolPlus" type="button" aria-label="Grossir les fantômes">Fantôme +</button><b id="gvolScopeFactor">×1</b></span>
+      <span class="vol" title="Volume : les positions restent fixes. Seuls les maillages des objets et des fantômes grossissent ou rétrécissent autour de leur point. Le facteur multiplie la taille du canon et de la hiérarchie. Taille et Luminosité disent ce que − / + et le curseur règlent (l’un, l’autre ou les deux ; aucun = le réglage par défaut). Cibles : Classe 1, 2, 3, 4, Fantôme, Sélection, Tout (plusieurs à la fois)."><b>Volume</b><span id="volProp" class="vsel" role="group" aria-label="Taille ou luminosité (l’un, l’autre ou les deux)"><button type="button" data-vp="size" aria-pressed="false" title="Taille : − / + et le curseur règlent la taille des cibles choisies">Taille</button><button type="button" data-vp="lum" aria-pressed="false" title="Luminosité : − / + et le curseur règlent l’intensité lumineuse des cibles choisies">Luminosité</button></span><span id="volSel" class="vsel" role="group" aria-label="Ce que le volume règle (plusieurs choix possibles)"><button type="button" data-vt="c1" aria-pressed="false" title="Classe 1" aria-label="Classe 1">1</button><button type="button" data-vt="c2" aria-pressed="false" title="Classe 2" aria-label="Classe 2">2</button><button type="button" data-vt="c3" aria-pressed="false" title="Classe 3" aria-label="Classe 3">3</button><button type="button" data-vt="c4" aria-pressed="false" title="Classe 4 (réglable même là où elle n’est pas encore dessinée)" aria-label="Classe 4">4</button><button type="button" data-vt="ghost" aria-pressed="false" title="Fantôme : par défaut l’intensité lumineuse des fantômes ; avec Taille, leur taille">Fantôme</button><button type="button" data-vt="sel" aria-pressed="false" hidden>Sélection</button><button type="button" data-vt="all" aria-pressed="true">Tout</button></span><button id="volMinus" type="button" aria-label="Contracter">−</button><input id="vol" type="range" min="-200" max="400" step="1" value="0" aria-label="Volume de l'environnement"><button id="volPlus" type="button" aria-label="Dilater">+</button><input id="volNum" type="number" min="0.05" step="0.05" value="1" aria-label="Facteur de volume"><b id="volScopeFactor">×1</b></span>
     </div>
     <div class="readouts">
       <button id="tgL" type="button" aria-pressed="true" title="Masquer ou afficher le panneau des attributs (touche [)">◧ Attributs</button>
@@ -1189,13 +1189,13 @@ function c4GhostFrame(tau){
     const orbit=c4Orbit(),play=Math.max(0,Math.min(1,+tau||0)),obj=orbit.at(play);
     const step=(window.UM_C4_GHOST||{c4GhostStep:function(p,s){const t0=s.path[0],t1=s.path[s.path.length-1],copies=[];for(let k=1;k<=8;k++){const f=.35*k/8;copies.push({u:1-f,day:1-f,pos:[t1[0]-(t1[0]-t0[0])*f,t1[1]-(t1[1]-t0[1])*f,t1[2]-(t1[2]-t0[2])*f]})}return {obj:s.obj,copies:copies,markers:[t0,t1],n:8,len:.35,tau:0,sideLine:false}}}).c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts});
     c4GhostState=step;
-    const gain=1.12*Math.max(.22,Math.min(.55,.5*Math.sqrt(101/Math.max(1,N1)))),R=C4O.R*(MCG.scale||1);
+    const gain=1.12*Math.max(.22,Math.min(.55,.5*Math.sqrt(101/Math.max(1,N1)))),R=C4O.R*(MCG.scale||1)*(S.volC4||1)*(S.gSize||1);
     (step.copies||[]).forEach((cp,i)=>{const c=window.__c4ShortCopies[i];if(!c)return;
       const g=window.UM_C4_GHOST&&UM_C4_GHOST.shade?UM_C4_GHOST.shade(cp.day,play):0;
       if(!(g>0)){c.root.visible=false;return}
       const attr=c4AttrAt(cp.u);if(!attr){c.root.visible=false;return}
       if(c.shape!==attr.shape){c.shape=attr.shape;while(c.body.children.length)c.body.remove(c.body.children[0]);const gg=geo(attr.shape,1);gg.faces.forEach(f=>c.body.add(new THREE.Mesh(f,c.faceMat)));gg.edges.forEach(e=>c.body.add(new THREE.LineSegments(e,c.edgeMat)))}
-      const tone=.35+.65*g,a=Math.min(1,gain*g);
+      const gl=gLumV(),tone=(.35+.65*g)*Math.min(2,Math.max(1,gl)),a=Math.min(1,gain*g*gl); /* v22.22: the ghost light */
       c.faceMat.color.setRGB(attr.color[0]*tone,attr.color[1]*tone,attr.color[2]*tone);c.edgeMat.color.copy(c.faceMat.color);c.faceMat.opacity=a;c.edgeMat.opacity=a;
       c.root.position.set(cp.pos[0],cp.pos[1],cp.pos[2]);c.root.scale.set(R,R*attr.stretch,R);c.root.visible=true});
     const E=c4gEnds.geometry.attributes.position.array,a=step.markers[0],b=step.markers[1];
@@ -1509,7 +1509,7 @@ function ghostFrame(c){
   const on=S.ghost,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
   GHOST.pts.visible=false;GHOST.trl.visible=on&&S.layers.gpaths;REP.group.visible=on&&S.layers.ghost;
   if(!on)return;
-  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=(S.volAll||1)*(S.gAll||1);U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0}
+  {const U=REP.U;U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=(S.volAll||1)*(S.gSize||1);U.uGain.value=(N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1)))*gLumV();U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0}
   u.uCur.value=c;u.uT0.value=S.T0;u.uTau.value=S.gtau;u.uD.value=(GHOST.ruler?GHOST.ruler.dg:.01)*S.exp;u.uPx.value=1.8*Math.min(2,window.devicePixelRatio||1); /* display floor: the ruler's diameter is below one pixel at the home view */
   u.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
   u.uGain.value=Math.min(.8,.6*Math.sqrt(101/N1));
@@ -1700,6 +1700,7 @@ function applyObj(o,d0,d1,t,dt){
   const p0=P[b+d0],p1=P[b+d1];
   if(!(p0||p1)||!layerOn(o)){o.root.visible=false;o.cur=null;return}
   o.root.visible=true;
+  o.root.scale.setScalar((S.volAll)*volSz(o.kind,o.idx)); /* v22.22: size per class and selection */
   const da=p0?d0:d1,db=p1?d1:d0,A=(b+da)*10,B=(b+db)*10;
   const v=k=>zp(VV,A,B,d0,d1,t,k);
   const X=v(0),Y=v(1),Z=v(2),a=AZ(X),r=2-Z;
@@ -1718,12 +1719,14 @@ function applyObj(o,d0,d1,t,dt){
   if(o.kind===1){const fo=dim*pf;o.faceMat.opacity=fo;o.faceMat.depthWrite=fo>.97;o.edgeMat.opacity=.95*fo}
   else{o.edgeMat.opacity=Math.min(1,dim*pf);o.faceMat.opacity=.45*dim*pf}
   if(o.halo)o.halo.material.opacity=.55*dim;
+  {const LUM=lumOf(o.kind,o.idx);if(LUM!==1){lumApply(o,LUM);if(o.kind===1)o.faceMat.depthWrite=o.faceMat.opacity>.97;if(o.halo)o.halo.material.opacity=Math.min(1,o.halo.material.opacity*LUM)}} /* v22.22 */
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
   o.cur={d:t<.5?da:db,p:o.root.position};
 }
 function applyC3(t,dt){
+  C3.forEach(g=>g.scale.setScalar((S.volAll)*(S.volC3||1))); /* v22.22: Classe 3 size */
   C3O.forEach((o,z)=>{if(!o)return;
     const n0=C3N[z*2],n1=C3N[z*2+1];
     if(!n0&&!n1){o.body.visible=false;return}o.body.visible=true;
@@ -1733,7 +1736,7 @@ function applyC3(t,dt){
     const L=(arr,k)=>CY(arr[za(k)],arr[zb(k)],t);
     o.orient.rotation.set(L(LV.pitch,6),Math.PI/2-o.a,-L(LV.roll,8),'YXZ');
     o.spinA-=L(LV.spin,7)*dt*(REDUCED?.25:1);o.spin.rotation.y=o.spinA;o.spin.scale.set(1,L(LV.stretch,4),1);
-    paint(o,za(5),zb(5),za(9),zb(9),t);
+    paint(o,za(5),zb(5),za(9),zb(9),t);lumApply(o,lumOf(3,z),.14,.85); /* v22.22: Classe 3 brightness */
   });
 }
 /* Rev. 23.10: the central object holds its reserved space, the hollow centre; its position in space is not established.
@@ -1760,6 +1763,7 @@ function c4Frame(tau){
   window.__C4LIVE={sys:SYS.id,tau:Math.round(tau*1e4)/1e4,z0:[X,Y,Z],anchor:onM?null:[0,0,0],pos:mp.map(x=>+x.toFixed(5)),z0pos:mp.map(x=>+x.toFixed(5)),place:onM?'microcosme · progression Z0 transposée (rév. 23.20)':'espace réservé · position non établie',size:{c4:C4O.R,c1:.1*DENS,ratio:C4O.R/(.1*DENS)},parts:core.children.length,drift:[Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]],n:[C4N[0],C4N[1]],attr,contain:{sens:+MCG.sens.toFixed(4),scale:+MCG.scale.toFixed(4),er:+MCG.er.toFixed(4),wall:+MCG.wall.toFixed(4),radial:+rad.toFixed(5),skin:+skin.toFixed(5),inside:onM&&skin<=MCG.wall+1e-4&&skin<1?1:onM?0:1}}; /* read-only state, as in YB1's hub */
 }
 function applyC4(t,dt){
+  if(typeof volSelTick==='function')volSelTick();
   const o=C4O,n0=C4N[0],n1=C4N[1];
   if(!n0&&!n1){o.body.visible=false;return}o.body.visible=true;
   const A=(n0?0:1)*10,B=(n1?1:0)*10;
@@ -1768,7 +1772,7 @@ function applyC4(t,dt){
   const L=(arr,k)=>CY(arr[za(k)],arr[zb(k)],t);
   o.orient.rotation.set(L(LV.pitch,6),Math.PI/2-o.a,-L(LV.roll,8),'YXZ'); /* same configuration everywhere: it faces the dial at its own X */
   o.spinA-=L(LV.spin,7)*dt*(REDUCED?.25:1);o.spin.rotation.y=o.spinA;o.spin.scale.set(1,L(LV.stretch,4),1);
-  paint(o,za(5),zb(5),za(9),zb(9),t);
+  paint(o,za(5),zb(5),za(9),zb(9),t);lumApply(o,lumOf(4,0),.5,.95);o.orient.scale.setScalar(S.volC4||1);volSelTick(); /* v22.22: Classe 4 brightness and size; the selection takes the volume */
 }
 /* Vectors from Z0(τ), the moving mean (gold marker), to every rendered object (Class 1 and Class 2); they follow its drift.
    Rev. 23.10: they do not start from the central object, whose position in space is not established. */
@@ -2016,7 +2020,7 @@ function applyMeshVol(){
   O1.forEach(o=>{o.root.scale.setScalar(a);if(o.hit)o.hit.scale.setScalar(1)});
   O2.forEach(o=>{o.root.scale.setScalar(c);if(o.hit)o.hit.scale.setScalar(1)});
   C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
-  if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=a*S.gAll;
+  if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=a*(S.gSize||1); /* v22.22: ghost size = Fantôme › Taille; S.gAll is the ghost light */
   window.__umVol={all:+a.toFixed(4),c2:+c.toFixed(4),scope:S.volScope};
 }
 function setExp(E,fromSlider){
@@ -2029,11 +2033,59 @@ function setExp(E,fromSlider){
   $('volNum').value=E>=10?E.toFixed(1):E.toFixed(2);
   dirty=true;
 }
-$('vol').addEventListener('input',e=>setExp(Math.pow(2,+e.target.value/100),true));
-$('vol').addEventListener('change',e=>setExp(Math.pow(2,+e.target.value/100)));
-$('volNum').addEventListener('change',e=>setExp(e.target.value));
-$('volMinus').addEventListener('click',()=>setExp(S.exp/1.25));
-$('volPlus').addEventListener('click',()=>setExp(S.exp*1.25));
+/* v22.22 (Éric, voix, 31 déc. 2026, 12 h 06 – 12 h 08) — the Hub's volume selector, here too (« every modification is always applicable
+   everywhere »): one volume as it is; Taille · Luminosité (one, the other or both; neither = the default: size, and light for Fantôme);
+   targets 1 2 3 4 Fantôme Sélection Tout, several at once. Tout › Taille keeps this page's own volume. Each target and property holds
+   its own value; × 1.25 per step, 0,05 – 1000. Brightness = the ghost's law: colour × min(2, max(1, L)), opacity × L capped at 1. */
+Object.assign(S,{volC1:1,volC2:S.volC2||1,volC3:1,volC4:1,gSize:1,gAll:S.gAll||1,lumAll:1,lumC1:1,lumC2:1,lumC3:1,lumC4:1,selVol:1,selLum:1});
+const VOL_LIM=v=>Math.max(.05,Math.min(1000,v));
+const VTK=['c1','c2','c3','c4','ghost','sel','all'],VT={c1:false,c2:false,c3:false,c4:false,ghost:false,sel:false,all:true},VP={size:false,lum:false};
+const VKEY={size:{c1:'volC1',c2:'volC2',c3:'volC3',c4:'volC4',ghost:'gSize',sel:'selVol',all:null},lum:{c1:'lumC1',c2:'lumC2',c3:'lumC3',c4:'lumC4',ghost:'gAll',sel:'selLum',all:'lumAll'}};
+const VALLGET=()=>S.volAll,VALLSET=v=>{S.volScope='all';setExp(v)};
+function selHasV(){return !!(S.sel&&(S.sel.kind===1||S.sel.kind===2))}
+function inSelV(kind,idx){const s=S.sel;if(!s)return false;if(s.kind===kind&&s.idx===idx)return true;if(s.kind===2&&kind===1){const c=CARDS[s.idx];return !!(c&&c.mset&&c.mset.has(idx))}return false}
+function volSz(kind,idx){return ((kind===1?S.volC1:kind===2?S.volC2:1)||1)*(S.selVol!==1&&inSelV(kind,idx)?S.selVol:1)}
+function lumOf(kind,idx){let L=(S.lumAll||1)*((kind===1?S.lumC1:kind===2?S.lumC2:kind===3?S.lumC3:kind===4?S.lumC4:1)||1);if(S.selLum!==1&&(kind===1||kind===2)&&inSelV(kind,idx))L*=S.selLum;return Math.max(0,Math.min(8,L))}
+function lumApply(o,L,face,edge){
+  const g=Math.min(2,Math.max(1,L));if(g!==1){o.faceMat.color.multiplyScalar(g);o.edgeMat.color.multiplyScalar(g)}
+  if(face!=null)o.faceMat.opacity=Math.min(1,face*L);else if(L!==1)o.faceMat.opacity=Math.min(1,o.faceMat.opacity*L);
+  if(edge!=null)o.edgeMat.opacity=Math.min(1,edge*L);else if(L!==1)o.edgeMat.opacity=Math.min(1,o.edgeMat.opacity*L);
+}
+function gLumV(){return Math.max(0,Math.min(8,(S.gAll||1)*(S.lumAll||1)))}
+function vtActive(){const a=VTK.filter(k=>VT[k]&&(k!=='sel'||selHasV()));return a.length?a:['all']}
+function vpActive(){return ['size','lum'].filter(p=>VP[p])}
+function vtProps(k){const p=vpActive();return p.length?p:[k==='ghost'?'lum':'size']}
+function vtPairs(){const out=[];vtActive().forEach(k=>vtProps(k).forEach(p=>out.push([p,k])));return out}
+function vpGet(p,k){if(p==='size'&&k==='all')return VALLGET()||1;const v=S[VKEY[p][k]];return v==null?1:v||1}
+function vpSet(p,k,v){if(p==='size'&&k==='all'){VALLSET(v);return}S[VKEY[p][k]]=v}
+const VTN={c1:'Classe 1',c2:'Classe 2',c3:'Classe 3',c4:'Classe 4',ghost:'Fantôme',sel:'Sélection',all:'Tout'},VPN={size:'Taille',lum:'Luminosité'};
+function paintVol(fromSlider){
+  const pr=vtPairs(),v=vpGet(pr[0][0],pr[0][1]);
+  document.querySelectorAll('#volSel [data-vt]').forEach(b=>{const k=b.dataset.vt;b.setAttribute('aria-pressed',VT[k]?'true':'false');if(k==='sel')b.hidden=!selHasV()});
+  document.querySelectorAll('#volProp [data-vp]').forEach(b=>b.setAttribute('aria-pressed',VP[b.dataset.vp]?'true':'false'));
+  const sl=$('vol');if(sl&&!fromSlider)sl.value=Math.round(Math.max(-200,Math.min(400,Math.log2(v)*100)));
+  const nm=$('volNum');if(nm)nm.value=v>=10?v.toFixed(1):v.toFixed(2);
+  const vf=$('volScopeFactor');if(vf){vf.textContent='×'+(v>=10?v.toFixed(1):v.toFixed(2));vf.title='Règle : '+pr.map(([p,k])=>VTN[k]+' · '+VPN[p]).join(' + ')}
+}
+function scaleTargets(r,fromSlider){vtPairs().forEach(([p,k])=>vpSet(p,k,VOL_LIM(vpGet(p,k)*r)));paintVol(fromSlider);dirty=true}
+function vSetExp(E,fromSlider){E=VOL_LIM(+E||1);const pr=vtPairs();scaleTargets(E/vpGet(pr[0][0],pr[0][1]),fromSlider)}
+$('vol').addEventListener('input',e=>vSetExp(Math.pow(2,+e.target.value/100),true));
+$('vol').addEventListener('change',e=>vSetExp(Math.pow(2,+e.target.value/100)));
+$('volNum').addEventListener('change',e=>vSetExp(e.target.value));
+$('volMinus').addEventListener('click',()=>scaleTargets(1/1.25));
+$('volPlus').addEventListener('click',()=>scaleTargets(1.25));
+document.querySelectorAll('#volSel [data-vt]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.vt;VT[k]=!VT[k];
+  if(VT[k]){if(k==='all')VTK.forEach(x=>{if(x!=='all')VT[x]=false});else VT.all=false}if(!VTK.some(x=>VT[x]))VT.all=true;paintVol()}));
+document.querySelectorAll('#volProp [data-vp]').forEach(b=>b.addEventListener('click',()=>{VP[b.dataset.vp]=!VP[b.dataset.vp];paintVol()}));
+let VSELK='',VKEEP=null; /* as on the Hub (v22.19): a selection takes the one volume by itself; released, the volume returns to what it held */
+function volSelTick(){const key=selHasV()?S.sel.kind+':'+S.sel.idx:'';if(key===VSELK)return;
+  if(key){if(!VKEEP){VKEEP=Object.assign({},VT);VTK.forEach(x=>VT[x]=false);VT.sel=true}}
+  else{if(VKEEP){if(VT.sel)Object.assign(VT,VKEEP);VKEEP=null}S.selVol=1;S.selLum=1}
+  VSELK=key;paintVol();dirty=true}
+window.__umVolTarget=function(targets,props){if(Array.isArray(targets)){VTK.forEach(k=>VT[k]=targets.indexOf(k)>=0);if(!VTK.some(x=>VT[x]))VT.all=true}
+  if(Array.isArray(props)){VP.size=props.indexOf('size')>=0;VP.lum=props.indexOf('lum')>=0}paintVol();return {targets:vtActive(),props:vpActive(),pairs:vtPairs().map(x=>x.join(':'))}}; /* v22.22 test hook */
+window.__umVolState=function(){const o={};['volC1','volC2','volC3','volC4','gSize','gAll','lumAll','lumC1','lumC2','lumC3','lumC4','selVol','selLum'].forEach(k=>o[k]=+(S[k]||1).toFixed(4));o.all=+VALLGET().toFixed(4);return o};
+paintVol();
 function setMode(m){if(S.session||(TWO&&m==='fourier'))return;S.mode=m;rebuild();syncControls();drawGauss();renderFiche()}
 $('mFourier').addEventListener('click',()=>setMode('fourier'));
 $('mFree').addEventListener('click',()=>setMode('free'));
@@ -2449,7 +2501,7 @@ function tick(now){
   ghostFrame(gCur());
   z0Frame(S.ghost?tauOf(gCur()):t);applyC4(t,dt);vecFrame(S.ghost?tauOf(gCur()):t);microFrame();
   if(S.ghost&&S.thr){const dI=Math.min(S.T1,Math.floor(gCur()));if(dI!==THR.d)buildThrowFrame(dI);
-    const U=THRREP.U;U.uSize.value=(S.volAll||1)*(S.gAll||1);U.uAll.value=1;U.uGain.value=.35; /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
+    const U=THRREP.U;U.uSize.value=(S.volAll||1)*(S.gSize||1);U.uAll.value=1;U.uGain.value=.35*gLumV(); /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
     THRREP.group.visible=S.layers.ghost;THR.pts.visible=false;}
   else{THR.pts.visible=false;THRREP.group.visible=false;THR.err.visible=false;THR.land.visible=false;if(THR.d!==-1&&(!S.ghost||!S.thr))THR.d=-1}
   applyTrails();applyLinks();applyXfer();applyPTrail();

@@ -54,7 +54,7 @@ function census() {
   const c2 = document.getElementById('um-u-c2');
   const vis2 = p.visible.filter(v => v.kind === 2).map(v => v.idx);
   const row = [...c2.querySelectorAll(':scope > .um-pick:not(.um-ctx-hide) > button[data-c2]')].map(b => +b.dataset.c2);
-  const bar = ['volMinus', 'volPlus', 'vol', 'volNum'].every(id => !!document.getElementById(id)) && [...document.querySelectorAll('#volSel [data-vt]')].map(b => b.dataset.vt).join(',') === 'c1,c2,ghost,sel,all';
+  const bar = ['volMinus', 'volPlus', 'vol', 'volNum'].every(id => !!document.getElementById(id)) && [...document.querySelectorAll('#volSel [data-vt]')].map(b => b.dataset.vt).join(',') === 'c1,c2,c3,c4,ghost,sel,all' && [...document.querySelectorAll('#volProp [data-vp]')].map(b => b.dataset.vp).join(',') === 'size,lum'; /* v22.22 (Éric, voix, 31 déc. 2026, 12 h 08) */
   const gone = ['volC1Minus', 'volC2Minus', 'gvolMinus', 'gvol', 'selGhMinus'].every(id => !document.getElementById(id)) && !document.querySelector('#um-agg .um-gset, #um-agg input[type=range], #um-varbar input[type=range]');
   const selBtn = document.querySelector('#volSel [data-vt=sel]');
   return {

@@ -39,7 +39,7 @@ ok(await p.evaluate(()=>document.querySelector('meta[name="um-build"]').content)
    const dup=['gContact','um-ix-v','selVolMinus','selVolPlus','selVolNum'].filter(i=>document.getElementById(i));return {umv:document.querySelectorAll('.um-v').length,vols,dup,sel:document.querySelectorAll('#volSel [data-vt]').length}});
   ok(one.umv===0,'(1b) no per-object volume slider (.um-v) anywhere ('+one.umv+')');
   ok(one.vols.length===1&&one.vols[0]==='vol'&&!one.dup.length,'(1b) exactly one volume control: the header #vol ('+one.vols.join(',')+'; duplicates '+one.dup.join(',')+')');
-  ok(one.sel===5,'(1b) its target buttons sit in the header volume itself (#volSel: '+one.sel+')')}
+  ok(one.sel===7,'(1b) its target buttons sit in the header volume itself (#volSel: '+one.sel+')')}
  {const h=await p.evaluate(()=>{localStorage.setItem('um.hlvol',JSON.stringify({in:.3,out:.5}));const a=window.__umHL();window.__umRestI(1/1.25);window.__umRestI(1/1.25);const b=window.__umHL();window.__umRestI(1/window.__umRestI());return {hook:typeof window.__umHLVol,a:[a.vin,a.vout],b:[b.vin,b.vout]}});
   ok(h.hook==='undefined'&&h.a[0]===1&&h.a[1]===0.06,'(1c) fixed highlight: selection 100 %, the rest 6 %, no highlight volume hook ('+h.hook+', '+h.a.join('/')+')');
   ok(h.b[0]===1&&h.b[1]===0.06,'(1c) S.restI no longer touches the OUT level ('+h.b.join('/')+')');await p.evaluate(()=>localStorage.removeItem('um.hlvol'))}}

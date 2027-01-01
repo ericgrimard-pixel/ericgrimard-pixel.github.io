@@ -95,7 +95,7 @@ const order = await page.evaluate(() => {
     panelNoVariations: !document.querySelector('#right input[data-agg="1"], #right input[data-agg="2"], #right input[data-agg="4"], #right #um-act-c2b, #right #um-ghost-c2, #right #um-hide-c2'),
     /* v21.66 (Éric, voix, 12 déc. 2026, 18 h 37 – 18 h 41): ONE volume slider at the top of the right column (#um-ix-v) is ordered; no other */
     noRanges: !document.querySelector('#right input[type=range]:not(#um-ix-v), #um-varbar input[type=range], #um-agg input[type=range], #gvol, #volC1Minus, #volC2Minus, #gvolMinus, #right #selVolMinus'),
-    singleVolume: !!document.getElementById('vol') && !!document.getElementById('volMinus') && !!document.getElementById('volPlus') && document.querySelectorAll('#volSel [data-vt]').length === 5,
+    singleVolume: !!document.getElementById('vol') && !!document.getElementById('volMinus') && !!document.getElementById('volPlus') && document.querySelectorAll('#volSel [data-vt]').length === 7 && document.querySelectorAll('#volProp [data-vp]').length === 2, /* v22.22 (Éric, voix, 31 déc. 2026, 12 h 08) : 1 2 3 4 Fantôme Sélection Tout, Taille · Luminosité */
     inDrawer,
     drawerClosed: drawer.hidden && getComputedStyle(drawer).display === 'none',
     /* v21.82 (Éric, voix, 15 déc. 2026, 19 h 10 – 20 h 28) : « those windows are the entry door » — la liste de Classe 2 n'existe que dépliée depuis le Contexte ; fermée à l'ouverture */
