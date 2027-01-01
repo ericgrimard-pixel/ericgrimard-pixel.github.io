@@ -473,7 +473,8 @@ const S={
   layers:{c1:true,sec:true,cty:true,ind:false,genre:true,region:true,key:false,mode:false,expl:false,tsig:false,conf:true,assoc:true,league:true,lvl:false,mv:false,div:true,club:true,nat:true,pos:true,drnd:false,dyr:false,age:false,hand:false,xfer:false,ptrail:false,c3:true,c4:true,bounds:true,trails:false,ghost:true,gpaths:false,tlabels:true,links:true,labels:true,spacing:true,z0:false,z0c2:true,z0c3:true,c4v:false,c3d:false,micro:true,c4gh:true}, /* rev. 23.12 (Éric, 11 Nov., 13 h 38): on opening, no line between the objects; each one is a layer to switch on. Rev. 23.13: the LNH transfer trail too. Rev. 23.19: the central object's trajectory ghost is a layer, silent when no drift applies. */
   thr:0,thrW:'tv', /* v22.19 (Éric, voice, 29 Dec 2026): « Lancer », its weight, « Mémoire » and the second ghost slider are erased from the top bar; the throw ahead is off */
   gvol:window.__umGvol||1,gvolI:{},gvolK:{1:1,2:1,4:1},gHostK:{1:true,2:true,4:true}, /* #gvol stays the master. gvolK is the per-class density. */
-  volScope:'all',volAll:1,volC1:1,volC2:1,gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
+  volScope:'all',volAll:1,volC1:1,volC2:1,volC3:1,volC4:1,gSize:1,lumAll:1,lumC1:1,lumC2:1,lumC3:1,lumC4:1,selLum:1, /* v22.22 (Éric, voix, 31 déc. 2026, 12 h 06 – 12 h 08): size and brightness, each target on its own */
+  gScope:'all',gAll:1,gC1:1,gC2:1,gPick:{},gOn:{},zoneThr:{0:0,1:0,2:0},
   obsC2:null,obsC3:null, /* v21.48: the control object (Class 3) whose population the right panel lists */
   selVol:1,selGhost:1,restI:1, /* v21.53: intensity of what is not selected */ /* v21.27 (Éric, 30 Nov, voice): volume and ghost of the Class 2 selection, observation mode */
 };
@@ -1201,6 +1202,31 @@ function c4HeadX(u){
   const n0=C4N[0],n1=C4N[1],A=(n0?0:1)*10,B=(n1?1:0)*10,tt=Math.max(0,Math.min(1,+u||0));
   return CY(C4V[A],C4V[B],tt);
 }
+/* Proposed addition (Éric, voice, 31 Dec 2026, 1 h 35, 2 h 13 and 2 h 14; « every modification is always applicable everywhere »):
+   the Class 4 central object gets the same living ghosts as Class 1 and Class 2 (sgSlotTimes).
+   Ghosts sit at equal steps of time on the object's own path (the orbit is sampled at equal time, so their spacing follows the cycloid:
+   a gain starts fast and lands softly, a loss starts slowly and accelerates). Trail length, measured along that path:
+   minimum = each ghost overlaps half of the next (n gaps of half the object's size), maximum = the span of 10 objects; the ghost volume
+   (Fantôme, S.gAll) places it in that range on its logarithmic slider (×0.25 → minimum, ×16 → maximum, ×1 → 1/3), never before T₀.
+   Ghost k takes its attributes at the moment play·(1 − k/n): the tail (oldest) ghost keeps every attribute of the object at T₀.
+   Replaces, for the central object only, the fixed 5 copies over 22.5 % kept on 27 Dec 2026 (v22.14b); the count rule (0 / 5 / 10) is unchanged. */
+const C4_LIVE=true;
+const C4_FULL_RUN=true; /* 31 Dec 2026, 17:13 (see LG_FULL_RUN): the ghosts cover the whole run T₀ → now, the tail is the starting object */
+function c4LiveStep(orbit,obj,play,n){
+  const size=2*C4O.R*(core.scale.x||1),Lmin=n*0.5*size,Lmax=10*size;
+  const gv=S.gAll||1,f=Math.max(0,Math.min(1,(Math.log2(Math.max(gv,1e-6))+2)/6)),L=Lmin+(Lmax-Lmin)*f;
+  const M=48,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0;
+  for(let m=0;m<=M;m++){const t=play*m/M,p=orbit.at(t);ts[m]=t;if(prev)total+=Math.hypot(p[0]-prev[0],p[1]-prev[1],p[2]-prev[2]);cum[m]=total;prev=p}
+  let tb=0;
+  const Lc=C4_FULL_RUN?Lmax:L; /* 1 Jan 2027: whole run, capped at 10 object lengths */
+  if(total>Lc){const target=total-Lc;let m=M;while(m>0&&cum[m]>target)m--;
+    if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
+  tb=Math.max(0,Math.min(play,tb));
+  const span=play-tb,copies=[];
+  for(let k=1;k<=n;k++){const tk=play-span*(k/n),ta=Math.max(0,play*(1-k/n));copies.push({k,f:play-tk,u:ta,day:tk,pos:orbit.at(tk)})}
+  return {obj:obj,play:play,copies,markers:[orbit.pts[0],orbit.pts[orbit.pts.length-1]],sideLine:false,tau:0,n:n,len:span,span:span,
+    live:1,lenMin:Lmin,lenMax:Lmax,lenTarget:L,path:total};
+}
 function c4GhostFrame(tau,orbit){
   const microOn=!!(S.layers.c4gh&&G.c4.visible);
   const zD=Math.hypot(Z0B[0]-Z0A[0],Z0B[1]-Z0A[1],Z0B[2]-Z0A[2]);
@@ -1222,14 +1248,14 @@ function c4GhostFrame(tau,orbit){
   if(microOn&&has&&c4Count>0&&play>1e-4){
     const obj=orbit.at(play);
     const api=window.UM_C4_GHOST;
-    step=api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts,play:play,n:c4Count}):null;
+    step=C4_LIVE?c4LiveStep(orbit,obj,play,c4Count):(api&&api.c4GhostStep?api.c4GhostStep(c4GhostState,{obj:obj,path:orbit.pts,play:play,n:c4Count}):null);
     if(!step){
       const span=Math.min(play,c4Count*SG.step),copies=[];
       for(let k=1;k<=c4Count;k++){const tk=Math.max(0,play-span*(k/c4Count));copies.push({k,f:play-tk,u:tk,day:tk,pos:orbit.at(tk)})}
       step={obj:obj,play:play,copies,markers:[orbit.pts[0],orbit.pts[orbit.pts.length-1]],sideLine:false,tau:0,n:c4Count,len:span,span:span};
     }
     c4GhostState=step;
-    const gain=sgGain(N1),R=C4O.R*(core.scale.x||1);
+    const gain=sgGain(N1),R=C4O.R*(core.scale.x||1)*(S.volC4||1)*(S.gSize||1); /* v22.22: the Class 4 ghost keeps its object's size, and Fantôme › Taille */
     step.copies.forEach((cp,i)=>{
       const c=C4SG[i];if(!c)return;
       const g=api&&api.shade?api.shade(cp.day,play,step.span):(play-cp.day<-1e-4?0:(()=>{const org=Math.max(0,play-step.span)-SG.orgPad,sp=Math.max(.001,play-org),t=Math.max(0,Math.min(1,(cp.day-org)/sp));return .1*(1-t)+t})());
@@ -1253,14 +1279,14 @@ function c4GhostFrame(tau,orbit){
     window.__UM_C4ORBIT.obj=step.obj.map(x=>+x.toFixed(5));
     window.__UM_C4ORBIT.sideLine=0;
     window.__UM_C4ORBIT.moved=step.moved?1:0;
-    window.__UM_C4ORBIT.mode='short';
+    window.__UM_C4ORBIT.mode=step.live?'live':'short';
     window.__UM_C4ORBIT.copies=step.n;
     window.__UM_C4ORBIT.len=step.len;
     window.__UM_C4ORBIT.tau=step.tau;
   }else C4SG.forEach(c=>c.root.visible=false);
   C4GH.visible=!!(microOn&&has&&(c4gEnds.visible||shown));
   if(window.__C4LIVE){const live=orbit.at(play);
-    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:c4Count,len:+(step&&step.span||0).toFixed(4),tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:'court',mode:'short',singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
+    window.__C4LIVE.ghost={on:C4GH.visible?1:0,drift:+(has?zD:0).toFixed(5),fwd:0,dots:0,line:0,copies:shown,n:c4Count,len:+(step&&step.span||0).toFixed(4),tau:0,markers:c4gEnds.visible?1:0,sens:+MCG.sens.toFixed(4),path:step&&step.live?'live':'court',mode:step&&step.live?'live':'short',lenMin:+(step&&step.lenMin||0).toFixed(5),lenMax:+(step&&step.lenMax||0).toFixed(5),singularite:[0,0,0],live:live.map(x=>+x.toFixed(5)),sideLine:0};
     window.__C4LIVE.z0pos=live.map(x=>+x.toFixed(5));}
 }
 function relBlock(){
@@ -1687,6 +1713,17 @@ function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
    of collapsing inside the head when the object moves slowly. If the object has not yet travelled N lengths, the
    copies spread evenly over the path it has travelled since T0. */
 const SG_CYCLOID_TIME=true; /* proposed addition, 31 Dec 2026: see sgSlotTimes */
+/* Proposed addition (Éric, voice, 31 Dec 2026, 17:13): « the last ghost object, he should still carry the characteristic of the starting
+   object. So we have a complete lecture. It's useless if at the end of the run we lose that distinction. So we have five objects and the
+   distance between them, to express what happened during that time period, and in what intensity »; « I really want to see something else
+   than straight lines in my living ghosts ».
+   The n ghosts now cover the whole elapsed run, T₀ → now, at equal steps of time: ghost k is the object itself at the moment cur·(1 − k/n),
+   position and every attribute, so the tail ghost is the starting object (place, shape, colour, angles) and the five read the period from
+   start to now. Equal time steps on the C2 cycloid make the distance between ghosts the intensity of the move. The whole run shows the
+   object's real 3D curve (per-axis C2, the Z0 thread, the cylinder); a trail cut to a short length showed only its last, almost straight piece.
+   Replaces the 2 h 13 min–max length set by the ghost volume (that code stays below, behind this flag); the ghost volume keeps brightness. */
+const LG_FULL_RUN=true;
+const LG_MAX_OBJ=10; /* 1 Jan 2027 (Éric, voice): the trail behind the living object is at most 10 object lengths; 0 = no cap */
 const SG_SAMPLES=48;
 function sgDiameter(kind,idx){
   const R=(kind===2?.2:.1)*DENS;
@@ -1703,6 +1740,20 @@ function sgSlotTimes(kind,idx,cur,nCopy,d0,d1,multiSess){
      slider (×0.25 → minimum, ×16 → maximum; ×1 → 1/3 of the way). The trail never goes back before T0.
      The nCopy ghosts are then laid at equal steps of time between the object and the tail, so their spacing follows the cycloid:
      a gain starts fast and lands softly (spread at the start, bunched at landing), a loss starts slowly and accelerates. */
+  if(SG_CYCLOID_TIME&&LG_FULL_RUN){
+    /* 1 Jan 2027 (Éric, voice, 03:14 UTC): « the entire result is the total length for the maximum length of 10 objects behind the living
+       object ». The trail behind the living object is the whole run, capped at LG_MAX_OBJ object lengths measured along the object's own path.
+       The five ghosts sit at equal steps of time inside it (20, 40, 60, 80, 100 % of the trail, counted back from the living object), so their
+       spacing follows the cycloid; each still carries every attribute of its own 20 % mark of the run (cur·(1 − k/n), set in emit), so the
+       100 % ghost is the starting state. The ghost volume does not change the length. */
+    let tb=0;
+    if(LG_MAX_OBJ>0){const L=LG_MAX_OBJ*sgDiameter(kind,idx),M=SG_SAMPLES,ts=new Array(M+1),cum=new Array(M+1);let prev=null,total=0,ok=true;
+      for(let m=0;m<=M;m++){const t=cur*m/M;ts[m]=t;const ev=sgSlotEval(kind,idx,t,d0,d1,multiSess);if(!ev){ok=false;break}
+        if(prev)total+=Math.hypot(ev.pos[0]-prev[0],ev.pos[1]-prev[1],ev.pos[2]-prev[2]);cum[m]=total;prev=ev.pos}
+      if(ok&&total>L){const target=total-L;let m=M;while(m>0&&cum[m]>target)m--;
+        if(m>=M)tb=ts[M];else{const seg=cum[m+1]-cum[m],fr=seg>1e-12?(target-cum[m])/seg:0;tb=ts[m]+(ts[m+1]-ts[m])*Math.max(0,Math.min(1,fr))}}
+      tb=Math.max(0,Math.min(cur,tb));}
+    for(let k=1;k<=nCopy;k++)out[k-1]=Math.max(0,cur-(cur-tb)*(k/nCopy));return out}
   if(SG_CYCLOID_TIME){
     const size=sgDiameter(kind,idx),Lmin=nCopy*0.5*size,Lmax=10*size;
     let gv=S.gAll||1;try{gv=(ghostFactor(kind,idx)||gv)*((S.selGhost!==1&&inSelVol(kind,idx))?S.selGhost:1)}catch(e){}
@@ -1814,7 +1865,7 @@ function buildShortGhost(){
     }});
   SGREP.c1A=c1A;SGREP.c2A=c2A;
   SGREP.group.visible=L.length>0&&S.layers.ghost!==false;
-  if(SGREP.U){SGREP.U.uCur.value=cur;SGREP.U.uT0.value=0;SGREP.U.uTau.value=SG.tau;SGREP.U.uSize.value=S.volAll;}
+  if(SGREP.U){SGREP.U.uCur.value=cur;SGREP.U.uT0.value=0;SGREP.U.uTau.value=SG.tau;SGREP.U.uSize.value=gUSize();}
   syncGhostGap(false);publishGhostMetrics();
 }
 function sgFrame(){
@@ -1827,7 +1878,7 @@ function sgFrame(){
   const on=SGREP.n>0&&S.layers.ghost!==false;
   SGREP.group.visible=on;
   if(!on)return;
-  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=S.volAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=sgGain(N1);if(U.uLum)U.uLum.value=ghostLum();U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
+  const U=SGREP.U;U.uCur.value=S.prog;U.uT0.value=0;U.uTau.value=SG.tau;U.uSize.value=gUSize();if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=sgGain(N1);if(U.uLum)U.uLum.value=ghostLum();U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0;
   publishGhostMetrics();
 }
 /* Large systems: the copies unfold for the chosen stock, or for the members of the chosen Class 2 object. */
@@ -1940,6 +1991,19 @@ window.__umHL=function(){const H=hlNow();return {mode:H?HL.mode:null,c1:H?[...H.
 /* v21.72: the IN / OUT highlight volume hook removed */
 function selVolOf(kind,idx){return S.selVol!==1&&inSelVol(kind,idx)?S.selVol:1}
 function selGhostOf(kind,idx){return selVolOf(kind,idx)}
+/* v22.22 (Éric, voix, 31 déc. 2026, 12 h 06 – 12 h 08): « a button for the brightness intensity … independently of the size ; and the size,
+   independently of brightness » — one brightness factor per target (Tout, Classe 1 – 4, Sélection), the same law as the ghost's light:
+   colour × min(2, max(1, L)), opacity × L capped at 1. ×1 everywhere = today's look. */
+function lumOf(kind,idx){
+  let L=(S.lumAll||1)*((kind===1?S.lumC1:kind===2?S.lumC2:kind===3?S.lumC3:kind===4?S.lumC4:1)||1);
+  if(S.selLum!==1&&(kind===1||kind===2)&&inSelVol(kind,idx))L*=S.selLum;
+  return Math.max(0,Math.min(8,L));
+}
+function lumApply(o,L,face,edge){
+  const g=Math.min(2,Math.max(1,L));if(g!==1){o.faceMat.color.multiplyScalar(g);o.edgeMat.color.multiplyScalar(g)}
+  if(face!=null)o.faceMat.opacity=Math.min(1,face*L);else if(L!==1)o.faceMat.opacity=Math.min(1,o.faceMat.opacity*L);
+  if(edge!=null)o.edgeMat.opacity=Math.min(1,edge*L);else if(L!==1)o.edgeMat.opacity=Math.min(1,o.edgeMat.opacity*L);
+}
 function repAllow(){if(N1<=150)return null;const ids=new Set();if(S.pickSet){S.pickSet.forEach(k=>{const p=k.split(':'),kind=+p[0],idx=+p[1];if(kind===1)ids.add(idx)});const f=c2PickSet();if(f)f.forEach(i=>ids.add(i))} /* v21.70: picked Class 2 intersect across types */if(ids.size)return ids;const s=S.sel;return new Set(s&&s.kind===1?[s.idx]:s&&s.kind===2&&CARDS[s.idx]?CARDS[s.idx].members:[])}
 /* Ghost size factor, same scopes as the objects. Classe 2 keeps the extra gC2 on every Class 1
    replica (each Class 1 sits in a Class 2). Choix uses the checked card. Tous uses gAll. */
@@ -1968,7 +2032,10 @@ function ghostMeshAScale(kind,idx){
   let sp=1;try{if(O1[idx]&&O1[idx].ntag)sp=SPORTDOOR}catch(e){}
   return (S.volC1||1)*ov*sv*sp;
 }
-function ghostLum(){const v=S.gAll||1;return Math.max(0,Math.min(8,v))}
+/* v22.22 (Éric, voix, 31 déc. 2026, 12 h 08): « we want the ghost independent on for its size » — Fantôme › Taille (S.gSize) sizes every ghost,
+   on top of the size of its object; Fantôme alone (or with Luminosité) stays the luminous intensity (S.gAll). The spacing of the ghosts keeps following the object. */
+function gUSize(){return (S.volAll||1)*(S.gSize||1)}
+function ghostLum(){const v=(S.gAll||1)*(S.lumAll||1);return Math.max(0,Math.min(8,v))} /* v22.22: Tout › Luminosité lights the ghosts too */
 function ghostLumK(kind,idx){
   let k=1;
   const base=S.gAll||1;try{k*=(ghostFactor(kind,idx)||base)/base}catch(e){}
@@ -2058,7 +2125,7 @@ function ghostFrame(c){
   const on=S.ghost&&(S.gCount|0)>0,u=GHOST.pts.material.uniforms,v=GHOST.trl.material.uniforms;
   GHOST.pts.visible=false;GHOST.trl.visible=false;REP.group.visible=false;
   if(!on)return;
-  {const U=REP.U;if(U.uLum)U.uLum.value=ghostLum();U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=S.volAll;if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
+  {const U=REP.U;if(U.uLum)U.uLum.value=ghostLum();U.uCur.value=c;U.uT0.value=S.T0;U.uTau.value=S.gtau;U.uSize.value=gUSize();if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uGain.value=N1>150?.6:Math.min(.55,.5*Math.sqrt(101/N1));U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;U.uAll.value=0;if(U.uMulti)U.uMulti.value=pickObjects()?1:0}
   u.uCur.value=c;u.uT0.value=S.T0;u.uTau.value=S.gtau;u.uD.value=(GHOST.ruler?GHOST.ruler.dg:.01)*S.volAll*S.gAll;u.uPx.value=1.8*Math.min(2,window.devicePixelRatio||1); /* display floor: the ruler's diameter is below one pixel at the home view */
   u.uScale.value=renderer.domElement.height/(2*Math.tan(camera.fov*Math.PI/360));
   u.uGain.value=Math.min(.8,.6*Math.sqrt(101/N1));
@@ -2391,11 +2458,13 @@ function applyObj(o,d0,d1,t,dt){
   else{o.edgeMat.opacity=Math.min(1,dim*pf*kmOp);o.faceMat.opacity=(hlLit(o)?1:.45)*dim*pf*kmOp} /* v21.63.4: a lit Class 2 is solid */
   if(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)){o.edgeMat.color.lerp(PICKGOLD,.55);o.edgeMat.opacity=hlNow()&&!hlLit(o)?Math.max(o.edgeMat.opacity,hlOut()):1} /* v21.63.4: out of the highlight, the OUT volume rules */
   if(!isC&&MOVE&&MOVE.has(o.idx)){o.edgeMat.color.lerp(MOVE.get(o.idx)>0?MOVE.col:MOVEOUT,.75);o.edgeMat.opacity=1} /* v21.50: entering / exiting the observed control */
-  syncRings(o, .95*dim*pf*kmOp);
+  const LUM=lumOf(o.kind,o.idx); /* v22.22 */
+  syncRings(o, Math.min(1,.95*dim*pf*kmOp*LUM));
   if(o.label)o.label.visible=S.layers.labels&&dim>.5&&!o.card;
   if(HK&&o.tl){const ab=clubAt(o.idx,t<.5?da:db);if(ab&&o.tl.userData.ab!==ab){o.tl.material.map=objTex(o.idx,ab);o.tl.material.needsUpdate=true;o.tl.userData.ab=ab}} /* the logo changes, the object stays */
   if(o.tl){const sh=S.layers.tlabels&&dim>.5&&!o.card;o.tl.visible=sh;if(sh)o.tl.material.opacity=.95*pf}
   if(o.ntag){o.ntag.visible=!o.card;o.ntag.material.opacity=dim*pf;if(!(S.pickSet&&S.pickSet.has(o.kind+':'+o.idx)))o.edgeMat.color.set(o.ntagCol)} /* v21.46 Sport; v21.49: a sport Class 2 too */
+  if(LUM!==1){lumApply(o,LUM);if(o.kind===1)o.faceMat.depthWrite=o.faceMat.opacity>.97} /* v22.22: brightness, after every colour and light rule */
   o.cur={d:t<.5?da:db,p:o.root.position};
 }
 function applyC3(t,dt){
@@ -2409,7 +2478,8 @@ function applyC3(t,dt){
     o.orient.rotation.set(L(LV.pitch,6),Math.PI/2-o.a,-L(LV.roll,8),'YXZ');
     o.spinA-=L(LV.spin,7)*dt*(REDUCED?.25:1);o.spin.rotation.y=o.spinA;o.spin.scale.set(1,L(LV.stretch,4),1);
     paint(o,za(5),zb(5),za(9),zb(9),t);
-    syncRings(o, .9);
+    const LUM=lumOf(3,z);lumApply(o,LUM,.14,.85); /* v22.22: Classe 3 brightness (opacities of the canon, × 1 by default) */
+    syncRings(o, Math.min(1,.9*LUM));
   });
 }
 /* v21.23 — Éric, 30 Nov 2026, 01:11 Toronto: the real central object orbits the singularity
@@ -2438,7 +2508,8 @@ function applyC4(t,dt){
   o.orient.rotation.set(L(LV.pitch,6),Math.PI/2-o.a,-L(LV.roll,8),'YXZ'); /* same configuration everywhere: it faces the dial at its own X */
   o.spinA-=L(LV.spin,7)*dt*(REDUCED?.25:1);o.spin.rotation.y=o.spinA;o.spin.scale.set(1,L(LV.stretch,4),1);
   paint(o,za(5),zb(5),za(9),zb(9),t);
-  syncRings(o, .95);
+  const LUM=lumOf(4,0);lumApply(o,LUM,.5,.95); /* v22.22: Classe 4 brightness */
+  syncRings(o, Math.min(1,.95*LUM));
 }
 /* Vectors from Z0(τ), the moving mean (gold marker), to every rendered object (Class 1 and Class 2); they follow its drift.
    Rev. 23.10: they do not start from the central object, whose position in space is not established. */
@@ -2740,14 +2811,17 @@ if($('gPal'))$('gPal').addEventListener('change',e=>applyPal(e.target.value));
  '#gModeBox button[aria-pressed="true"]{border-color:#ffd166;color:#ffd166}#gModeBox button:disabled{opacity:.5;cursor:default}'+
  '#gModeBox .inc{color:#ff9f6b}#gModeBox b{color:#ffd166;font-weight:600}'+
  '.app.gmA #asel{outline:2px solid #e8c872;outline-offset:1px}';document.head.appendChild(st)})();
-(function(){const L=$('left');if(!L||$('gModes'))return;const d=document.createElement('div');d.id='gModes';d.setAttribute('role','group');d.setAttribute('aria-label','Mode de la fenêtre de l’attribut');
+(function(){const L=$('left');if(!L)return;if(!$('gModes')){const d=document.createElement('div');d.id='gModes';d.setAttribute('role','group');d.setAttribute('aria-label','Mode de la fenêtre de l’attribut');
   [['A','Analyse : choisir l’analyse (la ligne de données) de l’attribut'],['B','Benchmark : deux bornes sur la courbe délimitent une cible ; sur X, Y, Z elles règlent le piège λ'],['C','Comparative : une autre analyse à comparer (autre fenêtre de temps…) [INCOMPLET]'],['D','Discriminant : quatre bornes qui serrent le milieu et définissent les côtés']].forEach(([m,t])=>{
     const b=document.createElement('button');b.type='button';b.dataset.gmode=m;b.textContent=m;b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',m==='D'?'true':'false');
-    b.addEventListener('click',()=>setGMode(m));d.appendChild(b)});
+    d.appendChild(b)});
   /* v21.51 (Éric, voice, 8 Dec 2026, 0 h 15): « not on top of the attribute symbols — in every window where you control the Gaussian
      curve; in every one of them you choose your A, B, C, D, and you can have none ». In the window, under its title row. */
   const gt=$('gtitle');gt.parentNode.insertBefore(d,gt);
-  const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}})();
+  const g=$('gauss');if(g&&!$('gModeBox')){const x=document.createElement('div');x.id='gModeBox';x.setAttribute('aria-live','polite');g.parentNode.insertBefore(x,g)}}
+/* v22.22 (Grok, 31 déc. 2026) : #gModes reste dans la page d’un étage à l’autre, mais boot() annule les écouteurs de l’exécution précédente
+   (BOOT.ac.abort) ; ses boutons A · B · C · D perdaient donc leur clic dès le premier changement d’étage. Le clic est relié à chaque boot. */
+document.querySelectorAll('#gModes [data-gmode]').forEach(b=>b.addEventListener('click',()=>setGMode(b.dataset.gmode)))})();
 function setGMode(m,opts){
   if(m!==null&&!/^[ABCD]$/.test(m))return false;
   if(m!==null&&m===S.gmode&&!(opts&&opts.force))m=null; /* v21.51: a click on the active mode leaves it: no mode (the window only reads) */
@@ -2769,26 +2843,107 @@ const BENCHCOL='#ffd166';let bGeom=null,bDrag=-1;
 const CMPSRC={vol:'lvol',tv:'tv1',aret:'ret1',vol20:'vol20',sess:null};
 const CMPCLK=(HK||GC)?[]:GCLK.filter(c=>!TWO||c.id==='vol'||c.id==='tv');
 const CMPLN={};
-function cmpLine(id){
-  if(!id)return null;if(id.slice(0,4)!=='clk:')return LN[id]?{B:LN[id],f:id,label:LINEINFO[id].label}:null;
+/* v22.22 — C · fenêtre de temps (Éric, voix, 31 déc. 2026, 15 h 07 ; écrit 15 h 00). C compare A avec n'importe quelle analyse choisie ;
+   la fenêtre de temps est facultative : sans fenêtre, C lit la fenêtre de A (T₀ → T₁), comme avant. Les autres fenêtres viennent de la
+   série quotidienne de l'étage (Yahoo, essai NC) : le fichier A (2 janv. 2026 → dernière séance) joint à son fichier C (2025,
+   window.UM_CFRAMES[étage], chargé par engine/fin-daily.js), donc toute fenêtre du 2 janv. 2025 à la dernière séance.
+   Semaine, mois, trimestre précédents : les deux dates reculent ensemble (5, 21, 63 séances ; « two dates have to be rolling
+   simultaneously »). Même fenêtre un an plus tôt : chaque date recule d'une année civile (la séance de ce jour ou la précédente).
+   Personnalisée : T₀′ et T₁′ au choix. Sans analyse choisie, C prend l'analyse de A (la même analyse sur une autre fenêtre).
+   Chaque objet de C va de sa valeur à T₀′ à sa valeur à T₁′ sur la demi-arche cycloïdale (gain : départ rapide, arrivée douce ;
+   perte : départ lent, fin abrupte), au pas de la lecture de A : A et C se lisent côte à côte selon la même loi. Les dix analyses de
+   base se recalculent sur la fenêtre (mêmes formules que plus haut, origine = T₀′) ; Fourier et Kobayashi Maru restent dans la fenêtre de A. */
+const CFRAMES=[['','Fenêtre de A (T₀ → T₁)'],['yr','Même fenêtre, un an plus tôt'],['w','Semaine précédente (5 séances)'],['m','Mois précédent (21 séances)'],['q','Trimestre précédent (63 séances)'],['cust','Personnalisée (T₀′ → T₁′)']];
+const CFSHIFT={w:5,m:21,q:63};
+const CFBASE={ytd:1,vol20:1,tv20:1,tv1:1,ret1:1,ret5:1,mom20:1,dd:1,lprice:1,lvol:1};
+S.cfr=S.cfr||{};S.cfc=S.cfc||{};
+let CFTL=null;const CFCACHE=new Map();
+function cfTimeline(){
+  if(CFTL)return CFTL;
+  if(HK||GC||TWO){CFTL={dates:DATA.dates.slice(),P:0,ok:false,ext:false};return CFTL}
+  const ext=window.UM_CFRAMES&&window.UM_CFRAMES[SYS.id],ed=(ext&&ext.data&&ext.data.dates)||[];
+  let P=0;while(P<ed.length&&ed[P]<DATA.dates[0])P++;
+  const dates=ed.slice(0,P).concat(DATA.dates),L=dates.length,exBy={};
+  if(ext&&P)ext.data.t.forEach(t=>{exBy[t.s]=t});
+  const c=new Array(N1),v=new Array(N1);
+  for(let i=0;i<N1;i++){const C=new Float64Array(L).fill(NaN),V=new Float64Array(L).fill(0),e=exBy[TK[i].s],t=TK[i];
+    if(e)e.c.forEach((x,k)=>{const d=e.o+k;if(d<P&&Number.isFinite(x)&&x>0){C[d]=x;V[d]=+e.v[k]||0}});
+    t.c.forEach((x,k)=>{const d=P+t.o+k;if(Number.isFinite(x)&&x>0){C[d]=x;V[d]=+t.v[k]||0}});
+    let last=NaN;for(let d=0;d<L;d++){if(Number.isFinite(C[d]))last=C[d];else if(Number.isFinite(last))C[d]=last} /* a hole keeps the previous close, volume 0 = absence */
+    c[i]=C;v[i]=V}
+  CFTL={dates,P,ok:true,ext:P>0,c,v};return CFTL;
+}
+function cfVal(id,i,d0,d){
+  const T=CFTL,c=T.c[i],v=T.v[i];let o=d0;while(o<=d&&!Number.isFinite(c[o]))o++;
+  if(o>d||!Number.isFinite(c[d]))return NaN;const cd=c[d];
+  switch(id){
+    case 'ytd':return cd/c[o]-1;
+    case 'ret1':return d>o?cd/c[d-1]-1:0;
+    case 'ret5':return cd/c[Math.max(o,d-5)]-1;
+    case 'mom20':return cd/c[Math.max(o,d-20)]-1;
+    case 'dd':{let hi=-Infinity;for(let e=o;e<=d;e++)hi=Math.max(hi,c[e]);return cd/hi-1}
+    case 'lprice':return Math.log10(cd);
+    case 'lvol':return Math.log10(Math.max(1,v[d]));
+    case 'tv1':return Math.log10(Math.max(1,cd*v[d]));
+    case 'tv20':{let s=0,k=0;for(let e=Math.max(o,d-19);e<=d;e++){s+=c[e]*v[e];k++}return Math.log10(Math.max(1,s/k))}
+    case 'vol20':{const rs=[];for(let e=Math.max(o+1,d-19);e<=d;e++)rs.push(Math.log(c[e]/c[e-1]));if(rs.length<2)return NaN;
+      const m=rs.reduce((a,b)=>a+b,0)/rs.length;return Math.sqrt(rs.reduce((a,b)=>a+(b-m)*(b-m),0)/(rs.length-1)*252)}
+  }
+  return NaN;
+}
+function cfRange(k){
+  const f=S.cfr[k]||'',T=cfTimeline(),P=T.P;let a=P+S.T0,b=P+S.T1;
+  if(!f)return {f,a,b,ok:true};
+  if(!T.ok)return {f,a,b,ok:false,why:'série quotidienne absente (deux séances seulement)'};
+  if(CFSHIFT[f]){a-=CFSHIFT[f];b-=CFSHIFT[f]}
+  else if(f==='yr'){const back=s=>{const y=String(+s.slice(0,4)-1).padStart(4,'0')+s.slice(4);let x=-1;for(let q=0;q<T.dates.length&&T.dates[q]<=y;q++)x=q;
+      if(x<0&&T.dates.length&&Date.parse(T.dates[0])-Date.parse(y)<=7*864e5)x=0; /* a 1 January session (India, Pakistan…) has none on or before 1 Jan of the year before: the first session of the file, within a week */
+      return x};
+    if(!T.ext)return {f,a,b,ok:false,why:'fichier C (année précédente) pas encore chargé'};a=back(T.dates[a]);b=back(T.dates[b])}
+  else if(f==='cust'){const cc=S.cfc[k]||{};if(cc.a!=null)a=cc.a;if(cc.b!=null)b=cc.b}
+  if(a<0||b<0||b<=a||b>=T.dates.length)return {f,a,b,ok:false,why:'fenêtre hors des données ('+T.dates[0]+' → '+T.dates[T.dates.length-1]+')'};
+  return {f,a,b,ok:true};
+}
+function cfLine(id,r){ /* the analysis recomputed on the frame: values at T₁′ (B) and T₀′ (B0), in the slots of A's T₁ */
+  const key=id+'|'+r.a+'|'+r.b;if(CFCACHE.has(key))return CFCACHE.get(key);
+  const B=new Float64Array(NF).fill(NaN),B0=new Float64Array(NF).fill(NaN),base=id==='aret'?'ret1':id;
+  for(let i=0;i<N1;i++){let x1=cfVal(base,i,r.a,r.b),x0=cfVal(base,i,r.a,r.a);
+    if(id==='aret'){x1=Math.abs(Math.log(1+x1));x0=Math.abs(Math.log(1+x0))}
+    B[i*F+S.T1]=x1;B0[i*F+S.T1]=x0}
+  const out={B,B0};if(CFCACHE.size>48)CFCACHE.clear();CFCACHE.set(key,out);return out;
+}
+function cmpLine(id,k){
+  if(!id)return null;const r=k!=null?cfRange(k):{f:'',ok:true};
+  if(id.slice(0,4)!=='clk:'){if(!LN[id])return null;
+    if(r.f&&r.ok&&CFBASE[id]){const L=cfLine(id,r);return {B:L.B,B0:L.B0,f:id,label:LINEINFO[id].label,fr:r}}
+    return {B:LN[id],f:id,label:LINEINFO[id].label,fr:r.f?Object.assign({},r,{ok:false,why:r.ok?'analyse calculée seulement dans la fenêtre de A':r.why}):null}}
   const c=id.slice(4),g=CMPCLK.find(x=>x.id===c);if(!g)return null;const src=CMPSRC[c];
   if(c==='aret'&&!CMPLN.aret)CMPLN.aret=LN.ret1.map(x=>Math.abs(Math.log(1+x)));
   if(c==='sess'&&!CMPLN.sess)CMPLN.sess=new Float64Array(NF).fill(1);
-  return {B:CMPLN[c]||LN[src],f:src,label:g.label};
+  if(r.f&&r.ok&&(c==='aret'||CFBASE[src])){const L=cfLine(c==='aret'?'aret':src,r);return {B:L.B,B0:L.B0,f:src,label:g.label,fr:r}}
+  return {B:CMPLN[c]||LN[src],f:src,label:g.label,fr:r.f?Object.assign({},r,{ok:false,why:r.ok?'analyse calculée seulement dans la fenêtre de A':r.why}):null};
 }
-function cmpId(k){return S.cmp[k]!==undefined?S.cmp[k]:CMPCLK.some(c=>c.id===S.gclk)?'clk:'+S.gclk:null}
-S.cmp=S.cmp||{};let cmpStats='';const CMPCOL='#7fd8ff';
+function cmpId(k){const x=S.cmp[k]!==undefined?S.cmp[k]:CMPCLK.some(c=>c.id===S.gclk)?'clk:'+S.gclk:null;return x||(S.cfr[k]?eff(k):x)} /* v22.22: a frame with no analysis chosen = A's own analysis on that frame */
+S.cmp=S.cmp||{};let cmpStats='',CMPLAST=null;const CMPCOL='#7fd8ff';
 function cmpDraw(){
-  cmpStats='';if(S.gmode!=='C'||!gGeom)return;const k=S.open,cl=cmpLine(cmpId(k));if(!cl)return;const id=cl.f,me=eff(k),A=LN[me],B=cl.B,CF=x=>id?fmt(id,x):String(x);
-  const vals=[],pairs=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
-  if(vals.length<2){cmpStats='Aucune valeur de cette analyse à T₁ pour ces objets.';return}
+  cmpStats='';CMPLAST=null;if(S.gmode!=='C'||!gGeom)return;const k=S.open,cl=cmpLine(cmpId(k),k);if(!cl)return;const id=cl.f,me=eff(k),A=LN[me],B=cl.B,CF=x=>id?fmt(id,x):String(x);
+  const fr=cl.fr&&cl.fr.ok?cl.fr:null,B0=cl.B0||null,TL=fr?cfTimeline():null;
+  /* v22.22: each object's C value travels from T₀′ to T₁′ on the cycloidal half-arch, at the pace of A's play; at rest, T₁′ */
+  const pr=S.prog,live=(S.playing||pr>0)&&pr<1,at=(b0,b1)=>live&&Number.isFinite(b0)?CY(b0,b1,pr):b1;
+  const vals=[],pairs=[],shown=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(!PRES[j])continue;const b=B[j];if(!Number.isFinite(b))continue;vals.push(b);
+    const b0=B0?B0[j]:B[i*F+S.T0];shown.push(at(b0,b));if(Number.isFinite(b0)&&live)vals.push(b0);const a=A[j];if(Number.isFinite(a))pairs.push([a,b])}
+  if(!shown.length||shown.length<2){cmpStats=fr?'Aucune valeur de cette analyse à T₁′ pour ces objets.':'Aucune valeur de cette analyse à T₁ pour ces objets.';return}
   vals.sort((x,y)=>x-y);const lo=quant(vals,.005),hi=quant(vals,.995),span=(hi-lo)||1,{L,w,T,h}=gGeom,NB=40,bins=new Array(NB).fill(0);
-  vals.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
+  shown.forEach(v=>{const b=Math.min(NB-1,Math.max(0,Math.floor((v-lo)/span*NB)));bins[b]++});const mx=Math.max(...bins)||1;
   gx.save();gx.strokeStyle=CMPCOL;gx.lineWidth=2;gx.beginPath();bins.forEach((c,b)=>{const x=L+(b+.5)/NB*w,y=T+h-c/mx*h*.92;b?gx.lineTo(x,y):gx.moveTo(x,y)});gx.stroke();
   gx.fillStyle=CMPCOL;gx.font='600 14px system-ui, sans-serif';gx.textAlign='left';gx.fillText('C · '+CF(lo),L,T+14);gx.textAlign='right';gx.fillText(CF(hi),L+w,T+14);gx.restore();
   const rk=a=>{const o=a.map((v,i)=>[v,i]).sort((x,y)=>x[0]-y[0]),r=new Array(a.length);let i=0;while(i<o.length){let j=i;while(j+1<o.length&&o[j+1][0]===o[i][0])j++;const m=(i+j)/2;for(let t=i;t<=j;t++)r[o[t][1]]=m;i=j+1}return r};
   let rho=null;if(pairs.length>2){const ra=rk(pairs.map(p=>p[0])),rb=rk(pairs.map(p=>p[1])),n=pairs.length,ma=(n-1)/2;let sab=0,saa=0,sbb=0;for(let t=0;t<n;t++){const da=ra[t]-ma,db=rb[t]-ma;sab+=da*db;saa+=da*da;sbb+=db*db}rho=saa&&sbb?sab/Math.sqrt(saa*sbb):null}
-  cmpStats=`<span style="color:${CMPCOL}">${esc(cl.label)}</span> · n ${vals.length} à T₁ · médiane ${CF(quant(vals,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`);
+  const v1=[];for(let i=0;i<N1;i++){const j=i*F+S.T1;if(PRES[j]&&Number.isFinite(B[j]))v1.push(B[j])}v1.sort((x,y)=>x-y);
+  const win=fr?` · fenêtre ${TL.dates[fr.a]} → ${TL.dates[fr.b]}`:'',t1=fr?'T₁′':'T₁';
+  CMPLAST={id:cmpId(k),line:id,frame:fr?fr.f:'',from:fr?TL.dates[fr.a]:DATA.dates[S.T0],to:fr?TL.dates[fr.b]:DATA.dates[S.T1],n:v1.length,median:quant(v1,.5),rho,live,prog:pr};
+  cmpStats=`<span style="color:${CMPCOL}">${esc(cl.label)}</span>${win} · n ${v1.length} à ${t1} · médiane ${CF(quant(v1,.5))}`+(rho==null?'':` · corrélation de rang avec ${esc(ATTR[k].name)} (Spearman, ${pairs.length} objets) : <b>${rho.toFixed(2)}</b>`)+
+    (cl.fr&&!cl.fr.ok?` · <span class="inc">fenêtre ${esc(CFRAMES.find(x=>x[0]===cl.fr.f)[1])} : ${esc(cl.fr.why)} — fenêtre de A gardée</span>`:'');
 }
 function benchOf(k){const z=S.trapZ,b=trapAxis(z,k);if(b)return {lo:b.lo,hi:b.hi,set:true};const P=POOL[k]||[];return P.length?{lo:quant(P,.4),hi:quant(P,.6),set:false}:null}
 function benchDraw(){
@@ -2812,13 +2967,26 @@ function gmodePaint(){
     const a=$('asel'),cur=cmpId(k)||'',own=a?[...a.options].map(o=>`<option value="${esc(o.value)}"${o.value===cur?' selected':''}>${esc(o.textContent)}</option>`).join(''):'';
     const top='<b>C · Analyse comparative</b> — comparer avec :<div class="gm-row"><select id="gCmp" aria-label="Analyse de comparaison" style="flex:1;min-width:0"><option value="">— choisir une analyse —</option>'+
       (CMPCLK.length?'<optgroup label="Horloge">'+CMPCLK.map(c=>`<option value="clk:${c.id}"${'clk:'+c.id===cur?' selected':''}>${esc(c.label)}</option>`).join('')+'</optgroup><optgroup label="Toutes les analyses">'+own+'</optgroup>':own)+'</select></div>';
+    const T=cfTimeline(),fsel=S.cfr[k]||'',rr=cfRange(k);
+    const fopts=CFRAMES.map(([v,l])=>{const tst=(()=>{if(!v)return true;const keep=S.cfr[k];S.cfr[k]=v;const q=cfRange(k);S.cfr[k]=keep;return q.ok})();
+      return `<option value="${v}"${v===fsel?' selected':''}${tst?'':' disabled'}>${esc(l)}${tst?'':' — indisponible'}</option>`}).join('');
+    let ftop='<div class="gm-row"><span>fenêtre de temps (facultative) :</span><select id="gCfr" aria-label="Fenêtre de temps de C" style="flex:1;min-width:0">'+fopts+'</select></div>';
+    if(fsel==='cust'&&T.ok){const o=(sel)=>T.dates.map((d,q)=>`<option value="${q}"${q===sel?' selected':''}>${d}</option>`).join('');
+      ftop+='<div class="gm-row"><span>T₀′</span><select id="gCf0" aria-label="T₀ de C">'+o(rr.a)+'</select><span>T₁′</span><select id="gCf1" aria-label="T₁ de C">'+o(rr.b)+'</select></div>'}
+    const fnote=!T.ok?'<div><span class="inc">[INCOMPLET]</span> autres fenêtres de temps : il faut la série quotidienne de l’étage (essai Yahoo, tirage de Grok) ; ici, deux séances seulement.</div>'
+      :!T.ext?'<div><span class="inc">[INCOMPLET]</span> fenêtres de '+T.dates[0].slice(0,4)+' seulement : le fichier C (année précédente) de cet étage n’est pas chargé.</div>'
+      :'<div>Fenêtres disponibles : du '+T.dates[0]+' au '+T.dates[T.dates.length-1]+' ('+T.dates.length+' séances). Chaque objet de C suit la demi-arche cycloïdale de T₀′ à T₁′.</div>';
     const st=(cur&&cmpStats?cmpStats:'');
     /* v22.19: while the sequence plays the window repaints at every session; the open list must not be rebuilt under the hand */
-    if(box._cTop===top&&$('gCmp')&&$('gCmpSt')){if(box._cSt!==st){$('gCmpSt').innerHTML=st;box._cSt=st}return}
-    box.innerHTML=top+'<div id="gCmpSt">'+st+'</div><div><span class="inc">[INCOMPLET]</span> autres comparaisons (autre fenêtre de temps…) à définir.</div>';box._cTop=top;box._cSt=st;
+    const top2=top+ftop+fnote;
+    if(box._cTop===top2&&$('gCmp')&&$('gCmpSt')){if(box._cSt!==st){$('gCmpSt').innerHTML=st;box._cSt=st}return}
+    box.innerHTML=top2+'<div id="gCmpSt">'+st+'</div>';box._cTop=top2;box._cSt=st;
     const g=$('gCmp');if(g)g.addEventListener('change',()=>{S.cmp[k]=g.value||null;
       if(g.value.slice(0,4)==='clk:'){S.gclk=g.value.slice(4);window.__umGclk=S.gclk;if(!TWO){buildGhost();syncGhostUI();renderFiche()}dirty=true}
-      drawGauss()});return}
+      drawGauss()});
+    const gf=$('gCfr');if(gf)gf.addEventListener('change',()=>{const v=gf.value||'';if(v==='cust'&&!S.cfc[k]){const q=cfRange(k);S.cfc[k]={a:q.a,b:q.b}}S.cfr[k]=v;drawGauss()});
+    [['gCf0','a'],['gCf1','b']].forEach(([el,w])=>{const e=$(el);if(e)e.addEventListener('change',()=>{const q=cfRange(k);S.cfc[k]=Object.assign({a:q.a,b:q.b},S.cfc[k]||{},{[w]:+e.value});drawGauss()})});
+    return}
   const lam=[1,3].map(z=>`<button type="button" data-tz="${z}" aria-pressed="${S.trapZ===z}">${C3SYM[z]}</button>`).join('');
   const axes=[0,1,2].map(kk=>`<button type="button" data-tk="${kk}" aria-pressed="${k===kk}">${['X','Y','Z'][kk]} ${trapAxis(S.trapZ,kk)?'✓':'—'}</button>`).join('');
   let html=`<b>B · Benchmark</b> · piège <span class="gm-row" style="display:inline-flex">${lam}</span><div class="gm-row">${axes}</div>`;
@@ -2857,6 +3025,9 @@ function lambdaOpen(z){
   setGMode('B',{k:S.open<=2?S.open:0,force:true});
 }
 window.__umCmp=function(id){const k=S.open;if(id!==undefined){S.cmp[k]=id;drawGauss()}return {id:cmpId(k),stats:cmpStats}};
+window.__umCFrame=function(f,a,b){const k=S.open;if(f!==undefined){S.cfr[k]=f||'';if(f==='cust'){const T=cfTimeline(),ix=x=>typeof x==='string'?T.dates.indexOf(x):x;S.cfc[k]={a:ix(a),b:ix(b)}}drawGauss()} /* v22.22 test hook */
+  const T=cfTimeline(),r=cfRange(k);return {frame:S.cfr[k]||'',ok:r.ok,why:r.why||'',from:T.dates[r.a],to:T.dates[r.b],first:T.dates[0],lastSession:T.dates[T.dates.length-1],sessions:T.dates.length,ext:!!T.ext,daily:!!T.ok,
+    frames:CFRAMES.map(([v])=>{const keep=S.cfr[k];S.cfr[k]=v;const q=cfRange(k);S.cfr[k]=keep;return [v,q.ok]}),cmp:CMPLAST,avail:AVAIL.length,F}};
 window.__umGMode=function(m,k){if(m)setGMode(m,k!=null?{k}:null);return {mode:S.gmode,open:S.open,trapZ:S.trapZ,boxShown:!!($('gModeBox')&&$('gModeBox').innerHTML)}};
 window.__umTrap=function(z,k,lo,hi){if(z!=null&&k!==undefined)setTrap(z,k,lo,hi);const o={};[1,3].forEach(zz=>{o[zz]={on:trapOn(zz),caught:trapCaught(zz),listed:[c3Pop(zz,0).length,c3Pop(zz,1).length],axes:[0,1,2].map(kk=>trapAxis(zz,kk))}});
   o.n1=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(RN(i*F+(t?S.T1:S.T0)))n++;return n});o.vis=[0,1].map(t=>{let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+(t?S.T1:S.T0)])n++;return n}); /* v21.66: n1 = renormalised population; vis = present (caught takes included) */o.pool=[0,1,2].map(kk=>(POOL[kk]||[]).length);o.cut=[0,1,2].map(kk=>S.cut[kk].c.slice());return o}; /* v21.50 test hook */
@@ -2890,12 +3061,15 @@ function applyMeshVol(){
   const a=S.volAll,c1=a*(S.volC1||1),c=a*(S.volC2||1);
   O1.forEach(o=>{o.root.scale.setScalar(c1*objMul(1,o.idx,'ov')*selVolOf(1,o.idx)*(o.ntag?SPORTDOOR:1));if(o.hit)o.hit.scale.setScalar(1)});
   O2.forEach(o=>{o.root.scale.setScalar(c*objMul(2,o.idx,'ov')*selVolOf(2,o.idx)*(sportCard(o.idx)?SPORTC2:1));if(o.hit)o.hit.scale.setScalar(1)}); /* v21.49: a sport Class 2 at the Sport objects' size */
-  C3.forEach(g=>g.scale.setScalar(a));core.scale.setScalar(a);
-  const gs=a; /* v22.02: ghost volume no longer scales ghost size */
+  C3.forEach(g=>g.scale.setScalar(a*(S.volC3||1)));core.scale.setScalar(a);
+  if(typeof C4O!=='undefined'&&C4O.orient)C4O.orient.scale.setScalar(S.volC4||1); /* v22.22: Classe 4 size (core.scale is the microcosm gain, kept) */
+  const gs=gUSize(); /* v22.02: ghost volume no longer scales ghost size; v22.22: Fantôme › Taille does (S.gSize), on its own */
   if(typeof REP!=='undefined'&&REP.U)REP.U.uSize.value=gs;
   if(typeof SGREP!=='undefined'&&SGREP.U)SGREP.U.uSize.value=gs;
   if(typeof publishGhostMetrics==='function')publishGhostMetrics();
-  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,targets:vtActive(),selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
+  const f4=v=>+(v||1).toFixed(4);
+  window.__umVol={all:+a.toFixed(4),c1:+c1.toFixed(4),c2:+c.toFixed(4),c3:f4(a*(S.volC3||1)),c4:f4(S.volC4),gSize:f4(S.gSize),props:vpActive(),
+    lum:{all:f4(S.lumAll),c1:f4(S.lumC1),c2:f4(S.lumC2),c3:f4(S.lumC3),c4:f4(S.lumC4),sel:f4(S.selLum),ghost:f4(S.gAll)},gAll:+S.gAll.toFixed(4),gC1:+(S.gC1||1).toFixed(4),gC2:+S.gC2.toFixed(4),scope:S.volScope,gScope:S.gScope,targets:vtActive(),selVol:+S.selVol.toFixed(4),selGhost:+S.selGhost.toFixed(4)};
 }
 window.__umVolApply=function(){applyMeshVol();if(TWO)buildShortGhost();else if(S.ghost)buildGhost();dirty=true};
 window.__umSportTags=function(){return O1.concat(O2).filter(o=>o.ntag).map(o=>({kind:o.kind,idx:o.idx,name:o.kind===1?TK[o.idx].s:CARDS[o.idx].name,floor:o.kind===1?TK[o.idx].floor:class2Floor(o.idx),col:o.ntagCol,shown:!!o.ntag.visible}))}; /* v21.46 test hook; v21.49: the sport Class 2 tags */
@@ -2905,18 +3079,34 @@ window.__umObjScale=function(kind,idx){const o=(kind===1?O1:O2)[idx];return o&&o
    everything (volAll); Fantôme = the luminous intensity of the ghosts (gAll; v22.02, the ghost keeps the size of its object); Sélection = the Class 2 selection (selVol, plus its ghost selGhost when
    Fantôme is pressed with it). The separate per-class volumes, the « Volume du fantôme » control and the per-row volumes are gone. */
 const VOL_LIM=v=>Math.max(.05,Math.min(1000,v));
-const VT={c1:false,c2:false,ghost:false,sel:false,all:true};
+/* v22.22 (Éric, voix, 31 déc. 2026, 12 h 06 – 12 h 08): « one button for size, one button for brightness, one button for one, two, three,
+   four, ghost and selection ». The one volume stays as it is; the targets are Classe 1, 2, 3, 4 (4 adjustable even where it is not drawn
+   yet), Fantôme, Sélection and Tout; Taille and Luminosité say which of the two the − / + and the slider tweak, each one alone or both.
+   Neither pressed = the standard default of today: size for the classes, Tout and the Sélection (with its ghosts), light for Fantôme.
+   Every target and every property holds its own value; the step stays × 1.25 and the limits 0,05 – 1000. */
+const VTK=['c1','c2','c3','c4','ghost','sel','all'];
+const VT={c1:false,c2:false,c3:false,c4:false,ghost:false,sel:false,all:true};
+const VP={size:false,lum:false};
 function selCount(){let n=0;if(S.pickSet)S.pickSet.forEach(k=>{const c=k.charAt(0);if(c==='1'||c==='2')n++});return n}
-function vtActive(){const a=['c1','c2','ghost','sel','all'].filter(k=>VT[k]&&(k!=='sel'||selCount()>0));return a.length?a:['all']}
-function vtGet(k){return k==='c1'?(S.volC1||1):k==='c2'?(S.volC2||1):k==='ghost'?(S.gAll||1):k==='sel'?(S.selVol||1):S.volAll}
-function vtSet(k,v){if(k==='c1')S.volC1=v;else if(k==='c2')S.volC2=v;else if(k==='ghost')S.gAll=v;else if(k==='sel')S.selVol=v;else S.volAll=v}
+function vtActive(){const a=VTK.filter(k=>VT[k]&&(k!=='sel'||selCount()>0));return a.length?a:['all']}
+function vpActive(){return ['size','lum'].filter(p=>VP[p])}
+const VKEY={size:{c1:'volC1',c2:'volC2',c3:'volC3',c4:'volC4',ghost:'gSize',sel:'selVol',all:'volAll'},
+  lum:{c1:'lumC1',c2:'lumC2',c3:'lumC3',c4:'lumC4',ghost:'gAll',sel:'selLum',all:'lumAll'}};
+function vtProps(k){const p=vpActive();return p.length?p:[k==='ghost'?'lum':'size']}
+function vtPairs(){const out=[];vtActive().forEach(k=>vtProps(k).forEach(p=>out.push([p,k])));return out}
+function vpGet(p,k){const v=S[VKEY[p][k]];return v==null?1:v||1}
+function vpSet(p,k,v){S[VKEY[p][k]]=v}
+function vtGet(k){const p=vtProps(k)[0];return vpGet(p,k)}
+function vtSet(k,v){vtProps(k).forEach(p=>vpSet(p,k,v))}
 const VFMT=v=>'×'+(v>=10?v.toFixed(1):v.toFixed(2));
+const VTN={c1:'Classe 1',c2:'Classe 2',c3:'Classe 3',c4:'Classe 4',ghost:'Fantôme',sel:'Sélection',all:'Tout'},VPN={size:'Taille',lum:'Luminosité'};
 function paintVol(fromSlider){
-  const act=vtActive(),v=vtGet(act[0]);
+  const pr=vtPairs(),v=vpGet(pr[0][0],pr[0][1]);
   document.querySelectorAll('#volSel [data-vt]').forEach(b=>{const k=b.dataset.vt;b.setAttribute('aria-pressed',VT[k]?'true':'false');if(k==='sel')b.hidden=selCount()===0});
+  document.querySelectorAll('#volProp [data-vp]').forEach(b=>b.setAttribute('aria-pressed',VP[b.dataset.vp]?'true':'false'));
   const sl=$('vol');if(sl&&!fromSlider)sl.value=Math.round(Math.max(-200,Math.min(400,Math.log2(v)*100)));
   const nm=$('volNum');if(nm)nm.value=v>=10?v.toFixed(1):v.toFixed(2);
-  const vf=$('volScopeFactor');if(vf){vf.textContent=VFMT(v);vf.title='Règle : '+act.map(k=>({c1:'Classe 1',c2:'Classe 2',ghost:'Fantôme',sel:'Sélection',all:'Tout'}[k])).join(' + ')}
+  const vf=$('volScopeFactor');if(vf){vf.textContent=VFMT(v);vf.title='Règle : '+pr.map(([p,k])=>VTN[k]+' · '+VPN[p]).join(' + ')}
 }
 function finishVol(fromSlider,heavy){
   S.exp=S.volAll;window.__umExp=S.volAll;
@@ -2926,15 +3116,17 @@ function finishVol(fromSlider,heavy){
   paintVol(fromSlider);dirty=true;
 }
 function scaleTargets(r,fromSlider){
-  const act=vtActive();
-  act.forEach(k=>vtSet(k,VOL_LIM(vtGet(k)*r)));
-  if(act.indexOf('sel')>=0)S.selGhost=S.selVol; /* v22.19: one value for the selection and its ghosts */
-  finishVol(fromSlider,act.some(k=>k!=='all'));
+  const pr=vtPairs(),dflt=!vpActive().length;
+  pr.forEach(([p,k])=>vpSet(p,k,VOL_LIM(vpGet(p,k)*r)));
+  /* the selection's ghosts: by default they follow the selection (v22.19, one value); Luminosité lights them with the selection; Taille alone
+     sizes the selection, and its ghosts keep their object's size by themselves */
+  if(VT.sel&&selCount()>0&&(dflt||VP.lum))S.selGhost=VOL_LIM((S.selGhost||1)*r);
+  finishVol(fromSlider,pr.some(([p,k])=>!(p==='size'&&k==='all')));
 }
 function stepVol(dir){scaleTargets(dir>0?1.25:1/1.25)}
 function setExp(E,fromSlider){
   E=VOL_LIM(+E||1);
-  const cur=vtGet(vtActive()[0]);
+  const pr=vtPairs(),cur=vpGet(pr[0][0],pr[0][1]);
   scaleTargets(E/cur,fromSlider);
 }
 $('vol').addEventListener('input',e=>setExp(Math.pow(2,+e.target.value/100),true));
@@ -2944,12 +3136,24 @@ $('volMinus').addEventListener('click',()=>stepVol(-1));
 $('volPlus').addEventListener('click',()=>stepVol(1));
 document.querySelectorAll('#volSel [data-vt]').forEach(b=>b.addEventListener('click',()=>{
   const k=b.dataset.vt;VT[k]=!VT[k];
-  if(VT[k]){if(k==='all')['c1','c2','ghost','sel'].forEach(x=>VT[x]=false);else VT.all=false} /* v22.19: Tout stayed pressed under Sélection and moved everything */
-  if(!['c1','c2','ghost','sel','all'].some(x=>VT[x]))VT.all=true;
+  if(VT[k]){if(k==='all')VTK.forEach(x=>{if(x!=='all')VT[x]=false});else VT.all=false} /* v22.19: Tout stayed pressed under Sélection and moved everything */
+  if(!VTK.some(x=>VT[x]))VT.all=true;
   paintVol();
 }));
+document.querySelectorAll('#volProp [data-vp]').forEach(b=>b.addEventListener('click',()=>{VP[b.dataset.vp]=!VP[b.dataset.vp];paintVol()})); /* v22.22: each alone, both, or neither (= the default) */
+window.__umVolTarget=function(targets,props){
+  if(Array.isArray(targets)){VTK.forEach(k=>VT[k]=targets.indexOf(k)>=0);if(!VTK.some(x=>VT[x]))VT.all=true}
+  if(Array.isArray(props)){VP.size=props.indexOf('size')>=0;VP.lum=props.indexOf('lum')>=0}
+  paintVol();return {targets:vtActive(),props:vpActive(),pairs:vtPairs().map(x=>x.join(':'))};
+}; /* v22.22 test hook */
+window.__umLumOf=function(kind,idx){const o=kind===1?O1[idx]:kind===2?O2[idx]:kind===3?C3O[idx]:kind===4?C4O:null;
+  return {L:+lumOf(kind,idx|0).toFixed(4),face:o&&o.faceMat?+o.faceMat.opacity.toFixed(4):null,edge:o&&o.edgeMat?+o.edgeMat.opacity.toFixed(4):null,
+    rgb:o&&o.faceMat?[o.faceMat.color.r,o.faceMat.color.g,o.faceMat.color.b].map(x=>+x.toFixed(4)):null,scale:kind===3&&C3[idx]?+C3[idx].scale.x.toFixed(4):kind===4?+C4O.orient.scale.x.toFixed(4):null}}; /* v22.22 test hook */
 function paintScope(){paintVol()}
-function setScope(k){
+/* Zoom fix (Claude, 1 Jan 2027, read-only check asked by Éric, voice, 1 Jan, 3 h 15 UTC: « horizontal reading »): this Volume scope function
+   was also named setScope, the same name as the zoom (line ~174) in the same scope, so it replaced the zoom and the fiche's
+   « Réécrire le système à ce niveau » button did nothing. Renamed setVolScope; the zoom keeps setScope. Nothing else changes. */
+function setVolScope(k){
   if(k!=='all'&&k!=='c1'&&k!=='c2')return;
   S.volScope=k;S.gScope=k;finishVol(false,true);
   const p=$('vol-scope-panel');if(p)p.hidden=true;
@@ -2970,7 +3174,7 @@ function openChoix(){
   p.querySelector('#vol-scope-alloff').onclick=()=>{S.gOn={};openChoix();paintScope();if(S.ghost)buildReplicas()};
   p.querySelectorAll('input').forEach(inp=>inp.onchange=()=>{S.gOn[inp.dataset.ci]=inp.checked;if(!inp.checked)delete S.gPick[inp.dataset.ci];paintScope();if(S.ghost)buildReplicas()});
 }
-['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setScope(k))});
+['all','c1','c2'].forEach(k=>{const b=$('vol-scope-'+k);if(b)b.addEventListener('click',()=>setVolScope(k))});
 const sysSel=$('sys');if(sysSel)sysSel.addEventListener('change',()=>{S.gOn={};S.gPick={}});
 /* v21.27 — selection strip, under the top bar, while at least one Class 2 is selected: the selected Class 2 (× removes one),
    Volume de la sélection, Fantôme de la sélection, Réinitialiser. Same step (× 1.25) and limits as the top bar. */
@@ -2983,8 +3187,8 @@ function paintSel(force){
   const sig=SYS.id+'|'+ids.join(',');
   if(force!==true&&SELSIG===sig)return;
   const was=SELSIG;SELSIG=sig;
-  if(!ids.length){if(VTKEEP){if(VT.sel)Object.assign(VT,VTKEEP);VTKEEP=null}if(S.selVol!==1||S.selGhost!==1){S.selVol=1;S.selGhost=1}if(was&&was!==sig)selRefresh();paintVol();return}
-  if(!VTKEEP){VTKEEP=Object.assign({},VT);['c1','c2','ghost','all'].forEach(x=>VT[x]=false);VT.sel=true} /* v22.19: a selection takes the one volume by itself; released, the volume returns to what it held */
+  if(!ids.length){if(VTKEEP){if(VT.sel)Object.assign(VT,VTKEEP);VTKEEP=null}if(S.selVol!==1||S.selGhost!==1||S.selLum!==1){S.selVol=1;S.selGhost=1;S.selLum=1}if(was&&was!==sig)selRefresh();paintVol();return}
+  if(!VTKEEP){VTKEEP=Object.assign({},VT);VTK.forEach(x=>VT[x]=false);VT.sel=true} /* v22.19: a selection takes the one volume by itself; released, the volume returns to what it held */
   paintVol();
   if(was!==sig)selRefresh(); /* membership changed: sizes and lit copies follow the selection */
 }
@@ -4033,7 +4237,7 @@ function tick(now){
   ghostFrame(gCur());sgFrame();
   z0Frame(S.ghost?tauOf(gCur()):t);applyC4(t,dt);vecFrame(S.ghost?tauOf(gCur()):t);microFrame(S.ghost?tauOf(gCur()):t,dt);
   if(S.ghost&&S.thr){const dI=Math.min(S.T1,Math.floor(gCur()));if(dI!==THR.d)buildThrowFrame(dI);
-    const U=THRREP.U;U.uSize.value=S.volAll;if(U.uLum)U.uLum.value=ghostLum();if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uAll.value=1;U.uGain.value=.35; /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
+    const U=THRREP.U;U.uSize.value=gUSize();if(U.uLum)U.uLum.value=ghostLum();if(U.uRest)U.uRest.value=S.restI==null?1:S.restI;U.uAll.value=1;U.uGain.value=.35; /* rev. 23.17: the secondary layer stays much softer */U.uSel.value=S.sel&&S.sel.kind===1?S.sel.idx:-1;
     THRREP.group.visible=S.layers.ghost;THR.pts.visible=false;}
   else{THR.pts.visible=false;THRREP.group.visible=false;THR.err.visible=false;THR.land.visible=false;if(THR.d!==-1&&(!S.ghost||!S.thr))THR.d=-1}
   applyTrails();applyLinks();applyXfer();applyPTrail();

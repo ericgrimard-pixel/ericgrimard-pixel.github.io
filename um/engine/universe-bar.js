@@ -5,7 +5,8 @@
     { key: 'art', sys: 'art' },
     { key: 'sante', sys: 'health' },
     { key: 'sport', sys: 'sports' },
-    { key: 'travel', sys: 'travel-us' }
+    { key: 'travel', sys: 'travel-us' },
+    { key: 'noosphere', sys: 'noosphere' } /* v22.22 (Éric, voix, 31 déc. 2026, 15 h 23) : la Noosphère a sa scène 3D dans le moteur */
   ];
   function raw() {
     return (location.hash || '').replace(/^#/, '').replace(/^\//, '').split('?')[0].toLowerCase();
@@ -23,6 +24,7 @@
       if (id === 'health' || String(id).indexOf('sante') === 0) return 'sante';
       if (id === 'sports' || id === 'nhl' || id === 'football' || String(id).indexOf('fb-') === 0) return 'sport';
       if (id === 'travel-us' || String(id).indexOf('travel') === 0) return 'travel';
+      if (id === 'noosphere' || String(id).indexOf('noosphere') === 0) return 'noosphere';
       var f = by && by[id];
       if (!f || !f.parent) break;
       id = f.parent;
@@ -57,8 +59,11 @@
     showGap(!menu && emptySys(currentSys()));
   }
   function openKey(key) {
-    /* v22.21 (Éric, voix, 30 déc. 2026) : Noosphère est une porte ; elle ouvre sa page, en construction */
-    if (key === 'noosphere') { location.href = 'noosphere/'; return; }
+    /* v22.21 (Éric, voix, 30 déc. 2026) : Noosphère est une porte ; elle ouvre sa page, en construction.
+       v22.22 (Éric, voix, 31 déc. 2026, 15 h 23 : « not just a stupid placeholder, but like the beginning of something ») : la porte
+       ouvre la scène 3D de la Noosphère dans le moteur (1 234 points, comptes GDELT T₀/T₁) ; la page du cadre reste, liée depuis la source.
+       Si le système n'est pas chargé, la porte ouvre la page comme avant. */
+    if (key === 'noosphere' && !((typeof LIB !== 'undefined' && LIB) || []).some(function (x) { return x && x.id === 'noosphere' && x.data; })) { location.href = 'noosphere/'; return; }
     var spec = ORDER.filter(function (x) { return x.key === key; })[0];
     if (!spec) {
       if (typeof switchSys === 'function') {

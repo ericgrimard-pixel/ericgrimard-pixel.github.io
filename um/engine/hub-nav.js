@@ -136,7 +136,7 @@
     const parent=f&&f.parent;
     let kids=(f&&f.children)||[];
     if(id==='world'){
-      const special=['art','sports','health','travel-us'];
+      const special=['art','sports','health','travel-us','noosphere']; /* v22.22 : Noosphère */
       const head=special.filter(k=>kids.includes(k));
       const rest=kids.filter(k=>!special.includes(k));
       kids=head.concat(rest);
@@ -1332,7 +1332,7 @@
      n'est repeinte qu'au hashchange et restait celle de l'univers précédent quand la rangée « Mes créations » se redessine au changement d'étage (v21.81). */
   const uniOfSys=s=>{ const by=window.UM_FLOOR_BY; let id=s, n=0;
     while(id&&n++<24){ if(id==='world') return 'finance'; if(id==='music') return 'music'; if(id==='art') return 'art'; /* v21.88 : la musique a son propre nom de création (playlist) */ if(id==='health'||String(id).indexOf('sante')===0) return 'sante';
-      if(id==='sports'||id==='nhl'||id==='football'||String(id).indexOf('fb-')===0) return 'sport'; if(id==='travel-us'||String(id).indexOf('travel')===0) return 'travel';
+      if(id==='sports'||id==='nhl'||id==='football'||String(id).indexOf('fb-')===0) return 'sport'; if(id==='travel-us'||String(id).indexOf('travel')===0) return 'travel'; if(id==='noosphere') return 'noosphere';
       const f=by&&by[id]; if(!f||!f.parent) break; id=f.parent; }
     return ''; };
   const uni=()=>{ const p=probe(); const u=p&&p.sys?uniOfSys(p.sys):''; if(u) return u; const b=document.querySelector('#um-universes [data-universe][aria-current="true"]'); return b?b.getAttribute('data-universe'):''; };
