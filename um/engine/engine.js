@@ -4220,6 +4220,10 @@ function copyState(){
   try{navigator.clipboard.writeText(txt).then(()=>{const b=$('copyState');if(b)b.textContent='Copié'},show)}catch(e){show()}
 }
 
+const pointerDrift=window.UM_CREATE_POINTER_DRIFT({camera,controls,element:renderer.domElement,hover:()=>!!hovKey,paused:()=>!!tween});
+window.__umPointerDrift=pointerDrift;
+pointerDrift.camera=()=>({p:camera.position.toArray(),q:camera.quaternion.toArray(),target:controls.target.toArray(),t:performance.now()});
+
 /* ---------------- Main loop ---------------- */
 let dirty=true,lastD=-1,lastF=0,last=performance.now(),firstFull=0,alive=true;
 function computeFirstFull(){for(let d=0;d<F;d++){let n=0;for(let i=0;i<N1;i++)if(PRES[i*F+d])n++;if(n>=.9*N1)return d}return 0}
@@ -4247,6 +4251,7 @@ function tick(now){
   else{$('date').textContent=Math.round(t*100)+' %';$('zzNow').textContent=f8(ease(ZZ[d0],ZZ[d1],t))}
   const near=S.ghost?Math.round(gCur()):(t<.5?d0:d1);
   if(near!==lastD||dirty){refreshZbars(near);drawGauss();renderFiche();paintSel();lastD=near;dirty=false}
+  pointerDrift.update();
   controls.update();coreTop();
   requestAnimationFrame(tick);
 }
@@ -4268,7 +4273,7 @@ addEventListener('resize',()=>{drawGauss();renderFiche()});
    Hypercube option to the X, Y and Z windows only. Nothing else in the engine changes. UM_HC_BRIDGE */
 (function(){const api={sysId:SYS.id,S,LN,LINEINFO,LINES,AVAIL,N1,F,V,PRES,ZCOL,ZN,rebuild,refreshRack,drawGauss,renderFiche,TRAP};
   const q=window.__umHCQ=window.__umHCQ||[];q.push(api);if(q.length>2)q.shift();if(window.__umHCBridge)window.__umHCBridge(api)})();
-BOOT.destroy=()=>{alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
+BOOT.destroy=()=>{pointerDrift.destroy();alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
 if(keep&&keep.st){const k=keep.st; /* v21.89: see __umRemanifest({keep:true}) */
   if(Array.isArray(k.assign)&&k.assign.length===S.assign.length)S.assign=k.assign.slice();
