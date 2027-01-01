@@ -154,7 +154,11 @@ function css(){if(document.getElementById('umHcCss'))return;const s=document.cre
 #umHc .hcDock b.mk{position:absolute;top:-7px;width:2px;height:12px;margin-left:-1px;border-radius:1px}
 #umHc .hcDock span{position:absolute;right:3px;bottom:0;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9d3e0;background:rgba(6,10,17,.6);padding:0 3px}
 #umHc .hcBox.locked svg.walls{filter:drop-shadow(0 0 1px rgba(232,200,114,.25))}
-#umHc .hcBox svg.walls polygon.hcTugger{cursor:grab}
+#umHc .hcBox svg.walls polygon.hcTugger{cursor:pointer}
+#umHc .hcPol{position:absolute;left:4px;bottom:18px;z-index:4;display:none;gap:3px;align-items:center;pointer-events:auto}
+#umHc .hcPol.on{display:flex}
+#umHc .hcPol button{min-width:22px;height:18px;padding:0 5px;font:700 12px/16px "IBM Plex Mono",ui-monospace,monospace;border-radius:4px}
+#umHc .hcPol button[aria-pressed="true"]{border-color:#a6dcff}
 #umHc .hcAx{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font:600 11px "IBM Plex Mono",ui-monospace,monospace;text-align:center}
 #umHc .hcAx span{border:1px solid #1c2738;border-radius:5px;padding:1px 0;color:#8b98ad}#umHc .hcAx button{font-size:11px;line-height:18px;padding:0 3px}
 #umHc .hcAx span.live{color:#dbe3ee;border-color:#2a3a52}
@@ -197,11 +201,12 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   <label class="r"><b>A</b><select id="umHcA" aria-label="A · analyse de la case"></select></label>
   <label class="r"><b>C</b><select id="umHcC" aria-label="C · analyse comparative de la case"></select></label>
   <canvas class="g" id="umHcG" aria-label="Courbe de A : quatre bornes déplaçables ; étirer ou serrer la ligne du résultat"></canvas>
-  <div class="row"><button type="button" id="umHcPol" title="Inverser le sens : le plus petit vient à droite et devient le meilleur"></button><span class="mut" id="umHcCut"></span></div>
+  <span class="mut" id="umHcCut" hidden></span>
   <div class="mut" id="umHcCmp"></div>
   <div class="hcBox" id="umHcBox"><svg class="walls" id="umHcWalls" viewBox="0 0 100 100" role="group" aria-label="L’intérieur du cube : quatre parois de quatre cases ; glisser pour tourner le cube"></svg>
     <div class="hcStage" id="umHcStage"><div class="hcTip" id="umHcTip"></div></div><button type="button" id="umHcMode"></button>
-  <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockTxt"></span></div></div>
+  <div class="hcDock" id="umHcDock" role="group" aria-label="Barre d’ancrage" aria-live="polite"><span id="umHcDockTxt"></span></div>
+  <div class="hcPol" id="umHcPolBox" role="group" aria-label="Sens de la face : le bout droit de la courbe est le meilleur"><button type="button" id="umHcPolL" title="Inverser le sens">−</button><button type="button" id="umHcPolR" title="Inverser le sens">+</button></div></div>
   <div class="mut" id="umHcVox" aria-live="polite"></div>
   <div class="hcAx" id="umHcAx"></div>`;
   document.body.appendChild(d);UI=d;
@@ -213,7 +218,11 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   on(d.querySelector('#umHcLay'),'click',ev=>{const b=ev.target.closest('[data-lay]');if(!b)return;const e=cellOf(st().sel);
     if(b.dataset.lay==='+'){e.layers.push({a:null,c:null,cut:null});e.cur=e.layers.length-1}else e.cur=+b.dataset.lay;paintAll()});
   on(d.querySelector('#umHcC'),'change',e=>{slotOf(st().sel).c=e.target.value||null;paintAll()});
-  on(d.querySelector('#umHcPol'),'click',()=>{const o=slotOf(st().sel);if(o.cut){o.cut.pol=o.cut.pol===-1?1:-1;live(0)}});
+  const flipPol=()=>{const c=dockCell()||SLOTS.find(x=>x.id===st().sel);if(!c)return;const o=slotOf(c.id);const cu=ensureCut(o);if(!cu)return;const next=cu.pol===-1?1:-1;cu.pol=next;
+    if(window.__umPolarity)try{window.__umPolarity(c.axis,next)}catch(e){}
+    live(0)};
+  on(d.querySelector('#umHcPolL'),'click',flipPol);
+  on(d.querySelector('#umHcPolR'),'click',flipPol);
   on(document,'keydown',e=>{if(!d.classList.contains('on'))return;if(e.key==='Escape'){e.stopPropagation();closeWin();return}
     const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(!k||/SELECT|INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))return;
     if(!d.contains(document.activeElement)&&document.activeElement!==document.body)return;e.preventDefault();e.stopPropagation();turn(k)},{capture:true});
@@ -224,19 +233,14 @@ function buildUI(){if(UI)return UI;css();const d=document.createElement('div');d
   let tug=null;
   on(Wl,'pointerdown',e=>{const tg=e.target.closest&&e.target.closest('[data-tug]');const c=e.target.closest&&e.target.closest('[data-cell]');
     tug=null;sw=null;
-    if(tg){const o=slotOf(st().sel),cu=ensureCut(o);if(cu){const n=+tg.dataset.tug,k=cu.pol===-1?3-n:n,r=Wl.getBoundingClientRect();
-      const inward=[50-parseFloat(tg.dataset.cx),50-parseFloat(tg.dataset.cy)],len=Math.hypot(...inward)||1;
-      tug={o,cu,k,n,c:c&&c.dataset.cell,x:e.clientX,y:e.clientY,v:cu.c[k],dx:inward[0]/len,dy:inward[1]/len,w:r.width||1,moved:false};
+    if(tg){const work=dockCell()||SLOTS.find(x=>x.id===st().sel);const o=slotOf(work.id),cu=ensureCut(o);if(cu){const n=+tg.dataset.tug,k=cu.pol===-1?3-n:n;
+      const half=tg.dataset.half==='lower'?'lower':'upper';
+      tug={o,cu,k,n,half,c:c&&c.dataset.cell,x:e.clientX,y:e.clientY,v:cu.c[k],moved:false};
     }}
     else sw={x:e.clientX,y:e.clientY,c:c&&c.dataset.cell};
     Wl.setPointerCapture(e.pointerId);e.preventDefault()});
-  on(Wl,'pointermove',e=>{if(!tug)return;const q=tug,dx=e.clientX-q.x,dy=e.clientY-q.y;
-    if(!q.moved&&Math.hypot(dx,dy)<3)return;q.moved=true;
-    const cu=q.cu,inward=(dx*q.dx+dy*q.dy)/q.w*2;
-    const sign=q.n<2?1:-1,pol=cu.pol===-1?-1:1;
-    moveKnife(cu,q.k,q.v+inward*sign*pol*(cu.hi-cu.lo)/2);
-    paintWalls();drawG(q.o);live(90)});
-  on(Wl,'pointerup',e=>{if(tug){const q=tug;tug=null;if(q.moved)live(0);else if(q.c){st().sel=q.c;paintAll()}return}
+  on(Wl,'pointermove',e=>{if(!tug)return;const q=tug;if(Math.hypot(e.clientX-q.x,e.clientY-q.y)>4)q.moved=true});
+  on(Wl,'pointerup',e=>{if(tug){const q=tug;tug=null;pushTugger(q);return}
     if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y,c=sw.c;sw=null;
     if(Math.max(Math.abs(dx),Math.abs(dy))>22){turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'up':'down'));return}
     if(c){st().sel=c;paintAll()}});
@@ -265,12 +269,20 @@ function paintAll(){if(!UI)return;const h=st(),s=SLOTS.find(x=>x.id===h.sel),o=s
     e.layers.map((l,i)=>`<button type="button" data-lay="${i}" aria-pressed="${i===e.cur}" title="${esc(l.a?label(l.a):'en veille')}">${i+1}</button>`).join('')+
     `<button type="button" data-lay="+" title="Empiler une analyse de plus sur cette case">+</button></span>`;
   UI.querySelector('#umHcA').innerHTML=opts(o.a);UI.querySelector('#umHcC').innerHTML=opts(o.c,'— sans comparative —');
-  const pol=UI.querySelector('#umHcPol');pol.textContent=cu&&cu.pol===-1?'− à droite':'+ à droite';pol.disabled=!cu;
+  syncFacePol();
+  const polBox=UI.querySelector('#umHcPolBox'),work=dockCell(),wcu=work?ensureCut(slotOf(work.id)):null;
+  polBox.classList.toggle('on',!!wcu);
+  const neg=!!(wcu&&wcu.pol===-1);
+  const pL=UI.querySelector('#umHcPolL'),pR=UI.querySelector('#umHcPolR');
+  pL.style.color=(API.ZCOL||ZC0)[0];pR.style.color=(API.ZCOL||ZC0)[4];
+  pL.setAttribute('aria-pressed',neg?'true':'false');pR.setAttribute('aria-pressed',neg?'true':'false');
+  const ptt=neg?'à droite : le plus petit = meilleur':'à droite : le plus grand = meilleur';
+  pL.title=ptt;pR.title=ptt;polBox.title=ptt;
   UI.querySelector('#umHcCut').textContent=cu?(h.mode==='centre'?'Zone acceptable entre les bornes 2 et 3 → largeur du cube du milieu':(cu.auto?'Bornes 20 / 40 / 60 / 80 · déplaçables':'Bornes déplacées · résultat étiré')):'';
   let cmp='';if(o.a&&o.c&&API.LN[o.a]&&API.LN[o.c]){const r=spearman(API.LN[o.a],API.LN[o.c]);cmp=r.rho==null?'C : trop peu d’objets communs à T₁.':`C ↔ A : corrélation de rang ${r.rho.toFixed(2)} (Spearman, ${r.n} objets à T₁)`}
   UI.querySelector('#umHcCmp').textContent=cmp||(o.a?'':'Case en veille.');
   UI.querySelector('#umHcG').style.display=o.a?'':'none';
-  pol.parentElement.style.display=o.a?'':'none';
+  UI.querySelector('#umHcCut').style.display='none';
   const cmpEl=UI.querySelector('#umHcCmp');cmpEl.style.display=!o.a||!cmpEl.textContent?'none':'';
   UI.querySelector('#umHcAx').innerHTML=[0,1,2].map(a=>{const n=activeSlots(a).length;return `<span class="${h.scope[a]&&n?'live':''}" style="${h.scope[a]&&n?'color:'+AXC[a]:''}">${AX[a]} · ${h.scope[a]?(n?n+' → 1':'0'):'—'}</span>`}).join('')+`<button type="button" id="umHcTg" title="Λ : la zone d’atterrissage, la cible, le piège. Seuil d’acceptation : la part des cases de chaque axe qui doivent accepter l’objet (100 %, 75 %, 50 %) ; cliquer pour changer">Λ</button>`;
   const md=UI.querySelector('#umHcMode');md.textContent=h.mode==='centre'?'▣':'◰';md.title=h.mode==='centre'?'Au milieu : la zone acceptable de chaque case remplit la largeur du cube du milieu ; la cible est le dé du milieu (cliquer pour viser le coin, le petit miracle)':'Dans le coin : la cible est la meilleure zone sur les trois axes, au coin (+, +, +) (cliquer pour viser le centre)';
@@ -327,6 +339,43 @@ const WALLS=[{d:[0,1,0],P:(v,t)=>[50+(50-18*t)*v[0],18*t]},{d:[0,-1,0],P:(v,t)=>
 function wallCells(R){R=R||st().R;const out=[];WALLS.forEach(w=>{const F=faceAt(w.d,R);SLOTS.filter(c=>c.n===F.n&&c.s===F.s).forEach(c=>{
   const cs=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>{const v=mv(R,faceP(c.n,c.s,c.a+i*.5,c.b+j*.5));return w.P(v,(1-v[2])/2)});out.push({c,cs})})});return out}
 /* The lower outer and inner cells of the left and right walls are the four tuggers when A is assigned. */
+
+function splitHalves(poly){
+ const cy=poly.reduce((m,p)=>m+p[1],0)/poly.length;
+ const clip=(keepUpper)=>{
+  const out=[];
+  for(let i=0;i<poly.length;i++){
+   const a=poly[i],b=poly[(i+1)%poly.length];
+   const ain=keepUpper?a[1]<=cy:a[1]>=cy, bin=keepUpper?b[1]<=cy:b[1]>=cy;
+   if(ain)out.push(a);
+   if(ain!==bin){const u=(cy-a[1])/((b[1]-a[1])||1);out.push([a[0]+(b[0]-a[0])*u,cy]);}
+  }
+  return out;
+ };
+ const fmt=ps=>ps.map(p=>p[0].toFixed(2)+','+p[1].toFixed(2)).join(' ');
+ return [{half:'upper',pts:fmt(clip(true))},{half:'lower',pts:fmt(clip(false))}];
+}
+function pushTugger(q){
+ const cu=q.cu;if(!cu)return;
+ const span=(cu.hi-cu.lo)||1,step=span*0.04;
+ const towardRight=q.half==='upper'?1:-1;
+ const pol=cu.pol===-1?-1:1;
+ moveKnife(cu,q.k,q.v+towardRight*pol*step);
+ paintWalls();drawG(q.o);live(0);
+}
+function syncFacePol(){
+ if(!API||!API.S||!API.S.cut)return;
+ for(let ax=0;ax<3;ax++){
+  const ap=API.S.cut[ax]&&API.S.cut[ax].pol===-1?-1:1;
+  SLOTS.filter(s=>s.axis===ax).forEach(s=>{const e=st().slots[s.id];if(!e)return;e.layers.forEach(l=>{if(l.cut)l.cut.pol=ap})});
+ }
+}
+function faceAnalysis(n,s){
+ const cells=SLOTS.filter(c=>c.n===n&&c.s===s);
+ const sel=st().sel;
+ const chosen=cells.find(c=>c.id===sel&&slotOf(c.id).a)||cells.find(c=>slotOf(c.id).a);
+ return chosen||null;
+}
 function tuggerKnife(cu,n){return cu.pol===-1?3-n:n}
 function tuggerTension(cu,n,defaults){
  const k=tuggerKnife(cu,n),now=[cu.lo,...cu.c,cu.hi],base=[cu.lo,...defaults,cu.hi];
@@ -352,11 +401,12 @@ function paintWalls(){if(!UI)return;const W=UI.querySelector('#umHcWalls');if(!W
   cells.forEach(({c,cs})=>{const cx=cs.reduce((m,p)=>m+p[0],0)/4,cy=cs.reduce((m,p)=>m+p[1],0)/4,pts=cs.map(p=>(cx+(p[0]-cx)*.9).toFixed(2)+','+(cy+(p[1]-cy)*.9).toFixed(2)).join(' ');
     const tg=tuggers.get(c.id);
     if(tg){const n=tg.n,k=tuggerKnife(cu,n),tension=tuggerTension(cu,n,defaults),edge=n<2?'#b58091':'#6c9fb5';
-      out+='<polygon class="hcTugger" data-tug="'+n+'" data-cell="'+c.id+'" data-cx="'+cx.toFixed(2)+'" data-cy="'+cy.toFixed(2)+'" data-tension="'+tension+'" points="'+pts+'" fill="'+tuggerColor(tension)+'" stroke="'+edge+'" stroke-width=".65"><title>'+esc('Tugger · '+(n<2?'−':'+')+' · borne '+(k+1)+' · '+(Math.abs(tension)<.005?'tension initiale':(tension>0?'étiré ':'resserré ')+Math.round(Math.abs(tension)*100)+' %')+' · '+c.label)+'</title></polygon>';
+      const halves=splitHalves(cs.map(p=>[cx+(p[0]-cx)*.9, cy+(p[1]-cy)*.9]));
+      const title=esc('Tugger · borne '+(k+1)+' · '+(Math.abs(tension)<.005?'tension initiale':(tension>0?'étiré ':'resserré ')+Math.round(Math.abs(tension)*100)+' %')+' · '+c.label);
+      halves.forEach(hh=>{out+='<polygon class="hcTugger" data-tug="'+n+'" data-half="'+hh.half+'" data-cell="'+c.id+'" data-cx="'+cx.toFixed(2)+'" data-cy="'+cy.toFixed(2)+'" data-tension="'+tension+'" points="'+hh.pts+'" fill="'+tuggerColor(tension)+'" stroke="'+edge+'" stroke-width=".65"><title>'+title+'</title></polygon>'});
       return}
     const q=cellLayers(c.id),set=q.length>0,cur=h.sel===c.id,live=h.scope[c.axis],col=cur?'#e8c872':set?AXC[c.axis]:'#8fa3c2';
-    out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`+
-      `<text x="${cx.toFixed(2)}" y="${cy.toFixed(2)}" fill="${col}" fill-opacity="${live?(cur||set?1:.55):.3}">${esc(c.glyph)}</text>`});
+    out+=`<polygon data-cell="${c.id}" points="${pts}" fill="${col}" fill-opacity="${((cur?.34:set?.22:.05)*(live?1:.5)).toFixed(3)}" stroke="${col}" stroke-opacity="${live?(cur||set?.9:.35):.18}" stroke-width=".5"><title>${esc(c.label+' → '+AX[c.axis]+(set?' · '+q.map(l=>label(l.a)).join(' + '):' · en veille'))}</title></polygon>`});
   W.innerHTML='<rect x=".3" y=".3" width="99.4" height="99.4" fill="none" stroke="#2a3a52" stroke-width=".6"/>'+out}
 function turn(dir){if(!ROT[dir])return;const h=st();h.R=mm(ROT[dir],h.R);paintWalls();if(!G3)return;
   const T=G3.T;
@@ -422,7 +472,7 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   /* the cells that hold an analysis, and the one being worked, drawn on the see-through cube: a tap picks the cell to tweak */
   const cell={};SLOTS.forEach(c=>{const g=.04,ps=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>faceP(c.n,c.s,c.a+i*(.5-g),c.b+j*(.5-g),1.003));
     const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(ps.flat(),3));geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));geo.setIndex([0,1,2,0,2,3]);
-    const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:glyphTex(T,c.glyph),color:0x8fa3c2,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));m.userData={slot:c};m.visible=false;root.add(m);cell[c.id]=m});
+    const m=new T.Mesh(geo,new T.MeshBasicMaterial({color:0x8fa3c2,transparent:true,opacity:.18,side:T.DoubleSide,depthWrite:false}));m.userData={slot:c};m.visible=false;root.add(m);cell[c.id]=m});
   /* the 125 dice */
   const pick=[],dice=[],bx=new T.BoxGeometry(.4,.4,.4);
   for(let k=0;k<5;k++)for(let j=0;j<5;j++)for(let i=0;i<5;i++){const m=new T.Mesh(bx,new T.MeshBasicMaterial({color:0x8fa3c2,transparent:true,opacity:.2,depthWrite:false}));
@@ -442,7 +492,18 @@ function init3D(){const T=window.THREE;if(!T){UI.querySelector('#umHcStage').ins
   }
   const pg=new T.BufferGeometry(),pts=new T.Points(pg,new T.PointsMaterial({size:.035,vertexColors:true,transparent:true,opacity:.55,depthWrite:false}));root.add(pts);
   const tgG=new T.BufferGeometry(),tgP=new T.Points(tgG,new T.PointsMaterial({size:.075,color:0xe8c872,transparent:true,opacity:.95,depthWrite:false}));root.add(tgP);
-  G3={T,r,sc,cam,ctl,root,tugCuts,dock:null,dockPos:new T.Vector3(),pick,dice,cell,cutL,pts,pg,tgG,counts:new Array(125).fill(0),run:true,ray:new T.Raycaster(),hover:null,goal:null,goalQ:null,nest:null};
+  const faceCurves=new T.Group();root.add(faceCurves);
+  const faceMesh={};
+  for(let n=0;n<3;n++)for(const s of [1,-1]){
+    const ps=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>faceP(n,s,a,b,1.006));
+    const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(ps.flat(),3));
+    geo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));geo.setIndex([0,1,2,0,2,3]);
+    const cv=document.createElement('canvas');cv.width=512;cv.height=512;
+    const tex=new T.CanvasTexture(cv);
+    const m=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,transparent:true,side:T.DoubleSide,depthWrite:false}));
+    m.visible=false;m.renderOrder=4;faceCurves.add(m);faceMesh[n+':'+s]={m,cv,tex};
+  }
+  G3={T,r,sc,cam,ctl,root,tugCuts,faceCurves,faceMesh,dock:null,dockPos:new T.Vector3(),pick,dice,cell,cutL,pts,pg,tgG,counts:new Array(125).fill(0),run:true,ray:new T.Raycaster(),hover:null,goal:null,goalQ:null,nest:null};
   const stageEl=stage,tip=UI.querySelector('#umHcTip');let down=null;
   const hit=e=>{const b=r.domElement.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);G3.ray.setFromCamera(m,cam);const hs=G3.ray.intersectObjects(G3.dice.filter(d=>d.visible).concat(Object.values(G3.cell).filter(c=>c.visible)),false);return hs.length?hs[0].object:null};
   on(stageEl,'pointerdown',e=>{down={x:e.clientX,y:e.clientY}});
@@ -468,6 +529,57 @@ function orientList(){if(G3.orients)return G3.orients;const T=G3.T,out=[],seen=n
 function nearestOrient(q){const T=G3.T,base=dockQuaternion(SLOTS.find(c=>c.id==='fX+c1')||SLOTS[0]);
  let best=null,bd=-1;for(const o of orientList()){const c=base.clone().multiply(o);const d=Math.abs(c.dot(q));if(d>bd){bd=d;best=c}}return best}
 function lockClick(){if(!UI)return;const box=UI.querySelector('#umHcBox'),bar=UI.querySelector('#umHcDock');box.classList.add('locked');bar.classList.remove('click');void bar.offsetWidth;bar.classList.add('click');clearTimeout(G3&&G3.clickT);if(G3)G3.clickT=setTimeout(()=>{bar.classList.remove('click')},420)}
+
+function adoptLockedFace(){
+ const f=faceTowardBar();if(!f)return;
+ const pick=faceAnalysis(f.n,f.s)||SLOTS.find(c=>c.n===f.n&&c.s===f.s);
+ if(pick&&st().sel!==pick.id)st().sel=pick.id;
+ if(G3)G3.faceHold=!slotOf(st().sel).a;
+ paintAll();
+}
+function zoneOf(cu,v){
+ const xs=[cu.lo,...cu.c,cu.hi];
+ if(!Number.isFinite(v))return -1;
+ let z=0;if(v<=xs[0])z=0;else if(v>=xs[5])z=4;else{for(let i=0;i<5;i++)if(v<xs[i+1]||i===4){z=i;break}}
+ return cu.pol===-1?4-z:z;
+}
+function paintFaceCurves(){
+ if(!G3||!G3.faceMesh||!API)return;
+ const ZC=API.ZCOL||ZC0,ZN=API.ZN||ZN0;
+ for(let n=0;n<3;n++)for(const s of [1,-1]){
+  const slot=G3.faceMesh[n+':'+s],cell=faceAnalysis(n,s);
+  if(!cell){slot.m.visible=false;continue}
+  const o=slotOf(cell.id),cu=ensureCut(o);if(!cu){slot.m.visible=false;continue}
+  const cv=slot.cv,x=cv.getContext('2d'),W=cv.width,H=cv.height;
+  x.clearRect(0,0,W,H);
+  const P=pool(o.a),span=(cu.hi-cu.lo)||1,NEG=cu.pol===-1;
+  const L=28,w=W-56,top=18,base=300,bandTop=318,bandH=150;
+  const X=v=>{let f=(v-cu.lo)/span;f=Math.max(0,Math.min(1,f));return L+(NEG?1-f:f)*w};
+  const e=[cu.lo,...cu.c,cu.hi];
+  for(let z=0;z<5;z++){
+   const a=X(e[z]),b=X(e[z+1]),zi=NEG?4-z:z;
+   x.fillStyle=ZC[zi]+'55';x.fillRect(Math.min(a,b),top,Math.abs(b-a),base-top);
+  }
+  const NB=36,bins=new Array(NB).fill(0);
+  P.forEach(v=>{if(v<cu.lo||v>cu.hi)return;bins[Math.min(NB-1,Math.floor((v-cu.lo)/span*NB))]++});
+  const mx=Math.max(1,...bins);
+  x.beginPath();
+  bins.forEach((bn,b)=>{const v=cu.lo+span*(b+.5)/NB,px=X(v),py=base-(bn/mx)*(base-top-8);b?x.lineTo(px,py):x.moveTo(px,py)});
+  x.strokeStyle='#ffffff';x.lineWidth=10;x.stroke();
+  x.strokeStyle='rgba(233,238,246,.55)';x.lineWidth=2;x.beginPath();x.moveTo(L,base);x.lineTo(L+w,base);x.stroke();
+  cu.c.forEach(v=>{const px=X(v);x.strokeStyle='#f4f7fb';x.lineWidth=3;x.beginPath();x.moveTo(px,top-6);x.lineTo(px,base);x.stroke()});
+  const counts=[0,0,0,0,0];
+  P.forEach(v=>{const z=zoneOf(cu,v);if(z>=0)counts[z]++});
+  for(let z=0;z<5;z++){
+   const a=X(e[z]),b=X(e[z+1]),zi=NEG?4-z:z;
+   x.fillStyle=ZC[zi];x.globalAlpha=.72;x.fillRect(Math.min(a,b)+2,bandTop,Math.max(2,Math.abs(b-a)-4),bandH);
+   x.globalAlpha=1;
+   x.fillStyle='#0b121c';x.font='700 28px "IBM Plex Mono",monospace';x.textAlign='center';
+   x.fillText(ZN[zi]+' · '+counts[zi],(a+b)/2,bandTop+72);
+  }
+  slot.tex.needsUpdate=true;slot.m.visible=true;
+ }
+}
 function faceTowardBar(){if(!G3)return null;const T=G3.T,down=new T.Vector3(0,-1,0).applyQuaternion(G3.cam.quaternion);let best=null,bd=-2;
  SLOTS.forEach(c=>{if(c.q!==0)return;const n=new T.Vector3();n.setComponent(c.n,c.s);n.applyQuaternion(G3.root.quaternion);const d=n.dot(down);if(d>bd){bd=d;best=c}});return best}
 function resize(){if(!G3)return;const el=UI.querySelector('#umHcStage'),box=UI.querySelector('#umHcBox'),w=box.clientWidth||1,h=box.clientHeight||1,inner=el.clientHeight||h*.64;G3.r.setSize(w,h,false);G3.cam.aspect=w/h;G3.cam.fov=2*Math.atan(Math.tan(18*Math.PI/180)*h/inner)*180/Math.PI;G3.cam.updateProjectionMatrix();fitCube()}
@@ -503,9 +615,13 @@ function syncDock(){
  bar.classList.toggle('docked',!!c);bar.style.setProperty('--dockcol',c?AXC[c.axis]:'#6f8fb0');
  barMarks();
  if(!G3)return;const id=c?c.id:null;
- if(G3.dock!==id){G3.dock=id;home();
-  if(c){G3.goalQ=dockQuaternion(c)}else setGoal(false);
-  G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()};
+ if(c)G3.faceHold=false;
+ if(G3.dock!==id){G3.dock=id;
+  if(!c&&G3.faceHold){/* rotated onto a face with no analysis: keep the lock */}
+  else {home();
+  if(c){G3.goalQ=dockQuaternion(c)}else setGoal(false);}
+  if(!c&&G3.faceHold){}
+  else G3.dockAnim={start:performance.now(),pos:G3.root.position.clone(),q:G3.root.quaternion.clone(),cam:G3.cam.position.clone()};
   if(c)lockClick()}
 }
 function paintTugCuts(){
@@ -534,7 +650,8 @@ function loop(){if(!G3||!G3.run)return;requestAnimationFrame(loop);if(G3.goal){G
     if(G3.goalQ)G3.root.quaternion.copy(A.q).slerp(G3.goalQ,e);
     if(G3.goal)G3.cam.position.copy(A.cam).lerp(G3.goal,e);
     if(u===1){G3.dockAnim=null;G3.goalQ=null;G3.goal=null;fitCube();if(G3.snapLock){G3.snapLock=false;lockClick()}
-    G3.pendingFace=false;}}
+    if(G3.pendingFace){G3.pendingFace=false;adoptLockedFace()}}}
+
   else{
     if(G3.goalQ){G3.root.quaternion.slerp(G3.goalQ,.2);if(Math.abs(G3.root.quaternion.dot(G3.goalQ))>.99999){G3.root.quaternion.copy(G3.goalQ);G3.goalQ=null}}
     G3.root.position.set(0,0,0);
@@ -554,6 +671,9 @@ function paint3D(){if(!G3||!API)return;const h=st();paintTugCuts();
     const inSlab=[i,j,k][sa]===vx[sa];m.visible=h.cut!=='cut'&&n>0&&(h.cut==='dice'||inSlab);if(!m.visible)return;
     const sc=.3+.62*Math.sqrt(n/mx);m.scale.setScalar(sc);const sh=shellOf(i,j,k,h.mode);
     m.material.color.set(isAim?'#e8c872':isSel?'#ffffff':'#8fa3c2');m.material.opacity=Math.min(.92,(isAim||isSel?.55:.12+.4*n/mx)*(1-.1*Math.min(sh,4))+(G3.hover===m?.2:0))*.55});
+  paintFaceCurves();
+  const ZCd=API.ZCOL||ZC0;
+  G3.dice.forEach(m=>{const [i,j,k]=m.userData.die;if(i===j&&j===k){m.visible=true;m.scale.setScalar(.92);m.material.color.set(ZCd[i]);m.material.opacity=.34}});
   G3.pts.visible=h.cut==='cut';G3.tgG&&(G3.tgG.drawRange.count=Infinity);
   const ve=UI&&UI.querySelector('#umHcVox');if(ve)ve.textContent=h.cut==='cut'?'Cut : les plans de coupe, quatre bornes par axe ; les objets à leur adresse.':(h.cut==='slice'?'Tranche '+AX[sa]+' '+zn(vx[sa])+' · ':'')+'Dé choisi : '+dieText(vx);
   const el=UI&&UI.querySelector('#umHcTg');if(el){el.textContent='Λ '+tp.length/3+(h.mode==='centre'?' · '+Math.round((h.accept||1)*100)+' %':'');el.style.color=tp.length?'#e8c872':''}}
