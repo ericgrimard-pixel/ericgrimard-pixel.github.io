@@ -33,6 +33,9 @@
       return {dates,t}};
     return {a:P<D.length?part(P,D.length):null,c:P>0?part(0,P):null};
   }
+  /* 1er janv. 2027 : le menu des étages (#sys, construit au chargement depuis LIB) suit le nom de l'étage une fois la série quotidienne
+     posée ; sinon il affichait encore « deux séances » (relevé de YB1, 1er janv. 2027, main 90b91ae). Rien d'autre ne change. */
+  function relabel(id,name){try{const o=document.querySelector('#sys option[value="'+id+'"]');if(o&&name)o.textContent=String(name)}catch(e){}}
   function install(id){
     const m=FILES[id],host=LIB.find(x=>x.id===id);if(!host)return false;
     let a=take(id,host),c=take(id+'-c2025',null);const d=take(id+'-daily',null);
@@ -43,7 +46,7 @@
       if(!c&&sp.c)c={id:id+'-c2025',name:d.name,source:(d.source||'')+tag,data:sp.c}}
     if(a&&a.data&&Array.isArray(a.data.dates)&&a.data.dates.length>2&&Array.isArray(a.data.t)&&a.data.t.length){
       if(!host.twoTake)host.twoTake={data:host.data,name:host.name,source:host.source,gap:host.gap}; /* the two takes stay at hand */
-      host.data=a.data;host.name=a.name||host.name;host.source=a.source||host.source;host.gap=a.gap||'';host.daily=true;host.nc=true}
+      host.data=a.data;host.name=a.name||host.name;host.source=a.source||host.source;host.gap=a.gap||'';host.daily=true;host.nc=true;relabel(id,host.name)}
     if(c&&c.data&&Array.isArray(c.data.dates))window.UM_CFRAMES[id]=c;
     STATE[id]={done:true,daily:!!host.daily,cframe:!!window.UM_CFRAMES[id],files:m};return !!host.daily;
   }
@@ -109,7 +112,7 @@
       const A=weave(ra),C=rc.length>=2?weave(rc):null;if(!A)return false;
       if(!h.twoTake)h.twoTake={data:h.data,name:h.name,source:h.source,gap:h.gap};
       const gap=miss?'[INCOMPLET] '+miss+' titre(s) sans série quotidienne, hors de l’étage':'';
-      h.data=A;h.daily=true;h.borrowed=true;h.nc=true;h.gap=[h.gap||'',gap].filter(Boolean).join(' ; ');h.name=String(h.name).replace('deux séances','année');
+      h.data=A;h.daily=true;h.borrowed=true;h.nc=true;h.gap=[h.gap||'',gap].filter(Boolean).join(' ; ');h.name=String(h.name).replace('deux séances','année');relabel(id,h.name);
       h.source=(h.source||'')+' — v22.22b : séries quotidiennes Yahoo (essai NC) reprises titre par titre des étages quotidiens, calendrier commun (moitié des titres). '+gap;
       if(C)window.UM_CFRAMES[id]={id:id+'-c2025',name:h.name,data:C};
       return true;

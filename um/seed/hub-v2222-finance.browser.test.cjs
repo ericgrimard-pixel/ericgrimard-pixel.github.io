@@ -18,6 +18,7 @@ ok(r.cur===fid&&r.daily&&r.F>2,'daily series loaded in place of the two takes',r
 const base=['ytd','vol20','tv20','tv1','ret1','ret5','mom20','dd','lprice','lvol'];
 ok(base.every(x=>r.asel.includes(x)),'A offers the 10 analyses',r.asel.filter(x=>base.includes(x)).length+'/10');
 ok(!r.inMenu,'the C file is not a menu entry');
+const lab=await p.evaluate(f=>{const o=document.querySelector('#sys option[value="'+f+'"]');return o?o.textContent:''},fid);ok(lab&&!/deux séances/.test(lab),'the floor menu no longer says two takes once the series is loaded',lab);
 await p.evaluate(()=>{document.querySelector('.app').classList.remove('noL');document.querySelector('#rack .tile').click()});await p.waitForTimeout(500);
 await p.click('#gModes [data-gmode="C"]');await p.waitForTimeout(500);
 ok(await p.evaluate(()=>!!document.getElementById('gCfr')),'C shows the optional time-frame row');
