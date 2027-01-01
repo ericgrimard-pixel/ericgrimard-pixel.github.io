@@ -1,0 +1,61 @@
+/* v22.22 — Noosphere scene data and wiring (static checks; node um/seed/noosphere-scene.test.mjs). Claude, 31 Dec 2026.
+   Éric, voice, 31 Dec 2026, 15 h 23: Noosphere is not "a stupid placeholder" but "the beginning of something". */
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+const um = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
+const rd = (p) => fs.readFileSync(path.join(um, p), 'utf8');
+const ctx = { window: {}, LIB: [] }; ctx.window.LIB = ctx.LIB; vm.createContext(ctx);
+vm.runInContext(rd('engine/data/lib-noosphere.js'), ctx);
+vm.runInContext(rd('engine/data/lib-noosphere.js'), ctx);
+ok(ctx.LIB.length === 1, 'the system is pushed once, even if the file loads twice');
+const S = ctx.LIB[0], D = S.data;
+ok(S.id === 'noosphere' && S.kind === 'cols' && S.two && D.two, 'column system with two real takes');
+ok(D.dates.length === 2 && /^T₀ · /.test(D.dates[0]) && /^T₁ · /.test(D.dates[1]), 'T₀ and T₁ named with their windows');
+ok(D.windows.T0.length === 24 && D.windows.T1.length === 24, 'two windows of 24 hours');
+const hrs = D.windows.T0.concat(D.windows.T1).map(h => Date.UTC(+h.slice(0, 4), +h.slice(4, 6) - 1, +h.slice(6, 8), +h.slice(8, 10)));
+ok(hrs.every((v, k) => k === 0 || v - hrs[k - 1] === 3600e3), 'the 48 hours are contiguous, T₁ follows T₀');
+const P = JSON.parse(rd('noosphere/data/points.json')).points;
+ok(D.t.length === 1234 && P.length === 1234, '1,234 fundamental data points in the scene');
+const ids = new Set(P.map(p => p.id));
+ok(D.t.every(t => ids.has(t.id)) && new Set(D.t.map(t => t.id)).size === 1234, 'same ids as the framework list, each once');
+ok(D.cols.length === D.lines.length && D.lines.every((l, k) => l.id === D.cols[k]), 'one line per column, same order');
+ok(D.assign.length === 10 && D.assign.slice(0, 9).every(a => D.cols.includes(a)) && D.assign[9] === 'km', 'ten icons assigned (nine analyses + km)');
+/* v22.22 r2 (Éric, voice, 31 Dec 2026, 17 h 06 – 17 h 07): the billboard and ten world subjects */
+const SU = D.subjects || [];
+ok(SU.length === 10 && SU.every((x, k) => x.col === 's' + (k + 1) && D.cols[k] === x.col), 'ten subjects, first in the analysis list');
+ok(SU.every((x, k) => k === 0 || SU[k - 1].articles[1] >= x.articles[1]), 'subjects ranked by the counts of T₁ (billboard first)');
+ok(D.assign[0] === 's1' && /^Billboard · /.test(D.lines[0].label), 'the list opens on the billboard subject (X)');
+ok(SU.every(x => !/^(LEADER|GENERAL_GOVERNMENT|MEDIA_MSM|MEDIA_SOCIAL)$/.test(x.theme) && !/_IMPLIED$/.test(x.theme)), 'GDELT structural tags are not subjects');
+ok(SU.every((x, k) => [0, 1].every(w => x.silent[w] === D.t.filter(t => t.st[w][k] === 0).length && x.silent[w] > 0)), 'silent points kept as 0 (silence is data), counted per subject');
+ok(SU.every((x, k) => [0, 1].every(w => D.t.every(t => Number.isInteger(t.st[w][k]) && t.st[w][k] >= 0 && (t.st[w][k] === 0 || t.st[w][1 + D.cols.indexOf('art') - 1] > 0)))), 'a point talks about a subject only where articles name it');
+ok(/not served live yet/.test(S.source), 'the source says a typed subject is not served live yet');
+ok(/noosphere-subjects\.js/.test(rd('index.html')) && /pas encore en direct/.test(rd('engine/noosphere-subjects.js')), 'the typed-subject box is a hook that says so');
+ok(D.t.every(t => t.st.length === 2 && t.st.every(r => r.length === D.cols.length && r.every(v => v === null || Number.isFinite(v)))), 'every value is a number or empty (never invented)');
+const cx = n => D.cols.indexOf(n);
+ok(D.t.every(t => t.st.every(r => r[cx('art')] > 0 || (r[cx('tone')] === null && r[cx('trans')] === null && r[cx('peak')] === null))), 'tone, translingual share and burst are empty only where no article names the point');
+const I = D.cols.indexOf('idx'), A = D.cols.indexOf('art'), H = D.cols.indexOf('hrs');
+for (const w of [0, 1]) {
+  const tot = D.t.reduce((s, t) => s + t.st[w][A], 0), m = tot / 1234;
+  ok(D.t.every(t => Math.abs(t.st[w][I] - t.st[w][A] / m) < 1e-3), 'take ' + w + ': X = articles against the mean of the 1,234 (relative reading)');
+  ok(Math.abs(D.t.reduce((s, t) => s + t.st[w][I], 0) / 1234 - 1) < 1e-3, 'take ' + w + ': the centre is 1');
+  ok(D.t.every(t => t.st[w][H] >= 0 && t.st[w][H] <= 24), 'take ' + w + ': persistence between 0 and 24 hours');
+}
+ok(D.t.filter(t => t.st[0][A] !== t.st[1][A]).length > 500, 'most points move between T₀ and T₁ (living ghosts have something to draw)');
+const ty = new Set(D.c2.map(c => c.ty));
+ok(ty.size === 2 && ty.has('type') && ty.has('zone') && D.c2.filter(c => c.ty === 'type').length === 15, 'Class 2 = the list\'s own columns: 15 types and the zones');
+ok(D.t.every(t => t.c2.length === 2 && t.c2.every(k => k >= 0 && k < D.c2.length)), 'every point belongs to one type and one zone');
+const byType = {}; P.forEach(p => { byType[p.type] = (byType[p.type] || 0) + 1; });
+ok(D.c2.filter(c => c.ty === 'type').every(c => D.t.filter(t => t.c2.includes(D.c2.indexOf(c))).length === byType[c.id.slice(5)]), 'type cards hold the framework counts');
+ok(D.t.every(t => typeof t.sg === 'string' && t.sg.length === 3), 'every point carries a 3-letter sign (no logo)');
+ok(/GDELT/.test(S.source) && /INCOMPLET/.test(S.source) && /PROPOSITION/.test(S.source), 'source names GDELT, what is open and what is a proposal');
+const hub = rd('index.html');
+ok(hub.indexOf('lib-noosphere.js') > 0 && hub.indexOf('lib-noosphere.js') < hub.indexOf('engine/floors.js'), 'the system loads before the floors');
+ok(/sys\('noosphere'\)/.test(rd('engine/floors.js')) && /noosphere:'noosphere'/.test(rd('engine/floors.js')), 'Noosphère is a Class 4 floor beside the others, #noosphere resolves');
+ok(/\{ key: 'noosphere', sys: 'noosphere' \}/.test(rd('engine/universe-bar.js')), 'the door opens the scene');
+ok(/f\.id==='noosphere'\) return 0/.test(rd('engine/bloom.js')), 'no Finance bloom on the Noosphere floor');
+console.log(`${pass}/${pass + fail} checks`);
+process.exit(fail ? 1 : 0);

@@ -15,8 +15,13 @@ const um=process.argv[2]||path.resolve(__dirname,'..'); let pass=0,fail=0; const
   w.document.querySelector('[data-universe="travel"]').click();
   ok(sw[0]==='travel-us','Voyage still opens travel-us');
   w.document.querySelector('[data-universe="noosphere"]').click();
-  ok(nav.length===1,'Noosphère asks the browser to navigate (jsdom reports it) '+nav.length);
-  ok(sw.length===1,'Noosphère does not call switchSys');
+  ok(nav.length===1,'without the Noosphere system loaded, Noosphère opens its page (jsdom reports the navigation) '+nav.length);
+  ok(sw.length===1,'… and does not call switchSys');
+  /* v22.22 (Éric, voix, 31 déc. 2026, 15 h 23) : with the system loaded, the door opens the 3D scene in the engine */
+  w.LIB=[{id:'noosphere',data:{t:[{}]}}]; w.eval('var LIB=window.LIB;');
+  w.document.querySelector('[data-universe="noosphere"]').click();
+  ok(sw[1]==='noosphere','with the system loaded, Noosphère opens the scene (switchSys noosphere) '+sw[1]);
+  ok(nav.length===1,'… and does not leave the Hub');
 }
 // 2. Placeholder page renders types and axes from framework.json
 (async()=>{

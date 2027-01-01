@@ -271,6 +271,9 @@
   ['travel-us-fares-cities','travel-us-fares','travel-us-routes'].forEach(function(fid){ const tf=sys(fid); if(!tf||!tf.data||!by['travel-us']) return;
     addFloor({id:fid, name:tf.name, level:'index', parent:'travel-us', children:[], n:tf.data.t.length, source:fid});
     if(!by['travel-us'].children.includes(fid)) by['travel-us'].children.push(fid); });
+  /* v22.22 (Éric, voix, 31 déc. 2026, 15 h 23) : la Noosphère, une Classe 4 à côté de Finance, Art, Sports, Santé et Voyage ; un étage, sa scène */
+  const noo=sys('noosphere');
+  if(noo&&noo.data){ addFloor({id:'noosphere', name:'Noosphère', level:'silo', parent:'world', children:[], n:noo.data.t.length, source:'noosphere'}); if(!by.world.children.includes('noosphere')) by.world.children.push('noosphere'); }
   const ZONE_NAME={
     'Amérique du Nord':'sp500y','Europe':'sx5e','Asie-Pacifique':'n225',
     'Moyen-Orient et Afrique':'tasi','Moyen-Orient':'tasi','Amérique latine':'ibov'
@@ -294,7 +297,7 @@
   };
   window.UM_RESOLVE=function(raw){
     if(!raw) return '';
-    const alias={finance:'world',world:'world',art:'art',sante:'health','santé':'health',health:'health',sport:'sports',sports:'sports',travel:'travel-us',voyage:'travel-us',menu:'',accueil:''};
+    const alias={finance:'world',world:'world',art:'art',sante:'health','santé':'health',health:'health',sport:'sports',sports:'sports',travel:'travel-us',voyage:'travel-us',noosphere:'noosphere','noosphère':'noosphere',menu:'',accueil:''};
     const head=String(raw).replace(/^#/,'').replace(/^\//,'').split('?')[0].toLowerCase();
     if(Object.prototype.hasOwnProperty.call(alias, head)) return alias[head];
     const key=String(raw).replace(/\/(year|t0t1)$/,'');
