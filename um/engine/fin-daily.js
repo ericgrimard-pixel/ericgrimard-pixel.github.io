@@ -12,7 +12,7 @@
    déjà sa série de l'année (sp500y, VN30, LQ45) et ne prend que l'année précédente, pour C. */
 (function(){
   if(typeof switchSys!=='function'||typeof LIB==='undefined')return;
-  const BASE='engine/data/fin-daily/',FILES=window.UM_FIN_DAILY_FILES||{},STATE={};
+  const BASE='engine/data/fin-daily/',FILES=window.UM_FIN_DAILY_FILES||{},STATE={},ALT={},BSTATE={};
   window.UM_CFRAMES=window.UM_CFRAMES||{};
   (function(){const st=document.createElement('style');st.textContent='body.um-fin-loading,body.um-fin-loading *{cursor:progress!important}';document.head.appendChild(st)})();
   const take=(id,host)=>{for(const arr of [window.UM_FIN_DAILY,(window.LIB!==LIB)?window.LIB:null,LIB]){if(!Array.isArray(arr))continue;
@@ -38,6 +38,7 @@
     let a=take(id,host),c=take(id+'-c2025',null);const d=take(id+'-daily',null);
     if(d&&d.data&&Array.isArray(d.data.dates)){const y0=String(host.data.dates[0]).slice(0,4)+'-01-01',sp=split(d,y0);
       const tag=' (série quotidienne Yahoo, essai NC, 2 janv. 2025 → dernière séance, coupée en A et C)';
+      if(sp.a)ALT[id]=sp.a; /* v22.22b: the year of a cOnly floor stays at hand for the floors that borrow its titles */
       if(!a&&sp.a&&!(m&&m.cOnly))a={id,name:d.name,source:(d.source||'')+tag,gap:d.gap||'',data:sp.a};
       if(!c&&sp.c)c={id:id+'-c2025',name:d.name,source:(d.source||'')+tag,data:sp.c}}
     if(a&&a.data&&Array.isArray(a.data.dates)&&a.data.dates.length>2&&Array.isArray(a.data.t)&&a.data.t.length){
@@ -51,9 +52,68 @@
     const m=FILES[id];const v=(m&&m.v)||'22.22';
     const files=[m.a,m.c,m.d].filter(Boolean);
     const all=Promise.all(files.map(f=>script(f,v).catch(e=>e)));
-    const to=new Promise(ok=>setTimeout(ok,12000,'timeout'));
+    const to=new Promise(ok=>setTimeout(ok,20000,'timeout'));
     const p=Promise.race([all,to]).then(()=>install(id)).catch(()=>false);
     STATE[id]={p};return p;
+  }
+
+  /* v22.22b (Éric, voix, 1er janv. 2027, 3 h 28 : « Yahoo Finance is not plugged … I still have the same four analysis ») — EMPRUNT PAR
+     SYMBOLE. Les étages dérivés (pays, secteurs, industries de floors.js, fusions par pays) et les indices à deux séances dont les titres
+     sont déjà dans un étage quotidien (S&P 500 deux séances dans sp500y, S&P 100, secteurs S&P 500, Dow Composite…) reprennent la série
+     quotidienne de chacun de leurs titres dans l'étage source qui l'a (la série qui va le plus loin). Calendrier : une date est une séance
+     quand au moins la moitié des titres repris y cotent (règle de to_hub.py) ; une séance manquante d'un titre garde son cours précédent
+     avec volume 0 (absence pour le moteur). Un titre sans série quotidienne reste hors de l'étage, compté [INCOMPLET]. L'étage doit
+     retrouver au moins la moitié de ses titres, sinon il garde ses deux séances. Le sommet Finance (Classe 4, prises T₀ / T₁) n'est pas
+     touché : ses prises ne sont pas des dates. Rien n'est inventé. */
+  const isFin=s=>s&&s.data&&Array.isArray(s.data.dates)&&/^Finance/.test(s.silo||'')&&s.kind!=='cols'&&s.kind!=='hockey'&&s.id!=='world';
+  function srcOf(fid){ /* the daily A (and C) of a source floor, if already at hand */
+    const h=LIB.find(x=>x.id===fid);
+    const A=ALT[fid]||(h&&h.data&&h.data.dates.length>2&&!h.borrowed?h.data:null);
+    return A?{A,C:(window.UM_CFRAMES[fid]||{}).data||null}:null;
+  }
+  let SYMIDX=null;
+  function symIndex(){
+    if(SYMIDX)return SYMIDX;SYMIDX={};
+    LIB.forEach(h=>{if(!isFin(h)||/^cty-|^sec-|^ind-/.test(h.id))return;const daily=h.data.dates.length>2,listed=!!FILES[h.id];
+      if(!daily&&!listed)return;(h.twoTake?h.twoTake.data.t:h.data.t).forEach(t=>{if(t&&t.s)(SYMIDX[t.s]||(SYMIDX[t.s]=[])).push(h.id)})});
+    return SYMIDX;
+  }
+  function plan(id){
+    const h=LIB.find(x=>x.id===id);if(!isFin(h)||h.daily||h.borrowed||h.data.dates.length>2||FILES[id])return null;
+    const I=symIndex(),need=new Set();let cov=0;
+    h.data.t.forEach(t=>{const c=(I[t.s]||[]).filter(f=>f!==id);if(!c.length)return;cov++;
+      const f=c.find(f=>FILES[f]&&!(STATE[f]&&STATE[f].done));if(f)need.add(f)}); /* a listed floor not loaded yet is loaded: its series goes furthest and carries 2025 */
+    if(cov<2||cov*2<h.data.t.length)return null;
+    return {h,need:[...need].filter(f=>FILES[f])};
+  }
+  const SYMMAP=new WeakMap();const findSym=(P,sym)=>{let m=SYMMAP.get(P);if(!m){m=new Map();P.t.forEach(x=>m.set(x.s,x));SYMMAP.set(P,m)}return m.get(sym)};
+  function weave(rows){ /* rows: [{row, src:{dates,t}}] -> {dates,t} on the shared calendar */
+    const maps=rows.map(r=>{const m=new Map(),u=r.u;if(!u)return m;for(let k=0;k<u.c.length;k++){const d=r.D[u.o+k],c=u.c[k];if(d&&c!=null&&+c>0)m.set(d,[+c,u.v&&u.v[k]!=null?+u.v[k]||0:0])}return m});
+    const cnt=new Map();maps.forEach(m=>m.forEach((_,d)=>cnt.set(d,(cnt.get(d)||0)+1)));const live=maps.filter(m=>m.size).length;
+    const dates=[...cnt.keys()].filter(d=>cnt.get(d)*2>=Math.max(1,live)).sort();const t=[];
+    rows.forEach((r,q)=>{const m=maps[q];let o=-1,last=null;const c=[],v=[];
+      dates.forEach((d,k)=>{const x=m.get(d);if(x){if(o<0)o=k;last=x[0];c.push(x[0]);v.push(x[1])}else if(o>=0){c.push(last);v.push(0)}});
+      if(o>=0&&c.length>1)t.push({s:r.row.s,sec:r.row.sec,ind:r.row.ind,cty:r.row.cty,o,c,v})});
+    return dates.length>2&&t.length?{dates,t}:null;
+  }
+  function borrow(id){
+    const pl=plan(id);if(!pl)return Promise.resolve(false);
+    return Promise.all(pl.need.map(f=>load(f))).then(()=>{
+      const h=pl.h,I=symIndex(),ra=[],rc=[];let miss=0;
+      h.data.t.forEach(row=>{let best=null;(I[row.s]||[]).forEach(f=>{const S=srcOf(f);if(!S)return;const u=findSym(S.A,row.s);if(!u)return;
+          const last=S.A.dates[Math.min(S.A.dates.length-1,u.o+u.c.length-1)];if(!best||last>best.last)best={S,u,last}});
+        if(!best){miss++;return}
+        ra.push({row,D:best.S.A.dates,u:best.u});
+        const uc=best.S.C&&findSym(best.S.C,row.s);if(uc)rc.push({row,D:best.S.C.dates,u:uc})});
+      if(ra.length<2||ra.length*2<h.data.t.length)return false;
+      const A=weave(ra),C=rc.length>=2?weave(rc):null;if(!A)return false;
+      if(!h.twoTake)h.twoTake={data:h.data,name:h.name,source:h.source,gap:h.gap};
+      const gap=miss?'[INCOMPLET] '+miss+' titre(s) sans série quotidienne, hors de l’étage':'';
+      h.data=A;h.daily=true;h.borrowed=true;h.nc=true;h.gap=[h.gap||'',gap].filter(Boolean).join(' ; ');h.name=String(h.name).replace('deux séances','année');
+      h.source=(h.source||'')+' — v22.22b : séries quotidiennes Yahoo (essai NC) reprises titre par titre des étages quotidiens, calendrier commun (moitié des titres). '+gap;
+      if(C)window.UM_CFRAMES[id]={id:id+'-c2025',name:h.name,data:C};
+      return true;
+    }).catch(()=>false);
   }
   const inner=switchSys;
   switchSys=function(id,keep){
@@ -62,11 +122,16 @@
       load(id).then(()=>{document.body.classList.remove('um-fin-loading');switchSys(id,keep)});
       return;
     }
+    if(!BSTATE[id]&&plan(id)){
+      BSTATE[id]=1;document.body.classList.add('um-fin-loading');
+      borrow(id).then(()=>{document.body.classList.remove('um-fin-loading');switchSys(id,keep)});
+      return;
+    }
     return inner(id,keep);
   };
   /* the floor opened by the address before this file ran */
   if(typeof CURSYS==='string'&&FILES[CURSYS]&&!(STATE[CURSYS]&&STATE[CURSYS].done)){const id=CURSYS;load(id).then(ok=>{if(ok&&CURSYS===id)inner(id,{})})}
   window.__umFinDaily=function(id){if(id)return Object.assign({listed:!!FILES[id]},STATE[id]||{},{loaded:!!(STATE[id]&&STATE[id].done)});
     return {listed:Object.keys(FILES).length,loaded:Object.keys(STATE).filter(k=>STATE[k].done&&STATE[k].daily)}};
-  window.__umFinDailyLoad=load;
+  window.__umFinDailyLoad=load;window.__umFinBorrow=borrow;window.__umFinPlan=function(id){const p=plan(id);return p?{need:p.need,titles:p.h.data.t.length}:null};
 })();

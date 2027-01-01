@@ -7,6 +7,8 @@
       prior week / month / quarter roll both dates back together; a year earlier moves each date one calendar year back (session on or
       before); out-of-range frames are refused; without the C file only the A year is offered.
    4. C draws each object on the cycloidal half-arch from T₀′ to T₁′ (CY), at the pace of A's play.
+   5. v22.22b: a Finance floor with two takes whose titles sit in daily floors (sub-floors, S&P 500 deux séances, sectors…) borrows
+      their daily series by symbol, on a shared calendar; under half of its titles found, or the Finance top level: unchanged.
    Fixture: synthetic series made here (never shipped). Usage: node um/seed/fin-daily.test.cjs */
 const fs=require('fs'),path=require('path'),vm=require('vm');
 const ENG=fs.readFileSync(path.join(__dirname,'../engine/engine.js'),'utf8');
@@ -68,6 +70,23 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    ck('loader: a file that does not load leaves the two takes, the floor still opens',r.LIB[0].data.dates.length===2&&r.calls.length===1&&r.calls[0][1]===2);}
   {const r=await loaderRun({manifest:man,files:{'lib-tst-year.js':fileA,'lib-tst-c2025.js':fileC},cur:'tst'});await wait(60);
    ck('loader: a floor opened by the address before the loader ran is reopened with its daily series',r.LIB[0].data.dates.length===dA.length);}
+  /* ---- 1b. borrowing by symbol (v22.22b, Éric, voice, 1 Jan 2027, 3 h 28) ---- */
+  {const comb={id:'tst-daily',name:'Test 2025→',source:'syn',data:{dates:days,t:full.map(t=>({s:t.s,o:0,c:t.c.slice(),v:t.v.slice()}))}};
+   const body='(window.UM_FIN_DAILY=window.UM_FIN_DAILY||[]).push('+JSON.stringify(comb)+');';
+   const mk2=(id,syms,silo)=>({id,name:id+' · deux séances',silo:silo||'Finance · Test',data:{dates:['2026-01-02','2026-11-04'],t:syms.map(s=>({s,sec:'Sx',ind:'Ix',cty:'Testland',o:0,c:[1,2],v:[1,1]}))}});
+   const r=await loaderRun({manifest:{tst:{d:'lib-tst-daily-2025.js',v:'x'}},files:{'lib-tst-daily-2025.js':body}});
+   r.LIB.push(mk2('cty-test-testland',['AAA','BBB','CCC','DDD','ZZZ']),mk2('few',['AAA','Y1','Y2','Y3','Y4']),mk2('world',['AAA','BBB']),mk2('art-x',['AAA','BBB'],'Art'));
+   r.ctx.switchSys('cty-test-testland');ck('borrow: nothing opens before the source floor is in',r.calls.length===0);await wait(80);
+   const h=r.LIB.find(x=>x.id==='cty-test-testland'),Y0=days.findIndex(d=>d>='2026-01-01');
+   ck('borrow: a derived floor takes the daily series of its titles from the source floor',h.borrowed&&h.data.dates.length===days.length-Y0&&h.data.t.length===4,h.data.dates.length+' sessions, '+h.data.t.length+' titles');
+   ck('borrow: the floor opens once built',r.calls.length===1&&r.calls[0][0]==='cty-test-testland'&&r.calls[0][1]>2);
+   ck('borrow: a title with no daily series stays out, counted [INCOMPLET]',!h.data.t.some(t=>t.s==='ZZZ')&&/INCOMPLET\] 1 titre/.test(h.gap));
+   ck('borrow: values are the source closes, labels are the floor\'s own',h.data.t[0].c[0]===full[0].c[Y0]&&h.data.t[0].sec==='Sx');
+   ck('borrow: C (2025) built the same way',!!r.ctx.UM_CFRAMES['cty-test-testland']&&r.ctx.UM_CFRAMES['cty-test-testland'].data.dates.length===Y0);
+   ck('borrow: two takes kept at hand',h.twoTake&&h.twoTake.data.dates.length===2);
+   r.ctx.switchSys('few');await wait(40);ck('borrow: under half of the titles found = two takes kept',r.LIB.find(x=>x.id==='few').data.dates.length===2&&r.calls.at(-1)[0]==='few');
+   r.ctx.switchSys('world');await wait(20);ck('borrow: the Finance top level (takes T₀ / T₁) is never touched',r.LIB.find(x=>x.id==='world').data.dates.length===2);
+   r.ctx.switchSys('art-x');await wait(20);ck('borrow: outside Finance, nothing changes',r.LIB.find(x=>x.id==='art-x').data.dates.length===2);}
   /* ---- 2 & 3. engine lines and frames, lifted ---- */
   const a=ENG.indexOf('/* ---------------- Data lines (computed here'),b=ENG.indexOf('/* Ghost v19');
   const f0=ENG.indexOf('const CFRAMES='),f1=ENG.indexOf('function cmpLine(id,k){');
