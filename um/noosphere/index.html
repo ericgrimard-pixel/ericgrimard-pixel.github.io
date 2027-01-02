@@ -27,6 +27,7 @@ ul{padding-left:20px;margin:6px 0}
 footer{margin-top:36px;font-size:13px;color:#7d8899}
 </style>
 <link rel="stylesheet" href="../design/um-tokens.css">
+<link rel="stylesheet" href="billboard.css">
 <style>
 /* Homogénéité (Éric, voix, 2 janv. 2027, 2 h 03) : jetons communs um/design/um-tokens.css. Style seulement. Le dessin de l'œil n'est pas modifié. */
 body{color:var(--um-text)!important}
@@ -46,6 +47,20 @@ footer{color:var(--um-muted)!important}
 <body>
 <a class="back" href="../">← HUB</a>
 <main>
+  <!-- Panneau d'affichage (Éric, voix, 2 janv. 2027, 2 h 32 Toronto) : les dix nouvelles les plus importantes, lues dans GDELT ; ligne directrice = champ texte. -->
+  <section id="um-billboard" aria-labelledby="bb-title">
+    <div class="bb-top"><h2 id="bb-title">Billboard · the ten most important news</h2><p class="bb-sub">Ranked by coverage: distinct sources and countries, GDELT, last 24 h.</p></div>
+    <form id="bb-form" role="search" autocomplete="off">
+      <label for="bb-guideline">News-focus guideline</label>
+      <input id="bb-guideline" name="guideline" type="search" maxlength="80" placeholder="empty = world top ten · e.g. Iran, Canada tariffs, climate"/>
+      <button type="submit" id="bb-apply">Apply</button>
+      <button type="button" id="bb-clear" hidden>World top ten</button>
+    </form>
+    <p id="bb-status" aria-live="polite">Reading GDELT…</p>
+    <ol id="bb-slots" class="bb-slots"></ol>
+    <div id="bb-detail" hidden></div>
+  </section>
+
   <header>
     <img src="eye.svg" alt="Noosphere field eye"/>
     <div>
@@ -112,5 +127,6 @@ footer{color:var(--um-muted)!important}
   }).catch(function(){});
 })();
 </script>
+<script src="billboard.js"></script>
 </body>
 </html>
