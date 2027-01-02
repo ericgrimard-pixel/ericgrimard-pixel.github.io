@@ -1,0 +1,22 @@
+/* um/design/um-tokens.css — jetons de design communs (homogénéité de tous les univers).
+   Éric, voix, 2 janv. 2027, 2 h 03 (Toronto) : homogénéité de design entre tous les univers.
+   Valeurs tirées du Hub en ligne, rien d'inventé :
+     palette du Hub (um/index.html) ; boutons compacts à contour cyan néon (um/engine/hub-v2151-design.css §19, v22.09,
+     Éric, voix, 26 déc. 2026) ; sélectionné vert #5fd690 ; police system-ui ; cadres : bordure quatre côtés et relief
+     (Claude → Grok, 8 déc. 2026, 22 h 46).
+   Style seulement. */
+:root{
+  --um-bg:#05080d; --um-panel:#0a1019; --um-raise:#101826; --um-line:#1a2636; --um-line-2:#2b3c55;
+  --um-fg:#f4f8fd; --um-text:#d9f1ff; --um-muted:#8fa3c2;
+  --um-neon:#7fd1ff; --um-neon-hi:#bfe8ff; --um-neon-lo:#4aa3d8;
+  --um-on:#5fd690; --um-on-text:#e3fbee; --um-on-lo:#3fae70;
+  --um-gold:#e8c872;
+  --um-btn-bg:linear-gradient(180deg,rgba(30,58,84,.92) 0%,rgba(13,26,38,.94) 55%,rgba(6,12,20,.96) 100%);
+  --um-btn-sh:inset 0 1px 0 rgba(191,232,255,.30),inset 0 -2px 0 rgba(0,0,0,.38),0 1px 0 #05080d,0 2px 5px rgba(0,0,0,.45),0 0 5px rgba(127,209,255,.18);
+  --um-btn-hov:inset 0 1px 0 rgba(220,244,255,.45),inset 0 -2px 0 rgba(0,0,0,.32),0 1px 0 #05080d,0 0 8px rgba(127,209,255,.65);
+  --um-on-bg:linear-gradient(180deg,rgba(46,120,84,.95) 0%,rgba(20,64,44,.96) 55%,rgba(8,30,20,.98) 100%);
+  --um-on-sh:inset 0 1px 0 rgba(201,245,218,.40),inset 0 -2px 0 rgba(0,0,0,.32),0 1px 0 #05080d,0 0 8px rgba(95,214,144,.55);
+  --um-frame-sh:inset 0 1px 0 rgba(191,232,255,.08),0 0 0 1px rgba(5,8,13,.9),0 4px 10px rgba(0,0,0,.35);
+  --um-r:5px; --um-rp:10px;
+  --um-sans:system-ui,"Segoe UI",sans-serif;
+}

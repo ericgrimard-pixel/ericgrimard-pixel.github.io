@@ -26,6 +26,22 @@ ul{padding-left:20px;margin:6px 0}
 .open{color:#e8c872;font-weight:600}
 footer{margin-top:36px;font-size:13px;color:#7d8899}
 </style>
+<link rel="stylesheet" href="../design/um-tokens.css">
+<style>
+/* Homogénéité (Éric, voix, 2 janv. 2027, 2 h 03) : jetons communs um/design/um-tokens.css. Style seulement. Le dessin de l'œil n'est pas modifié. */
+body{color:var(--um-text)!important}
+.back,a.enter{
+  color:var(--um-text)!important;text-shadow:0 1px 0 rgba(0,0,0,.6)!important;
+  background:var(--um-btn-bg)!important;border:1px solid var(--um-neon)!important;border-bottom-color:var(--um-neon-lo)!important;
+  border-radius:var(--um-r)!important;box-shadow:var(--um-btn-sh)!important;
+}
+.back:hover,.back:focus-visible,.back:focus,.a.enter:hover,a.enter:hover,a.enter:focus-visible{
+  border-color:var(--um-neon-hi)!important;filter:brightness(1.18);box-shadow:var(--um-btn-hov)!important;
+  background:var(--um-btn-bg)!important;color:var(--um-neon-hi)!important}
+h2,.open{color:var(--um-neon-hi)!important}
+.grid div{border-color:var(--um-line-2)!important;border-radius:var(--um-r)!important}
+footer{color:var(--um-muted)!important}
+</style>
 </head>
 <body>
 <a class="back" href="../">← HUB</a>

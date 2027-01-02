@@ -4,7 +4,23 @@
 main{max-width:520px;padding:24px;border:1px solid #2a3a52;border-radius:12px;background:linear-gradient(rgba(12,19,30,.96),rgba(6,10,17,.96))}
 h1{margin:0 0 8px;font:700 16px "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.08em}p{color:#8b98ad;margin:6px 0 14px}
 nav{display:flex;gap:8px}a{flex:1;text-align:center;font:600 13px/30px "IBM Plex Mono",ui-monospace,monospace;color:#dbe3ee;text-decoration:none;border:1px solid #2a3a52;border-radius:6px;background:linear-gradient(#111b29,#0b121c)}
-a:hover{border-color:#a6dcff}</style></head><body><main>
+a:hover{border-color:#a6dcff}</style><link rel="stylesheet" href="../design/um-tokens.css">
+<style>
+/* Homogénéité (Éric, voix, 2 janv. 2027, 2 h 03) : jetons communs um/design/um-tokens.css. Style seulement. */
+body{background:var(--um-bg)!important;color:var(--um-text)!important;font-family:var(--um-sans)!important}
+main{background:var(--um-panel)!important;border-color:var(--um-line-2)!important;border-radius:var(--um-rp)!important;box-shadow:var(--um-frame-sh)}
+h1{font:700 16px/1.3 var(--um-sans)!important;letter-spacing:.04em!important;color:var(--um-fg)!important}
+p{color:var(--um-muted)!important}
+nav a{
+  color:var(--um-text)!important;text-shadow:0 1px 0 rgba(0,0,0,.6)!important;
+  background:var(--um-btn-bg)!important;border:1px solid var(--um-neon)!important;border-bottom-color:var(--um-neon-lo)!important;
+  border-radius:var(--um-r)!important;box-shadow:var(--um-btn-sh)!important;
+  font-family:var(--um-sans)!important}
+nav a:hover{
+  border-color:var(--um-neon-hi)!important;filter:brightness(1.18);box-shadow:var(--um-btn-hov)!important;
+}
+</style>
+</head><body><main>
 <h1>HYPERCUBE</h1><p>Seulement depuis les fenêtres X, Y et Z. Vingt-quatre cases, quatre par face ; une case à la fois ; A, C, les quatre bornes ; un seul résultat par axe, qui nourrit le Fourier.</p>
 <nav><a href="../index.html?hypercube=X">X</a><a href="../index.html?hypercube=Y">Y</a><a href="../index.html?hypercube=Z">Z</a></nav>
 </main></body></html>
