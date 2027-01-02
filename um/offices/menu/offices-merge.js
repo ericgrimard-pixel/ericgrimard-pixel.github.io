@@ -89,9 +89,47 @@
       '#officesMerge .om-aspect{font:inherit;font-size:11px;background:#0e0d0c;color:#efe5d1;border:1px solid rgba(217,180,104,.45);border-radius:999px;padding:2px 9px;cursor:pointer}' +
       '#officesMerge .om-aspect-on{color:#fff3cf;border-color:#f0d394;box-shadow:0 0 8px rgba(240,211,148,.55)}' +
       '#officesMerge .om-3d-tip{font-family:"Cormorant Garamond",Georgia,serif;font-size:17px;letter-spacing:.04em;top:auto;bottom:52px;right:14px}';
+  css.textContent +=
+    /* YB-228 (Éric, voix, 2 janv. 2027 1 h 54) : the office sheets move from below the 3D environment into the right window beside it */
+    '#officesMerge .om-stage{display:flex;gap:10px;align-items:stretch}' +
+    '#officesMerge .om-stage>.om-3d{flex:1 1 auto;min-width:0;margin:0}' +
+    '#officesMerge .om-right{flex:0 0 380px;width:380px;display:flex;flex-direction:column;height:680px;border:1px solid var(--border-gold,#8c6f3e);border-radius:10px;background:#0c0b0a;overflow:hidden}' +
+    '#officesMerge .om-ctx{flex:0 0 auto;position:sticky;top:0;z-index:2;padding:8px 10px 6px;border-bottom:1px solid rgba(217,180,104,.35);background:#0c0b0a}' +
+    '#officesMerge .om-ctx-head{display:flex;justify-content:space-between;align-items:center;gap:6px}' +
+    '#officesMerge .om-ctx-k{font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:#cbb98a}' +
+    '#officesMerge .om-ctx-btns{display:flex;gap:4px}' +
+    '#officesMerge .om-btn.om-neon{font-size:11px;padding:1px 7px;border-radius:999px;background:transparent;border:1px solid rgba(217,180,104,.55);color:#f0d394;box-shadow:0 0 6px rgba(217,180,104,.18)}' +
+    '#officesMerge .om-btn.om-neon:hover{border-color:#f0d394;box-shadow:0 0 9px rgba(240,211,148,.5)}' +
+    '#officesMerge .om-ctx-title{font-family:"Cormorant Garamond",Georgia,serif;font-size:19px;color:#f3ead6;margin-top:3px}' +
+    '#officesMerge .om-ctx .om-path{margin:2px 0 0;font-size:11px}' +
+    '#officesMerge .om-right-body{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:8px}' +
+    '#officesMerge .om-right .om-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}' +
+    '#officesMerge .om-right .om-cell{min-height:84px;border-radius:6px;padding:5px 7px}' +
+    '#officesMerge .om-right .om-panel,#officesMerge .om-right .om-found{margin:8px 8px 0;flex:0 0 auto;max-height:260px;overflow-y:auto}' +
+    '#officesMerge .om-right.om-folded{flex-basis:auto;width:auto}' +
+    '#officesMerge .om-right.om-folded .om-right-body,.om-right.om-folded .om-panel,.om-right.om-folded .om-found,#officesMerge .om-right.om-folded .om-ctx-title,#officesMerge .om-right.om-folded .om-ctx .om-path,#officesMerge .om-right.om-folded .om-ctx-k,#officesMerge .om-right.om-folded #omRightClear{display:none}' +
+    '#officesMerge .om-right.om-folded .om-ctx{border-bottom:0}' +
+    '@media (max-width:900px){#officesMerge .om-stage{flex-direction:column}#officesMerge .om-right{flex-basis:auto;width:auto;height:520px}}' +
+    /* YB-228 nomenclature (Éric, voix, 2 janv. 2027 2 h 19) : hierarchy of bench/offices-organization.json, Court right-panel label grammar */
+    '#officesMerge .om-hlist{display:flex;flex-direction:column;gap:4px}' +
+    '#officesMerge .om-hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-size:12.5px;cursor:pointer;background:rgba(20,18,15,.9);color:var(--parchment,#efe5d1);border:1px solid var(--border,#332c23);border-left:3px solid var(--c,#d9b468);border-radius:6px;padding:5px 9px}' +
+    '#officesMerge .om-hrow:hover,#officesMerge .om-hrow:focus-visible{border-color:var(--gold-bright,#f0d394);outline:none}' +
+    '#officesMerge .om-hn{font-variant-numeric:tabular-nums;opacity:.75;font-size:11.5px}' +
+    '#officesMerge .om-hseal{width:26px;height:26px;object-fit:contain;flex:0 0 auto;filter:brightness(1.6)}' +
+    '#officesMerge .om-hpath{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}' +
+    '#officesMerge .om-hcrumb{font-size:11px;padding:1px 7px;border-radius:999px}' +
+    '#officesMerge .om-hsub{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:#cbb98a;margin:8px 0 4px}' +
+    '#officesMerge .om-hlay{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:6px}' +
+    /* hover preview of the founding haiku never catches the pointer; pinned (clicked) it stays clickable */
+    '#officesMerge .om-found.om-found-hover{pointer-events:none}' +
+    '#officesMerge .om-right #omGrid{display:block}' +
+    '#officesMerge .om-hpath{display:flex}' +
+    '#officesMerge .om-hlay{grid-template-columns:minmax(0,1fr)}';
   document.head.appendChild(css);
 
   var offices = [], agents = {}, byAgent = {}, catalog = null, bazaar = [], opmGov = null;
+  var ORG = null;
+  var PROP = null, LICCLASS = {}; // bench/offices-candidates-proposal.json (proposed candidates per office) // bench/offices-organization.json : element -> cohort | legion -> line -> choir | ranks -> office -> agent
   var stack = []; // navigation steps; single click pushes, double click pops one
   var hoverKey = null, clickTimer = null;
 
@@ -158,7 +196,7 @@
   function render() {
     var un = unassignedAgents();
     var mapped = catalog.agents.length - un.length;
-    document.getElementById('omGrid').innerHTML = offices.map(cellHtml).join('') + looseHtml();
+    document.getElementById('omGrid').innerHTML = ORG ? hierHtml() : offices.map(cellHtml).join('') + looseHtml();
     document.getElementById('omCount').textContent =
       offices.length + ' offices · ' + catalog.agents.length + ' agents · ' + mapped + ' mapped to an office · ' + un.length + ' unassigned' +
       ' · Bazaar: ' + (bazaar.length ? bazaar.length + ' environment' + (bazaar.length > 1 ? 's' : '') : 'none saved');
@@ -166,7 +204,134 @@
     applyLight();
   }
 
-  function officeByKey(k) { for (var i = 0; i < offices.length; i++) if (key(offices[i]) === k) return offices[i]; return null; }
+
+  // ---------- right window hierarchy (YB-228, Éric 2 h 19) : read from bench/offices-organization.json, labels as the Court right panel ----------
+  var ELEM_CSS_H = { Fire: '#c88463', Earth: '#6cb8a6', Air: '#d9b468', Water: '#9b88c9' };
+  function hSame(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  function elOfH(name) { for (var i = 0; i < ORG.elements.length; i++) if (ORG.elements[i].element === name) return ORG.elements[i]; return null; }
+  function groupOfH(n) { return elOfH(n.element)[n.kind].lines.filter(function (l) { return l.line === n.line; })[0].groups[n.gi]; }
+  function hLabel(n) {
+    if (n.t === 'root') return 'The Court · 4 elements';
+    if (n.t === 'element') { var e = elOfH(n.element); return n.element + ' · ' + e.information_domain + ' · ' + e.quarter; }
+    if (n.t === 'side') { var g = elOfH(n.element)[n.kind]; return (n.kind === 'cohort' ? 'Cohort (angels)' : 'Legion (demons)') + ' · ' + n.element + ' · head ' + g.head; }
+    if (n.t === 'line') return n.line;
+    if (n.t === 'group') { var gr = groupOfH(n); return n.kind === 'cohort' ? 'Choir · ' + (gr.choir || '') : 'Rank · ' + (gr.ranks || []).join(' / '); }
+    if (n.t === 'office') { var o = officeByKey(n.id); return (o ? o.name : n.id) + ' · ' + n.id; }
+    if (n.t === 'agent') { var a = agents[n.tool]; return a ? a.name : n.tool; }
+    if (n.t === 'centre') return 'Centre · ' + ORG.centre.names + ' · ' + ORG.centre.id;
+    if (n.t === 'seat') { var so = officeByKey(n.id); return n.domain + ' seat · ' + (so ? so.name : n.id) + ' · proposed'; }
+    return '';
+  }
+  function hChildren(n) {
+    if (n.t === 'root') return ORG.elements.map(function (e) { return { t: 'element', element: e.element }; }).concat([{ t: 'centre' }]);
+    if (n.t === 'element') return [{ t: 'side', element: n.element, kind: 'cohort' }, { t: 'side', element: n.element, kind: 'legion' }];
+    if (n.t === 'side') return elOfH(n.element)[n.kind].lines.map(function (ln) { return { t: 'line', element: n.element, kind: n.kind, line: ln.line }; });
+    if (n.t === 'line') return elOfH(n.element)[n.kind].lines.filter(function (l) { return l.line === n.line; })[0].groups.map(function (gr, i) { return { t: 'group', element: n.element, kind: n.kind, line: n.line, gi: i }; });
+    if (n.t === 'group') return groupOfH(n).offices.map(function (r) { return { t: 'office', id: r.id }; });
+    if (n.t === 'office') { var o = officeByKey(n.id); var t = o && o.assigned_tool && o.assigned_tool.tool_id; return t ? [{ t: 'agent', id: n.id, tool: t }] : []; }
+    if (n.t === 'centre') return (ORG.first_circuit_seats || []).map(function (s) { return { t: 'seat', id: s.office, domain: s.domain }; });
+    return [];
+  }
+  function hOffices(n) {
+    if (!n) return [];
+    if (n.t === 'office' || n.t === 'seat' || n.t === 'agent') { var oo = officeByKey(n.id); return oo ? [key(oo)] : [n.id]; }
+    if (n.t === 'centre') return [];
+    if (n.t === 'root') { var all = []; offices.forEach(function (o) { all.push(key(o)); }); return all; }
+    var out = [];
+    hChildren(n).forEach(function (c) { hOffices(c).forEach(function (id) { if (out.indexOf(id) < 0) out.push(id); }); });
+    return out;
+  }
+  // current level = last hierarchy step, office or agent on the stack
+  function hCurrent() {
+    for (var i = stack.length - 1; i >= 0; i--) {
+      var s = stack[i];
+      if (s.kind === 'h') return s.node;
+      if (s.kind === 'office') return { t: 'office', id: s.key };
+      if (s.kind === 'agent' && s.office) return { t: 'agent', id: s.office, tool: s.agent };
+    }
+    return { t: 'root' };
+  }
+  function hRow(n) {
+    var ids = hOffices(n);
+    var el = n.element || (n.id && (function () { var pl = hPlace(n.id); return pl ? pl.element : null; })());
+    var col = ELEM_CSS_H[el] || '#d9b468';
+    var attrs, txt = hLabel(n), count = '';
+    if (n.t === 'office' || n.t === 'seat') {
+      var o = officeByKey(n.id), a = o && agentOf(o);
+      attrs = ' data-kind="office" data-key="' + esc(n.id) + '"' + (a ? ' data-agent="' + esc(a.id) + '"' : '');
+      if (n.t === 'office') txt = (o ? o.name : n.id) + ' · ' + (a ? a.name : (o && o.assigned_tool ? o.assigned_tool.tool_name : ''));
+      var seal = o && o.polarity === 'infernal' ? '<img class="om-hseal" alt="" src="' + esc((BASE || '') + 'park/seals/goetia/' + String(o.number).padStart(2, '0') + '.webp') + '">' : '';
+      return '<button type="button" class="om-cell om-hrow ' + (o && o.polarity === 'celestial' ? 'om-cel' : 'om-inf') + '" style="--c:' + col + '"' + attrs + ' aria-label="' + esc(txt) + '"><span class="om-row-t">' + esc(txt) + '</span>' + seal + '</button>';
+    }
+    if (n.t === 'agent') {
+      attrs = ' data-kind="agent" data-agent="' + esc(n.tool) + '" data-office="' + esc(n.id) + '"';
+    } else {
+      attrs = ' data-kind="h" data-node="' + esc(JSON.stringify(n)) + '"';
+      count = '<span class="om-hn">' + ids.length + '</span>';
+      if (n.t === 'centre') count = '';
+    }
+    return '<button type="button" class="om-cell om-hrow" style="--c:' + col + '"' + attrs + '><span class="om-row-t">' + esc(txt) + '</span>' + count + '</button>';
+  }
+  var HPLACE = null;
+  function hPlace(id) {
+    if (!HPLACE) {
+      HPLACE = {};
+      ORG.elements.forEach(function (e) {
+        ['cohort', 'legion'].forEach(function (k) {
+          (e[k].lines || []).forEach(function (ln) { (ln.groups || []).forEach(function (gr) { (gr.offices || []).forEach(function (r) { HPLACE[r.id] = { element: e.element, kind: k }; }); }); });
+        });
+      });
+    }
+    return HPLACE[id] || null;
+  }
+  function hierHtml() {
+    var cur = hCurrent();
+    var h = '';
+    if (stack.length) {
+      h += '<div class="om-hpath">' + stack.map(function (s, i) {
+        return '<button type="button" class="om-btn om-neon om-hcrumb" data-hnav="' + i + '" title="Retract to this level">' + esc(s.label) + ' <span aria-hidden="true">×</span></button>';
+      }).join('') + '</div>';
+    }
+    var kids = hChildren(cur);
+    if (cur.t === 'office' || cur.t === 'seat') {
+      var o = officeByKey(cur.id);
+      h += '<div class="om-hlay">' + (o ? cellHtml(o) : '') + '</div>';
+      if (kids.length) h += '<div class="om-hsub">Agent</div><div class="om-hlist">' + kids.map(hRow).join('') + '</div>';
+      h += candHtml(cur.id);
+    } else if (cur.t === 'agent') {
+      h += '';
+    } else {
+      h += '<div class="om-hlist">' + kids.map(hRow).join('') + '</div>';
+    }
+    if (cur.t === 'root') {
+      var loose = looseHtml();
+      if (loose) h += '<div class="om-hsub">Unassigned · Bazaar</div><div class="om-hlay">' + loose + '</div>';
+    }
+    return h;
+  }
+
+  // candidate adepts (YB-228, Éric 2 h 22): documented_agents_for_crossing of the proposal, in data order, after the current agent.
+  // Free marker only when the proposal states license_class "free"; no paid marker exists in the data.
+  function candHtml(id) {
+    var o = officeByKey(id);
+    var p = PROP && o ? (PROP[o.id] || null) : null;
+    if (!p) return '';
+    var cur = o && o.assigned_tool ? o.assigned_tool.tool_id : null;
+    var list = (p.documented_agents_for_crossing || []).filter(function (t) { return t !== cur; });
+    if (!list.length) return '';
+    var rows = list.map(function (t) {
+      var a = agents[t];
+      var tags = [];
+      if (p.primary && p.primary.tool_id === t) tags.push('proposed primary');
+      if (p.backup && p.backup.tool_id === t) tags.push('proposed backup');
+      if (LICCLASS[t] === 'free') tags.push('free');
+      var txt = (a ? a.name : t) + (tags.length ? ' · ' + tags.join(' · ') : '');
+      return '<button type="button" class="om-cell om-hrow om-hcand" data-kind="agent" data-agent="' + esc(t) + '" data-office="' + esc(id) + '"><span class="om-row-t">' + esc(txt) + '</span></button>';
+    });
+    return '<div class="om-hsub">Candidates · proposed · ' + list.length + '</div><div class="om-hlist">' + rows.join('') + '</div>';
+  }
+  window.UM_OFFICES_H_IDS = function (n) { return ORG ? hOffices(n) : []; };
+  function officeByKey(k) { for (var i = 0; i < offices.length; i++) if (key(offices[i]) === k) return offices[i]; for (var j = 0; j < offices.length; j++) if (offices[j].id === k) return offices[j]; return null; } // id = data-sheet id (celestial-01), key = polarity-number
 
   function kv(label, v) { return v == null || v === '' ? '' : '<span><b>' + esc(label) + '</b> ' + esc(Array.isArray(v) ? v.join(' / ') : v) + '</span>'; }
 
@@ -249,6 +414,8 @@
     var sig = foundState + '|' + (sel ? sel.kind + ':' + (sel.key || sel.agent) : '');
     if (sig === foundSig) return;
     foundSig = sig;
+    var pinned = !(hoverKey && (hoverKey.kind === 'office' || hoverKey.kind === 'agent'));
+    box.classList.toggle('om-found-hover', !pinned);
     if (!sel) { box.hidden = true; box.innerHTML = ''; stopFound(); return; }
     if (foundState === 'missing') { box.innerHTML = '<div class="om-fk">Founding haiku</div><div class="om-fl">Founding haiku unavailable (office-haiku.json not loaded).</div>'; box.hidden = false; return; }
     if (foundState !== 'ready') return;
@@ -281,19 +448,23 @@
   function renderPanel() {
     var panel = document.getElementById('omPanel'), path = document.getElementById('omPath');
     path.textContent = stack.length ? 'Selection: ' + stack.map(function (s) { return s.label; }).join(' › ') + ' · double-click: one step back' : '';
-    if (!stack.length) { panel.hidden = true; panel.innerHTML = ''; lastSel = null; updateFound(); return; }
+    var ct = document.getElementById('omCtxTitle');
+    if (ct) ct.textContent = stack.length ? stack[stack.length - 1].label : 'The Court · 4 elements';
+    if (!stack.length) { panel.hidden = true; panel.innerHTML = ''; lastSel = null; if (ORG) document.getElementById('omGrid').innerHTML = hierHtml(); updateFound(); return; }
     var top = stack[stack.length - 1];
     if (top.kind === 'aspect') {
       var prev = null; for (var si = stack.length - 2; si >= 0; si--) if (stack[si].kind !== 'aspect') { prev = stack[si]; break; }
       panel.innerHTML = '<div class="om-ph"><h3>' + esc(top.label) + '</h3><button type="button" class="om-btn" data-close>×</button></div>' +
         (prev ? (prev.kind === 'office' ? officePanel(officeByKey(prev.key)) : prev.kind === 'agent' ? agentPanel(prev.agent) : bazaarPanel(prev.bz)) : '<div class="om-st">Double-click: one step back.</div>');
       panel.hidden = false;
+      if (ORG) document.getElementById('omGrid').innerHTML = hierHtml();
       updateFound();
       return;
     }
     panel.innerHTML = top.kind === 'office' ? officePanel(officeByKey(top.key)) : top.kind === 'agent' ? agentPanel(top.agent) : bazaarPanel(top.bz);
     panel.hidden = false;
     updateFound();
+    if (ORG) document.getElementById('omGrid').innerHTML = hierHtml();
     mount.querySelectorAll('.om-cell').forEach(function (c) {
       c.classList.toggle('om-sel', (top.kind === 'office' && c.dataset.key === top.key) || (top.kind === 'agent' && c.dataset.kind !== 'office' && c.dataset.agent === top.agent));
     });
@@ -311,6 +482,18 @@
     if (sel.kind === 'bazaar') return c.dataset.kind === 'bazaar' && +c.dataset.bz === sel.bz;
     return false;
   }
+  function relatedH(c, sel) {
+    if (!ORG) return related(c, sel);
+    var ids = null;
+    if (sel.kind === 'h') ids = hOffices(sel.node);
+    else if (sel.kind === 'office') ids = [sel.key];
+    else if (sel.kind === 'agent') { ids = (byAgent[sel.agent] || []).map(key); }
+    if (!ids) return related(c, sel);
+    if (c.dataset.kind === 'h') { var n = JSON.parse(c.dataset.node); if (sel.kind === 'h' && hSame(n, sel.node)) return true; return hOffices(n).some(function (id) { return ids.indexOf(id) >= 0; }); }
+    if (c.dataset.kind === 'office') { var co = officeByKey(c.dataset.key); return (co && ids.indexOf(key(co)) >= 0) || related(c, sel); }
+    if (c.dataset.kind === 'agent') return related(c, sel) || (c.dataset.office && officeByKey(c.dataset.office) && ids.indexOf(key(officeByKey(c.dataset.office))) >= 0);
+    return related(c, sel);
+  }
 
   function applyLight() {
     var sel = hoverKey || null;
@@ -321,9 +504,9 @@
     mount.classList.toggle('om-lit', lit);
     cells.forEach(function (c) {
       var on = false;
-      if (sel) on = related(c, sel);
+      if (sel) on = relatedH(c, sel);
       if (q && c.textContent.toLowerCase().indexOf(q) >= 0) on = true;
-      if (q && sel) on = related(c, sel) && c.textContent.toLowerCase().indexOf(q) >= 0;
+      if (q && sel) on = relatedH(c, sel) && c.textContent.toLowerCase().indexOf(q) >= 0;
       c.classList.toggle('om-on', on);
     });
     if (window.UM_OFFICES_3D_LIGHT) window.UM_OFFICES_3D_LIGHT(lit, sel, q);
@@ -333,14 +516,16 @@
 
   function descOf(el) {
     var k = el.dataset.kind;
-    if (k === 'office') { var o = officeByKey(el.dataset.key); return { kind: 'office', key: el.dataset.key, label: polLabel(o) + ' #' + o.number + ' ' + o.name }; }
-    if (k === 'agent') { var a = agents[el.dataset.agent]; return { kind: 'agent', agent: el.dataset.agent, label: a ? a.name : el.dataset.agent }; }
+    if (k === 'office') { var o = officeByKey(el.dataset.key); return { kind: 'office', key: key(o), label: polLabel(o) + ' #' + o.number + ' ' + o.name }; }
+    if (k === 'agent') { var a = agents[el.dataset.agent]; var d = { kind: 'agent', agent: el.dataset.agent, label: a ? a.name : el.dataset.agent }; if (el.dataset.office) d.office = el.dataset.office; return d; }
+    if (k === 'h') { var hn = JSON.parse(el.dataset.node); return { kind: 'h', node: hn, label: hLabel(hn) }; }
     if (k === 'bazaar') { var r = bazaar[+el.dataset.bz]; return { kind: 'bazaar', bz: +el.dataset.bz, label: 'Bazaar · ' + (r ? (r.name || r.id) : '') }; }
     return null;
   }
   function selOfCell(c) {
-    if (c.dataset.kind === 'office') return { kind: 'office', key: c.dataset.key };
-    if (c.dataset.kind === 'agent') return { kind: 'agent', agent: c.dataset.agent };
+    if (c.dataset.kind === 'office') { var so = officeByKey(c.dataset.key); return { kind: 'office', key: so ? key(so) : c.dataset.key }; }
+    if (c.dataset.kind === 'agent') { var d = { kind: 'agent', agent: c.dataset.agent }; if (c.dataset.office) d.office = c.dataset.office; return d; }
+    if (c.dataset.kind === 'h') { var hn = JSON.parse(c.dataset.node); return { kind: 'h', node: hn, label: hLabel(hn) }; }
     if (c.dataset.kind === 'bazaar') return { kind: 'bazaar', bz: +c.dataset.bz };
     return null;
   }
@@ -363,6 +548,8 @@
   function bind() {
     mount.addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) { unwind(); return; }
+      var hb = e.target.closest('[data-hnav]');
+      if (hb) { if (clickTimer) { clearTimeout(clickTimer); clickTimer = null; } stack = stack.slice(0, +hb.getAttribute('data-hnav') + 1); renderPanel(); applyLight(); if (window.UM_OFFICES_3D_SYNC) window.UM_OFFICES_3D_SYNC(); return; }
       var el = e.target.closest('[data-kind]');
       if (!el || !mount.contains(el)) return;
       if (e.detail > 1) return;
@@ -387,6 +574,16 @@
       document.getElementById('omSearch').value = '';
       renderPanel(); applyLight();
     });
+    // right window (YB-228): × Tout does what the existing × Tout does; ▸ retracts / opens the window
+    var rc = document.getElementById('omRightClear');
+    if (rc) rc.addEventListener('click', function () { document.getElementById('omClear').click(); });
+    var rf = document.getElementById('omRightFold');
+    if (rf) rf.addEventListener('click', function () {
+      var w = document.getElementById('omRight'), folded = w.classList.toggle('om-folded');
+      rf.textContent = folded ? '◂' : '▸';
+      rf.setAttribute('aria-expanded', folded ? 'false' : 'true');
+      window.dispatchEvent(new Event('resize'));
+    });
   }
 
   function readBazaar() {
@@ -401,18 +598,27 @@
     '<div class="om-sub">The 144 offices (72 celestial · 72 infernal) stay behind as the faded template: names, Hebrew letters, choir or rank, Sephirah, planet, legions, counterpart. ' +
     'In front, the active roles: the agents of the free-agent menu placed by the operational model (assigned_tool), plus the Bazaar. Hover highlights, a single click dives, a double-click goes one step back.</div>' +
     '<div class="om-tools"><input type="search" id="omSearch" placeholder="Highlight an office, agent, role…" aria-label="Highlight in the selection list"><span class="om-count" id="omCount">Loading…</span></div>' +
-    '<div class="om-path" id="omPath"></div>' +
+    '<div class="om-stage" id="omStage">' +
     '<div class="om-3d" id="om3d"><div class="om-3d-title"><span>Ministry of Agents</span><strong>The Offices</strong><em>Cyclic wheels · one consideration aspect in focus</em></div><div class="om-3d-note" id="om3dNote">3D · one block, stacked layers seen through: office template (celestial stratum, infernal stratum, faded) · reserved middle stratum (I Ching · Tree of Life · matrix, empty) · active agents (bright). Counterpart links run between the template strata. Hover lights the full column. Drag to orbit, wheel to zoom.</div><div class="om-3d-tip" id="om3dTip"></div></div>' +
+    '<aside class="om-right" id="omRight" aria-label="Right window · the office sheets">' +
+    '<div class="om-ctx" id="omCtx"><div class="om-ctx-head"><span class="om-ctx-k">Contexte · Survol / Carte épinglée</span><span class="om-ctx-btns"><button type="button" class="om-btn om-neon" id="omRightClear" title="Clear and retract everything">× Tout</button><button type="button" class="om-btn om-neon" id="omRightFold" aria-expanded="true" title="Retract or open the right window">▸</button></span></div><div class="om-ctx-title" id="omCtxTitle">The Offices · 144 office sheets</div><div class="om-path" id="omPath"></div></div>' +
+    '<div class="om-right-body" id="omRightBody">' +
     '<div class="om-grid" id="omGrid"></div>' +
     '<div class="om-panel" id="omPanel" hidden></div><div class="om-found" id="omFound" hidden></div>' +
+    '</div></aside></div>' +
     '<div class="om-legend">Presence (existing status only): Kept Winner = brightest, larger, glow · Starter Quartet or Testing = soft glow · Candidate = softer · no status = neutral [INCOMPLET]. ' +
-    'Sigil drawings are not in the Hub copy of the roster; the template shows the stored names, Hebrew letters and placements [INCOMPLET for drawn sigils].</div>';
+    'Each demon carries its own Goetia seal (the Park seals, park/seals/goetia); the angels keep their Hebrew letters.</div>';
 
   Promise.all([
     fetch(BASE + 'catalog.json').then(function (r) { return r.json(); }),
-    fetch(BASE + 'bench/operational_model_v1.json').then(function (r) { return r.json(); })
+    fetch(BASE + 'bench/operational_model_v1.json').then(function (r) { return r.json(); }),
+    fetch(BASE + 'bench/offices-organization.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
+    fetch(BASE + 'bench/offices-candidates-proposal.json').then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; })
   ]).then(function (res) {
+    PROP = res[3] && res[3].offices ? res[3].offices : null;
+    if (PROP) { Object.keys(PROP).forEach(function (id) { var p = PROP[id]; [p.primary, p.backup].forEach(function (x) { if (x && x.tool_id && x.license_class && !LICCLASS[x.tool_id]) LICCLASS[x.tool_id] = x.license_class; }); }); }
     catalog = res[0];
+    ORG = res[2] && res[2].elements ? res[2] : null;
     catalog.agents.forEach(function (a) { agents[a.id] = a; });
     offices = res[1].offices.slice();
     opmGov = res[1].governance || null;
@@ -821,6 +1027,32 @@
     })();
 
     // ---------- office plates + agents ----------
+    // Goetia seals: park/seals/goetia/NN.webp (NN = infernal office number). The outer ring is removed exactly as the Park does.
+    var sealTex = {};
+    function demonSeal(n) {
+      if (sealTex[n]) return sealTex[n];
+      var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      var tex = new THREE.CanvasTexture(c); tex.minFilter = THREE.LinearFilter;
+      sealTex[n] = tex;
+      var img = new Image();
+      img.onload = function () {
+        var a = c.getContext('2d', { willReadFrequently: true });
+        a.clearRect(0, 0, 256, 256); a.drawImage(img, 0, 0, 256, 256);
+        var o = a.getImageData(0, 0, 256, 256), d = o.data, R = 128, hist = new Uint16Array(256), i, rr;
+        for (i = 0; i < 65536; i++) { if (d[i * 4 + 3] < 128) continue; rr = Math.hypot(i % 256 - R, Math.floor(i / 256) - R) | 0; if (rr < 256) hist[rr] += 1; }
+        var ring = new Uint8Array(256);
+        for (rr = 10; rr < 128; rr++) if (hist[rr] > Math.PI * 2 * rr * 0.62) for (var k = rr - 2; k <= rr + 2; k++) if (k >= 0 && k < 256) ring[k] = 1;
+        for (i = 0; i < 65536; i++) {
+          rr = Math.hypot(i % 256 - R, Math.floor(i / 256) - R) | 0;
+          if (d[i * 4 + 3] < 128 || ring[rr]) d[i * 4 + 3] = 0; else { d[i * 4] = 255; d[i * 4 + 1] = 255; d[i * 4 + 2] = 255; }
+        }
+        a.putImageData(o, 0, 0);
+        tex.needsUpdate = true;
+        if (typeof renderSoon === 'function') renderSoon();
+      };
+      img.src = (BASE || '') + 'park/seals/goetia/' + String(n).padStart(2, '0') + '.webp';
+      return tex;
+    }
     function addOffice(o) {
       var a = agentOf(o);
       var cel = o.polarity === 'celestial';
@@ -844,6 +1076,15 @@
       addFade(edge.material, 0.95, 1, rec, 'template');
       addFade(inner.material, 0.16, 0.6, rec, 'template');
       addFade(mark.material, 0.0, 1, rec, 'template');
+      // YB-228 (Éric, voix, 2 janv. 2027 1 h 54) : each demon carries its own Goetia seal, so the demons no longer look alike.
+      // Same seal files and same ring-removal as the Park (park/assets/routes). Angels keep their Hebrew-letter marks unchanged.
+      if (!cel) {
+        var sig = new THREE.Sprite(new THREE.SpriteMaterial({ map: demonSeal(o.number), color: 0xe2daf8, transparent: true, opacity: 0.85, depthWrite: false, fog: false }));
+        sig.scale.set(1.0, 1.0, 1); sig.position.set(0, -0.05, 0.02);
+        sig.userData.demonSigil = o.number;
+        plate.add(sig);
+        addFade(sig.material, 0.85, 1, rec, 'template');
+      }
 
       // agent node
       var lv = presenceLevel(a, o);
@@ -1354,6 +1595,9 @@
         base.forEach(function (r) {
           linkLines.forEach(function (L) { if (L.a === r && out.indexOf(L.b) < 0) out.push(L.b); if (L.b === r && out.indexOf(L.a) < 0) out.push(L.a); });
         });
+      } else if (sel.kind === 'h' && window.UM_OFFICES_H_IDS) {
+        var hid = window.UM_OFFICES_H_IDS(sel.node);
+        items.forEach(function (r) { if (hid.indexOf(r.key) >= 0) out.push(r); });
       } else if (sel.kind === 'agent') {
         items.forEach(function (r) { if (r.agent === sel.agent) out.push(r); });
         var b2 = out.slice();
