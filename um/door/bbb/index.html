@@ -7,6 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <title>Universal Metaphor · Black Box Buster</title>
+<link rel="stylesheet" href="../../design/um-tokens.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,500;1,300&family=Figtree:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -200,6 +201,9 @@ dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
 .triad-nav a{font-size:12px;color:var(--silver);text-decoration:none;border:1px solid var(--hair);border-radius:999px;padding:4px 11px;background:rgba(11,16,32,.72);transition:border-color .2s,color .2s,background .2s}
 .triad-nav a:hover{border-color:var(--dawn);color:var(--dawn);background:rgba(232,217,176,.06)}
 @media (max-width:760px){.triad-nav{left:16px;top:44px}}
+/* BBB Risk-Field Observer instrument button (shared Hub tokens: um/design/um-tokens.css) */
+.triad-nav a.bbb-inst-btn,.bbb-open-inst{font-family:var(--um-sans,system-ui,sans-serif);font-size:12px;font-weight:500;color:var(--um-text,#d9f1ff);text-decoration:none;border:1px solid var(--um-neon,#7fd1ff);border-radius:var(--um-r,5px);padding:4px 10px;background:var(--um-btn-bg,linear-gradient(180deg,rgba(30,58,84,.92) 0%,rgba(13,26,38,.94) 55%,rgba(6,12,20,.96) 100%));box-shadow:var(--um-btn-sh,0 0 5px rgba(127,209,255,.18));white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.triad-nav a.bbb-inst-btn:hover,.bbb-open-inst:hover{color:var(--um-on-text,#e3fbee);border-color:var(--um-on,#5fd690);background:var(--um-on-bg);box-shadow:var(--um-on-sh,0 0 8px rgba(95,214,144,.55))}
 </style>
 </head>
 <body>
@@ -209,6 +213,7 @@ dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
   <a href="../../#ndx100" title="Retour au Hub">← Hub</a>
   <a href="../../offices/" title="CLAVIS · The Offices — Esmeralda × Esther">The Offices · Esmeralda × Esther</a>
   <a href="../invite-email-v2/" title="Porte d'invitation">✉ Invitation</a>
+  <a class="bbb-inst-btn" id="bbb-nav-risk-field" href="../../?tool=risk-field#sp500y" title="Black Box Buster · Risk-Field Observer">⚡ Risk-Field Observer ↗</a>
 </nav>
 <div class="demo-flag"><b>Demonstration.</b> Nothing leaves this page.</div>
 
@@ -351,6 +356,7 @@ dialog::backdrop{background:rgba(5,8,16,.72);backdrop-filter:blur(3px)}
       <div class="shelf"><h3>Try now, free</h3>
         <div class="item"><b>The kit</b><span class="act ondemand">Ready</span><span class="d">The reader, its two plugs and its checks, to run inside your walls.</span></div>
         <div class="item"><b>A first reading</b><span class="act ondemand">Ready</span><span class="d">Your own record, read once, with the morning box it produces.</span></div>
+        <div class="item" id="bbb-inst-risk-field"><b>Risk-Field Observer</b><a class="act bbb-open-inst" href="../../?tool=risk-field#sp500y">Open instrument ↗</a><span class="d">Freeze the Fourier flow at any instant, transplant a Class 2 object artificially inside the X/Y/Z bounds, and observe the counterfactual risk field propagating through the live tension lattice.</span></div>
       </div>
       <div class="shelf"><h3>On request</h3>
         <div class="item"><b>Installed with you</b><span class="act ondemand">On request</span><span class="d">The closed vessel set up on your side, with your limits declared.</span></div>

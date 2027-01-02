@@ -4380,13 +4380,15 @@ function tick(now){
   if(!alive)return;
   const dt=Math.min(.1,(now-last)/1000);last=now;
   if(tween){const u=Math.min(1,(now-tween.s)/tween.ms),e=1-(1-u)*(1-u);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.t0,tween.t1,e);if(u>=1)tween=null}
-  if(S.playing){setProg(S.prog+dt/S.dur);if(S.prog>=1){S.playing=false;updPlay()}}
+  if(S.playing&&!window.__umRFFrozen){setProg(S.prog+dt/S.dur);if(S.prog>=1){S.playing=false;updPlay()}}
   const d0=S.T0,d1=S.T1,t=S.prog;
+  if(!window.__umRFFrozen){
   c4Frame(S.ghost?tauOf(gCur()):t); /* the central object holds its reserved space; its state is exposed first */
   if(C3DIAG)C3DIAG.visible=!!S.layers.c3d;
   if(S.ghost){const c=gCur(),dA=Math.min(S.T1,Math.floor(c)),dB=Math.min(S.T1,dA+1),tt=c-dA;
     O1.forEach(o=>applyObj(o,dA,dB,tt,dt));O2.forEach(o=>applyObj(o,dA,dB,tt,dt));applyC3(t,dt);relax();containAll();}
   else{O1.forEach(o=>applyObj(o,d0,d1,t,dt));O2.forEach(o=>applyObj(o,d0,d1,t,dt));applyC3(t,dt);if(t>0&&t<1)relax();containAll();}
+  }
   ghostFrame(gCur());sgFrame();
   z0Frame(S.ghost?tauOf(gCur()):t);applyC4(t,dt);vecFrame(S.ghost?tauOf(gCur()):t);microFrame(S.ghost?tauOf(gCur()):t,dt);
   if(S.ghost&&S.thr){const dI=Math.min(S.T1,Math.floor(gCur()));if(dI!==THR.d)buildThrowFrame(dI);
@@ -4422,7 +4424,10 @@ addEventListener('resize',()=>{drawGauss();renderFiche()});
    Hypercube option to the X, Y and Z windows only. Nothing else in the engine changes. UM_HC_BRIDGE */
 (function(){const api={sysId:SYS.id,S,LN,LINEINFO,LINES,AVAIL,N1,F,V,PRES,ZCOL,ZN,rebuild,refreshRack,drawGauss,renderFiche,TRAP};
   const q=window.__umHCQ=window.__umHCQ||[];q.push(api);if(q.length>2)q.shift();if(window.__umHCBridge)window.__umHCBridge(api)})();
-BOOT.destroy=()=>{pointerDrift.destroy();alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
+/* Black Box Buster · Risk-Field Observer bridge (Éric, voix, 2 janv. 2027, 2 h 38) — inert when closed */
+(function(){const rf={sysId:SYS.id,sysName:SYS.name,S,THREE,WORLD,scene,camera,controls,renderer,O1,O2,TK,CARDS,N1,NC,F,V,CV,PRES,CP,CW,CN,Z0A,Z0B,Z0N,C3N,C3ON,C3T,C4O,core,z0Mark,AZ,YST,DMIN,clamp1,w3v,wOf,containXYZ,gCur,setProg,updPlay,select,hoverSync,setDirty:v=>{dirty=!!v}};
+  window.__umRF=rf;if(window.__umRFInit)window.__umRFInit(rf)})();
+BOOT.destroy=()=>{if(window.__umRFDestroy)window.__umRFDestroy();pointerDrift.destroy();alive=false;S.playing=false;BOOT.ac.abort();ro.disconnect();try{renderer.dispose();renderer.forceContextLoss()}catch(e){}renderer.domElement.remove();$('tip').style.display='none';$('banner').style.display='none'};
 if(keep&&keep.tk){const i=TK.findIndex(t=>t.s===keep.tk);if(i>=0)select({kind:1,idx:i})}
 if(keep&&keep.st){const k=keep.st; /* v21.89: see __umRemanifest({keep:true}) */
   if(Array.isArray(k.assign)&&k.assign.length===S.assign.length)S.assign=k.assign.slice();
