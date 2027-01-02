@@ -731,6 +731,7 @@ function rebuild(){
   containers();
   z0Compute();
   c4live();
+  buildSmoothPaths(); /* YB-230 */
   spacingTakes();
   relCompute();microSpacing();
   buildTrail();
@@ -1652,7 +1653,7 @@ function ghostActive(){
 }
 function sgPosAt(kind,idx,dA,dB,u){
   const src=kind===2?CV:V,b=idx*F,A=(b+dA)*10,B=(b+dB)*10;
-  const X=zp(src,A,B,dA,dB,u,0),Y=zp(src,A,B,dA,dB,u,1),Z=zp(src,A,B,dA,dB,u,2),a=AZ(X),r=2-Z;
+  let X=zp(src,A,B,dA,dB,u,0),Y=zp(src,A,B,dA,dB,u,1),Z=zp(src,A,B,dA,dB,u,2),a=AZ(X),r=2-Z;
   let px=r*Math.sin(a),py=Y,pz=-r*Math.cos(a);
   if(S.layers.spacing&&!S.ghost){
     const OF=kind===2?OFF2:OFF1,q=idx*6,w=1-u;
@@ -1662,6 +1663,8 @@ function sgPosAt(kind,idx,dA,dB,u){
     const bk=kind===2?bloomK(cardBloom(idx)):(TK[idx]&&TK[idx].bloom?bloomK(TK[idx].bloom):1);
     if(bk<1){px*=bk;py*=bk;pz*=bk}
   }
+  if(pathReady(kind,idx)){const st=pathAt(kind,idx,dA+(dB-dA)*u);px=st[0];py=st[1];pz=st[2];a=st[3];
+    if(SYS.id==='world'){const bk=kind===2?bloomK(cardBloom(idx)):(TK[idx]&&TK[idx].bloom?bloomK(TK[idx].bloom):1);if(bk<1){px*=bk;py*=bk;pz*=bk}}} /* YB-230 */
   return [px,py,pz,a];
 }
 function sgAt(i,t){const p=sgPosAt(1,i,S.T0,S.T1,t);return [p[0],p[1],p[2]]}
@@ -1707,7 +1710,14 @@ function sgSlotEval(kind,idx,tk,d0,d1,multiSess){
   _sgE.set(pit,yaw,-rol,'YXZ');_sgQ.setFromEuler(_sgE);
   if(Math.abs(spin)>1e-5){_sgQs.setFromAxisAngle(_sgUP,spin);_sgQ.multiply(_sgQs)}
   const ca=satRGB(zoneOf(src[A+5]),LV.sat[zoneOf(src[A+9])]),cb=satRGB(zoneOf(src[B+5]),LV.sat[zoneOf(src[B+9])]);
-  const r=CY(ca[0],cb[0],u),g=CY(ca[1],cb[1],u),bl=CY(ca[2],cb[2],u);
+  let r=CY(ca[0],cb[0],u),g=CY(ca[1],cb[1],u),bl=CY(ca[2],cb[2],u);
+  if(pathReady(kind,idx)){ /* YB-230 : le fantôme prend l'aspect lissé au même moment ; la queue (moment 0) garde l'objet de T0 */
+    const ck=multiSess?d0+tk*(d1-d0):d0+tk*(d1-d0),st=pathAt(kind,idx,ck);
+    _sgE.set(st[5],Math.PI/2-st[3],-st[6],'YXZ');_sgQ.setFromEuler(_sgE);
+    const spn=-st[7]*tk*Math.PI*.5;if(Math.abs(spn)>1e-5){_sgQs.setFromAxisAngle(_sgUP,spn);_sgQ.multiply(_sgQs)}
+    r=st[8];g=st[9];bl=st[10];
+    return {pos:[posA[0],posA[1],posA[2]],q:[_sgQ.x,_sgQ.y,_sgQ.z,_sgQ.w],rot:[st[5],Math.PI/2-st[3],-st[6],spn],s:st[4],col:[r,g,bl],shape:zoneOf(src[(ck-d0<(d1-d0)/2?b+d0:b+d1)*10+3]),day:tk,dA,dB,u};
+  }
   return {pos:[posA[0],posA[1],posA[2]],q:[_sgQ.x,_sgQ.y,_sgQ.z,_sgQ.w],rot:[pit,yaw,-rol,spin],s:stretch,col:[r,g,bl],shape,day:tk,dA,dB,u};
 }
 /* v22.01 (Eric: five objects, exactly one behind the other; the maximum is the length of ten objects):
@@ -1862,6 +1872,7 @@ function buildShortGhost(){
       o.s=r.s;
       o.col[0]=r.col[0];o.col[1]=r.col[1];o.col[2]=r.col[2];
       o.day=r.day;o.tk=r.idx;o.out=0;o.org=r.org;
+      containXYZ(o.pos); /* YB-230 containment */
       o.vol=r.vol*ghostLumK(r.kind,r.idx);o.sc=ghostMeshAScale(r.kind,r.idx);
       o.pick=(S.pickSet&&S.pickSet.has(r.kind+':'+r.idx))||inSelObs(r.kind,r.idx)?1:0;
       if(r.kind===2){if(!c2A)c2A=o.sc}else if(!c1A)c1A=o.sc;
@@ -2156,6 +2167,127 @@ const NS=48;
 const Z0A=[0,0,0],Z0B=[0,0,0],Z0N=[0,0];
 const z0lin=(a,tau)=>Z0A[a]+(Z0B[a]-Z0A[a])*tau;
 const tauOf=c=>(c-S.T0)/Math.max(1,S.T1-S.T0);
+/* YB-230 (Éric, voix, 2 janv. 2027, 2 h 08 et 2 h 24–2 h 25 : « one clean path compounded from time zero to time one », « under a Fourier regime ») :
+   en mode Fantôme, la lecture parcourt chaque séance et chaque objet suivait ses valeurs affichées séance par séance (le tremblement des ~200 points).
+   Lissage appliqué aux coordonnées AFFICHÉES finales de chaque objet (Classe 1 et Classe 2), pas aux valeurs brutes :
+   position 3D (x, y, z), azimut de l'objet, étirement, tangage, roulis, vitesse de rotation, couleur RVB.
+   Grille uniforme : l'indice de séance (image), pas la date du calendrier.
+   Pour chaque canal : tendance droite T0 → T1 passant exactement par les deux prises ; résidu sur toutes les séances ; décomposition en sinus
+   (TSD-I, sin(pi·m·n/(N−1)), nulle aux deux bouts, donc les prises restent exactes pour tout K) ; seules les harmoniques m ≤ UM_PATH_K sont gardées,
+   amorties par les facteurs sigma de Lanczos (sin(x)/x, x = m/(K+1)) contre l'effet de Gibbs.
+   Position : UN seul progrès commun s(t) = t (uniforme en indice de séance) pour les trois axes, P(t) = P0 + (P1 − P0)·s(t) + résidu filtré :
+   avec K = 0, un seul segment droit. Espace linéaire partout : les coordonnées affichées sont signées ; aucun logarithme, donc jamais ln(0).
+   Cas dégénérés : T0 = T1 (aucun intervalle) → rien n'est lissé, l'objet reste immobile ; T0 et T1 seuls (aucun intérieur) → pas de transformée,
+   segment droit, la lecture anime en continu par s(t) ; un seul intérieur → au plus une harmonique. Aucune division par un nombre nul.
+   Séances où l'objet est absent : traitées comme manquantes, remplies par interpolation linéaire entre les séances présentes voisines avant la transformée.
+   UM_PATH_K = 0 par défaut : une constante du moteur, sans commande nouvelle. Seul l'affichage du mouvement change ; V, CV, données et analyses intacts. */
+const UM_PATH_K=0;
+const PD_CH=11;
+let PD1=null,PD2=null,PD1OK=null,PD2OK=null;
+const pathOn=()=>!TWO&&!!S.ghost&&S.T1>S.T0;
+/* PATHFILTER_BEGIN */
+function pathFilter(x,K){ /* x : échantillons par indice de séance, x[0] = T0, x[nS−1] = T1 */
+  const nS=x.length,out=Float64Array.from(x),energy=[];
+  if(nS<=2)return {out,energy,harmonics:0}; /* aucun intérieur : segment droit, pas de transformée */
+  const den=nS-1,a=x[0],z=x[nS-1],r=new Float64Array(nS);
+  for(let n=0;n<nS;n++)r[n]=x[n]-(a+(z-a)*n/den);
+  const M=nS-2,bs=new Float64Array(M+1);
+  for(let m=1;m<=M;m++){let sm=0;for(let n=1;n<nS-1;n++)sm+=r[n]*Math.sin(Math.PI*m*n/den);bs[m]=2*sm/den}
+  let tot=0;for(let m=1;m<=M;m++)tot+=bs[m]*bs[m];
+  for(let m=1;m<=M;m++)energy.push([m,tot>0?bs[m]*bs[m]/tot:0]);
+  const Kc=Math.max(0,Math.min(M,K|0)),rec=new Float64Array(nS);
+  for(let m=1;m<=Kc;m++){const xx=m/(Kc+1),sig=Math.sin(Math.PI*xx)/(Math.PI*xx);for(let n=1;n<nS-1;n++)rec[n]+=sig*bs[m]*Math.sin(Math.PI*m*n/den)}
+  for(let n=1;n<nS-1;n++)out[n]=a+(z-a)*n/den+rec[n];
+  out[0]=a;out[nS-1]=z;
+  return {out,energy,harmonics:M};
+}
+/* PATHFILTER_END */
+function pathDisplayed(kind,idx,d){ /* coordonnées affichées de l'objet à la séance d, lues sur les valeurs d'origine */
+  const src=kind===2?CV:V,b=idx*F,A=(b+d)*10;
+  const X=src[A],Y=src[A+1],Z=src[A+2],a=AZ(X),rr=2-Z;
+  const st=LV.stretch[zoneOf(src[A+4])],pit=LV.pitch[zoneOf(src[A+6])],rol=LV.roll[zoneOf(src[A+8])],sp=LV.spin[zoneOf(src[A+7])];
+  const c=satRGB(zoneOf(src[A+5]),LV.sat[zoneOf(src[A+9])]);
+  return [rr*Math.sin(a),Y*YST,-rr*Math.cos(a),a,st,pit,rol,sp,c[0],c[1],c[2]];
+}
+function buildSmoothPaths(){
+  PD1=null;PD2=null;
+  if(!pathOn())return;
+  const d0=S.T0,d1=S.T1,nS=d1-d0+1;
+  const build=(kind,count,P)=>{
+    const D=new Float32Array(count*F*PD_CH),OK=new Uint8Array(count);
+    for(let i=0;i<count;i++){
+      const b=i*F;if(!P[b+d0]||!P[b+d1])continue;
+      const xs=[];for(let c=0;c<PD_CH;c++)xs.push(new Float64Array(nS));
+      const pres=[];for(let n=0;n<nS;n++)pres.push(!!P[b+d0+n]);
+      for(let n=0;n<nS;n++){if(!pres[n])continue;const v=pathDisplayed(kind,i,d0+n);for(let c=0;c<PD_CH;c++)xs[c][n]=v[c]}
+      for(let n=1;n<nS-1;n++){if(pres[n])continue;let la=n-1;while(la>0&&!pres[la])la--;let lb=n+1;while(lb<nS-1&&!pres[lb])lb++;
+        const w=lb>la?(n-la)/(lb-la):0;for(let c=0;c<PD_CH;c++)xs[c][n]=xs[c][la]+(xs[c][lb]-xs[c][la])*w}
+      for(let c=0;c<PD_CH;c++){const f=pathFilter(xs[c],UM_PATH_K).out;for(let n=0;n<nS;n++)D[(b+d0+n)*PD_CH+c]=f[n]}
+      OK[i]=1;
+    }
+    return [D,OK];
+  };
+  [PD1,PD1OK]=build(1,N1,PRES);
+  [PD2,PD2OK]=build(2,NC,CP);
+}
+function pathReady(kind,idx){if(!PD1||!pathOn())return false;const OK=kind===2?PD2OK:PD1OK;return !!(OK&&OK[idx])}
+function pathAt(kind,idx,c){ /* état affiché lissé à la séance continue c (indice), interpolé linéairement entre deux séances */
+  const D=kind===2?PD2:PD1,b=idx*F,cc=Math.max(S.T0,Math.min(S.T1,c)),ia=Math.min(S.T1,Math.floor(cc)),ib=Math.min(S.T1,ia+1),f=cc-ia,o=new Array(PD_CH);
+  for(let k=0;k<PD_CH;k++){const A=D[(b+ia)*PD_CH+k],B=D[(b+ib)*PD_CH+k];o[k]=A+(B-A)*f}
+  return o;
+}
+function pathApplyLook(o,st,dt){
+  o.orient.rotation.set(st[5],Math.PI/2-st[3],-st[6],'YXZ');
+  o.spin.scale.set(1,st[4],1);
+  o.faceMat.color.setRGB(st[8],st[9],st[10]);o.edgeMat.color.setRGB(st[8],st[9],st[10]);
+}
+window.__umPathSmooth={get K(){return UM_PATH_K},on:()=>!!(PD1&&pathOn()),filter:pathFilter,
+  spectrum:(kind,idx,ch)=>{if(!pathOn())return null;const P=kind===2?CP:PRES,b=idx*F,d0=S.T0,d1=S.T1,nS=d1-d0+1;
+    if(!P[b+d0]||!P[b+d1])return null;const x=new Float64Array(nS),pres=[];
+    for(let n=0;n<nS;n++){pres.push(!!P[b+d0+n]);if(pres[n])x[n]=pathDisplayed(kind,idx,d0+n)[ch]}
+    for(let n=1;n<nS-1;n++){if(pres[n])continue;let la=n-1;while(la>0&&!pres[la])la--;let lb=n+1;while(lb<nS-1&&!pres[lb])lb++;const w=lb>la?(n-la)/(lb-la):0;x[n]=x[la]+(x[lb]-x[la])*w}
+    const f=pathFilter(x,UM_PATH_K),top=f.energy.slice().sort((p,q)=>q[1]-p[1]).slice(0,5).map(e=>({harmonic:e[0],share:+e[1].toFixed(4)}));
+    const kept=f.energy.filter(e=>e[0]<=UM_PATH_K).reduce((s,e)=>s+e[1],0);
+    return {kind,idx,channel:['x','y','z','azimut','étirement','tangage','roulis','rotation','R','V','B'][ch],K:UM_PATH_K,sessions:nS,harmonics:f.harmonics,top5:top,removedShare:+(1-kept).toFixed(4)}},
+  rawPath:(kind,idx)=>{const P=kind===2?CP:PRES,b=idx*F;return Array.from({length:S.T1-S.T0+1},(_,n)=>P[b+S.T0+n]?pathDisplayed(kind,idx,S.T0+n).slice(0,3):null)},
+  smoothPath:(kind,idx)=>pathReady(kind,idx)?Array.from({length:S.T1-S.T0+1},(_,n)=>pathAt(kind,idx,S.T0+n).slice(0,3)):null};
+/* YB-230 containment (Éric, voix, 2 janv. 2027, 2 h 26–2 h 27) : aucun objet ni fantôme ne se rend au-delà de Ω ou de α sur X, Y ou Z.
+   Bornes du système : X (azimut du cadran) de AZ(−1) = Ω à AZ(+1) = α ; Z du rayon 3 (Ω, extérieur) au rayon 1 (α, intérieur) ; Y de −YST à +YST.
+   On borne seulement la coordonnée affichée de ce qui dépasse ; ce qui est dans les bornes ne bouge pas (aucune remise à l'échelle).
+   Appliqué après le placement et la relaxation (qui peut pousser un objet hors du cadran par l'angle), aux objets et aux fantômes. */
+const BOUND_EPS=1e-6;
+function containXYZ(p){ /* p : {x,y,z} ou tableau [x,y,z] ; renvoie les axes corrigés */
+  const arr=Array.isArray(p),gx=arr?p[0]:p.x,gy=arr?p[1]:p.y,gz=arr?p[2]:p.z;let x=gx,y=gy,z=gz;const hit=[0,0,0];
+  let r=Math.hypot(x,z);
+  if(r>1e-9){
+    let a=Math.atan2(x,-z);if(a<0)a+=2*Math.PI;
+    const aO=AZ(-1),aA=AZ(1);
+    if(a<aO-BOUND_EPS||a>aA+BOUND_EPS){a=(a<Math.PI)?aO:aA;hit[0]=1}
+    const rc=Math.max(1,Math.min(3,r));if(Math.abs(rc-r)>BOUND_EPS)hit[2]=1;
+    if(hit[0]||hit[2]){x=rc*Math.sin(a);z=-rc*Math.cos(a)}
+  } else {x=0;z=-1;hit[2]=1} /* centre : au-delà de α sur Z (rayon < 1) */
+  const yb=YST;if(y>yb+BOUND_EPS){y=yb;hit[1]=1}else if(y<-yb-BOUND_EPS){y=-yb;hit[1]=1}
+  if(arr){p[0]=x;p[1]=y;p[2]=z}else{p.x=x;p.y=y;p.z=z}
+  return hit;
+}
+function containAll(){
+  const put=o=>{if(o&&o.root&&o.root.visible)containXYZ(o.root.position)};
+  O1.forEach(put);O2.forEach(put);
+  (_sgLastL||[]).forEach(g=>{if(g&&g.pos)containXYZ(g.pos)});
+}
+function boundReport(){ /* lecture seule : compte les objets et fantômes hors bornes par axe, sans rien modifier */
+  const chk=p=>{const x=p[0],y=p[1],z=p[2],h=[0,0,0];const r=Math.hypot(x,z);
+    if(r>1e-9){let a=Math.atan2(x,-z);if(a<0)a+=2*Math.PI;if(a<AZ(-1)-BOUND_EPS||a>AZ(1)+BOUND_EPS)h[0]=1;if(r<1-BOUND_EPS||r>3+BOUND_EPS)h[2]=1}else h[2]=1;
+    if(Math.abs(y)>YST+BOUND_EPS)h[1]=1;return h};
+  const out={sys:SYS.id,obj:{X:0,Y:0,Z:0,n:0},ghost:{X:0,Y:0,Z:0,n:0},worst:{X:0,Y:0,Z:0}};
+  const add=(k,p)=>{const h=chk(p);out[k].n++;if(h[0])out[k].X++;if(h[1])out[k].Y++;if(h[2])out[k].Z++;
+    const r=Math.hypot(p[0],p[2]);let a=Math.atan2(p[0],-p[2]);if(a<0)a+=2*Math.PI;const X=(a-Math.PI)/(Math.PI-DMIN);
+    out.worst.X=Math.max(out.worst.X,Math.abs(X)-1);out.worst.Y=Math.max(out.worst.Y,Math.abs(p[1])/YST-1);const Z=2-r;out.worst.Z=Math.max(out.worst.Z,Math.abs(Z)-1)};
+  O1.forEach(o=>{if(o.root.visible)add('obj',o.root.position.toArray())});O2.forEach(o=>{if(o.root.visible)add('obj',o.root.position.toArray())});
+  (_sgLastL||[]).forEach(g=>{if(g&&g.pos)add('ghost',g.pos)});
+  return out;
+}
+window.__umBounds=boundReport;
 function zp(VV,A,B,dA,dB,u,k){
   if(A===B)return VV[A+k];
   const ta=tauOf(dA),tb=tauOf(dB),tc=ta+(tb-ta)*u;
@@ -2288,9 +2420,13 @@ function buildTrail(){
   pathD0=S.T0;
   if(s&&(s.kind===1||s.kind===2)){
     if(S.ghost){const P=s.kind===1?PRES:CP,VV=s.kind===1?V:CV,b=s.idx*F;let first=-1;
+      if(pathReady(s.kind,s.idx)){for(let d=S.T0;d<=S.T1;d++){const q=b+d;if(!P[q]){if(first<0)continue;const k=n-1;arr[n*3]=arr[k*3];arr[n*3+1]=arr[k*3+1];arr[n*3+2]=arr[k*3+2];n++;continue}
+          if(first<0)first=d;const p=pathAt(s.kind,s.idx,d);arr[n*3]=p[0];arr[n*3+1]=p[1];arr[n*3+2]=p[2];n++}
+        if(first>=0)pathD0=first;} else {
+      /* YB-230 : le tracé de l'année suit le chemin lissé */
       for(let d=S.T0;d<=S.T1;d++){const q=b+d;if(!P[q]){if(first<0)continue;const k=n-1;arr[n*3]=arr[k*3];arr[n*3+1]=arr[k*3+1];arr[n*3+2]=arr[k*3+2];n++;continue}
         if(first<0)first=d;const p=posOf(VV,q);arr[n*3]=p[0];arr[n*3+1]=p[1];arr[n*3+2]=p[2];n++}
-      if(first>=0)pathD0=first;}
+      if(first>=0)pathD0=first;}}
     else n=s.kind===1?fcurve(V,PRES,s.idx*F,arr):fcurve(CV,CP,s.idx*F,arr);
   }
   pathN=n;
@@ -2452,6 +2588,12 @@ function applyObj(o,d0,d1,t,dt){
   o.orient.rotation.set(pit,Math.PI/2-heading,-rol,'YXZ');
   o.spinA-=om*dt*(REDUCED?.25:1);o.spin.rotation.y=o.spinA;o.spin.scale.set(1,st,1);
   paint(o,za(5),zb(5),za(9),zb(9),t);
+  if(S.ghost&&pathReady(o.kind,o.idx)){ /* YB-230 : chemin composé droit T0 → T1 sur les coordonnées affichées */
+    const pc=d0+(d1-d0)*t,st=pathAt(o.kind,o.idx,pc);
+    if(!zoneCard){o.root.position.set(st[0],st[1],st[2]);if(bk<1)o.root.position.multiplyScalar(bk);heading=st[3]}
+    pathApplyLook(o,st,dt);
+    const pp=(pc-S.T0)/Math.max(1,S.T1-S.T0),VV0=isC?CV:V;setShape(o,zoneOf(VV0[(b+(pp<.5?S.T0:S.T1))*10+3]));
+  }
   const dim=focusDim(o);
   const pf=(p0&&p1?1:(p0?1-t:t))*bk;
   let kmOp=1;
@@ -4243,8 +4385,8 @@ function tick(now){
   c4Frame(S.ghost?tauOf(gCur()):t); /* the central object holds its reserved space; its state is exposed first */
   if(C3DIAG)C3DIAG.visible=!!S.layers.c3d;
   if(S.ghost){const c=gCur(),dA=Math.min(S.T1,Math.floor(c)),dB=Math.min(S.T1,dA+1),tt=c-dA;
-    O1.forEach(o=>applyObj(o,dA,dB,tt,dt));O2.forEach(o=>applyObj(o,dA,dB,tt,dt));applyC3(t,dt);relax();}
-  else{O1.forEach(o=>applyObj(o,d0,d1,t,dt));O2.forEach(o=>applyObj(o,d0,d1,t,dt));applyC3(t,dt);if(t>0&&t<1)relax();}
+    O1.forEach(o=>applyObj(o,dA,dB,tt,dt));O2.forEach(o=>applyObj(o,dA,dB,tt,dt));applyC3(t,dt);relax();containAll();}
+  else{O1.forEach(o=>applyObj(o,d0,d1,t,dt));O2.forEach(o=>applyObj(o,d0,d1,t,dt));applyC3(t,dt);if(t>0&&t<1)relax();containAll();}
   ghostFrame(gCur());sgFrame();
   z0Frame(S.ghost?tauOf(gCur()):t);applyC4(t,dt);vecFrame(S.ghost?tauOf(gCur()):t);microFrame(S.ghost?tauOf(gCur()):t,dt);
   if(S.ghost&&S.thr){const dI=Math.min(S.T1,Math.floor(gCur()));if(dI!==THR.d)buildThrowFrame(dI);
